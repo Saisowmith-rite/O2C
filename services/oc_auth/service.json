@@ -1,0 +1,6 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "OC Auth Service", "version": "1.0.0" },
+  "servers": [{ "url": "vb-catalog://backends/oc_auth", "description": "ORDS Auth module" }],
+  "paths": {}
+}

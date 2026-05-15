@@ -1,8 +1,7 @@
 {
-
   "id": "main",
-  "description": "Flow main",
-  "defaultPage": "main-start",
+  "description": "Main flow for OC Volume Billing — Redwood Template",
+  "defaultPage": "main-login",
   "chains": {},
   "services": {},
   "types": {},

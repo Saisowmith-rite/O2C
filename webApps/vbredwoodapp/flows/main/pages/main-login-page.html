@@ -1,0 +1,92 @@
+<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+
+<style>
+  .oc-login-wrapper {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; background: linear-gradient(135deg, #0f1b2d 0%, #1e3a5f 100%);
+  }
+  .oc-login-card {
+    background: #ffffff; border-radius: 16px; padding: 48px 40px;
+    width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .oc-login-title {
+    font-size: 24px; font-weight: 700; color: #0f1b2d; margin: 0 0 4px 0; text-align: center;
+  }
+  .oc-login-subtitle {
+    font-size: 14px; color: #64748b; margin: 0 0 32px 0; text-align: center;
+  }
+  .oc-login-field { margin-bottom: 20px; }
+  .oc-login-field label {
+    display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;
+  }
+  .oc-login-field input {
+    width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; color: #1e293b; box-sizing: border-box; outline: none;
+    transition: border-color 0.2s;
+  }
+  .oc-login-field input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+  .oc-login-btn {
+    width: 100%; padding: 12px; background: #3b82f6; color: #ffffff;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s; margin-top: 8px;
+  }
+  .oc-login-btn:hover { background: #2563eb; }
+  .oc-login-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .oc-login-error {
+    background: #fef2f2; color: #991b1b; padding: 10px 14px; border-radius: 8px;
+    font-size: 13px; margin-bottom: 16px; display: none;
+  }
+  .oc-login-error.visible { display: block; }
+  .oc-login-logo {
+    text-align: center; margin-bottom: 24px;
+  }
+  .oc-login-logo-icon {
+    width: 56px; height: 56px; background: #0f1b2d; border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #ffffff; font-size: 24px; font-weight: 700;
+  }
+</style>
+
+<div class="oc-login-wrapper">
+  <div class="oc-login-card">
+    <div class="oc-login-logo">
+      <div class="oc-login-logo-icon">RM</div>
+    </div>
+    <h2 class="oc-login-title">Revenue Management</h2>
+    <p class="oc-login-subtitle">Sign in to your account</p>
+
+    <div id="loginError" class="oc-login-error">
+      <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
+    </div>
+
+    <div class="oc-login-field">
+      <label for="loginEmail">Email</label>
+      <oj-c-input-text id="loginEmail"
+        value="{{ $variables.email }}"
+        placeholder="you@company.com"
+        on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+      </oj-c-input-text>
+    </div>
+
+    <div class="oc-login-field">
+      <label for="loginPassword">Password</label>
+      <oj-input-password id="loginPassword"
+        value="{{ $variables.password }}"
+        placeholder="Enter your password"
+        on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+      </oj-input-password>
+    </div>
+
+    <oj-bind-if test="[[ $variables.isLoggingIn ]]">
+      <button class="oc-login-btn" disabled>Signing in...</button>
+    </oj-bind-if>
+    <oj-bind-if test="[[ !$variables.isLoggingIn ]]">
+      <button class="oc-login-btn" on-click="[[$listeners.doLogin]]">Sign In</button>
+    </oj-bind-if>
+
+    <span style="display:block; text-align:center; margin-top:20px; font-size:13px; color:#3b82f6; cursor:pointer; text-decoration:underline;"
+          on-click="[[$listeners.goToSetPassword]]">
+      Received an invite? Set your password
+    </span>
+  </div>
+</div>

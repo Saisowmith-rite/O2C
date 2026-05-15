@@ -1,0 +1,180 @@
+{
+  "description": "Country master data page",
+  "variables": {
+    "countryErrorMessage": {
+      "type": "string"
+    },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCountries": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "countriesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "countryType",
+        "keyAttributes": "country_id",
+        "data": []
+      }
+    },
+    "filterContinent": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterStatus": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "continentOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active",   "label": "Active"   },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
+    },
+    "newCountryRecord": {
+      "type": "object",
+      "defaultValue": {
+        "continent": "",
+        "country_name": "",
+        "country_code": "",
+        "effective_date": null
+      }
+    },
+    "editingCountryId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingEditCountryId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "countryId": "{{ $page.variables.pendingEditCountryId }}" },
+          "chain": "openEditCountryChain"
+        }]
+      }
+    },
+    "pendingDeleteCountryId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "deleteCountryTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "countryId": "{{ $page.variables.pendingDeleteCountryId }}" },
+          "chain": "deleteCountryChain"
+        }]
+      }
+    },
+    "pendingToggleCountryId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": {
+            "countryId": "{{ $page.variables.pendingToggleCountryId }}",
+            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+          },
+          "chain": "toggleCountryStatusChain"
+        }]
+      }
+    },
+    "selectedCountryName": {
+      "type": "string"
+    }
+
+  },
+  "types": {
+    "countryType": {
+      "country_id": "number",
+      "continent": "string",
+      "country_name": "string",
+      "country_code": "string",
+      "status": "string",
+      "effective_date": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "countriesTableFirstSelectedRow": {
+      "chains": [
+        {
+          "chain": "TableFirstSelectedRowChangeChain",
+          "parameters": {
+            "event": "{{$event}}",
+            "previousValue": "{{$event.detail.previousValue}}",
+            "value": "{{$event.detail.value}}",
+            "updatedFrom": "{{$event.detail.updatedFrom}}",
+            "rowKey": "{{$event.detail.value.key}}",
+            "rowData": "{{$event.detail.value.data}}",
+            "firstSelectedRow": "{{ $event.detail.value }}"
+          }
+        }
+      ]
+    },
+    "vbEnter": {
+      "chains": [
+        { "chain": "fetchCountriesChain" }
+      ]
+    },
+    "openAddCountryDialog": {
+      "chains": [{ "chain": "openAddCountryDialogChain" }]
+    },
+    "closeAddCountryDialog": {
+      "chains": [{ "chain": "closeAddCountryDialogChain" }]
+    },
+    "saveCountry": {
+      "chains": [{ "chain": "saveCountryChain" }]
+    }
+
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

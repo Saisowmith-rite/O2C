@@ -1,0 +1,168 @@
+{
+  "description": "Catalogue units master data page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allUnits": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "unitsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "unitType",
+        "keyAttributes": "unit_id",
+        "data": []
+      }
+    },
+    "inUseUnitIds": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "filterSearch": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterInUse": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterStatus": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "inUseOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Yes", "label": "Yes" },
+          { "value": "No",  "label": "No"  }
+        ]
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active",   "label": "Active"   },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
+    },
+    "newUnitRecord": {
+      "type": "object",
+      "defaultValue": {
+        "unit_name": "",
+        "description": "",
+        "effective_date": null
+      }
+    },
+    "editingUnitId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingEditUnitId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "unitId": "{{ $page.variables.pendingEditUnitId }}" },
+          "chain": "openEditUnitChain"
+        }]
+      }
+    },
+    "pendingDeleteUnitId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "deleteUnitTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "unitId": "{{ $page.variables.pendingDeleteUnitId }}" },
+          "chain": "deleteUnitChain"
+        }]
+      }
+    },
+    "pendingToggleUnitId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": {
+            "unitId": "{{ $page.variables.pendingToggleUnitId }}",
+            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+          },
+          "chain": "toggleUnitStatusChain"
+        }]
+      }
+    }
+  },
+  "types": {
+    "unitType": {
+      "unit_id": "number",
+      "unit_name": "string",
+      "description": "string",
+      "status": "string",
+      "in_use": "boolean",
+      "effective_date": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadUnitsPageDataChain" }
+      ]
+    },
+    "openAddUnitDialog": {
+      "chains": [{ "chain": "openAddUnitDialogChain" }]
+    },
+    "closeAddUnitDialog": {
+      "chains": [{ "chain": "closeAddUnitDialogChain" }]
+    },
+    "saveUnit": {
+      "chains": [{ "chain": "saveUnitChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

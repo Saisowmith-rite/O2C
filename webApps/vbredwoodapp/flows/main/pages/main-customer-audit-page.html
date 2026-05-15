@@ -1,0 +1,169 @@
+<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+
+<style>
+  .oca-page      { padding: 24px; box-sizing: border-box; }
+  .oca-header    { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
+  .oca-title     { margin:0; font-size:1.4rem; font-weight:700; color:#1e293b; flex:1; }
+
+  .oca-filters   {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+    padding: 12px 16px; background:#f8fafc;
+    border: 1px solid #e2e8f0; border-radius:8px; margin-bottom:16px;
+  }
+  .oca-filter-item { display:flex; flex-direction:column; gap:4px; }
+  .oca-filter-item label {
+    font-size:11px; font-weight:600; color:#475569;
+    text-transform:uppercase; letter-spacing:0.3px;
+  }
+  .oca-filter-item oj-c-select-single { width:160px; }
+  .oca-filter-item oj-input-date      { width:150px; }
+
+  /* Action badges */
+  .oca-badge { display:inline-block; padding:2px 10px; border-radius:3px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .oca-badge-created  { background:#e2f1ea; color:#1f6a4a; }
+  .oca-badge-updated  { background:#dbe7f4; color:#1f4a7a; }
+  .oca-badge-deleted  { background:#f4dad6; color:#8a2f23; }
+  .oca-badge-status   { background:#f0eadb; color:#6b5b1f; }
+</style>
+
+<div class="oca-page">
+
+  <!-- Redwood Page Band Header -->
+  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <oj-c-button label="Back" variant="borderless" on-oj-action="[[$listeners.navBack]]">
+          <span slot="startIcon" class="oj-ux-ico-arrow-start"></span>
+        </oj-c-button>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">CUSTOMER AUDIT HISTORY</div>
+      </div>
+      <oj-bind-if test="[[ $variables.isFetching ]]">
+        <oj-c-progress-circle value="-1" size="sm"></oj-c-progress-circle>
+      </oj-bind-if>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="oca-filters">
+    <div class="oca-filter-item">
+      <label>Entity Type</label>
+      <oj-c-select-single data="[[ $variables.entityTypeOptionsADP ]]"
+                        value="{{ $variables.filterEntityType }}"
+                        item-text="label" placeholder="All">
+      </oj-c-select-single>
+    </div>
+    <div class="oca-filter-item">
+      <label>Action</label>
+      <oj-c-select-single data="[[ $variables.actionOptionsADP ]]"
+                        value="{{ $variables.filterAction }}"
+                        item-text="label" placeholder="All">
+      </oj-c-select-single>
+    </div>
+    <div class="oca-filter-item">
+      <label>Performed By</label>
+      <oj-c-select-single data="[[ $variables.performedByOptionsADP ]]"
+                        value="{{ $variables.filterPerformedBy }}"
+                        item-text="label" placeholder="All">
+      </oj-c-select-single>
+    </div>
+    <div class="oca-filter-item">
+      <label>Date From</label>
+      <oj-input-date value="{{ $variables.filterDateFrom }}" converter="[[ {type:'datetime', options:{pattern: $application.variables.appDateFormat}} ]]" placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
+    </div>
+    <div class="oca-filter-item">
+      <label>Date To</label>
+      <oj-input-date value="{{ $variables.filterDateTo }}" converter="[[ {type:'datetime', options:{pattern: $application.variables.appDateFormat}} ]]" placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
+    </div>
+    <div class="oca-filter-item">
+      <label>&nbsp;</label>
+      <oj-c-button label="Clear" variant="outlined"
+                 on-oj-action="[[ function(){
+                   $variables.filterEntityType  = null;
+                   $variables.filterAction      = null;
+                   $variables.filterPerformedBy = null;
+                   $variables.filterDateFrom    = '';
+                   $variables.filterDateTo      = '';
+                 } ]]">
+        <span slot="startIcon" class="oj-ux-ico-close"></span>
+      </oj-c-button>
+    </div>
+  </div>
+
+  <!-- Audit Table -->
+  <div style="width:100%; overflow-x:auto;">
+    <oj-table
+      id="auditHistoryTable"
+      aria-label="Customer Audit History"
+      data="[[ $variables.auditLogsADP ]]"
+      columns='[
+        {"headerText": "Timestamp",    "template": "tsTemplate",          "width": "200px", "sortable": "disabled"},
+        {"headerText": "Entity Type",  "template": "entityTypeTemplate",  "width": "120px", "sortable": "disabled"},
+        {"headerText": "Entity Name",  "template": "entityNameTemplate",  "width": "200px", "sortable": "disabled"},
+        {"headerText": "Action",       "template": "actionBadgeTemplate", "width": "150px", "sortable": "disabled"},
+        {"headerText": "Old Value",    "template": "oldValTemplate",      "width": "280px", "sortable": "disabled"},
+        {"headerText": "New Value",    "template": "newValTemplate",      "width": "280px", "sortable": "disabled"},
+        {"headerText": "Performed By", "template": "performedByTemplate", "width": "200px", "sortable": "disabled"}
+      ]'
+      style="width:100%; min-width:1430px; height:500px;">
+
+      <template slot="tsTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.action_timestamp ]]">
+          <oj-bind-text value="[[ cell.row.action_timestamp ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <template slot="entityTypeTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.entity_type ]]">
+          <oj-bind-text value="[[ cell.row.entity_type ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <template slot="entityNameTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.entity_name ]]">
+          <oj-bind-text value="[[ cell.row.entity_name ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <template slot="actionBadgeTemplate" data-oj-as="cell">
+        <oj-bind-if test="[[ cell.row.action === 'Created' ]]">
+          <span class="oca-badge oca-badge-created">Created</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.action === 'Updated' ]]">
+          <span class="oca-badge oca-badge-updated">Updated</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.action === 'Deleted' ]]">
+          <span class="oca-badge oca-badge-deleted">Deleted</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.action === 'Status Changed' ]]">
+          <span class="oca-badge oca-badge-status">Status Changed</span>
+        </oj-bind-if>
+      </template>
+
+      <template slot="oldValTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.old_value ]]">
+          <oj-bind-text value="[[ cell.row.old_value ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <template slot="newValTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.new_value ]]">
+          <oj-bind-text value="[[ cell.row.new_value ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <template slot="performedByTemplate" data-oj-as="cell">
+        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              :title="[[ cell.row.performed_by ]]">
+          <oj-bind-text value="[[ cell.row.performed_by ]]"></oj-bind-text>
+        </span>
+      </template>
+
+    </oj-table>
+  </div>
+
+</div>

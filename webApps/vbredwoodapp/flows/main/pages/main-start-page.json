@@ -1,11 +1,24 @@
 {
-
-  "title": "",
-  "description": "",
+  "title": "Home",
+  "description": "Opportunity to Cash — Home page",
   "variables": {},
-  "metadata": {},
   "types": {},
+  "eventListeners": {
+    "goConfiguration": {
+      "chains": [{ "parameters": { "page": "main-customer", "nav": "configuration" }, "chain": "goToPageChain" }]
+    },
+    "goBilling": {
+      "chains": [{ "parameters": { "page": "main-volume", "nav": "billing" }, "chain": "goToPageChain" }]
+    },
+    "goRevenueCalc": {
+      "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "goToPageChain" }]
+    }
+  },
   "chains": {},
-  "eventListeners": {},
-  "imports": {}
+  "imports": {
+    "components": {
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-bind-if":   { "path": "ojs/ojbindif" }
+    }
+  }
 }

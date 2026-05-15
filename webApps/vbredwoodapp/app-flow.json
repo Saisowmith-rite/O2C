@@ -5,8 +5,15 @@
   "routerStrategy": "path",
   "chains": {},
   "configuration": {},
+  "imports": {
+    "css": [
+      "https://static.oracle.com/cdn/fnd/gallery/2507.0.3/images/iconfont/ojuxIconFont.min.css"
+    ]
+  },
   "requirejs": {
     "paths": {
+      "libphonenumber-js": "https://static.oracle.com/cdn/spectra-ui/3rdParty/2507.0.1/libphonenumber-js-1.10.36/bundle",
+      "oj-fa-dom-purify": "https://static.oracle.com/cdn/spectra-ui/3rdParty/2404.0.0/DOMPurify-3.0.1",
       "oj-sp": "https://static.oracle.com/cdn/spectra-ui/oj-sp/2604.0.4",
       "oj-dynamic": "https://static.oracle.com/cdn/jet/packs/oj-dynamic/18.1.4/min"
     },
@@ -241,14 +248,70 @@
       ]
     }
   },
-  "services": {},
+  "services": {
+    "oc_masters": {
+      "path": "./services/oc_masters/service.json"
+    },
+    "oc_lov": {
+      "path": "./services/oc_lov/service.json"
+    },
+    "oc_ratecard": {
+      "path": "./services/oc_ratecard/service.json"
+    },
+    "oc_revenuecalc": {
+      "path": "./services/oc_revenuecalc/service.json"
+    },
+    "oc_auth": {
+      "path": "./services/oc_auth/service.json"
+    },
+    "oc_date_format": {
+      "path": "./services/oc_date_format/service.json"
+    }
+  },
   "translations": {
     "appBundle": {
       "path": "./resources/strings/appBundle/nls/appBundle-strings"
     }
   },
   "types": {},
-  "variables": {},
+  "variables": {
+    "userName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "activeNav": {
+      "type": "string",
+      "defaultValue": "main-start"
+    },
+    "isLoggedIn": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "currentUserId": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "currentEmail": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "currentRole": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "sessionToken": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "appDateFormat": {
+      "type": "string",
+      "defaultValue": "MM/dd/yyyy"
+    },
+    "appDateDisplay": {
+      "type": "string",
+      "defaultValue": "MM/DD/YYYY"
+    }
+  },
   "userConfig": {
     "type": "vb/DefaultSecurityProvider",
     "configuration": {},

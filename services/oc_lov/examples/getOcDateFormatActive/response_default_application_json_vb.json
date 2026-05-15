@@ -1,0 +1,29 @@
+{
+    "items": [
+        {
+            "format_id": 1,
+            "format_key": "MM/dd/yyyy",
+            "format_label": "MM/DD/YYYY  —  e.g. 05/08/2026",
+            "format_display": "MM/DD/YYYY",
+            "is_active": "Y"
+        }
+    ],
+    "hasMore": false,
+    "limit": 25,
+    "offset": 0,
+    "count": 1,
+    "links": [
+        {
+            "rel": "self",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/oc/date-format/active"
+        },
+        {
+            "rel": "describedby",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/metadata-catalog/oc/date-format/item"
+        },
+        {
+            "rel": "first",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/oc/date-format/active"
+        }
+    ]
+}

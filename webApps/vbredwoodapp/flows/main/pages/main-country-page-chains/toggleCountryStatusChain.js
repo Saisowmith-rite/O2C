@@ -1,0 +1,57 @@
+/* Copyright (c) 2025, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class toggleCountryStatusChain extends ActionChain {
+
+    async run(context, { countryId, currentStatus } = {}) {
+      const { $page } = context;
+
+      if (!countryId) return;
+
+      var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+
+      try {
+        // const response2 = await Actions.callRest(context, {
+        //   endpoint: 'oc_masters/updateExistingCountry',
+        // });
+        
+        // const response = await Actions.callRest(context, {
+        //   endpoint: 'oc_masters/updateCountry',
+        // });
+        
+        // debugger;
+        
+        // debugger;
+        var response = await Actions.callRest(context, {
+          endpoint: 'oc_masters/updateExistingCountry',
+          uriParams: { country_id: countryId },
+          body: { status: newStatus }
+        });
+
+        if (!response.ok) {
+          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+        }
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Success',
+          message: 'Country status changed to ' + newStatus + '.',
+          type: 'confirmation',
+          displayMode: 'transient'
+        });
+
+        await Actions.callChain(context, { chain: 'fetchCountriesChain' });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error',
+          message: err.message || 'Failed to toggle country status.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+      }
+    }
+  }
+
+  return toggleCountryStatusChain;
+});

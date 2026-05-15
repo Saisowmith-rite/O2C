@@ -1,0 +1,79 @@
+{
+  "description": "Revenue Calculation detail page — view, compute, approve",
+  "variables": {
+    "isFetching": { "type": "boolean", "defaultValue": false },
+    "calcId": { "type": "any", "defaultValue": null, "input": "fromCaller" },
+    "calcRecord": {
+      "type": "object",
+      "defaultValue": {
+        "calcId": null, "calcNumber": "", "customerId": null, "customerName": "",
+        "projectId": null, "projectNumber": "", "projectName": "", "rateCardId": null,
+        "periodFrom": "", "periodTo": "", "currencyCode": "", "totalCalcRevenue": null,
+        "totalFinalBilling": null, "status": "", "createdBy": "", "createdOn": "", "rejectionReason": ""
+      }
+    },
+    "linesArray": { "type": "any[]", "defaultValue": [] },
+    "linesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "calcLineType", "keyAttributes": "lineId", "data": [] }
+    },
+    "rejectComments": { "type": "string", "defaultValue": "" },
+    "breakdownText": { "type": "string", "defaultValue": "" },
+    "correctionAmount": { "type": "any", "defaultValue": null },
+    "correctionComments": { "type": "string", "defaultValue": "" },
+    "correctionLineId": { "type": "any", "defaultValue": null },
+    "pendingBreakdownLineId": {
+      "type": "any", "defaultValue": null, "input": "none",
+      "onValueChanged": {
+        "chains": [{ "parameters": { "lineId": "{{ $page.variables.pendingBreakdownLineId }}" }, "chain": "openBreakdownChain" }]
+      }
+    },
+    "pendingCorrectionLineId": {
+      "type": "any", "defaultValue": null, "input": "none",
+      "onValueChanged": {
+        "chains": [{ "parameters": { "lineId": "{{ $page.variables.pendingCorrectionLineId }}" }, "chain": "openCorrectionDialogChain" }]
+      }
+    },
+    "pendingHoldLineId": {
+      "type": "any", "defaultValue": null, "input": "none",
+      "onValueChanged": {
+        "chains": [{ "parameters": { "value": "{{ $page.variables.pendingHoldLineId }}" }, "chain": "toggleHoldChain" }]
+      }
+    }
+  },
+  "types": {
+    "calcLineType": {
+      "lineId": "number", "rateCardLineId": "number", "lineNo": "number", "itemName": "string",
+      "unitName": "string", "rateType": "string", "baselineVolume": "number", "upperBoundary": "number",
+      "lowerBoundary": "number", "accruedVolume": "number", "calculatedRevenue": "number",
+      "finalBillingAmount": "number", "mbgOverrideFlag": "string", "zoneLabel": "string",
+      "breakdownJson": "string", "correctionAmount": "number", "holdFlag": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "loadCalcDetailChain" }] },
+    "goBack": { "chains": [{ "chain": "navigateBackChain" }] },
+    "saveVolumes": { "chains": [{ "chain": "saveVolumesChain" }] },
+    "compute": { "chains": [{ "chain": "computeChain" }] },
+    "submitCalc": { "chains": [{ "chain": "submitCalcDetailChain" }] },
+    "approveL1": { "chains": [{ "chain": "approveL1Chain" }] },
+    "finalApprove": { "chains": [{ "chain": "finalApproveChain" }] },
+    "openRejectDialog": { "chains": [{ "chain": "openRejectDialogChain" }] },
+    "confirmReject": { "chains": [{ "chain": "rejectCalcDetailChain" }] },
+    "confirmCorrection": { "chains": [{ "chain": "saveCorrectionChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-number":    { "path": "oj-c/input-number/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-text-area":       { "path": "oj-c/text-area/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

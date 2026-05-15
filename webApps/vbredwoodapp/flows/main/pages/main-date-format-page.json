@@ -1,0 +1,53 @@
+{
+  "description": "Date Format configuration page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allDateFormats": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "dateFormatsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "format_id",
+        "data": []
+      }
+    },
+    "pendingFormatId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingFormatDisplay": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "setActiveTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "setActiveFormatChain" }]
+      }
+    }
+  },
+  "types": {},
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadDateFormatsChain" }]
+    }
+  },
+  "chains": {},
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

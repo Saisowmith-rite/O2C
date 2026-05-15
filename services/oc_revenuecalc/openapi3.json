@@ -1,0 +1,560 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Volume Billing — Revenue Calculation Service",
+    "description": "ORDS module oc.revenuecalc — create, compute, volumes, state transitions, corrections, hold/release for Revenue Calcs (T2)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_revenuecalc",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/revenue-calc/": {
+      "post": {
+        "operationId": "createRevenueCalc",
+        "summary": "Create revenue calc from project + period (auto-seeds lines from approved Rate Card)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RevenueCalcCreatePayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Revenue calc created with seeded lines",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueCalcCreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}": {
+      "get": {
+        "operationId": "getRevenueCalcById",
+        "summary": "Get revenue calc as nested JSON (header + lines with breakdown)",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revenue calc with nested lines",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueCalcDetail" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/list": {
+      "get": {
+        "operationId": "listRevenueCalcs",
+        "summary": "List revenue calcs with filters",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "status",         "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by status" },
+          { "name": "customer_name",  "in": "query", "required": false, "schema": { "type": "string" }, "description": "Partial match on customer name" },
+          { "name": "project_number", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Exact match on project number" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revenue calc list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueCalcSummaryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/volumes": {
+      "post": {
+        "operationId": "upsertVolumes",
+        "summary": "Upsert accrued volumes for calc lines",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/VolumesPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Volumes updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/compute": {
+      "post": {
+        "operationId": "computeRevenueCalc",
+        "summary": "Run PKG_OC_CALC engine on all lines — computes revenue, MBG, deadband, ARC/RRC",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Computation result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ComputeResponse" }
+              }
+            }
+          },
+          "400": { "description": "Computation error" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/submit": {
+      "post": {
+        "operationId": "submitRevenueCalc",
+        "summary": "Submit revenue calc (Draft -> PendingL1)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalcTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcTransitionResponse" }
+              }
+            }
+          },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/approve-l1": {
+      "post": {
+        "operationId": "approveL1RevenueCalc",
+        "summary": "L1 approve revenue calc (PendingL1 -> PendingL2). SOD enforced",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalcTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcTransitionResponse" }
+              }
+            }
+          },
+          "403": { "description": "SOD violation" },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/final-approve": {
+      "post": {
+        "operationId": "finalApproveRevenueCalc",
+        "summary": "Final approve + ERP posting (PendingL2 -> Posted). SOD enforced",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["actor"],
+                "properties": {
+                  "actor":            { "type": "string", "maxLength": 100 },
+                  "comments":         { "type": "string", "maxLength": 1000 },
+                  "postedReference":  { "type": "string", "maxLength": 80, "description": "ERP posting reference number" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcTransitionResponse" }
+              }
+            }
+          },
+          "403": { "description": "SOD violation" },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/reject": {
+      "post": {
+        "operationId": "rejectRevenueCalc",
+        "summary": "Reject revenue calc (PendingL1 or PendingL2 -> Rejected)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalcTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcTransitionResponse" }
+              }
+            }
+          },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/lines/{line_id}/correct": {
+      "post": {
+        "operationId": "correctCalcLine",
+        "summary": "L2 correction on a specific line — adjusts final billing amount",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CorrectionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correction applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lineId":           { "type": "integer" },
+                    "correctionAmount": { "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/revenue-calc/{id}/lines/{line_id}/hold": {
+      "post": {
+        "operationId": "holdCalcLine",
+        "summary": "Toggle hold/release on a specific line",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["actor"],
+                "properties": {
+                  "holdFlag": { "type": "string", "enum": ["Y", "N"], "default": "Y" },
+                  "actor":    { "type": "string", "maxLength": 100 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hold toggled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lineId":   { "type": "integer" },
+                    "holdFlag": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_revenue_calc_approvals/": {
+      "get": {
+        "operationId": "getRevenueCalcApprovals",
+        "summary": "Revenue calc approval audit trail (auto-REST)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter, e.g. {\"calc_id\":1}" },
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approval history",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcApprovalCollection" }
+              }
+            }
+          }
+        }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "RevenueCalcCreatePayload": {
+        "type": "object",
+        "required": ["projectId", "periodLabel", "createdBy"],
+        "properties": {
+          "projectId":  { "type": "integer", "description": "Project with approved Rate Card" },
+          "periodLabel": { "type": "string", "maxLength": 10, "description": "Period in MMM-YYYY format (e.g. Jan-2026)" },
+          "createdBy":  { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "RevenueCalcCreateResponse": {
+        "type": "object",
+        "properties": {
+          "calcId":     { "type": "integer" },
+          "calcNumber": { "type": "string" },
+          "status":     { "type": "string" },
+          "error":      { "type": "string" }
+        }
+      },
+
+      "RevenueCalcDetail": {
+        "type": "object",
+        "properties": {
+          "calcId":            { "type": "integer" },
+          "calcNumber":        { "type": "string" },
+          "customerId":        { "type": "integer" },
+          "customerName":      { "type": "string" },
+          "projectId":         { "type": "integer" },
+          "projectNumber":     { "type": "string" },
+          "projectName":       { "type": "string" },
+          "rateCardId":        { "type": "integer" },
+          "periodLabel":       { "type": "string" },
+          "currencyCode":      { "type": "string" },
+          "totalCalcRevenue":  { "type": "number" },
+          "totalFinalBilling": { "type": "number" },
+          "status":            { "type": "string" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RevenueCalcLineDetail" }
+          }
+        }
+      },
+
+      "RevenueCalcLineDetail": {
+        "type": "object",
+        "properties": {
+          "lineId":             { "type": "integer" },
+          "rateCardLineId":     { "type": "integer" },
+          "lineNo":             { "type": "integer" },
+          "itemName":           { "type": "string" },
+          "unitName":           { "type": "string" },
+          "rateType":           { "type": "string" },
+          "baselineVolume":     { "type": "number" },
+          "upperBoundary":      { "type": "number" },
+          "lowerBoundary":      { "type": "number" },
+          "accruedVolume":      { "type": "number" },
+          "calculatedRevenue":  { "type": "number" },
+          "finalBillingAmount": { "type": "number" },
+          "mbgOverrideFlag":    { "type": "string" },
+          "zoneLabel":          { "type": "string" },
+          "correctionAmount":   { "type": "number" },
+          "holdFlag":           { "type": "string" },
+          "breakdown":          { "type": "object", "description": "JSON breakdown of the calculation steps" }
+        }
+      },
+
+      "RevenueCalcSummaryItem": {
+        "type": "object",
+        "properties": {
+          "calc_id":              { "type": "integer" },
+          "calc_number":          { "type": "string" },
+          "customer_name":        { "type": "string" },
+          "project_number":       { "type": "string" },
+          "project_name":         { "type": "string" },
+          "period_label":         { "type": "string" },
+          "currency_code":        { "type": "string" },
+          "total_calc_revenue":   { "type": "number" },
+          "total_final_billing":  { "type": "number" },
+          "status":               { "type": "string" },
+          "created_by":           { "type": "string" },
+          "created_on":           { "type": "string", "format": "date-time" }
+        }
+      },
+      "RevenueCalcSummaryCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/RevenueCalcSummaryItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "VolumesPayload": {
+        "type": "object",
+        "required": ["volumes"],
+        "properties": {
+          "volumes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["lineId", "accruedVolume"],
+              "properties": {
+                "lineId":        { "type": "integer" },
+                "accruedVolume": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+
+      "ComputeResponse": {
+        "type": "object",
+        "properties": {
+          "calcId":            { "type": "integer" },
+          "totalCalcRevenue":  { "type": "number" },
+          "totalFinalBilling": { "type": "number" },
+          "error":             { "type": "string" }
+        }
+      },
+
+      "CalcTransitionPayload": {
+        "type": "object",
+        "required": ["actor"],
+        "properties": {
+          "actor":    { "type": "string", "maxLength": 100 },
+          "comments": { "type": "string", "maxLength": 1000 }
+        }
+      },
+
+      "CalcTransitionResponse": {
+        "type": "object",
+        "properties": {
+          "calcId":     { "type": "integer" },
+          "prevStatus": { "type": "string" },
+          "status":     { "type": "string" },
+          "error":      { "type": "string" }
+        }
+      },
+
+      "CorrectionPayload": {
+        "type": "object",
+        "required": ["actor", "correctionAmount"],
+        "properties": {
+          "actor":            { "type": "string", "maxLength": 100 },
+          "correctionAmount": { "type": "number", "description": "Positive or negative correction amount" },
+          "comments":         { "type": "string", "maxLength": 1000 }
+        }
+      },
+
+      "CalcApprovalItem": {
+        "type": "object",
+        "properties": {
+          "approval_id":  { "type": "integer" },
+          "calc_id":      { "type": "integer" },
+          "action":       { "type": "string" },
+          "prev_status":  { "type": "string" },
+          "new_status":   { "type": "string" },
+          "performed_by": { "type": "string" },
+          "performed_on": { "type": "string", "format": "date-time" },
+          "comments":     { "type": "string" }
+        }
+      },
+      "CalcApprovalCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/CalcApprovalItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      }
+    }
+  }
+}

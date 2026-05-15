@@ -1,0 +1,22 @@
+{
+  "description": "Login page for Revenue Management application",
+  "variables": {
+    "email": { "type": "string", "defaultValue": "" },
+    "password": { "type": "string", "defaultValue": "" },
+    "errorMessage": { "type": "string", "defaultValue": "" },
+    "isLoggingIn": { "type": "boolean", "defaultValue": false }
+  },
+  "types": {},
+  "eventListeners": {
+    "doLogin": { "chains": [{ "chain": "loginChain" }] },
+    "goToSetPassword": { "chains": [{ "chain": "goToSetPasswordChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-c-input-text":    { "path": "oj-c/input-text/loader" },
+      "oj-input-password":  { "path": "ojs/ojinputpassword" },
+      "oj-bind-if":         { "path": "ojs/ojbindif" },
+      "oj-bind-text":       { "path": "ojs/ojbindtext" }
+    }
+  }
+}

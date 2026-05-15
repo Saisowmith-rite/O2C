@@ -1,4 +1,4 @@
-/* Copyright (c) 2026, Oracle and/or its affiliates */
+/* Copyright (c) 2025, Oracle and/or its affiliates */
 
 define([
   'vb/action/actionChain',
@@ -12,41 +12,19 @@ define([
 
   class showNotificationMessage extends ActionChain {
 
-    /**
-     * @param {Object} context
-     * @param {Object} params
-     * @param {{summary:string,message:string,displayMode:string,type:string,key:string,target:string}} params.event
-     */
     async run(context, { event }) {
       const { $page } = context;
 
-      let msg = {
-        messageType: event.type === "confirmation" ? "general-success" : "general-"+event.type,
-        primaryText: event.summary,
-        secondaryText: event.message,
-        id: $page.variables.messageId
-      };
-      $page.variables.messageId++;
+      var type    = (event.type === 'error') ? 'error' : (event.type === 'warning') ? 'warning' : 'success';
+      var timeout = (type === 'success') ? 2500 : 5000;
 
-      await Actions.fireDataProviderEvent(context, {
-        target: $page.variables.messagesBannerADP,
-        add: {
-          data: msg,
-        },
-      });
+      $page.variables.ocToastType    = type;
+      $page.variables.ocToastMessage = event.message || event.summary || '';
+      $page.variables.ocToastVisible = true;
 
-      if (event.displayMode === "transient") {
-        setTimeout(() => {
-          Actions.fireDataProviderEvent(context, {
-            target: $page.variables.messagesBannerADP,
-            remove: {
-              keys: [msg.id],
-            },
-          });
-        }, 5000);
-      }
-
-
+      setTimeout(function() {
+        $page.variables.ocToastVisible = false;
+      }, timeout);
     }
   }
 

@@ -1,0 +1,107 @@
+{
+  "description": "Customer & Group Audit History page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allAuditLogs": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "auditLogsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "auditLogType",
+        "keyAttributes": "audit_id",
+        "data": []
+      }
+    },
+    "filterEntityType": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+    },
+    "filterAction": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+    },
+    "filterPerformedBy": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+    },
+    "filterDateFrom": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+    },
+    "filterDateTo": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+    },
+    "entityTypeOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Customer", "label": "Customer" },
+          { "value": "Group",    "label": "Group"    }
+        ]
+      }
+    },
+    "actionOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Created",        "label": "Created"        },
+          { "value": "Updated",        "label": "Updated"        },
+          { "value": "Deleted",        "label": "Deleted"        },
+          { "value": "Status Changed", "label": "Status Changed" }
+        ]
+      }
+    },
+    "performedByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "value",
+        "data": []
+      }
+    }
+  },
+  "types": {
+    "auditLogType": {
+      "audit_id":         "number",
+      "entity_type":      "string",
+      "entity_id":        "number",
+      "entity_name":      "string",
+      "action":           "string",
+      "old_value":        "string",
+      "new_value":        "string",
+      "performed_by":     "string",
+      "action_timestamp": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadAuditPageChain" }]
+    },
+    "navBack": {
+      "chains": [{ "chain": "navBackChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

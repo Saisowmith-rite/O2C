@@ -1,0 +1,190 @@
+{
+  "description": "Read-only Rate Card view for a specific archived version",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "rateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "rateCardNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "historyId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "versionNo": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "archivedBy": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "archivedOn": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "headerRecord": {
+      "type": "object",
+      "defaultValue": {
+        "clientId": null,
+        "clientName": "",
+        "opportunityName": "",
+        "opportunityId": "",
+        "currencyCode": "",
+        "contractNumber": "",
+        "status": "",
+        "rateCardNumber": "",
+        "versionNo": null,
+        "effectiveStartDate": null,
+        "effectiveEndDate": null
+      }
+    },
+    "linesArray": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "linesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lineDisplayType",
+        "keyAttributes": "lineNo",
+        "data": []
+      }
+    },
+    "showLineDialog": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "viewingLineNo": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "currentLine": {
+      "type": "object",
+      "defaultValue": {
+        "lineNo": null,
+        "itemName": "",
+        "unitName": "",
+        "rateType": "",
+        "rate": null,
+        "fixedAmount": null,
+        "mbgApplicable": "No",
+        "mbgAmount": null,
+        "deadbandApplicable": "No",
+        "deadbandType": null,
+        "baselineVolume": null,
+        "upsidePct": null,
+        "downsidePct": null,
+        "arcUnitRate": null,
+        "rrcUnitRate": null,
+        "revenueCalcFrom": null,
+        "quarterlyAdhoc": "No",
+        "effectiveStartDate": null,
+        "effectiveEndDate": null
+      }
+    },
+    "currentSlabsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "slabType",
+        "keyAttributes": "slabNo",
+        "data": []
+      }
+    },
+    "currentTiersADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "tierType",
+        "keyAttributes": "tierKey",
+        "data": []
+      }
+    },
+    "pendingViewLineNo": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "lineNo": "{{ $page.variables.pendingViewLineNo }}" },
+          "chain": "viewLineDetailsChain"
+        }]
+      }
+    }
+  },
+  "types": {
+    "lineDisplayType": {
+      "lineNo": "number",
+      "itemId": "number",
+      "itemName": "string",
+      "unitId": "number",
+      "unitName": "string",
+      "rateType": "string",
+      "rate": "number",
+      "fixedAmount": "number",
+      "mbgApplicable": "string",
+      "mbgAmount": "number",
+      "deadbandApplicable": "string",
+      "deadbandType": "string",
+      "baselineVolume": "number",
+      "upsidePct": "number",
+      "downsidePct": "number",
+      "arcUnitRate": "number",
+      "rrcUnitRate": "number",
+      "revenueCalcFrom": "string",
+      "quarterlyAdhoc": "string",
+      "slabCount": "number",
+      "tierCount": "number",
+      "effectiveStartDate": "string",
+      "effectiveEndDate": "string",
+      "slabs": "any",
+      "tiers": "any"
+    },
+    "slabType": {
+      "slabNo": "number",
+      "volumeFrom": "number",
+      "volumeTo": "number",
+      "slabRate": "number"
+    },
+    "tierType": {
+      "tierKey": "string",
+      "direction": "string",
+      "tierNo": "number",
+      "tierLabel": "string",
+      "unitRateChangePct": "number",
+      "tierUnitRate": "number",
+      "tierAmount": "number",
+      "volumeFrom": "number",
+      "volumeTo": "number"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadSnapshotChain" }]
+    },
+    "goBack": {
+      "chains": [{ "chain": "navigateBackChain" }]
+    },
+    "closeLineView": {
+      "chains": [{ "chain": "closeLineViewChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

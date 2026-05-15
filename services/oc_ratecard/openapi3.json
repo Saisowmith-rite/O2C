@@ -1,0 +1,716 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Volume Billing — Rate Card Service",
+    "description": "ORDS module oc.ratecard — nested CRUD, state transitions, copy for Rate Cards (T1)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_ratecard",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/ratecards/{id}": {
+      "get": {
+        "operationId": "getRateCardById",
+        "summary": "Get rate card as nested JSON (header + lines + slabs + tiers)",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rate card with nested lines",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RateCardDetail" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/ratecards/list": {
+      "get": {
+        "operationId": "listRateCards",
+        "summary": "List rate cards (summary view with filters)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "status",      "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by status (Draft, PendingL1, PendingL2, Approved, Rejected, Cancelled)" },
+          { "name": "client_name", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Partial match on client name" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rate card summary list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RateCardSummaryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/update": {
+      "post": {
+        "operationId": "updateRateCard",
+        "summary": "Update rate card; resets PendingL1/L2/Rejected back to PendingL1",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RateCardCreatePayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rateCardId":     { "type": "integer" },
+                    "prevStatus":     { "type": "string"  },
+                    "status":         { "type": "string"  },
+                    "resetApproval":  { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Card is Approved/Cancelled and cannot be edited" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/submit": {
+      "post": {
+        "operationId": "submitRateCard",
+        "summary": "Submit rate card for approval (Draft -> PendingL1)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateTransitionResponse" }
+              }
+            }
+          },
+          "403": { "description": "SOD violation" },
+          "409": { "description": "Invalid state transition" }
+        }
+      },
+      "parameters": []
+    },
+
+    "/oc/ratecards/{id}/approve-l1": {
+      "post": {
+        "operationId": "approveL1RateCard",
+        "summary": "L1 approve rate card (PendingL1 -> PendingL2). SOD: cannot equal submitter",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateTransitionResponse" }
+              }
+            }
+          },
+          "403": { "description": "SOD violation" },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/approve-l2": {
+      "post": {
+        "operationId": "approveL2RateCard",
+        "summary": "L2 approve rate card (PendingL2 -> Approved). SOD: cannot equal L1 approver",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateTransitionResponse" }
+              }
+            }
+          },
+          "403": { "description": "SOD violation" },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/reject": {
+      "post": {
+        "operationId": "rejectRateCard",
+        "summary": "Reject rate card (PendingL1 or PendingL2 -> Rejected)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateTransitionResponse" }
+              }
+            }
+          },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/cancel": {
+      "post": {
+        "operationId": "cancelRateCard",
+        "summary": "Cancel rate card (any status -> Cancelled)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition result",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateTransitionResponse" }
+              }
+            }
+          },
+          "409": { "description": "Invalid state transition" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/copy": {
+      "post": {
+        "operationId": "copyRateCard",
+        "summary": "Clone rate card to new Draft (version+1 with all lines, slabs, tiers)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["actor"],
+                "properties": {
+                  "actor": { "type": "string", "maxLength": 100 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New draft rate card created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RateCardCreateResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_rate_card_approvals/": {
+      "get": {
+        "operationId": "getRateCardApprovals",
+        "summary": "Rate card approval audit trail (auto-REST)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter, e.g. {\"rate_card_id\":1}" },
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approval history",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RateCardApprovalCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_rate_card_history/": {
+      "get": {
+        "operationId": "getRateCardHistory",
+        "summary": "Rate card version history (auto-REST)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version history",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RateCardHistoryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oc/ratecards/create": {
+      "post": {
+        "operationId": "createRateCard",
+        "summary": "Create rate card with nested lines, slabs, and tiers",
+        "x-vb": {
+          "actionHint": "create"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostOcRatecardsCreateRequest"
+              },
+              "examples": {
+                "vb": {
+                  "externalValue": "./examples/createRateCard/request_application_json_vb.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rate card created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateCardCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "StateTransitionPayload": {
+        "type": "object",
+        "required": ["actor"],
+        "properties": {
+          "actor":    { "type": "string", "maxLength": 100, "description": "Username performing the action" },
+          "comments": { "type": "string", "maxLength": 1000, "description": "Optional comments (required for Reject)" }
+        }
+      },
+
+      "StateTransitionResponse": {
+        "type": "object",
+        "properties": {
+          "rateCardId": { "type": "integer" },
+          "prevStatus": { "type": "string" },
+          "status":     { "type": "string" },
+          "error":      { "type": "string" }
+        }
+      },
+
+      "RateCardCreateResponse": {
+        "type": "object",
+        "properties": {
+          "rateCardId":     { "type": "integer" },
+          "rateCardNumber": { "type": "string" },
+          "status":         { "type": "string" },
+          "error":          { "type": "string" }
+        }
+      },
+
+      "RateCardCreatePayload": {
+        "type": "object",
+        "required": ["clientId", "clientName", "currencyCode", "createdBy"],
+        "properties": {
+          "clientId":        { "type": "integer" },
+          "clientName":      { "type": "string", "maxLength": 200 },
+          "opportunityName": { "type": "string", "maxLength": 200 },
+          "opportunityId":   { "type": "string", "maxLength": 100 },
+          "currencyCode":    { "type": "string", "maxLength": 10 },
+          "contractNumber":  { "type": "string", "maxLength": 50 },
+          "status":          { "type": "string", "default": "Draft" },
+          "versionNo":       { "type": "integer", "default": 1 },
+          "createdBy":       { "type": "string", "maxLength": 100 },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RateCardLinePayload" }
+          }
+        }
+      },
+
+      "RateCardLinePayload": {
+        "type": "object",
+        "required": ["lineNo", "itemId", "itemName", "unitId", "unitName", "rateType"],
+        "properties": {
+          "lineNo":             { "type": "integer" },
+          "itemId":             { "type": "integer" },
+          "itemName":           { "type": "string" },
+          "unitId":             { "type": "integer" },
+          "unitName":           { "type": "string" },
+          "rateType":           { "type": "string", "enum": ["Flat", "Slab Incremental", "Slab Bulk", "Fixed Amount"] },
+          "rate":               { "type": "number" },
+          "fixedAmount":        { "type": "number" },
+          "mbgApplicable":      { "type": "string", "enum": ["Yes", "No"], "default": "No" },
+          "mbgAmount":          { "type": "number" },
+          "deadbandApplicable": { "type": "string", "enum": ["Yes", "No"], "default": "No" },
+          "deadbandType":       { "type": "string", "enum": ["Flat", "Tier Based", "Tier Range Based"] },
+          "baselineVolume":     { "type": "number" },
+          "upsidePct":          { "type": "number" },
+          "downsidePct":        { "type": "number" },
+          "arcUnitRate":        { "type": "number" },
+          "rrcUnitRate":        { "type": "number" },
+          "revenueCalcFrom":    { "type": "string", "enum": ["Accrued Volume", "Baseline Volume"] },
+          "quarterlyAdhoc":     { "type": "string", "enum": ["Yes", "No"], "default": "No" },
+          "slabs": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RateCardSlabPayload" }
+          },
+          "tiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RateCardTierPayload" }
+          }
+        }
+      },
+
+      "RateCardSlabPayload": {
+        "type": "object",
+        "required": ["slabNo", "volumeFrom", "slabRate"],
+        "properties": {
+          "slabNo":     { "type": "integer" },
+          "volumeFrom": { "type": "number" },
+          "volumeTo":   { "type": "number", "description": "null for open-ended last slab" },
+          "slabRate":   { "type": "number" }
+        }
+      },
+
+      "RateCardTierPayload": {
+        "type": "object",
+        "required": ["direction", "tierNo", "tierLabel"],
+        "properties": {
+          "direction":          { "type": "string", "enum": ["ARC", "RRC"] },
+          "tierNo":             { "type": "integer" },
+          "tierLabel":          { "type": "string", "maxLength": 30 },
+          "unitRateChangePct":  { "type": "number" },
+          "tierUnitRate":       { "type": "number" },
+          "tierAmount":         { "type": "number" },
+          "volumeFrom":         { "type": "number" },
+          "volumeTo":           { "type": "number" }
+        }
+      },
+
+      "RateCardDetail": {
+        "type": "object",
+        "properties": {
+          "rateCardId":       { "type": "integer" },
+          "rateCardNumber":   { "type": "string" },
+          "clientId":         { "type": "integer" },
+          "clientName":       { "type": "string" },
+          "opportunityName":  { "type": "string" },
+          "opportunityId":    { "type": "string" },
+          "currencyCode":     { "type": "string" },
+          "contractNumber":   { "type": "string" },
+          "status":           { "type": "string" },
+          "versionNo":        { "type": "integer" },
+          "createdBy":        { "type": "string" },
+          "createdOn":        { "type": "string", "format": "date-time" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RateCardLineDetail" }
+          }
+        }
+      },
+
+      "RateCardLineDetail": {
+        "type": "object",
+        "properties": {
+          "lineId":             { "type": "integer" },
+          "lineNo":             { "type": "integer" },
+          "itemId":             { "type": "integer" },
+          "itemName":           { "type": "string" },
+          "unitId":             { "type": "integer" },
+          "unitName":           { "type": "string" },
+          "rateType":           { "type": "string" },
+          "rate":               { "type": "number" },
+          "fixedAmount":        { "type": "number" },
+          "mbgApplicable":      { "type": "string" },
+          "mbgAmount":          { "type": "number" },
+          "deadbandApplicable": { "type": "string" },
+          "deadbandType":       { "type": "string" },
+          "baselineVolume":     { "type": "number" },
+          "upsidePct":          { "type": "number" },
+          "downsidePct":        { "type": "number" },
+          "arcUnitRate":        { "type": "number" },
+          "rrcUnitRate":        { "type": "number" },
+          "revenueCalcFrom":    { "type": "string" },
+          "quarterlyAdhoc":     { "type": "string" },
+          "slabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slabNo":     { "type": "integer" },
+                "volumeFrom": { "type": "number" },
+                "volumeTo":   { "type": "number" },
+                "slabRate":   { "type": "number" }
+              }
+            }
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction":          { "type": "string" },
+                "tierNo":             { "type": "integer" },
+                "tierLabel":          { "type": "string" },
+                "unitRateChangePct":  { "type": "number" },
+                "tierUnitRate":       { "type": "number" },
+                "tierAmount":         { "type": "number" },
+                "volumeFrom":         { "type": "number" },
+                "volumeTo":           { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+
+      "RateCardSummaryItem": {
+        "type": "object",
+        "properties": {
+          "rate_card_id":     { "type": "integer" },
+          "rate_card_number": { "type": "string" },
+          "client_name":      { "type": "string" },
+          "opportunity_name": { "type": "string" },
+          "currency_code":    { "type": "string" },
+          "contract_number":  { "type": "string" },
+          "status":           { "type": "string" },
+          "created_by":       { "type": "string" },
+          "created_on":       { "type": "string", "format": "date-time" },
+          "line_count":       { "type": "integer" }
+        }
+      },
+      "RateCardSummaryCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/RateCardSummaryItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "RateCardApprovalItem": {
+        "type": "object",
+        "properties": {
+          "approval_id":  { "type": "integer" },
+          "rate_card_id": { "type": "integer" },
+          "action":       { "type": "string" },
+          "prev_status":  { "type": "string" },
+          "new_status":   { "type": "string" },
+          "performed_by": { "type": "string" },
+          "performed_on": { "type": "string", "format": "date-time" },
+          "comments":     { "type": "string" }
+        }
+      },
+      "RateCardApprovalCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/RateCardApprovalItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "RateCardHistoryItem": {
+        "type": "object",
+        "properties": {
+          "history_id":       { "type": "integer" },
+          "rate_card_id":     { "type": "integer" },
+          "rate_card_number": { "type": "string" },
+          "version_no":       { "type": "integer" },
+          "snapshot_json":    { "type": "string" },
+          "snapped_on":       { "type": "string", "format": "date-time" },
+          "snapped_by":       { "type": "string" }
+        }
+      },
+      "RateCardHistoryCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/RateCardHistoryItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "PostOcRatecardsCreateRequest": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "integer"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "opportunityName": {
+            "type": "string"
+          },
+          "opportunityId": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "contractNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "integer"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "itemId": {
+                  "type": "integer"
+                },
+                "itemName": {
+                  "type": "string"
+                },
+                "unitId": {
+                  "type": "integer"
+                },
+                "unitName": {
+                  "type": "string"
+                },
+                "rateType": {
+                  "type": "string"
+                },
+                "revenueCalcFrom": {
+                  "type": "string"
+                },
+                "slabs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slabNo": {
+                        "type": "integer"
+                      },
+                      "volumeFrom": {
+                        "type": "integer"
+                      },
+                      "volumeTo": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "slabRate": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "tiers": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1360 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Volume Billing — Master Data Service",
+    "description": "Auto-REST endpoints for OC_ tables + custom master data CRUD via ORDS modules",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_masters",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc_customer_groups/": {
+      "get": {
+        "operationId": "getCustomerGroups",
+        "summary": "List all customer groups",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter expression" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer group list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerGroupCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_customer_groups/{group_id}": {
+      "get": {
+        "operationId": "getCustomerGroupById",
+        "summary": "Get a single customer group",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "group_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer group detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerGroupItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCustomerGroup",
+        "summary": "Update a customer group",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "group_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerGroupPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCustomerGroup",
+        "summary": "Delete a customer group",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "group_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc_customers/": {
+      "get": {
+        "operationId": "getCustomers",
+        "summary": "List all customers",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_customers/{customer_id}": {
+      "get": {
+        "operationId": "getCustomerById",
+        "summary": "Get a single customer",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "customer_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCustomer",
+        "summary": "Update a customer",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "customer_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCustomer",
+        "summary": "Delete a customer",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "customer_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc_countries/": {
+      "get": {
+        "operationId": "getCountries",
+        "summary": "List all countries",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Country list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCountryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_countries/{country_id}": {
+      "get": {
+        "operationId": "getCountryById",
+        "summary": "Get a single country",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "country_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Country detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCountryItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCountry",
+        "summary": "Update a country",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+{ "name": "country_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCountryPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCountry",
+        "summary": "Delete a country",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "country_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc_currencies/": {
+      "get": {
+        "operationId": "getCurrencies",
+        "summary": "List all currencies",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCurrencyCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_currencies/{currency_id}": {
+      "get": {
+        "operationId": "getCurrencyById",
+        "summary": "Get a single currency",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "currency_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCurrencyItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCurrency",
+        "summary": "Update a currency",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "currency_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCurrencyPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCurrency",
+        "summary": "Delete a currency",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "currency_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc/masters/currencies/{currency_id}": {
+      "put": {
+        "operationId": "patchCurrency",
+        "summary": "Partial update a currency (status toggle)",
+        "parameters": [
+          { "name": "currency_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCurrencyPatchPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc_conversion_factors/": {
+      "get": {
+        "operationId": "getConversionFactors",
+        "summary": "List all conversion factors",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion factor list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcConversionFactorCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_conversion_factors/{conversion_id}": {
+      "get": {
+        "operationId": "getConversionFactorById",
+        "summary": "Get a single conversion factor",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "conversion_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion factor detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcConversionFactorItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateConversionFactor",
+        "summary": "Update a conversion factor",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "conversion_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcConversionFactorPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteConversionFactor",
+        "summary": "Delete a conversion factor",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "conversion_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc/masters/conversion-factors/{conversion_id}": {
+      "put": {
+        "operationId": "patchConversionFactor",
+        "summary": "Partial update a conversion factor (status toggle)",
+        "parameters": [
+          { "name": "conversion_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcConversionFactorPatchPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc_catalogue_items/": {
+      "get": {
+        "operationId": "getCatalogueItems",
+        "summary": "List all catalogue items",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue item list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueItemCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_catalogue_items/{item_id}": {
+      "get": {
+        "operationId": "getCatalogueItemById",
+        "summary": "Get a single catalogue item",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "item_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue item detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueItemItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCatalogueItem",
+        "summary": "Update a catalogue item",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "item_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueItemPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCatalogueItem",
+        "summary": "Delete a catalogue item",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "item_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc/masters/catalogue-items/{item_id}": {
+      "put": {
+        "operationId": "patchCatalogueItem",
+        "summary": "Partial update a catalogue item",
+        "parameters": [
+          { "name": "item_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueItemPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc/masters/in-use-items": {
+      "get": {
+        "operationId": "getInUseItemIds",
+        "summary": "Get distinct item_ids referenced in rate card lines",
+        "responses": {
+          "200": {
+            "description": "List of in-use item IDs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InUseIdsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/masters/in-use-units": {
+      "get": {
+        "operationId": "getInUseUnitIds",
+        "summary": "Get distinct unit_ids referenced in rate card lines",
+        "responses": {
+          "200": {
+            "description": "List of in-use unit IDs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InUseIdsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_catalogue_units/": {
+      "get": {
+        "operationId": "getCatalogueUnits",
+        "summary": "List all catalogue units",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue unit list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueUnitCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_catalogue_units/{unit_id}": {
+      "get": {
+        "operationId": "getCatalogueUnitById",
+        "summary": "Get a single catalogue unit",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "unit_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue unit detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueUnitItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCatalogueUnit",
+        "summary": "Update a catalogue unit",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "unit_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueUnitPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteCatalogueUnit",
+        "summary": "Delete a catalogue unit",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "unit_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc/masters/catalogue-units/{unit_id}": {
+      "put": {
+        "operationId": "patchCatalogueUnit",
+        "summary": "Partial update a catalogue unit",
+        "parameters": [
+          { "name": "unit_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueUnitPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc_projects/": {
+      "get": {
+        "operationId": "getProjects",
+        "summary": "List all projects",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcProjectCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc_projects/{project_id}": {
+      "get": {
+        "operationId": "getProjectById",
+        "summary": "Get a single project",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "project_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcProjectItem" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateProject",
+        "summary": "Update a project",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "project_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcProjectPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc/masters/countries/{country_id}": {
+      "put": {
+        "operationId": "patchCountry",
+        "summary": "Partial update a country (only sent fields are changed)",
+        "parameters": [
+          { "name": "country_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCountryPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Updated" },
+          "404": { "description": "Country not found" }
+        }
+      }
+    },
+
+    "/oc/masters/customers/{customer_id}": {
+      "put": {
+        "operationId": "patchCustomer",
+        "summary": "Partial update a customer (only sent fields are changed)",
+        "parameters": [
+          { "name": "customer_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerPatchPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "404": { "description": "Customer not found" }
+        }
+      }
+    },
+
+    "/oc/masters/customer-groups/{group_id}": {
+      "put": {
+        "operationId": "patchCustomerGroup",
+        "summary": "Partial update a customer group (only sent fields are changed)",
+        "parameters": [
+          { "name": "group_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerGroupPatchPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "404": { "description": "Customer group not found" }
+        }
+      }
+    },
+
+    "/oc/masters/customer-groups": {
+      "post": {
+        "operationId": "createCustomerGroup",
+        "summary": "Create a customer group via custom module",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerGroupPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/customers": {
+      "post": {
+        "operationId": "createCustomer",
+        "summary": "Create a customer",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/countries": {
+      "post": {
+        "operationId": "createCountry",
+        "summary": "Create a country",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCountryPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/currencies": {
+      "post": {
+        "operationId": "createCurrency",
+        "summary": "Create a currency",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCurrencyPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/conversion-factors": {
+      "post": {
+        "operationId": "createConversionFactor",
+        "summary": "Create a conversion factor",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcConversionFactorPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/catalogue-items": {
+      "post": {
+        "operationId": "createCatalogueItem",
+        "summary": "Create a catalogue item",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueItemPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/catalogue-units": {
+      "post": {
+        "operationId": "createCatalogueUnit",
+        "summary": "Create a catalogue unit",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCatalogueUnitPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc_customer_audit/": {
+      "get": {
+        "operationId": "getCustomerAudit",
+        "summary": "List customer audit log entries",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit log list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerAuditCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/masters/customer-audit": {
+      "post": {
+        "operationId": "createCustomerAudit",
+        "summary": "Create a customer audit log entry",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerAuditPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Audit entry created" }
+        }
+      }
+    },
+
+    "/oc/masters/countries/{country_id}": {
+      "parameters": [
+        {
+          "name": "country_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "updateExistingCountry",
+        "responses": {},
+        "x-vb": {
+          "actionHint": "update"
+        }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "CreateResponse": {
+        "type": "object",
+        "properties": {
+          "groupId":      { "type": "integer" },
+          "customerId":   { "type": "integer" },
+          "countryId":    { "type": "integer" },
+          "currencyId":   { "type": "integer" },
+          "conversionId": { "type": "integer" },
+          "itemId":       { "type": "integer" },
+          "unitId":       { "type": "integer" },
+          "error":        { "type": "string" }
+        }
+      },
+
+      "OcCustomerGroupItem": {
+        "type": "object",
+        "properties": {
+          "group_id":   { "type": "integer" },
+          "group_name": { "type": "string" },
+          "status":     { "type": "string" },
+          "created_by": { "type": "string" },
+          "created_on": { "type": "string", "format": "date-time" },
+          "updated_by": { "type": "string" },
+          "updated_on": { "type": "string", "format": "date-time" }
+        }
+      },
+      "OcCustomerGroupCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCustomerGroupItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" },
+          "limit":   { "type": "integer" },
+          "offset":  { "type": "integer" }
+        }
+      },
+      "OcCustomerGroupPayload": {
+        "type": "object",
+        "required": ["groupName"],
+        "properties": {
+          "groupName": { "type": "string", "maxLength": 200 },
+          "status":    { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy": { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "OcCustomerItem": {
+        "type": "object",
+        "properties": {
+          "customer_id":   { "type": "integer" },
+          "group_id":      { "type": "integer" },
+          "customer_name": { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "status":        { "type": "string" },
+          "created_by":    { "type": "string" },
+          "created_on":    { "type": "string", "format": "date-time" }
+        }
+      },
+      "OcCustomerCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCustomerItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCustomerPayload": {
+        "type": "object",
+        "required": ["customerName", "groupId"],
+        "properties": {
+          "groupId":       { "type": "integer" },
+          "customerName":  { "type": "string", "maxLength": 200 },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":     { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "OcCustomerPatchPayload": {
+        "type": "object",
+        "properties": {
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "customerName":  { "type": "string", "maxLength": 200 },
+          "groupId":       { "type": "integer" },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "updatedBy":     { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcCustomerGroupPatchPayload": {
+        "type": "object",
+        "properties": {
+          "status":    { "type": "string", "enum": ["Active", "Inactive"] },
+          "groupName": { "type": "string", "maxLength": 200 },
+          "updatedBy": { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "OcCountryItem": {
+        "type": "object",
+        "properties": {
+          "country_id":    { "type": "integer" },
+          "continent":     { "type": "string" },
+          "country_name":  { "type": "string" },
+          "country_code":  { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "status":        { "type": "string" }
+        }
+      },
+      "OcCountryCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCountryItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCountryPayload": {
+        "type": "object",
+        "required": ["countryName", "countryCode"],
+        "properties": {
+          "continent":     { "type": "string", "maxLength": 50 },
+          "countryName":   { "type": "string", "maxLength": 100 },
+          "countryCode":   { "type": "string", "maxLength": 10 },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":     { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "OcCurrencyItem": {
+        "type": "object",
+        "properties": {
+          "currency_id":   { "type": "integer" },
+          "country_id":    { "type": "integer" },
+          "currency_code": { "type": "string" },
+          "status":        { "type": "string" }
+        }
+      },
+      "OcCurrencyCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCurrencyItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCurrencyPayload": {
+        "type": "object",
+        "required": ["currencyCode", "countryId"],
+        "properties": {
+          "countryId":    { "type": "integer" },
+          "currencyCode": { "type": "string", "maxLength": 10 },
+          "status":       { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":    { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcCurrencyPatchPayload": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["Active", "Inactive"] }
+        }
+      },
+
+      "OcConversionFactorItem": {
+        "type": "object",
+        "properties": {
+          "conversion_id":        { "type": "integer" },
+          "currency_from":        { "type": "string" },
+          "currency_to":          { "type": "string" },
+          "effective_start_date": { "type": "string", "format": "date" },
+          "multiplier_rate":      { "type": "number" },
+          "divisor":              { "type": "number" },
+          "status":               { "type": "string" }
+        }
+      },
+      "OcConversionFactorCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcConversionFactorItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcConversionFactorPayload": {
+        "type": "object",
+        "required": ["currencyFrom", "currencyTo", "multiplierRate"],
+        "properties": {
+          "currencyFrom":       { "type": "string", "maxLength": 10 },
+          "currencyTo":         { "type": "string", "maxLength": 10 },
+          "effectiveStartDate": { "type": "string", "format": "date" },
+          "multiplierRate":     { "type": "number" },
+          "divisor":            { "type": "number" },
+          "status":             { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":          { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcConversionFactorPatchPayload": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["Active", "Inactive"] }
+        }
+      },
+
+      "OcCatalogueItemItem": {
+        "type": "object",
+        "properties": {
+          "item_id":        { "type": "integer" },
+          "item_name":      { "type": "string" },
+          "description":    { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "status":         { "type": "string" }
+        }
+      },
+      "OcCatalogueItemCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCatalogueItemItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCatalogueItemPayload": {
+        "type": "object",
+        "required": ["itemName"],
+        "properties": {
+          "itemName":      { "type": "string", "maxLength": 150 },
+          "description":   { "type": "string", "maxLength": 500 },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":     { "type": "string", "maxLength": 100 },
+          "updatedBy":     { "type": "string", "maxLength": 100 }
+        }
+      },
+
+      "OcCatalogueUnitItem": {
+        "type": "object",
+        "properties": {
+          "unit_id":        { "type": "integer" },
+          "unit_name":      { "type": "string" },
+          "description":    { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "status":         { "type": "string" }
+        }
+      },
+      "OcCatalogueUnitCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCatalogueUnitItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCatalogueUnitPayload": {
+        "type": "object",
+        "required": ["unitName"],
+        "properties": {
+          "unitName":      { "type": "string", "maxLength": 100 },
+          "description":   { "type": "string", "maxLength": 500 },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":     { "type": "string", "maxLength": 100 },
+          "updatedBy":     { "type": "string", "maxLength": 100 }
+        }
+      },
+      "InUseIdsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+
+      "OcProjectItem": {
+        "type": "object",
+        "properties": {
+          "project_id":       { "type": "integer" },
+          "project_number":   { "type": "string" },
+          "project_name":     { "type": "string" },
+          "customer_id":      { "type": "integer" },
+          "rate_card_id":     { "type": "integer" },
+          "currency_code":    { "type": "string" },
+          "status":           { "type": "string" }
+        }
+      },
+      "OcProjectCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcProjectItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcProjectPayload": {
+        "type": "object",
+        "required": ["projectName", "customerId"],
+        "properties": {
+          "projectName":  { "type": "string", "maxLength": 200 },
+          "customerId":   { "type": "integer" },
+          "rateCardId":   { "type": "integer" },
+          "currencyCode": { "type": "string", "maxLength": 10 },
+          "status":       { "type": "string" }
+        }
+      },
+
+      "OcCustomerAuditItem": {
+        "type": "object",
+        "properties": {
+          "audit_id":         { "type": "integer" },
+          "entity_type":      { "type": "string" },
+          "entity_id":        { "type": "integer" },
+          "entity_name":      { "type": "string" },
+          "action":           { "type": "string" },
+          "old_value":        { "type": "string" },
+          "new_value":        { "type": "string" },
+          "performed_by":     { "type": "string" },
+          "action_timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "OcCustomerAuditCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcCustomerAuditItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcCustomerAuditPayload": {
+        "type": "object",
+        "properties": {
+          "entityType":  { "type": "string" },
+          "entityId":    { "type": "integer" },
+          "entityName":  { "type": "string" },
+          "action":      { "type": "string" },
+          "oldValue":    { "type": "string" },
+          "newValue":    { "type": "string" },
+          "performedBy": { "type": "string" }
+        }
+      }
+    }
+  }
+}

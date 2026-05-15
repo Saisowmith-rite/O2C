@@ -1,0 +1,46 @@
+/* Copyright (c) 2025, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class toggleCurrencyStatusChain extends ActionChain {
+
+    async run(context, { currencyId, currentStatus } = {}) {
+      const { $page } = context;
+
+      if (!currencyId) return;
+
+      var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+
+      try {
+        var response = await Actions.callRest(context, {
+          endpoint: 'oc_masters/patchCurrency',
+          uriParams: { currency_id: currencyId },
+          body: { status: newStatus }
+        });
+
+        if (!response.ok) {
+          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+        }
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Success',
+          message: 'Currency status changed to ' + newStatus + '.',
+          type: 'confirmation',
+          displayMode: 'transient'
+        });
+
+        await Actions.callChain(context, { chain: 'fetchCurrenciesChain' });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error',
+          message: err.message || 'Failed to toggle currency status.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+      }
+    }
+  }
+
+  return toggleCurrencyStatusChain;
+});

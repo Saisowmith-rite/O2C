@@ -1,0 +1,373 @@
+<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+
+<style>
+  /* ── Layout ── */
+  .oc-page-root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 0;
+  }
+
+  /* ── Compact filter toolbar ── */
+  .oc-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .oc-filter-bar oj-c-select-single {
+    width: 150px;
+    --oj-select-single-height: 30px;
+    font-size: 12px;
+  }
+
+  /* ── Table wrapper: horizontal scroll only, page handles vertical ── */
+  .oc-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* ── Compact table rows ── */
+  #rateCardsTable {
+    width: 100%;
+    --oj-table-cell-padding-vertical: 6px;
+    --oj-table-cell-padding-horizontal: 10px;
+    font-size: 14px;
+  }
+
+  /* ── Status chips ── */
+  .oc-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .oc-chip-draft     { background:#eceae6; color:#5b5d65; }
+  .oc-chip-pendingL1 { background:#dbe7f4; color:#1f4a7a; }
+  .oc-chip-pendingL2 { background:#dbe7f4; color:#1f4a7a; }
+  .oc-chip-approved  { background:#e2f1ea; color:#1f6a4a; }
+  .oc-chip-rejected  { background:#f4dad6; color:#8a2f23; }
+  .oc-chip-cancelled { background:#f0eadb; color:#6b5b1f; }
+
+  /* ── Truncated email ── */
+  .oc-email-cell {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+
+  /* ── Action cell: primary btn + overflow menu side by side ── */
+  .oc-action-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Reject dialog */
+  .oc-reject-dialog-body { padding: 8px 0; }
+</style>
+
+<div class="oc-page-root">
+
+  <!-- Redwood Page Band Header -->
+  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">VOLUME RATE CARDS</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div style="position:relative; display:inline-flex; align-items:center;">
+          <oj-c-input-text value="{{ $variables.filterSearch }}"
+                         placeholder="Search RC#, Client or Opportunity..."
+                         on-raw-value-changed="[[ function(event){ $page.variables.filterSearch = event.detail.value; } ]]"
+                         style="width:220px; --oj-input-text-height:32px; font-size:13px;">
+          </oj-c-input-text>
+          <oj-bind-if test="[[ $variables.filterSearch ]]">
+            <span style="position:absolute; right:8px; cursor:pointer; color:#94a3b8; font-size:13px; font-weight:700; line-height:1; user-select:none;"
+                  on-click="[[ function(){ $page.variables.filterSearch = null; } ]]">✕</span>
+          </oj-bind-if>
+        </div>
+        <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+          <oj-c-button label="New" variant="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
+            <span slot="startIcon" class="oj-ux-ico-plus"></span>
+          </oj-c-button>
+        </oj-bind-if>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact filter toolbar -->
+  <div class="oc-filter-bar">
+    <oj-c-select-single data="[[ $variables.clientOptionsADP ]]"
+                    value="{{ $variables.filterClient }}"
+                    item-text="label" placeholder="Client">
+    </oj-c-select-single>
+    <oj-c-select-single data="[[ $variables.currencyOptionsADP ]]"
+                    value="{{ $variables.filterCurrency }}"
+                    item-text="label" placeholder="Currency">
+    </oj-c-select-single>
+    <oj-c-select-single data="[[ $variables.statusOptionsADP ]]"
+                    value="{{ $variables.filterStatus }}"
+                    item-text="label" placeholder="Status">
+    </oj-c-select-single>
+    <oj-c-select-single data="[[ $variables.createdByOptionsADP ]]"
+                    value="{{ $variables.filterCreatedBy }}"
+                    item-text="label" placeholder="Created By">
+    </oj-c-select-single>
+    <oj-c-button label="Clear" variant="borderless"
+               on-oj-action="[[ function(){
+                 $variables.filterSearch    = null;
+                 $variables.filterClient    = null;
+                 $variables.filterCurrency  = null;
+                 $variables.filterStatus    = null;
+                 $variables.filterCreatedBy = null;
+               } ]]">
+      <span slot="startIcon" class="oj-ux-ico-close"></span>
+    </oj-c-button>
+
+    <!-- Loading indicator inline with filters -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <oj-c-progress-circle value="-1" size="sm" style="margin-left:auto;"></oj-c-progress-circle>
+    </oj-bind-if>
+  </div>
+
+  <!-- Single scroll container — one vertical + one horizontal scrollbar, always visible -->
+  <div class="oc-table-wrapper">
+    <oj-table
+      id="rateCardsTable"
+      aria-label="Volume Rate Cards Table"
+      data="[[ $variables.rateCardsADP ]]"
+      columns='[
+        {"headerText": "RC Number",       "field": "rate_card_number", "width": "180px", "template": "rcNumberTemplate",  "frozenEdge": "start"},
+        {"headerText": "Client",          "field": "client_name",      "width": "180px", "template": "rcTooltipTemplate", "frozenEdge": "start"},
+        {"headerText": "Status",          "template": "rcStatusTemplate",                "width": "130px", "sortable": "disabled", "frozenEdge": "start"},
+        {"headerText": "Opportunity",     "field": "opportunity_name", "width": "200px", "template": "rcTooltipTemplate"},
+        {"headerText": "Rate Card Currency", "field": "currency_code", "width": "150px"},
+        {"headerText": "Lines",           "field": "line_count",       "width": "100px"},
+        {"headerText": "Created By",      "template": "rcCreatedByTemplate",             "width": "200px"},
+        {"headerText": "Actions",         "template": "rcActionsTemplate",               "width": "240px", "sortable": "disabled"}
+      ]'
+      style="width:100%; height:530px;">
+
+      <!-- RC Number — tooltip on truncated text -->
+      <template slot="rcNumberTemplate" data-oj-as="cell">
+        <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <!-- Generic tooltip template for truncated text columns -->
+      <template slot="rcTooltipTemplate" data-oj-as="cell">
+        <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <!-- Status chip -->
+      <template slot="rcStatusTemplate" data-oj-as="cell">
+        <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
+          <span class="oc-chip oc-chip-draft">Draft</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
+          <span class="oc-chip oc-chip-pendingL1">Pending L1</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
+          <span class="oc-chip oc-chip-pendingL2">Pending L2</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'Approved' ]]">
+          <span class="oc-chip oc-chip-approved">Approved</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
+          <span class="oc-chip oc-chip-rejected">Rejected</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]">
+          <span class="oc-chip oc-chip-cancelled">Cancelled</span>
+        </oj-bind-if>
+      </template>
+
+      <!-- Created By — truncated with tooltip -->
+      <template slot="rcCreatedByTemplate" data-oj-as="cell">
+        <span class="oc-email-cell"
+              :title="[[ cell.row.created_by ]]">
+          <oj-bind-text value="[[ cell.row.created_by ]]"></oj-bind-text>
+        </span>
+      </template>
+
+      <!-- Actions — all icon buttons with tooltips -->
+      <template slot="rcActionsTemplate" data-oj-as="cell">
+        <div class="oc-action-cell">
+
+          <!-- View -->
+          <oj-c-button label="View" variant="borderless" title="View"
+                     on-oj-action="[[ function(){ $page.variables.pendingViewRateCardId = cell.row.rate_card_id; $page.variables.actionCounter = ($page.variables.actionCounter||0)+1; } ]]">
+            <span slot="startIcon" class="oj-ux-ico-open"></span>
+          </oj-c-button>
+
+          <!-- Submit -->
+          <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
+            <oj-c-button label="Submit" variant="borderless" title="Submit for Approval"
+                       on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit rate card ' + (cell.row.rate_card_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Approve L1 -->
+          <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
+            <oj-c-button label="Approve L1" variant="borderless" title="Approve L1"
+                       on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve rate card ' + (cell.row.rate_card_number || '') + ' at L1? It will move to Pending L2 for Finance review.'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Approve L2 -->
+          <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
+            <oj-c-button label="Approve L2" variant="borderless" title="Approve L2"
+                       on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to rate card ' + (cell.row.rate_card_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Reject -->
+          <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
+            <oj-c-button label="Reject" variant="borderless" title="Reject"
+                       on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.rate_card_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Cancel -->
+          <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
+            <oj-c-button label="Cancel" variant="borderless" title="Cancel Rate Card"
+                       on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Copy -->
+          <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+            <oj-c-button label="Copy" variant="borderless" title="Copy Rate Card"
+                       on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Rate Card'; $page.variables.confirmDialogMessage = 'Copy rate card ' + (cell.row.rate_card_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-copy"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+        </div>
+      </template>
+    </oj-table>
+  </div>
+
+  <!-- Shared Simple Confirm Dialog (Submit / Approve L1 / Approve L2 / Copy) -->
+  <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
+    <oj-dialog initial-visibility="show" style="min-width:420px;"
+               cancel-behavior="icon"
+               on-oj-close="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]">
+      <div slot="header">
+        <h4 style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogTitle ]]"></oj-bind-text></h4>
+      </div>
+      <div slot="body" style="padding:8px 0; color:#334155;">
+        <p style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogMessage ]]"></oj-bind-text></p>
+      </div>
+      <div slot="footer">
+        <oj-c-button label="Cancel" on-oj-action="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]"></oj-c-button>
+        <oj-c-button label="Confirm" variant="callToAction"
+                   on-oj-action="[[ function(){
+                     $page.variables.confirmDialogOpen = false;
+                     var action = $page.variables.confirmDialogAction;
+                     var id     = $page.variables.confirmDialogTargetId;
+                     if (action === 'submit')    { $page.variables.pendingSubmitRateCardId = null; $page.variables.pendingSubmitRateCardId = id; }
+                     if (action === 'approveL1') { $page.variables.pendingApproveL1Id = null; $page.variables.pendingApproveL1Id = id; }
+                     if (action === 'approveL2') { $page.variables.pendingApproveL2Id = null; $page.variables.pendingApproveL2Id = id; }
+                     if (action === 'copy')      { $page.variables.pendingCopyRateCardId = null; $page.variables.pendingCopyRateCardId = id; }
+                   } ]]"></oj-c-button>
+      </div>
+    </oj-dialog>
+  </oj-bind-if>
+
+  <!-- Reject Dialog -->
+  <oj-bind-if test="[[ $variables.rejectDialogOpen ]]">
+    <oj-dialog initial-visibility="show" dialog-title="Reject Rate Card" style="min-width:480px;"
+               cancel-behavior="icon"
+               on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
+      <div slot="body" class="oc-reject-dialog-body">
+        <oj-c-form-layout max-columns="1" label-edge="top">
+          <oj-c-text-area id="rejectCommentsField"
+                        label="Rejection Comments (required)"
+                        value="{{ $variables.rejectComments }}"
+                        placeholder="Explain why this rate card is being rejected..."
+                        rows="4"
+                        required>
+          </oj-c-text-area>
+        </oj-c-form-layout>
+      </div>
+      <div slot="footer">
+        <oj-c-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-c-button>
+        <oj-c-button label="Reject Rate Card" variant="danger" on-oj-action="[[$listeners.confirmReject]]"></oj-c-button>
+      </div>
+    </oj-dialog>
+  </oj-bind-if>
+
+  <!-- Reject Success Dialog -->
+  <oj-bind-if test="[[ $variables.rejectSuccessDialogOpen ]]">
+    <oj-dialog initial-visibility="show" dialog-title="Rate Card Rejected"
+               cancel-behavior="none" style="min-width:440px;">
+      <div slot="body" style="padding:8px 0; color:#334155;">
+        <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
+      </div>
+      <div slot="footer">
+        <oj-c-button label="OK" variant="callToAction"
+                   on-oj-action="[[ function(){ $page.variables.rejectSuccessDialogOpen = false; } ]]"></oj-c-button>
+      </div>
+    </oj-dialog>
+  </oj-bind-if>
+
+  <!-- Cancel Confirmation Dialog -->
+  <oj-bind-if test="[[ $variables.cancelConfirmDialogOpen ]]">
+    <oj-dialog initial-visibility="show" dialog-title="Cancel Rate Card" style="min-width:480px;"
+               cancel-behavior="icon"
+               on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
+      <div slot="body" style="padding:8px 0;">
+        <oj-c-form-layout max-columns="1" label-edge="top">
+          <oj-c-text-area id="cancelCommentsField"
+                        label="Cancellation Reason (required)"
+                        value="{{ $variables.cancelComments }}"
+                        placeholder="Explain why this rate card is being cancelled..."
+                        rows="4"
+                        required>
+          </oj-c-text-area>
+        </oj-c-form-layout>
+      </div>
+      <div slot="footer">
+        <oj-c-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-c-button>
+        <oj-c-button label="Yes, Cancel Rate Card" variant="danger"
+                   on-oj-action="[[ function(){
+                     $page.variables.cancelConfirmDialogOpen = false;
+                     $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
+                   } ]]"></oj-c-button>
+      </div>
+    </oj-dialog>
+  </oj-bind-if>
+
+  <!-- Cancel Success Dialog -->
+  <oj-bind-if test="[[ $variables.cancelSuccessDialogOpen ]]">
+    <oj-dialog initial-visibility="show" dialog-title="Rate Card Cancelled"
+               cancel-behavior="none" style="min-width:440px;">
+      <div slot="body" style="padding:8px 0; color:#334155;">
+        <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>
+      </div>
+      <div slot="footer">
+        <oj-c-button label="OK" variant="callToAction"
+                   on-oj-action="[[ function(){ $page.variables.cancelSuccessDialogOpen = false; } ]]"></oj-c-button>
+      </div>
+    </oj-dialog>
+  </oj-bind-if>
+
+</div>

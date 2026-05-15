@@ -1,0 +1,173 @@
+{
+  "description": "Conversion Factor master data page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allConversionFactors": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "conversionFactorsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "conversionFactorType",
+        "keyAttributes": "conversion_id",
+        "data": []
+      }
+    },
+    "filterCurrencyFrom": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterCurrencyTo": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterStatus": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "currencyFromOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "currencyToOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active",   "label": "Active"   },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
+    },
+    "newCFRecord": {
+      "type": "object",
+      "defaultValue": {
+        "currency_from": "",
+        "currency_to": "",
+        "effective_start_date": "",
+        "multiplier_rate": null,
+        "divisor": null
+      }
+    },
+    "editingCFId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingEditCFId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "conversionId": "{{ $page.variables.pendingEditCFId }}" },
+          "chain": "openEditCFChain"
+        }]
+      }
+    },
+    "pendingDeleteCFId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "deleteCFTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "conversionId": "{{ $page.variables.pendingDeleteCFId }}" },
+          "chain": "deleteConversionFactorChain"
+        }]
+      }
+    },
+    "pendingToggleCFId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": {
+            "conversionId": "{{ $page.variables.pendingToggleCFId }}",
+            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+          },
+          "chain": "toggleConversionFactorStatusChain"
+        }]
+      }
+    }
+  },
+  "types": {
+    "conversionFactorType": {
+      "conversion_id": "number",
+      "currency_from": "string",
+      "currency_to": "string",
+      "effective_start_date": "string",
+      "multiplier_rate": "number",
+      "divisor": "number",
+      "status": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "fetchConversionFactorsChain" }
+      ]
+    },
+    "openAddCFDialog": {
+      "chains": [{ "chain": "openAddCFDialogChain" }]
+    },
+    "closeAddCFDialog": {
+      "chains": [{ "chain": "closeAddCFDialogChain" }]
+    },
+    "saveCF": {
+      "chains": [{ "chain": "saveConversionFactorChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-input-number":    { "path": "oj-c/input-number/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

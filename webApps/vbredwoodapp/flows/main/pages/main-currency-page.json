@@ -1,0 +1,169 @@
+{
+  "description": "Currency master data page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCurrencies": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "currenciesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "currencyType",
+        "keyAttributes": "currency_id",
+        "data": []
+      }
+    },
+    "filterCountry": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterStatus": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "countryOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active",   "label": "Active"   },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
+    },
+    "countriesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "countryLookupType",
+        "keyAttributes": "country_id",
+        "data": []
+      }
+    },
+    "countriesMap": {
+      "type": "object",
+      "defaultValue": {}
+    },
+    "newCurrencyRecord": {
+      "type": "object",
+      "defaultValue": {
+        "country_id": null,
+        "currency_code": ""
+      }
+    },
+    "editingCurrencyId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingEditCurrencyId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "currencyId": "{{ $page.variables.pendingEditCurrencyId }}" },
+          "chain": "openEditCurrencyChain"
+        }]
+      }
+    },
+    "pendingDeleteCurrencyId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "deleteCurrencyTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "currencyId": "{{ $page.variables.pendingDeleteCurrencyId }}" },
+          "chain": "deleteCurrencyChain"
+        }]
+      }
+    },
+    "pendingToggleCurrencyId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": {
+            "currencyId": "{{ $page.variables.pendingToggleCurrencyId }}",
+            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+          },
+          "chain": "toggleCurrencyStatusChain"
+        }]
+      }
+    }
+  },
+  "types": {
+    "currencyType": {
+      "currency_id": "number",
+      "country_id": "number",
+      "country_name": "string",
+      "currency_code": "string",
+      "status": "string"
+    },
+    "countryLookupType": {
+      "country_id": "number",
+      "country_name": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadCurrencyPageDataChain" }
+      ]
+    },
+    "openAddCurrencyDialog": {
+      "chains": [{ "chain": "openAddCurrencyDialogChain" }]
+    },
+    "closeAddCurrencyDialog": {
+      "chains": [{ "chain": "closeAddCurrencyDialogChain" }]
+    },
+    "saveCurrency": {
+      "chains": [{ "chain": "saveCurrencyChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+    "items": [
+        {
+            "format_id": 1,
+            "format_key": "MM/dd/yyyy",
+            "format_label": "MM/DD/YYYY  —  e.g. 05/08/2026",
+            "format_display": "MM/DD/YYYY",
+            "is_active": "Y"
+        },
+        {
+            "format_id": 2,
+            "format_key": "dd/MM/yyyy",
+            "format_label": "DD/MM/YYYY  —  e.g. 08/05/2026",
+            "format_display": "DD/MM/YYYY",
+            "is_active": "N"
+        },
+        {
+            "format_id": 3,
+            "format_key": "yyyy-MM-dd",
+            "format_label": "YYYY-MM-DD  —  e.g. 2026-05-08",
+            "format_display": "YYYY-MM-DD",
+            "is_active": "N"
+        },
+        {
+            "format_id": 4,
+            "format_key": "dd-MMM-yyyy",
+            "format_label": "DD-MMM-YYYY  —  e.g. 08-May-2026",
+            "format_display": "DD-MMM-YYYY",
+            "is_active": "N"
+        }
+    ],
+    "hasMore": false,
+    "limit": 25,
+    "offset": 0,
+    "count": 4,
+    "links": [
+        {
+            "rel": "self",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/oc/date-format/list"
+        },
+        {
+            "rel": "describedby",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/metadata-catalog/oc/date-format/item"
+        },
+        {
+            "rel": "first",
+            "href": "http://ords-sit.rite.digital/ords/cleanserite/oc/date-format/list"
+        }
+    ]
+}

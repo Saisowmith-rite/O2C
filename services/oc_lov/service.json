@@ -1,0 +1,601 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Volume Billing — LOV Service",
+    "description": "Active-only lookup/LOV endpoints from ORDS module oc.lov",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_lov",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/lov/active-customer-groups": {
+      "get": {
+        "operationId": "lovActiveCustomerGroups",
+        "summary": "Active customer groups for LOV dropdowns",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Active customer groups",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCustomerGroupCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/active-customers": {
+      "get": {
+        "operationId": "lovActiveCustomers",
+        "summary": "Active customers (optionally filtered by group)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "group_id", "in": "query", "required": false, "schema": { "type": "integer" }, "description": "Filter by customer group" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active customers",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCustomerCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/active-countries": {
+      "get": {
+        "operationId": "lovActiveCountries",
+        "summary": "Active countries",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Active countries",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCountryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/active-currencies": {
+      "get": {
+        "operationId": "lovActiveCurrencies",
+        "summary": "Active currencies (optionally filtered by country)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "country_id", "in": "query", "required": false, "schema": { "type": "integer" }, "description": "Filter by country" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active currencies",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCurrencyCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/active-items": {
+      "get": {
+        "operationId": "lovActiveItems",
+        "summary": "Active catalogue items",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Active catalogue items",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCatalogueItemCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/active-units": {
+      "get": {
+        "operationId": "lovActiveUnits",
+        "summary": "Active catalogue units",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Active catalogue units",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCatalogueUnitCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/items-with-lock": {
+      "get": {
+        "operationId": "lovItemsWithLock",
+        "summary": "Catalogue items with lock flag (locked when used in active Rate Card)",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Items with lock status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovItemLockCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/units-with-lock": {
+      "get": {
+        "operationId": "lovUnitsWithLock",
+        "summary": "Catalogue units with lock flag",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Units with lock status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovUnitLockCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/conversion-factors": {
+      "get": {
+        "operationId": "lovConversionFactors",
+        "summary": "Conversion factors (optionally filtered by currency pair)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "currency_from", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "currency_to",   "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion factors",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovConversionFactorCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/projects-with-approved-ratecard": {
+      "get": {
+        "operationId": "lovProjectsWithApprovedRatecard",
+        "summary": "Projects that have an approved Rate Card (for Revenue Calc creation)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "customer_id", "in": "query", "required": false, "schema": { "type": "integer" }, "description": "Filter by customer" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects with approved rate cards",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovProjectWithRcCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oc/date-format/list": {
+      "get": {
+        "operationId": "getDateFormats",
+        "responses": {
+          "default": {
+            "description": "Response for default",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOcDate-formatList"
+                },
+                "examples": {
+                  "vb": {
+                    "summary": "Example stored by VB User",
+                    "externalValue": "./examples/getOcDateFormatList2/response_default_application_json_vb.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-vb": {
+          "actionHint": "getMany"
+        }
+      }
+    },
+    "/oc/date-format/active": {
+      "get": {
+        "operationId": "getActiveDateFormat",
+        "responses": {
+          "default": {
+            "description": "Response for default",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOcDate-formatActive"
+                },
+                "examples": {
+                  "vb": {
+                    "summary": "Example stored by VB User",
+                    "externalValue": "./examples/getOcDateFormatActive/response_default_application_json_vb.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-vb": {
+          "actionHint": "getMany"
+        }
+      }
+    },
+    "/oc/date-format/{format_id}/activate": {
+      "parameters": [
+        {
+          "name": "format_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "activateDateFormat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutOcDate-formatFormat_idActivateRequest"
+              },
+              "examples": {
+                "vb": {
+                  "externalValue": "./examples/activateDateFormat/request_application_json_vb.json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {},
+        "x-vb": {
+          "actionHint": "update"
+        }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "LovCustomerGroupItem": {
+        "type": "object",
+        "properties": {
+          "group_id":   { "type": "integer" },
+          "group_name": { "type": "string" }
+        }
+      },
+      "LovCustomerGroupCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCustomerGroupItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovCustomerItem": {
+        "type": "object",
+        "properties": {
+          "customer_id":   { "type": "integer" },
+          "customer_name": { "type": "string" },
+          "group_id":      { "type": "integer" },
+          "group_name":    { "type": "string" }
+        }
+      },
+      "LovCustomerCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCustomerItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovCountryItem": {
+        "type": "object",
+        "properties": {
+          "country_id":   { "type": "integer" },
+          "continent":    { "type": "string" },
+          "country_name": { "type": "string" },
+          "country_code": { "type": "string" }
+        }
+      },
+      "LovCountryCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCountryItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovCurrencyItem": {
+        "type": "object",
+        "properties": {
+          "currency_id":   { "type": "integer" },
+          "currency_code": { "type": "string" },
+          "country_name":  { "type": "string" },
+          "country_code":  { "type": "string" }
+        }
+      },
+      "LovCurrencyCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCurrencyItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovCatalogueItemItem": {
+        "type": "object",
+        "properties": {
+          "item_id":     { "type": "integer" },
+          "item_name":   { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "LovCatalogueItemCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCatalogueItemItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovCatalogueUnitItem": {
+        "type": "object",
+        "properties": {
+          "unit_id":     { "type": "integer" },
+          "unit_name":   { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "LovCatalogueUnitCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovCatalogueUnitItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovItemLockItem": {
+        "type": "object",
+        "properties": {
+          "item_id":     { "type": "integer" },
+          "item_name":   { "type": "string" },
+          "description": { "type": "string" },
+          "status":      { "type": "string" },
+          "is_locked":   { "type": "string", "description": "Y or N" }
+        }
+      },
+      "LovItemLockCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovItemLockItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovUnitLockItem": {
+        "type": "object",
+        "properties": {
+          "unit_id":     { "type": "integer" },
+          "unit_name":   { "type": "string" },
+          "description": { "type": "string" },
+          "status":      { "type": "string" },
+          "is_locked":   { "type": "string", "description": "Y or N" }
+        }
+      },
+      "LovUnitLockCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovUnitLockItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovConversionFactorItem": {
+        "type": "object",
+        "properties": {
+          "conversion_id":        { "type": "integer" },
+          "currency_from":        { "type": "string" },
+          "currency_to":          { "type": "string" },
+          "effective_start_date": { "type": "string", "format": "date" },
+          "multiplier_rate":      { "type": "number" },
+          "divisor":              { "type": "number" },
+          "status":               { "type": "string" }
+        }
+      },
+      "LovConversionFactorCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovConversionFactorItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+
+      "LovProjectWithRcItem": {
+        "type": "object",
+        "properties": {
+          "project_id":                  { "type": "integer" },
+          "project_number":              { "type": "string" },
+          "project_name":                { "type": "string" },
+          "customer_id":                 { "type": "integer" },
+          "customer_name":               { "type": "string" },
+          "approved_rate_card_id":       { "type": "integer" },
+          "approved_rate_card_number":   { "type": "string" },
+          "currency_code":               { "type": "string" }
+        }
+      },
+      "LovProjectWithRcCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovProjectWithRcItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "GetOcDate-formatList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "format_id": {
+                  "type": "integer"
+                },
+                "format_key": {
+                  "type": "string"
+                },
+                "format_label": {
+                  "type": "string"
+                },
+                "format_display": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rel": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetOcDate-formatActive": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "format_id": {
+                  "type": "integer"
+                },
+                "format_key": {
+                  "type": "string"
+                },
+                "format_label": {
+                  "type": "string"
+                },
+                "format_display": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rel": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PutOcDate-formatFormat_idActivateRequest": {
+        "type": "object",
+        "properties": {
+          "updated_by": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

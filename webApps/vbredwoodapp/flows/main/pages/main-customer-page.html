@@ -1,0 +1,303 @@
+<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+
+<div class="oj-sm-padding-4x">
+
+  <!-- Page Header - Redwood page band -->
+  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%); margin:-24px -24px 0; padding:20px 28px 18px; position:relative; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div style="font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:400; color:#fff; letter-spacing:-0.3px;">CUSTOMER</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <oj-c-button label="View Audit History" variant="outlined" on-oj-action="[[$listeners.navCustomerAudit]]">
+          <span slot="startIcon" class="oj-ux-ico-clock"></span>
+        </oj-c-button>
+        <oj-c-button label="Add Group" variant="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
+          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+        </oj-c-button>
+        <oj-c-button label="Add Customer" variant="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+        </oj-c-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toggle: Groups / Customers -->
+  <div class="oj-sm-margin-4x-bottom">
+    <oj-buttonset-one value="{{ $variables.activeView }}" chroming="outlined">
+      <oj-option value="groups">Groups</oj-option>
+      <oj-option value="customers">Customers</oj-option>
+    </oj-buttonset-one>
+  </div>
+
+  <!-- Loading Spinner -->
+  <oj-bind-if test="[[ $variables.isFetching ]]">
+    <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
+      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+    </div>
+  </oj-bind-if>
+
+  <!-- View: Groups -->
+  <oj-bind-if test="[[ $variables.activeView === 'groups' ]]">
+
+    <!-- Filter bar -->
+    <div style="display:flex; align-items:flex-end; gap:10px; padding:10px 14px; background:#fff; border:1px solid #dcdbd7; border-radius:4px; margin-bottom:14px; flex-wrap:wrap;">
+<!-- <div class="oc-filter-item" style="width:200px;">
+        <label>Group</label>
+        <oj-c-select-single item-text="label" placeholder="All" data="[[ $variables.groupOptionsADP ]]"
+          value="{{ $variables.filterGroupName }}"></oj-c-select-single>
+      </div> -->
+
+      <div class="oc-filter-item" style="width:160px;">
+        <label>Status</label>
+        <oj-c-select-single data="[[ $variables.statusOptionsADP ]]"
+                          value="{{ $variables.filterGroupsStatus }}"
+                          item-text="label" placeholder="All"></oj-c-select-single>
+      </div>
+      <div class="oc-filter-item">
+        <label>&nbsp;</label>
+        <oj-c-button label="Clear" variant="outlined"
+                   on-oj-action="[[ function(){
+                     $variables.filterGroupsStatus = null;
+                   } ]]">
+          <span slot="startIcon" class="oj-ux-ico-close"></span>
+        </oj-c-button>
+      </div>
+    </div>
+
+    <div style="width:100%; overflow-x:auto;">
+    <oj-table
+      id="groupsTable"
+      aria-label="Customer Groups Table"
+      data="[[ $variables.customerGroupsADP ]]"
+      columns='[{"headerText":"Group Name","field":"group_name","width":"45%"},{"headerText":"Status","field":"status","width":"20%"},{"headerText":"Actions","template":"groupActionsTemplate","width":"35%","sortable":"disabled"}]'
+      style="width:100%; table-layout:fixed; max-height:500px;">
+      <template slot="groupSnoTemplate" data-oj-as="cell">
+        <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
+      </template>
+      <template slot="groupActionsTemplate" data-oj-as="cell">
+        <oj-c-button label="Edit" variant="borderless" display="icons"
+                   on-oj-action="[[ function(){
+                     var gid = cell.row.group_id;
+                     var row = ($page.variables.allCustomerGroups || []).find(function(g){ return g.group_id === gid; });
+                     if (!row) return;
+                     $page.variables.auditOldRecord = { entity_type:'Group', entity_id:row.group_id, entity_name:row.group_name, old_value:'Name: '+row.group_name };
+                     $page.variables.editingGroupId = gid;
+                     $page.variables.newGroupRecord = { group_name: row.group_name };
+                     document.getElementById('addGroupDialog').open();
+                   } ]]">
+          <span slot="startIcon" class="oj-ux-ico-edit"></span>
+        </oj-c-button>
+        <oj-c-button label="Delete" variant="borderless" display="icons"
+                   on-oj-action="[[ function(){ $page.variables.pendingDeleteGroupId = cell.row.group_id; $page.variables.pendingDeleteGroupName = cell.row.group_name; document.getElementById('confirmDeleteGroupDialog').open(); } ]]">
+          <span slot="startIcon" class="oj-ux-ico-trash"></span>
+        </oj-c-button>
+      </template>
+    </oj-table>
+    </div>
+  </oj-bind-if>
+
+  <!-- View: Customers -->
+  <oj-bind-if test="[[ $variables.activeView === 'customers' ]]">
+    <!-- Filter bar -->
+    <div style="display:flex; align-items:flex-end; gap:10px; padding:10px 14px; background:#fff; border:1px solid #dcdbd7; border-radius:4px; margin-bottom:14px; flex-wrap:wrap;">
+      <div class="oc-filter-item" style="width:200px;">
+        <label>Customer Name</label>
+        <oj-c-select-single data="[[ $variables.customerNamesOptionsADP ]]" value="{{ $variables.filterCustomerName }}"
+          placeholder="All"></oj-c-select-single>
+      </div>
+
+      <div class="oc-filter-item" style="width:200px;">
+        <label>Group</label>
+        <oj-c-select-single data="[[ $variables.groupOptionsADP ]]"
+                          value="{{ $variables.filterCustomersGroup }}"
+                          item-text="label" placeholder="All"></oj-c-select-single>
+      </div>
+      <div class="oc-filter-item" style="width:160px;">
+        <label>Status</label>
+        <oj-c-select-single data="[[ $variables.statusOptionsADP ]]"
+                          value="{{ $variables.filterCustomersStatus }}"
+                          item-text="label" placeholder="All"></oj-c-select-single>
+      </div>
+      <div class="oc-filter-item">
+        <label>&nbsp;</label>
+        <oj-c-button label="Clear" variant="outlined"
+                   on-oj-action="[[ function(){
+                     $variables.filterCustomersGroup  = null;
+                     $variables.filterCustomersStatus = null;
+                     $variables.filterCustomerName = null;
+                   } ]]">
+          <span slot="startIcon" class="oj-ux-ico-close"></span>
+        </oj-c-button>
+      </div>
+    </div>
+
+    <div style="width:100%; overflow-x:auto;">
+    <oj-table
+      id="customersTable"
+      aria-label="Customers Table"
+      data="[[ $variables.customersADP ]]"
+      columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
+      style="width:100%; table-layout:fixed; max-height:500px;">
+      <template slot="custSnoTemplate" data-oj-as="cell">
+        <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
+      </template>
+      <template slot="custNameTemplate" data-oj-as="cell">
+        <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+        </span>
+      </template>
+      <template slot="custGroupTemplate" data-oj-as="cell">
+        <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+        </span>
+      </template>
+      <template slot="custEffDateTemplate" data-oj-as="cell">
+        <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+        </span>
+      </template>
+      <template slot="statusToggleTemplate" data-oj-as="cell">
+        <oj-c-button label="Toggle Status" variant="borderless"
+                   on-oj-action="[[ function(){ $page.variables.pendingToggleCustomerId = cell.row.customer_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1 } ]]">
+          <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
+            <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#e2f1ea; color:#1f6a4a;">Active</span>
+          </oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status !== 'Active' ]]">
+            <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#fff3cd; color:#856404;">Inactive</span>
+          </oj-bind-if>
+        </oj-c-button>
+      </template>
+      <template slot="customerActionsTemplate" data-oj-as="cell">
+        <oj-c-button label="Edit" variant="borderless" display="icons"
+                   on-oj-action="[[ function(){
+                     var cid = cell.row.customer_id;
+                     var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
+                     if (!row) return;
+                     $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
+                     $page.variables.editingCustomerId = cid;
+                     $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, effective_date:row.effective_date||null };
+                     document.getElementById('addCustomerDialog').open();
+                   } ]]">
+          <span slot="startIcon" class="oj-ux-ico-edit"></span>
+        </oj-c-button>
+        <oj-c-button label="Delete" variant="borderless" display="icons"
+                   on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
+          <span slot="startIcon" class="oj-ux-ico-trash"></span>
+        </oj-c-button>
+      </template>
+    </oj-table>
+    </div>
+  </oj-bind-if>
+
+</div>
+
+<!-- Delete Group Confirm Dialog -->
+<oj-dialog id="confirmDeleteGroupDialog" dialog-title="Delete Group" cancel-behavior="icon" style="min-width:400px;"
+           on-oj-open="[[ function(){ $page.variables.deleteGroupError = ''; } ]]">
+  <div slot="body" style="padding:8px 0; color:#334155;">
+    <p style="margin:0;">Are you sure you want to delete group "<oj-bind-text value="[[ $variables.pendingDeleteGroupName ]]"></oj-bind-text>"?</p>
+    <oj-bind-if test="[[ $variables.deleteGroupError ]]">
+      <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:0.875rem;">
+        <oj-bind-text value="[[ $variables.deleteGroupError ]]"></oj-bind-text>
+      </div>
+    </oj-bind-if>
+  </div>
+  <div slot="footer">
+    <oj-c-button label="Cancel" variant="outlined" on-oj-action="[[ function(){ $page.variables.deleteGroupError = ''; document.getElementById('confirmDeleteGroupDialog').close(); } ]]"></oj-c-button>
+    <oj-c-button label="Delete" variant="danger"
+               on-oj-action="[[ async function(){
+                 var gid = $page.variables.pendingDeleteGroupId;
+                 try {
+                   await $page.functions.deleteGroup(gid, $page);
+                   $page.variables.deleteGroupError = '';
+                   document.getElementById('confirmDeleteGroupDialog').close();
+                   await $page.functions.refreshGroups($page);
+                 } catch(e) {
+                   $page.variables.deleteGroupError = e.message;
+                 }
+               } ]]">
+    </oj-c-button>
+  </div>
+</oj-dialog>
+
+<!-- Delete Customer Confirm Dialog -->
+<oj-dialog id="confirmDeleteCustomerDialog" dialog-title="Delete Customer" cancel-behavior="icon" style="min-width:400px;"
+           on-oj-open="[[ function(){ $page.variables.deleteCustomerError = ''; } ]]">
+  <div slot="body" style="padding:8px 0; color:#334155;">
+    <p style="margin:0;">Are you sure you want to delete customer "<oj-bind-text value="[[ $variables.pendingDeleteCustomerName ]]"></oj-bind-text>"?</p>
+    <oj-bind-if test="[[ $variables.deleteCustomerError ]]">
+      <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:0.875rem;">
+        <oj-bind-text value="[[ $variables.deleteCustomerError ]]"></oj-bind-text>
+      </div>
+    </oj-bind-if>
+  </div>
+  <div slot="footer">
+    <oj-c-button label="Cancel" variant="outlined" on-oj-action="[[ function(){ $page.variables.deleteCustomerError = ''; document.getElementById('confirmDeleteCustomerDialog').close(); } ]]"></oj-c-button>
+    <oj-c-button label="Delete" variant="danger"
+               on-oj-action="[[ async function(){
+                 var cid = $page.variables.pendingDeleteCustomerId;
+                 try {
+                   await $page.functions.deleteCustomer(cid);
+                   $page.variables.deleteCustomerError = '';
+                   document.getElementById('confirmDeleteCustomerDialog').close();
+                   await $page.functions.refreshCustomers($page);
+                 } catch(e) {
+                   $page.variables.deleteCustomerError = e.message;
+                 }
+               } ]]">
+    </oj-c-button>
+  </div>
+</oj-dialog>
+
+<!-- Group Dialog (Add / Edit) -->
+<oj-dialog id="addGroupDialog" dialog-title="[[ $variables.editingGroupId ? 'Edit Group' : 'Add Group' ]]"
+           cancel-behavior="icon" style="min-width:400px;">
+  <div slot="body">
+    <oj-c-form-layout max-columns="1" label-edge="top">
+      <oj-c-input-text
+        label="Group Name *"
+        value="{{ $variables.newGroupRecord.group_name }}"
+        required
+        placeholder="e.g. Tata">
+      </oj-c-input-text>
+    </oj-c-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-c-button label="Cancel" variant="outlined" on-oj-action="[[$listeners.closeAddGroupDialog]]"></oj-c-button>
+    <oj-c-button label="Save" variant="callToAction" on-oj-action="[[$listeners.saveGroup]]"></oj-c-button>
+  </div>
+</oj-dialog>
+
+<!-- Customer Dialog (Add / Edit) -->
+<oj-dialog id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
+           cancel-behavior="icon" style="min-width:400px;">
+  <div slot="body">
+    <oj-c-form-layout max-columns="1" label-edge="top">
+      <oj-c-select-single
+        label="Group *"
+        data="[[ $variables.customerGroupsLovADP ]]"
+        value="{{ $variables.newCustomerRecord.group_id }}"
+        item-text="group_name"
+        required
+        placeholder="Select a group">
+      </oj-c-select-single>
+      <oj-c-input-text
+        label="Customer Name *"
+        value="{{ $variables.newCustomerRecord.customer_name }}"
+        required
+        placeholder="e.g. Tata Motors">
+      </oj-c-input-text>
+      <oj-input-date
+        label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
+        value="{{ $variables.newCustomerRecord.effective_date }}"
+        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+        converter-hint="none"
+        user-assistance-density="compact"
+        placeholder="[[ $application.variables.appDateDisplay ]]">
+      </oj-input-date>
+    </oj-c-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-c-button label="Cancel" variant="outlined" on-oj-action="[[$listeners.closeAddCustomerDialog]]"></oj-c-button>
+    <oj-c-button label="Save" variant="callToAction" on-oj-action="[[$listeners.saveCustomer]]"></oj-c-button>
+  </div>
+</oj-dialog>

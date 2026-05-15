@@ -1,73 +1,122 @@
 {
-    "description": "",
-    "routerFlow": "main",
-    "variables": {
-      "messageToast": {
-        "type": "string"
-      },
-      "messagesBannerADP": {
-        "type": "vb/ArrayDataProvider2",
-        "defaultValue": {
-          "itemType": "MessagesBannerType",
-          "keyAttributes": "id"
-        }
-      },
-      "messageId": {
-        "type": "string"
+  "description": "Revenue Management Shell Page — Redwood template with sidebar navigation",
+  "routerFlow": "main",
+  "variables": {
+    "messageToast": {
+      "type": "string"
+    },
+    "ocToastVisible": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "ocToastMessage": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "ocToastType": {
+      "type": "string",
+      "defaultValue": "success"
+    },
+    "messagesBannerADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "MessagesBannerType",
+        "keyAttributes": "id"
       }
     },
-    "metadata": {},
-    "types": {
-      "MessagesBannerType": {
-        "id": "string",
-        "messageType": "string",
-        "primaryText": "string",
-        "primaryActionLabel": "string",
-        "secondaryText": "any",
-        "secondaryActionLabel": "string"
-      }
+    "messageId": {
+      "type": "number",
+      "defaultValue": 0
     },
-    "eventListeners": {
+    "notificationCount": {
+      "type": "number",
+      "defaultValue": 0
+    },
+    "configCategory": {
+      "type": "any",
+      "defaultValue": "customer"
+    },
+    "catalogueSubPage": {
+      "type": "any",
+      "defaultValue": "items"
+    }
+  },
+  "metadata": {},
+  "types": {
+    "MessagesBannerType": {
+      "id": "string",
+      "messageType": "string",
+      "primaryText": "string",
+      "primaryActionLabel": "string",
+      "secondaryText": "any",
+      "secondaryActionLabel": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "checkSessionChain" }]
+    },
+    "doLogout": {
+      "chains": [{ "chain": "logoutChain" }]
+    },
     "application:spShowToast": {
-      "chains": [
-        {
-          "parameters": {
-            "event": "{{ $event }}"
-          },
-          "chain": "showMessageToast"
-        }
-      ]
+      "chains": [{
+        "parameters": { "event": "{{ $event }}" },
+        "chain": "showMessageToast"
+      }]
     },
     "messagesBannerSpClose": {
-      "chains": [
-        {
-          "parameters": {
-            "event": "{{ $event }}"
-          },
-          "chain": "closeMessageBanner"
-        }
-      ]
+      "chains": [{
+        "parameters": { "event": "{{ $event }}" },
+        "chain": "closeMessageBanner"
+      }]
     },
     "vbNotification": {
-      "chains": [
-        {
-          "parameters": {
-            "event": "{{ $event }}"
-          },
-          "chain": "showNotificationMessage"
-        }
-      ]
-    }
+      "chains": [{
+        "parameters": { "event": "{{ $event }}" },
+        "chain": "showNotificationMessage"
+      }]
     },
-    "imports": {
+    "navConfiguration": {
+      "chains": [{ "chain": "configNavClickChain" }]
+    },
+    "configCategoryChanged": {
+      "chains": [{ "chain": "configCategoryChangedChain" }]
+    },
+    "catalogueSubChanged": {
+      "chains": [{ "chain": "catalogueSubChangedChain" }]
+    },
+    "navHome": {
+      "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "navigateToPageChain" }]
+    },
+    "navBillingClick": {
+      "chains": [{ "chain": "setBillingActiveChain" }]
+    },
+    "navVolume": {
+      "chains": [{ "parameters": { "page": "main-volume", "nav": "billing" }, "chain": "navigateToPageChain" }]
+    },
+    "navRevenueCalc": {
+      "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
+    },
+    "navUsers": {
+      "chains": [{ "parameters": { "page": "main-users", "nav": "main-users" }, "chain": "navigateToPageChain" }]
+    }
+  },
+  "imports": {
     "components": {
       "oj-sp-messages-banner": {
         "path": "oj-sp/messages-banner/loader"
       },
       "oj-sp-messages-toast": {
         "path": "oj-sp/messages-toast/loader"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
       }
     }
-    },
-    "translations": {}
-  }
+  },
+  "translations": {}
+}

@@ -1,0 +1,37 @@
+{
+  "clientId": 101,
+  "clientName": "Test Client Corp",
+  "opportunityName": "Migration Project",
+  "opportunityId": "OPP-1001",
+  "currencyCode": "USD",
+  "contractNumber": "CON-5544",
+  "status": "Draft",
+  "versionNo": 1,
+  "createdBy": "ssmith",
+  "lines": [
+    {
+      "lineNo": 1,
+      "itemId": 5001,
+      "itemName": "Storage Volume",
+      "unitId": 201,
+      "unitName": "Terabytes",
+      "rateType": "Slab Incremental",
+      "revenueCalcFrom": "Accrued Volume",
+      "slabs": [
+        {
+          "slabNo": 1,
+          "volumeFrom": 0,
+          "volumeTo": 100,
+          "slabRate": 1.50
+        },
+        {
+          "slabNo": 2,
+          "volumeFrom": 101,
+          "volumeTo": null,
+          "slabRate": 0.80
+        }
+      ],
+      "tiers": []
+    }
+  ]
+}

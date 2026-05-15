@@ -1,0 +1,267 @@
+<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+
+<style>
+  .oc-invite-box {
+    background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 8px;
+    padding: 16px; margin-top: 12px;
+  }
+  .oc-invite-token {
+    font-family: monospace; font-size: 14px; font-weight: 600;
+    background: #fff; border: 1px solid #d1d5db; border-radius: 4px;
+    padding: 8px 12px; word-break: break-all; display: block; margin: 8px 0;
+  }
+  .oc-invite-link {
+    font-size: 13px; color: #475569; word-break: break-all;
+  }
+
+  .oc-filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;
+    padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 8px; margin-bottom: 10px;
+  }
+  .oc-filter-item { display: flex; flex-direction: column; }
+  .oc-filter-item > label {
+    font-size: 11px; font-weight: 600; color: #475569;
+    margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px;
+  }
+</style>
+
+<div class="oj-sm-padding-4x">
+
+  <!-- Redwood Page Band Header -->
+  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">USER MANAGEMENT</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div style="position:relative; display:inline-flex; align-items:center;">
+          <oj-c-input-text value="{{ $variables.filterSearch }}"
+                         placeholder="Search name or email..."
+                         on-raw-value-changed="[[ function(event){
+                           $page.variables.filterSearch = event.detail.value;
+                           $page.variables.filterSearchTrigger = ($page.variables.filterSearchTrigger || 0) + 1;
+                         } ]]"
+                         style="width:220px; --oj-input-text-height:36px; font-size:13px;">
+          </oj-c-input-text>
+          <oj-bind-if test="[[ $variables.filterSearch ]]">
+            <span style="position:absolute; right:8px; cursor:pointer; color:#94a3b8; font-size:13px; font-weight:700; line-height:1; user-select:none;"
+                  on-click="[[ function(){
+                    $page.variables.filterSearch = null;
+                    $page.variables.filterSearchTrigger = ($page.variables.filterSearchTrigger || 0) + 1;
+                  } ]]">✕</span>
+          </oj-bind-if>
+        </div>
+        <oj-c-button label="+ Invite User" variant="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-c-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading spinner -->
+  <oj-bind-if test="[[ $variables.isFetching ]]">
+    <div style="display:flex; justify-content:center; padding:48px;">
+      <oj-c-progress-circle size="md" value="-1"></oj-c-progress-circle>
+    </div>
+  </oj-bind-if>
+
+  <!-- Column Filters -->
+  <div class="oc-filter-row">
+    <div class="oc-filter-item" style="width:200px;">
+      <label>Role</label>
+      <oj-c-select-single data="[[ $variables.roleOptionsADP ]]"
+                        value="{{ $variables.filterRole }}"
+                        item-text="label" placeholder="All"></oj-c-select-single>
+    </div>
+    <div class="oc-filter-item" style="width:160px;">
+      <label>Status</label>
+      <oj-c-select-single data="[[ $variables.userStatusOptionsADP ]]"
+                        value="{{ $variables.filterStatus }}"
+                        item-text="label" placeholder="All"></oj-c-select-single>
+    </div>
+    <div class="oc-filter-item">
+      <label>&nbsp;</label>
+      <oj-c-button label="Clear" variant="outlined"
+                 on-oj-action="[[ function(){
+                   $variables.filterSearch        = null;
+                   $variables.filterSearchTrigger = ($variables.filterSearchTrigger || 0) + 1;
+                   $variables.filterRole          = null;
+                   $variables.filterStatus        = null;
+                 } ]]">
+        <span slot="startIcon" class="oj-ux-ico-close"></span>
+      </oj-c-button>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <oj-bind-if test="[[ !$variables.isFetching ]]">
+    <div style="width:100%; overflow-x:auto;">
+    <oj-table
+      data="[[ $variables.usersADP ]]"
+      columns='[{"headerText":"Full Name","field":"full_name","width":"19%"},{"headerText":"Email","field":"email","width":"24%"},{"headerText":"Role","template":"roleTemplate","width":"18%"},{"headerText":"Status","template":"statusTemplate","width":"13%"},{"headerText":"Created On","field":"created_on","width":"16%"},{"headerText":"Actions","template":"actionsTemplate","width":"10%"}]'
+      style="width:100%; table-layout:fixed; max-height:500px;"
+      class="oj-table-data-cell-padding">
+
+      <template slot="rowIndexTemplate" data-oj-as="cell">
+        <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
+      </template>
+
+      <template slot="roleTemplate" data-oj-as="cell">
+        <oj-bind-if test="[[ cell.row.role === 'Admin' ]]">
+          <span style="background:#fef3c7; color:#92400e; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Admin</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.role === 'PM' ]]">
+          <span style="background:#dbe7f4; color:#1f4a7a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">PM</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.role === 'PMO' ]]">
+          <span style="background:#e0e7ff; color:#3730a3; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">PMO</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.role === 'Rate Card Approver' ]]">
+          <span style="background:#e2f1ea; color:#1f6a4a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Rate Card Approver</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.role === 'Finance' ]]">
+          <span style="background:#fce7f3; color:#9d174d; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Finance</span>
+        </oj-bind-if>
+      </template>
+
+      <template slot="statusTemplate" data-oj-as="cell">
+        <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
+          <span style="background:#e2f1ea; color:#1f6a4a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Active</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
+          <span style="background:#dbe7f4; color:#1f4a7a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Invited</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'Inactive' ]]">
+          <span style="background:#f0eadb; color:#6b5b1f; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Inactive</span>
+        </oj-bind-if>
+      </template>
+
+      <template slot="createdOnTemplate" data-oj-as="cell">
+        <oj-bind-text value="[[ $page.functions.formatDateTimeForDisplay(cell.row.created_on, $application.variables.appDateFormat) ]]"></oj-bind-text>
+      </template>
+
+      <template slot="actionsTemplate" data-oj-as="cell">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <!-- Edit (role/name) -->
+          <oj-c-button label="Edit" variant="borderless"
+                     on-oj-action="[[ function(){
+                       var uid = cell.row.user_id;
+                       var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
+                       if (!user) return;
+                       $page.variables.editingUserId = uid;
+                       $page.variables.editRecord = { full_name: user.full_name, email: user.email, role: user.role };
+                       var dlg = document.getElementById('editUserDialog');
+                       if (dlg) dlg.open();
+                     } ]]">
+            <span slot="startIcon" class="oj-ux-ico-edit"></span>
+          </oj-c-button>
+
+          <!-- Toggle Active/Inactive (not for Invited) -->
+          <oj-bind-if test="[[ cell.row.status !== 'Invited' ]]">
+            <oj-c-button label="Toggle" variant="borderless" title="Toggle Status"
+                       on-oj-action="[[ function(){
+                         $page.variables.pendingToggleUserId = cell.row.user_id;
+                         $page.variables.pendingToggleUserStatus = cell.row.status;
+                         $page.variables.userToggleCounter = ($page.variables.userToggleCounter || 0) + 1;
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-redo"></span>
+            </oj-c-button>
+          </oj-bind-if>
+
+          <!-- Resend Invite (only for Invited status) -->
+          <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
+            <oj-c-button label="Resend" variant="borderless"
+                       on-oj-action="[[ function(){
+                         $page.variables.pendingResendUserId = null;
+                         $page.variables.pendingResendUserId = cell.row.user_id;
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-redo"></span>
+            </oj-c-button>
+          </oj-bind-if>
+        </div>
+      </template>
+    </oj-table>
+    </div>
+  </oj-bind-if>
+
+  <!-- INVITE USER DIALOG -->
+  <oj-dialog id="inviteUserDialog" dialog-title="Invite New User"
+             style="min-width:500px;" cancel-behavior="icon">
+    <div slot="body">
+      <p style="color:#475569; font-size:14px; margin:0 0 16px 0;">
+        Enter the user's details below. They will receive an invite token to set their own password.
+      </p>
+      <oj-c-form-layout max-columns="1" label-edge="top">
+        <oj-c-input-text label="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
+                       placeholder="e.g. John Smith" required></oj-c-input-text>
+        <oj-c-input-text label="Email *" value="{{ $variables.inviteRecord.email }}"
+                       placeholder="john@company.com" required></oj-c-input-text>
+        <oj-c-select-single label="Role"
+                          data="[[ $variables.rolesADP ]]"
+                          value="{{ $variables.inviteRecord.role }}"
+                          item-text="label"
+                          required>
+        </oj-c-select-single>
+      </oj-c-form-layout>
+
+      <!-- Show result after successful invite -->
+      <oj-bind-if test="[[ $variables.lastInviteToken ]]">
+        <div class="oc-invite-box">
+          <strong style="color:#065f46; font-size:15px;">
+            &#x2709; Invite email sent to <oj-bind-text value="[[ $variables.lastInviteEmail ]]"></oj-bind-text>
+          </strong>
+          <p style="color:#065f46; font-size:13px; margin:8px 0 12px 0;">
+            The user will receive an email with instructions. The invite token is also shown below — you can share it manually if needed.
+          </p>
+          <div style="font-size:12px; color:#475569; font-weight:600; margin-top:12px;">Invite Token:</div>
+          <span class="oc-invite-token">
+            <oj-bind-text value="[[ $variables.lastInviteToken ]]"></oj-bind-text>
+          </span>
+          <span class="oc-invite-link">
+            The user enters this token on the Set Password page to activate their account.
+          </span>
+        </div>
+      </oj-bind-if>
+    </div>
+    <div slot="footer">
+      <oj-c-button on-oj-action="[[$listeners.closeInviteDialog]]">
+        <oj-bind-text value="[[ $variables.lastInviteToken ? 'Done' : 'Cancel' ]]"></oj-bind-text>
+      </oj-c-button>
+      <oj-bind-if test="[[ !$variables.lastInviteToken ]]">
+        <oj-c-button label="Send Invite" variant="callToAction" on-oj-action="[[$listeners.sendInvite]]"></oj-c-button>
+      </oj-bind-if>
+    </div>
+  </oj-dialog>
+
+  <!-- USER ALREADY EXISTS DIALOG -->
+  <oj-dialog id="userExistsDialog" dialog-title="User Already Exists"
+             cancel-behavior="none" style="min-width:420px;">
+    <div slot="body" style="padding:8px 0; color:#334155;">
+      <p style="margin:0;"><oj-bind-text value="[[ $variables.userExistsMsg ]]"></oj-bind-text></p>
+    </div>
+    <div slot="footer">
+      <oj-c-button label="OK" variant="callToAction"
+                 on-oj-action="[[ function(){ document.getElementById('userExistsDialog').close(); } ]]"></oj-c-button>
+    </div>
+  </oj-dialog>
+
+  <!-- EDIT USER DIALOG -->
+  <oj-dialog id="editUserDialog" dialog-title="Edit User"
+             style="min-width:480px;" cancel-behavior="icon">
+    <div slot="body">
+      <oj-c-form-layout max-columns="1" label-edge="top">
+        <oj-c-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"
+                       placeholder="Enter full name" required></oj-c-input-text>
+        <oj-c-input-text label="Email" value="{{ $variables.editRecord.email }}"
+                       readonly="true"></oj-c-input-text>
+        <oj-c-select-single label="Role"
+                          data="[[ $variables.rolesADP ]]"
+                          value="{{ $variables.editRecord.role }}"
+                          item-text="label"
+                          required>
+        </oj-c-select-single>
+      </oj-c-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-c-button label="Cancel" on-oj-action="[[$listeners.closeEditDialog]]"></oj-c-button>
+      <oj-c-button label="Update" variant="callToAction" on-oj-action="[[$listeners.saveEditUser]]"></oj-c-button>
+    </div>
+  </oj-dialog>
+</div>

@@ -1,0 +1,6 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "OC Date Format Service", "version": "1.0.0" },
+  "servers": [{ "url": "vb-catalog://backends/oc_date_format", "description": "ORDS Date Format module" }],
+  "paths": {}
+}

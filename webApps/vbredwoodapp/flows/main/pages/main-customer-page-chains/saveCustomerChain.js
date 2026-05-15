@@ -1,0 +1,106 @@
+/* Copyright (c) 2025, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class saveCustomerChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+
+      var groupId       = $page.variables.newCustomerRecord.group_id;
+      var customerName  = $page.variables.newCustomerRecord.customer_name;
+      var effectiveDate = ($page.variables.newCustomerRecord.effective_date || '').substring(0, 10) || null;
+
+      if (!groupId || !customerName || !customerName.trim()) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Group and Customer Name are required.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+
+      try {
+        var editId   = $page.variables.editingCustomerId;
+        var actor    = (context.$application && context.$application.variables &&
+                        context.$application.variables.currentEmail) || 'VBCS_USER';
+        var groups   = $page.variables.allCustomerGroups || [];
+        var grpRow   = groups.find(function(g) { return g.group_id === groupId; });
+        var grpName  = grpRow ? grpRow.group_name : String(groupId);
+        var newValue = 'Name: ' + customerName.trim() + ' | Group: ' + grpName;
+
+        if (editId) {
+          var updateResp = await Actions.callRest(context, {
+            endpoint: 'oc_masters/patchCustomer',
+            uriParams: { customer_id: editId },
+            body: { groupId: groupId, customerName: customerName.trim(), effectiveDate: effectiveDate, updatedBy: actor }
+          });
+          if (!updateResp.ok) throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
+
+          // Audit: Updated
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Customer',
+                entityId:    editId,
+                entityName:  customerName.trim(),
+                action:      'Updated',
+                oldValue:    $page.variables.auditOldRecord.old_value,
+                newValue:    newValue,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log customer update:', e); }
+
+        } else {
+          var createResp = await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomer',
+            body: { groupId: groupId, customerName: customerName.trim(), effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
+          });
+          if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
+          var newId = createResp.body && createResp.body.customerId;
+
+          // Audit: Created
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Customer',
+                entityId:    newId || 0,
+                entityName:  customerName.trim(),
+                action:      'Created',
+                oldValue:    null,
+                newValue:    newValue,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log customer create:', e); }
+        }
+
+        document.getElementById('addCustomerDialog').close();
+        $page.variables.newCustomerRecord = { group_id: null, customer_name: '' };
+        $page.variables.editingCustomerId = null;
+        $page.variables.auditOldRecord    = { entity_type: '', entity_id: null, entity_name: '', old_value: '' };
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Success',
+          message: editId ? 'Customer updated successfully.' : 'Customer created successfully.',
+          type: 'confirmation', displayMode: 'transient'
+        });
+
+        await Actions.callChain(context, { chain: 'fetchCustomersChain' });
+        await Actions.callChain(context, { chain: 'fetchCustomerAuditChain' });
+
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error', message: err.message || 'Failed to save customer.',
+          type: 'error', displayMode: 'transient'
+        });
+      }
+    }
+  }
+
+  return saveCustomerChain;
+});

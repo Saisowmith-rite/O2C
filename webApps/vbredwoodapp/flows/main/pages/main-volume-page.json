@@ -1,0 +1,281 @@
+{
+  "description": "Volume Rate Cards list page with approval flow",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allRateCards": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "rateCardsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "rateCardSummaryType",
+        "keyAttributes": "rate_card_id",
+        "data": []
+      }
+    },
+    "filterClient": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterCurrency": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterStatus": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterCreatedBy": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "filterSearch": {
+      "type": "string",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+    },
+    "clientOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "currencyOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "createdByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Draft",     "label": "Draft"      },
+          { "value": "PendingL1", "label": "Pending L1" },
+          { "value": "PendingL2", "label": "Pending L2" },
+          { "value": "Approved",  "label": "Approved"   },
+          { "value": "Rejected",  "label": "Rejected"   },
+          { "value": "Cancelled", "label": "Cancelled"  }
+        ]
+      }
+    },
+    "actionCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none"
+    },
+    "pendingViewRateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingViewRateCardId }}" },
+          "chain": "navigateToDetailChain"
+        }]
+      }
+    },
+    "pendingCopyRateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingCopyRateCardId }}" },
+          "chain": "copyRateCardChain"
+        }]
+      }
+    },
+    "pendingSubmitRateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingSubmitRateCardId }}" },
+          "chain": "submitRateCardChain"
+        }]
+      }
+    },
+    "pendingCancelRateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "cancelTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingCancelRateCardId }}" },
+          "chain": "cancelRateCardChain"
+        }]
+      }
+    },
+    "pendingApproveL1Id": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingApproveL1Id }}" },
+          "chain": "approveL1Chain"
+        }]
+      }
+    },
+    "pendingApproveL2Id": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "rateCardId": "{{ $page.variables.pendingApproveL2Id }}" },
+          "chain": "approveL2Chain"
+        }]
+      }
+    },
+    "rejectTargetId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "rejectComments": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "rejectSuccessMsg": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "cancelComments": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "cancelSuccessMsg": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "rejectDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "rejectSuccessDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "cancelConfirmDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "cancelSuccessDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "confirmDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "confirmDialogTitle": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "confirmDialogMessage": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "confirmDialogAction": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "confirmDialogTargetId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    }
+  },
+  "types": {
+    "rateCardSummaryType": {
+      "rate_card_id": "number",
+      "rate_card_number": "string",
+      "client_name": "string",
+      "opportunity_name": "string",
+      "currency_code": "string",
+      "contract_number": "string",
+      "status": "string",
+      "created_by": "string",
+      "created_on": "string",
+      "effective_start_date": "string",
+      "effective_end_date": "string",
+      "line_count": "number"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadRateCardsChain" }
+      ]
+    },
+    "openNewRateCard": {
+      "chains": [{ "chain": "navigateToNewRateCardChain" }]
+    },
+    "confirmReject": {
+      "chains": [{ "chain": "rejectRateCardChain" }]
+    },
+    "applyFilters": {
+      "chains": [{ "chain": "applyFiltersChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
+      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
+      "oj-c-text-area":       { "path": "oj-c/text-area/loader" },
+      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-dialog":            { "path": "ojs/ojdialog" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}

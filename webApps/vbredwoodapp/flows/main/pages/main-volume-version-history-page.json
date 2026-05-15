@@ -1,0 +1,70 @@
+{
+  "description": "Volume Rate Card version history — snapshots in descending order",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "rateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "rateCardNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "historyADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "historyType",
+        "keyAttributes": "history_id",
+        "data": []
+      }
+    },
+    "pendingViewHistoryId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "historyId": "{{ $page.variables.pendingViewHistoryId }}" },
+          "chain": "openVersionViewChain"
+        }]
+      }
+    }
+  },
+  "types": {
+    "historyType": {
+      "history_id": "number",
+      "rate_card_id": "number",
+      "version_no": "number",
+      "snapshot_json": "string",
+      "created_by": "string",
+      "created_on": "string",
+      "client_name": "string",
+      "opportunity_name": "string",
+      "currency_code": "string",
+      "status": "string",
+      "line_count": "number"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadVersionHistoryChain" }]
+    },
+    "goBack": {
+      "chains": [{ "chain": "navigateBackChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-c-button":          { "path": "oj-c/button/loader" },
+      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-table":             { "path": "ojs/ojtable" },
+      "oj-bind-if":           { "path": "ojs/ojbindif" },
+      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+    }
+  }
+}
