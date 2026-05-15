@@ -34,14 +34,14 @@
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">USER MANAGEMENT</div>
       <div style="display:flex;gap:8px;align-items:center;">
         <div style="position:relative; display:inline-flex; align-items:center;">
-          <oj-c-input-text value="{{ $variables.filterSearch }}"
+          <oj-input-text value="{{ $variables.filterSearch }}"
                          placeholder="Search name or email..."
                          on-raw-value-changed="[[ function(event){
                            $page.variables.filterSearch = event.detail.value;
                            $page.variables.filterSearchTrigger = ($page.variables.filterSearchTrigger || 0) + 1;
                          } ]]"
                          style="width:220px; --oj-input-text-height:36px; font-size:13px;">
-          </oj-c-input-text>
+          </oj-input-text>
           <oj-bind-if test="[[ $variables.filterSearch ]]">
             <span style="position:absolute; right:8px; cursor:pointer; color:#94a3b8; font-size:13px; font-weight:700; line-height:1; user-select:none;"
                   on-click="[[ function(){
@@ -50,7 +50,7 @@
                   } ]]">✕</span>
           </oj-bind-if>
         </div>
-        <oj-c-button label="+ Invite User" variant="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-c-button>
+        <oj-button label="+ Invite User" variant="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
       </div>
     </div>
   </div>
@@ -58,7 +58,7 @@
   <!-- Loading spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div style="display:flex; justify-content:center; padding:48px;">
-      <oj-c-progress-circle size="md" value="-1"></oj-c-progress-circle>
+      <oj-progress-circle size="md" value="-1"></oj-progress-circle>
     </div>
   </oj-bind-if>
 
@@ -66,19 +66,19 @@
   <div class="oc-filter-row">
     <div class="oc-filter-item" style="width:200px;">
       <label>Role</label>
-      <oj-c-select-single data="[[ $variables.roleOptionsADP ]]"
+      <oj-select-single data="[[ $variables.roleOptionsADP ]]"
                         value="{{ $variables.filterRole }}"
-                        item-text="label" placeholder="All"></oj-c-select-single>
+                        item-text="label" placeholder="All"></oj-select-single>
     </div>
     <div class="oc-filter-item" style="width:160px;">
       <label>Status</label>
-      <oj-c-select-single data="[[ $variables.userStatusOptionsADP ]]"
+      <oj-select-single data="[[ $variables.userStatusOptionsADP ]]"
                         value="{{ $variables.filterStatus }}"
-                        item-text="label" placeholder="All"></oj-c-select-single>
+                        item-text="label" placeholder="All"></oj-select-single>
     </div>
     <div class="oc-filter-item">
       <label>&nbsp;</label>
-      <oj-c-button label="Clear" variant="outlined"
+      <oj-button label="Clear" variant="outlined"
                  on-oj-action="[[ function(){
                    $variables.filterSearch        = null;
                    $variables.filterSearchTrigger = ($variables.filterSearchTrigger || 0) + 1;
@@ -86,7 +86,7 @@
                    $variables.filterStatus        = null;
                  } ]]">
         <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-c-button>
+      </oj-button>
     </div>
   </div>
 
@@ -140,7 +140,7 @@
       <template slot="actionsTemplate" data-oj-as="cell">
         <div style="display:flex; gap:6px; align-items:center;">
           <!-- Edit (role/name) -->
-          <oj-c-button label="Edit" variant="borderless"
+          <oj-button label="Edit" variant="borderless"
                      on-oj-action="[[ function(){
                        var uid = cell.row.user_id;
                        var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
@@ -151,29 +151,29 @@
                        if (dlg) dlg.open();
                      } ]]">
             <span slot="startIcon" class="oj-ux-ico-edit"></span>
-          </oj-c-button>
+          </oj-button>
 
           <!-- Toggle Active/Inactive (not for Invited) -->
           <oj-bind-if test="[[ cell.row.status !== 'Invited' ]]">
-            <oj-c-button label="Toggle" variant="borderless" title="Toggle Status"
+            <oj-button label="Toggle" variant="borderless" title="Toggle Status"
                        on-oj-action="[[ function(){
                          $page.variables.pendingToggleUserId = cell.row.user_id;
                          $page.variables.pendingToggleUserStatus = cell.row.status;
                          $page.variables.userToggleCounter = ($page.variables.userToggleCounter || 0) + 1;
                        } ]]">
               <span slot="startIcon" class="oj-ux-ico-redo"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Resend Invite (only for Invited status) -->
           <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
-            <oj-c-button label="Resend" variant="borderless"
+            <oj-button label="Resend" variant="borderless"
                        on-oj-action="[[ function(){
                          $page.variables.pendingResendUserId = null;
                          $page.variables.pendingResendUserId = cell.row.user_id;
                        } ]]">
               <span slot="startIcon" class="oj-ux-ico-redo"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
         </div>
       </template>
@@ -188,18 +188,18 @@
       <p style="color:#475569; font-size:14px; margin:0 0 16px 0;">
         Enter the user's details below. They will receive an invite token to set their own password.
       </p>
-      <oj-c-form-layout max-columns="1" label-edge="top">
-        <oj-c-input-text label="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
-                       placeholder="e.g. John Smith" required></oj-c-input-text>
-        <oj-c-input-text label="Email *" value="{{ $variables.inviteRecord.email }}"
-                       placeholder="john@company.com" required></oj-c-input-text>
-        <oj-c-select-single label="Role"
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-text label="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
+                       placeholder="e.g. John Smith" required></oj-input-text>
+        <oj-input-text label="Email *" value="{{ $variables.inviteRecord.email }}"
+                       placeholder="john@company.com" required></oj-input-text>
+        <oj-select-single label="Role"
                           data="[[ $variables.rolesADP ]]"
                           value="{{ $variables.inviteRecord.role }}"
                           item-text="label"
                           required>
-        </oj-c-select-single>
-      </oj-c-form-layout>
+        </oj-select-single>
+      </oj-form-layout>
 
       <!-- Show result after successful invite -->
       <oj-bind-if test="[[ $variables.lastInviteToken ]]">
@@ -221,11 +221,11 @@
       </oj-bind-if>
     </div>
     <div slot="footer">
-      <oj-c-button on-oj-action="[[$listeners.closeInviteDialog]]">
+      <oj-button on-oj-action="[[$listeners.closeInviteDialog]]">
         <oj-bind-text value="[[ $variables.lastInviteToken ? 'Done' : 'Cancel' ]]"></oj-bind-text>
-      </oj-c-button>
+      </oj-button>
       <oj-bind-if test="[[ !$variables.lastInviteToken ]]">
-        <oj-c-button label="Send Invite" variant="callToAction" on-oj-action="[[$listeners.sendInvite]]"></oj-c-button>
+        <oj-button label="Send Invite" variant="callToAction" on-oj-action="[[$listeners.sendInvite]]"></oj-button>
       </oj-bind-if>
     </div>
   </oj-dialog>
@@ -237,8 +237,8 @@
       <p style="margin:0;"><oj-bind-text value="[[ $variables.userExistsMsg ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
-      <oj-c-button label="OK" variant="callToAction"
-                 on-oj-action="[[ function(){ document.getElementById('userExistsDialog').close(); } ]]"></oj-c-button>
+      <oj-button label="OK" variant="callToAction"
+                 on-oj-action="[[ function(){ document.getElementById('userExistsDialog').close(); } ]]"></oj-button>
     </div>
   </oj-dialog>
 
@@ -246,22 +246,22 @@
   <oj-dialog id="editUserDialog" dialog-title="Edit User"
              style="min-width:480px;" cancel-behavior="icon">
     <div slot="body">
-      <oj-c-form-layout max-columns="1" label-edge="top">
-        <oj-c-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"
-                       placeholder="Enter full name" required></oj-c-input-text>
-        <oj-c-input-text label="Email" value="{{ $variables.editRecord.email }}"
-                       readonly="true"></oj-c-input-text>
-        <oj-c-select-single label="Role"
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"
+                       placeholder="Enter full name" required></oj-input-text>
+        <oj-input-text label="Email" value="{{ $variables.editRecord.email }}"
+                       readonly="true"></oj-input-text>
+        <oj-select-single label="Role"
                           data="[[ $variables.rolesADP ]]"
                           value="{{ $variables.editRecord.role }}"
                           item-text="label"
                           required>
-        </oj-c-select-single>
-      </oj-c-form-layout>
+        </oj-select-single>
+      </oj-form-layout>
     </div>
     <div slot="footer">
-      <oj-c-button label="Cancel" on-oj-action="[[$listeners.closeEditDialog]]"></oj-c-button>
-      <oj-c-button label="Update" variant="callToAction" on-oj-action="[[$listeners.saveEditUser]]"></oj-c-button>
+      <oj-button label="Cancel" on-oj-action="[[$listeners.closeEditDialog]]"></oj-button>
+      <oj-button label="Update" variant="callToAction" on-oj-action="[[$listeners.saveEditUser]]"></oj-button>
     </div>
   </oj-dialog>
 </div>

@@ -61,11 +61,11 @@
 
     <div class="oc-login-field">
       <label for="loginEmail">Email</label>
-      <oj-c-input-text id="loginEmail"
+      <oj-input-text id="loginEmail"
         value="{{ $variables.email }}"
         placeholder="you@company.com"
         on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
-      </oj-c-input-text>
+      </oj-input-text>
     </div>
 
     <div class="oc-login-field">

@@ -13,7 +13,7 @@
   },
   "imports": {
     "components": {
-      "oj-c-input-text":    { "path": "oj-c/input-text/loader" },
+      "oj-input-text":      { "path": "ojs/ojinputtext" },
       "oj-input-password":  { "path": "ojs/ojinputpassword" },
       "oj-bind-if":         { "path": "ojs/ojbindif" },
       "oj-bind-text":       { "path": "ojs/ojbindtext" }

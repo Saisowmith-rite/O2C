@@ -266,12 +266,12 @@
   },
   "imports": {
     "components": {
-      "oj-c-button":          { "path": "oj-c/button/loader" },
-      "oj-c-input-text":      { "path": "oj-c/input-text/loader" },
-      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
-      "oj-c-text-area":       { "path": "oj-c/text-area/loader" },
-      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
-      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-button":            { "path": "ojs/ojbutton" },
+      "oj-input-text":        { "path": "ojs/ojinputtext" },
+      "oj-select-single":     { "path": "ojs/ojselectsingle" },
+      "oj-text-area":         { "path": "ojs/ojinputtextarea" },
+      "oj-form-layout":       { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
       "oj-table":             { "path": "ojs/ojtable" },
       "oj-dialog":            { "path": "ojs/ojdialog" },
       "oj-bind-if":           { "path": "ojs/ojbindif" },

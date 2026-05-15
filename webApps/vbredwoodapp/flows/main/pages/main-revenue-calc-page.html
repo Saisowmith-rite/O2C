@@ -20,9 +20,9 @@
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">REVENUE CALCULATIONS</div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <oj-c-button label="New Calculation" variant="callToAction" on-oj-action="[[$listeners.openNewCalcDialog]]">
+        <oj-button label="New Calculation" variant="callToAction" on-oj-action="[[$listeners.openNewCalcDialog]]">
           <span slot="startIcon" class="oj-ux-ico-plus"></span>
-        </oj-c-button>
+        </oj-button>
       </div>
     </div>
   </div>
@@ -30,7 +30,7 @@
   <!-- Loading Spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
     </div>
   </oj-bind-if>
 
@@ -38,32 +38,32 @@
   <div class="oc-filter-row">
     <div class="oc-filter-item" style="width:200px;">
       <label>Customer</label>
-      <oj-c-select-single data="[[ $variables.customerOptionsADP ]]"
+      <oj-select-single data="[[ $variables.customerOptionsADP ]]"
                         value="{{ $variables.filterCustomer }}"
-                        item-text="label" placeholder="All"></oj-c-select-single>
+                        item-text="label" placeholder="All"></oj-select-single>
     </div>
     <div class="oc-filter-item" style="width:120px;">
       <label>Currency</label>
-      <oj-c-select-single data="[[ $variables.currencyOptionsADP ]]"
+      <oj-select-single data="[[ $variables.currencyOptionsADP ]]"
                         value="{{ $variables.filterCurrency }}"
-                        item-text="label" placeholder="All"></oj-c-select-single>
+                        item-text="label" placeholder="All"></oj-select-single>
     </div>
     <div class="oc-filter-item" style="width:160px;">
       <label>Status</label>
-      <oj-c-select-single data="[[ $variables.statusOptionsADP ]]"
+      <oj-select-single data="[[ $variables.statusOptionsADP ]]"
                         value="{{ $variables.filterStatus }}"
-                        item-text="label" placeholder="All"></oj-c-select-single>
+                        item-text="label" placeholder="All"></oj-select-single>
     </div>
     <div class="oc-filter-item">
       <label>&nbsp;</label>
-      <oj-c-button label="Clear" variant="outlined"
+      <oj-button label="Clear" variant="outlined"
                  on-oj-action="[[ function(){
                    $variables.filterCustomer = null;
                    $variables.filterCurrency = null;
                    $variables.filterStatus   = null;
                  } ]]">
         <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-c-button>
+      </oj-button>
     </div>
   </div>
 
@@ -112,21 +112,21 @@
 
     <!-- Actions -->
     <template slot="actionsTemplate" data-oj-as="cell">
-      <oj-c-button label="View" variant="callToAction"
+      <oj-button label="View" variant="callToAction"
                  on-oj-action="[[ function(){ $page.variables.pendingViewCalcId = null; $page.variables.pendingViewCalcId = cell.row.calc_id } ]]">
         <span slot="startIcon" class="oj-ux-ico-open"></span>
-      </oj-c-button>
+      </oj-button>
       <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
-        <oj-c-button label="Submit" variant="callToAction" style="margin-left:8px;"
+        <oj-button label="Submit" variant="callToAction" style="margin-left:8px;"
                    on-oj-action="[[ function(){ $page.variables.pendingSubmitCalcId = null; $page.variables.pendingSubmitCalcId = cell.row.calc_id } ]]">
           <span slot="startIcon" class="oj-ux-ico-send"></span>
-        </oj-c-button>
+        </oj-button>
       </oj-bind-if>
       <oj-bind-if test="[[ cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2' ]]">
-        <oj-c-button label="Approve" variant="callToAction" style="margin-left:8px;"
+        <oj-button label="Approve" variant="callToAction" style="margin-left:8px;"
                    on-oj-action="[[ function(){ $page.variables.pendingApproveCalcId = null; $page.variables.pendingApproveCalcId = cell.row.calc_id + '|' + cell.row.status } ]]">
           <span slot="startIcon" class="oj-ux-ico-check"></span>
-        </oj-c-button>
+        </oj-button>
       </oj-bind-if>
     </template>
   </oj-table>
@@ -139,8 +139,8 @@
            dialog-title="New Revenue Calculation"
            cancel-behavior="icon" style="min-width:500px;">
   <div slot="body">
-    <oj-c-form-layout max-columns="1" label-edge="top">
-      <oj-c-select-single
+    <oj-form-layout max-columns="1" label-edge="top">
+      <oj-select-single
         label="Customer *"
         data="[[ $variables.customersADP ]]"
         value="{{ $variables.newCalcCustomerId }}"
@@ -148,16 +148,16 @@
         required
         on-value-changed="[[$listeners.newCalcCustomerChanged]]"
         placeholder="Select a customer">
-      </oj-c-select-single>
-      <oj-c-select-single
+      </oj-select-single>
+      <oj-select-single
         label="Project *"
         data="[[ $variables.projectsADP ]]"
         value="{{ $variables.newCalcProjectId }}"
         item-text="[[ function(context) { return context.data.project_number + ' - ' + context.data.project_name; } ]]"
         required
         placeholder="Select a project (only with approved rate card)">
-      </oj-c-select-single>
-    </oj-c-form-layout>
+      </oj-select-single>
+    </oj-form-layout>
 
     <!-- Period From / To -->
     <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
@@ -187,7 +187,7 @@
     </oj-bind-if>
   </div>
   <div slot="footer">
-    <oj-c-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('newCalcDialog').close() } ]]"></oj-c-button>
-    <oj-c-button label="Create Calculation" variant="callToAction" on-oj-action="[[$listeners.createCalc]]"></oj-c-button>
+    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('newCalcDialog').close() } ]]"></oj-button>
+    <oj-button label="Create Calculation" variant="callToAction" on-oj-action="[[$listeners.createCalc]]"></oj-button>
   </div>
 </oj-dialog>

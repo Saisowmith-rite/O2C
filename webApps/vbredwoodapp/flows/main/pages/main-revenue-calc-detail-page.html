@@ -6,9 +6,9 @@
   <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <oj-c-button label="Back" variant="borderless" on-oj-action="[[$listeners.goBack]]">
+        <oj-button label="Back" variant="borderless" on-oj-action="[[$listeners.goBack]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-start"></span>
-        </oj-c-button>
+        </oj-button>
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">
           <oj-bind-text value="[[ $variables.calcRecord.calcNumber || 'Revenue Calculation' ]]"></oj-bind-text>
         </div>
@@ -33,33 +33,33 @@
       <div style="display:flex;gap:8px;align-items:center;">
         <!-- Draft actions -->
         <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-          <oj-c-button label="Save Volumes" variant="outlined" on-oj-action="[[$listeners.saveVolumes]]">
+          <oj-button label="Save Volumes" variant="outlined" on-oj-action="[[$listeners.saveVolumes]]">
             <span slot="startIcon" class="oj-ux-ico-save"></span>
-          </oj-c-button>
-          <oj-c-button label="Compute" variant="callToAction" on-oj-action="[[$listeners.compute]]">
+          </oj-button>
+          <oj-button label="Compute" variant="callToAction" on-oj-action="[[$listeners.compute]]">
             <span slot="startIcon" class="oj-ux-ico-refresh"></span>
-          </oj-c-button>
-          <oj-c-button label="Submit" variant="callToAction" on-oj-action="[[$listeners.submitCalc]]">
+          </oj-button>
+          <oj-button label="Submit" variant="callToAction" on-oj-action="[[$listeners.submitCalc]]">
             <span slot="startIcon" class="oj-ux-ico-send"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
         <!-- PendingL1 actions -->
         <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-          <oj-c-button label="Approve L1" variant="callToAction" on-oj-action="[[$listeners.approveL1]]">
+          <oj-button label="Approve L1" variant="callToAction" on-oj-action="[[$listeners.approveL1]]">
             <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-c-button>
-          <oj-c-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+          </oj-button>
+          <oj-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
             <span slot="startIcon" class="oj-ux-ico-close"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
         <!-- PendingL2 actions -->
         <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-          <oj-c-button label="Final Approve" variant="callToAction" on-oj-action="[[$listeners.finalApprove]]">
+          <oj-button label="Final Approve" variant="callToAction" on-oj-action="[[$listeners.finalApprove]]">
             <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-c-button>
-          <oj-c-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+          </oj-button>
+          <oj-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
             <span slot="startIcon" class="oj-ux-ico-close"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
       </div>
     </div>
@@ -68,7 +68,7 @@
   <!-- Loading Spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
     </div>
   </oj-bind-if>
 
@@ -137,10 +137,10 @@
       <!-- Accrued Volume: editable in Draft, read-only otherwise -->
       <template slot="accruedTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-          <oj-c-input-number value="{{ $variables.linesArray[cell.index].accruedVolume }}"
+          <oj-input-number value="{{ $variables.linesArray[cell.index].accruedVolume }}"
                            min="0" step="1"
                            style="max-width:100px;">
-          </oj-c-input-number>
+          </oj-input-number>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.calcRecord.status !== 'Draft' ]]">
           <oj-bind-text value="[[ cell.row.accruedVolume ]]"></oj-bind-text>
@@ -150,20 +150,20 @@
       <!-- Actions: Breakdown view + Correct/Hold for PendingL2 -->
       <template slot="lineActionsTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ cell.row.calculatedRevenue != null ]]">
-          <oj-c-button label=" " variant="borderless"
+          <oj-button label=" " variant="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingBreakdownLineId = null; $page.variables.pendingBreakdownLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-information-s"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-          <oj-c-button label=" " variant="borderless"
+          <oj-button label=" " variant="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingCorrectionLineId = null; $page.variables.pendingCorrectionLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-edit"></span>
-          </oj-c-button>
-          <oj-c-button label=" " variant="borderless"
+          </oj-button>
+          <oj-button label=" " variant="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingHoldLineId = null; $page.variables.pendingHoldLineId = cell.row.lineId + '|' + (cell.row.holdFlag === 'Y' ? 'N' : 'Y') } ]]">
             <span slot="startIcon" class="[[ cell.row.holdFlag === 'Y' ? 'oj-ux-ico-lock' : 'oj-ux-ico-unlock' ]]"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
       </template>
     </oj-table>
@@ -184,19 +184,19 @@
            dialog-title="Reject Calculation"
            cancel-behavior="icon" style="min-width:450px;">
   <div slot="body">
-    <oj-c-form-layout max-columns="1" label-edge="top">
-      <oj-c-text-area
+    <oj-form-layout max-columns="1" label-edge="top">
+      <oj-text-area
         label="Rejection Reason"
         value="{{ $variables.rejectComments }}"
         required
         rows="3"
         placeholder="Enter reason for rejection">
-      </oj-c-text-area>
-    </oj-c-form-layout>
+      </oj-text-area>
+    </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-c-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('rejectDialog').close() } ]]"></oj-c-button>
-    <oj-c-button label="Confirm Reject" variant="callToAction" on-oj-action="[[$listeners.confirmReject]]"></oj-c-button>
+    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('rejectDialog').close() } ]]"></oj-button>
+    <oj-button label="Confirm Reject" variant="callToAction" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -210,7 +210,7 @@
     </pre>
   </div>
   <div slot="footer">
-    <oj-c-button label="Close" on-oj-action="[[ function(){ document.getElementById('breakdownDialog').close() } ]]"></oj-c-button>
+    <oj-button label="Close" on-oj-action="[[ function(){ document.getElementById('breakdownDialog').close() } ]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -219,22 +219,22 @@
            dialog-title="Apply Correction"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
-    <oj-c-form-layout max-columns="1" label-edge="top">
-      <oj-c-input-number
+    <oj-form-layout max-columns="1" label-edge="top">
+      <oj-input-number
         label="Correction Amount"
         value="{{ $variables.correctionAmount }}"
         step="0.01"
         placeholder="e.g. 1000.00 or -500.00">
-      </oj-c-input-number>
-      <oj-c-input-text
+      </oj-input-number>
+      <oj-input-text
         label="Comments (optional)"
         value="{{ $variables.correctionComments }}"
         placeholder="Reason for correction">
-      </oj-c-input-text>
-    </oj-c-form-layout>
+      </oj-input-text>
+    </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-c-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('correctionDialog').close() } ]]"></oj-c-button>
-    <oj-c-button label="Apply Correction" variant="callToAction" on-oj-action="[[$listeners.confirmCorrection]]"></oj-c-button>
+    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('correctionDialog').close() } ]]"></oj-button>
+    <oj-button label="Apply Correction" variant="callToAction" on-oj-action="[[$listeners.confirmCorrection]]"></oj-button>
   </div>
 </oj-dialog>

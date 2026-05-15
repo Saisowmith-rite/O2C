@@ -24,9 +24,10 @@
   <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <oj-c-button label="Back to Version History" variant="outlined" on-oj-action="[[$listeners.goBack]]">
+        <oj-button chroming="outlined" on-oj-action="[[$listeners.goBack]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
-        </oj-c-button>
+          Back to Version History
+        </oj-button>
         <div>
           <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">
             RATE CARD SNAPSHOT
@@ -47,7 +48,7 @@
   <!-- Loading Spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
     </div>
   </oj-bind-if>
 
@@ -159,13 +160,14 @@
         </template>
 
         <template slot="actionsTemplate" data-oj-as="cell">
-          <oj-c-button label="View" variant="callToAction"
+          <oj-button chroming="callToAction"
                      on-oj-action="[[ function(){
                        $page.variables.pendingViewLineNo = null;
                        $page.variables.pendingViewLineNo = cell.row.lineNo;
                      } ]]">
             <span slot="startIcon" class="oj-ux-ico-open"></span>
-          </oj-c-button>
+            View
+          </oj-button>
         </template>
       </oj-table>
       </div>
@@ -319,9 +321,9 @@
 
   </div>
   <div slot="footer">
-    <oj-c-button label="Close" on-oj-action="[[ function(){
+    <oj-button on-oj-action="[[ function(){
                    var dlg = document.getElementById('lineViewDialog');
                    if (dlg && dlg.close) { dlg.close(); }
-                 } ]]"></oj-c-button>
+                 } ]]">Close</oj-button>
   </div>
 </oj-dialog>

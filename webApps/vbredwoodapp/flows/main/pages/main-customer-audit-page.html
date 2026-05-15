@@ -15,7 +15,7 @@
     font-size:11px; font-weight:600; color:#475569;
     text-transform:uppercase; letter-spacing:0.3px;
   }
-  .oca-filter-item oj-c-select-single { width:160px; }
+  .oca-filter-item oj-select-single { width:160px; }
   .oca-filter-item oj-input-date      { width:150px; }
 
   /* Action badges */
@@ -32,13 +32,13 @@
   <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <oj-c-button label="Back" variant="borderless" on-oj-action="[[$listeners.navBack]]">
+        <oj-button label="Back" variant="borderless" on-oj-action="[[$listeners.navBack]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-start"></span>
-        </oj-c-button>
+        </oj-button>
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">CUSTOMER AUDIT HISTORY</div>
       </div>
       <oj-bind-if test="[[ $variables.isFetching ]]">
-        <oj-c-progress-circle value="-1" size="sm"></oj-c-progress-circle>
+        <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
       </oj-bind-if>
     </div>
   </div>
@@ -47,24 +47,24 @@
   <div class="oca-filters">
     <div class="oca-filter-item">
       <label>Entity Type</label>
-      <oj-c-select-single data="[[ $variables.entityTypeOptionsADP ]]"
+      <oj-select-single data="[[ $variables.entityTypeOptionsADP ]]"
                         value="{{ $variables.filterEntityType }}"
                         item-text="label" placeholder="All">
-      </oj-c-select-single>
+      </oj-select-single>
     </div>
     <div class="oca-filter-item">
       <label>Action</label>
-      <oj-c-select-single data="[[ $variables.actionOptionsADP ]]"
+      <oj-select-single data="[[ $variables.actionOptionsADP ]]"
                         value="{{ $variables.filterAction }}"
                         item-text="label" placeholder="All">
-      </oj-c-select-single>
+      </oj-select-single>
     </div>
     <div class="oca-filter-item">
       <label>Performed By</label>
-      <oj-c-select-single data="[[ $variables.performedByOptionsADP ]]"
+      <oj-select-single data="[[ $variables.performedByOptionsADP ]]"
                         value="{{ $variables.filterPerformedBy }}"
                         item-text="label" placeholder="All">
-      </oj-c-select-single>
+      </oj-select-single>
     </div>
     <div class="oca-filter-item">
       <label>Date From</label>
@@ -76,7 +76,7 @@
     </div>
     <div class="oca-filter-item">
       <label>&nbsp;</label>
-      <oj-c-button label="Clear" variant="outlined"
+      <oj-button label="Clear" variant="outlined"
                  on-oj-action="[[ function(){
                    $variables.filterEntityType  = null;
                    $variables.filterAction      = null;
@@ -85,7 +85,7 @@
                    $variables.filterDateTo      = '';
                  } ]]">
         <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-c-button>
+      </oj-button>
     </div>
   </div>
 

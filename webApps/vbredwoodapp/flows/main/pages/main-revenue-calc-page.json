@@ -81,10 +81,10 @@
   },
   "imports": {
     "components": {
-      "oj-c-button":          { "path": "oj-c/button/loader" },
-      "oj-c-select-single":   { "path": "oj-c/select-single/loader" },
-      "oj-c-form-layout":     { "path": "oj-c/form-layout/loader" },
-      "oj-c-progress-circle": { "path": "oj-c/progress-circle/loader" },
+      "oj-button":            { "path": "ojs/ojbutton" },
+      "oj-select-single":     { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":       { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
       "oj-table":             { "path": "ojs/ojtable" },
       "oj-dialog":            { "path": "ojs/ojdialog" },
       "oj-input-date":        { "path": "ojs/ojdatetimepicker" },

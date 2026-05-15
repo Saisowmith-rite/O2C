@@ -12,7 +12,7 @@
   <!-- Loading Spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
     </div>
   </oj-bind-if>
 
@@ -58,9 +58,10 @@
 
       <template slot="actionTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
-          <oj-c-button label="Set Active" variant="callToAction"
+          <oj-button chroming="callToAction"
                      on-oj-action="[[ function(){ $page.variables.pendingFormatId = cell.row.format_id; $page.variables.pendingFormatDisplay = cell.row.format_display; document.getElementById('confirmSetActiveDialog').open(); } ]]">
-          </oj-c-button>
+            Set Active
+          </oj-button>
         </oj-bind-if>
         <oj-bind-if test="[[ cell.row.is_active === 'Y' ]]">
           <span style="color:#94a3b8; font-size:13px; font-style:italic;">Current</span>
@@ -84,9 +85,10 @@
     </p>
   </div>
   <div slot="footer">
-    <oj-c-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('confirmSetActiveDialog').close(); } ]]"></oj-c-button>
-    <oj-c-button label="Confirm" variant="callToAction"
+    <oj-button on-oj-action="[[ function(){ document.getElementById('confirmSetActiveDialog').close(); } ]]">Cancel</oj-button>
+    <oj-button chroming="callToAction"
                on-oj-action="[[ function(){ document.getElementById('confirmSetActiveDialog').close(); $page.variables.setActiveTrigger = ($page.variables.setActiveTrigger || 0) + 1; } ]]">
-    </oj-c-button>
+      Confirm
+    </oj-button>
   </div>
 </oj-dialog>

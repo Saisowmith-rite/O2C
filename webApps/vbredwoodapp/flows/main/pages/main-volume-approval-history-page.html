@@ -6,9 +6,10 @@
   <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
       <div style="display:flex;align-items:center;gap:12px;">
-        <oj-c-button label="Back to Rate Card" variant="outlined" on-oj-action="[[$listeners.goBack]]">
+        <oj-button chroming="outlined" on-oj-action="[[$listeners.goBack]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
-        </oj-c-button>
+          Back to Rate Card
+        </oj-button>
         <div>
           <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">APPROVAL HISTORY</div>
           <oj-bind-if test="[[ $variables.rateCardNumber ]]">
@@ -24,7 +25,7 @@
   <!-- Loading Spinner -->
   <oj-bind-if test="[[ $variables.isFetching ]]">
     <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-c-progress-circle value="-1" size="md"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
     </div>
   </oj-bind-if>
 

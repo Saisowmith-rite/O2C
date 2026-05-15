@@ -22,7 +22,7 @@
     flex-shrink: 0;
     flex-wrap: wrap;
   }
-  .oc-filter-bar oj-c-select-single {
+  .oc-filter-bar oj-select-single {
     width: 150px;
     --oj-select-single-height: 30px;
     font-size: 12px;
@@ -86,20 +86,20 @@
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">VOLUME RATE CARDS</div>
       <div style="display:flex;gap:8px;align-items:center;">
         <div style="position:relative; display:inline-flex; align-items:center;">
-          <oj-c-input-text value="{{ $variables.filterSearch }}"
+          <oj-input-text value="{{ $variables.filterSearch }}"
                          placeholder="Search RC#, Client or Opportunity..."
                          on-raw-value-changed="[[ function(event){ $page.variables.filterSearch = event.detail.value; } ]]"
                          style="width:220px; --oj-input-text-height:32px; font-size:13px;">
-          </oj-c-input-text>
+          </oj-input-text>
           <oj-bind-if test="[[ $variables.filterSearch ]]">
             <span style="position:absolute; right:8px; cursor:pointer; color:#94a3b8; font-size:13px; font-weight:700; line-height:1; user-select:none;"
                   on-click="[[ function(){ $page.variables.filterSearch = null; } ]]">✕</span>
           </oj-bind-if>
         </div>
         <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-          <oj-c-button label="New" variant="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
+          <oj-button label="New" variant="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
             <span slot="startIcon" class="oj-ux-ico-plus"></span>
-          </oj-c-button>
+          </oj-button>
         </oj-bind-if>
       </div>
     </div>
@@ -107,23 +107,23 @@
 
   <!-- Compact filter toolbar -->
   <div class="oc-filter-bar">
-    <oj-c-select-single data="[[ $variables.clientOptionsADP ]]"
+    <oj-select-single data="[[ $variables.clientOptionsADP ]]"
                     value="{{ $variables.filterClient }}"
                     item-text="label" placeholder="Client">
-    </oj-c-select-single>
-    <oj-c-select-single data="[[ $variables.currencyOptionsADP ]]"
+    </oj-select-single>
+    <oj-select-single data="[[ $variables.currencyOptionsADP ]]"
                     value="{{ $variables.filterCurrency }}"
                     item-text="label" placeholder="Currency">
-    </oj-c-select-single>
-    <oj-c-select-single data="[[ $variables.statusOptionsADP ]]"
+    </oj-select-single>
+    <oj-select-single data="[[ $variables.statusOptionsADP ]]"
                     value="{{ $variables.filterStatus }}"
                     item-text="label" placeholder="Status">
-    </oj-c-select-single>
-    <oj-c-select-single data="[[ $variables.createdByOptionsADP ]]"
+    </oj-select-single>
+    <oj-select-single data="[[ $variables.createdByOptionsADP ]]"
                     value="{{ $variables.filterCreatedBy }}"
                     item-text="label" placeholder="Created By">
-    </oj-c-select-single>
-    <oj-c-button label="Clear" variant="borderless"
+    </oj-select-single>
+    <oj-button label="Clear" variant="borderless"
                on-oj-action="[[ function(){
                  $variables.filterSearch    = null;
                  $variables.filterClient    = null;
@@ -132,11 +132,11 @@
                  $variables.filterCreatedBy = null;
                } ]]">
       <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-c-button>
+    </oj-button>
 
     <!-- Loading indicator inline with filters -->
     <oj-bind-if test="[[ $variables.isFetching ]]">
-      <oj-c-progress-circle value="-1" size="sm" style="margin-left:auto;"></oj-c-progress-circle>
+      <oj-progress-circle value="-1" size="sm" style="margin-left:auto;"></oj-progress-circle>
     </oj-bind-if>
   </div>
 
@@ -207,57 +207,57 @@
         <div class="oc-action-cell">
 
           <!-- View -->
-          <oj-c-button label="View" variant="borderless" title="View"
+          <oj-button label="View" variant="borderless" title="View"
                      on-oj-action="[[ function(){ $page.variables.pendingViewRateCardId = cell.row.rate_card_id; $page.variables.actionCounter = ($page.variables.actionCounter||0)+1; } ]]">
             <span slot="startIcon" class="oj-ux-ico-open"></span>
-          </oj-c-button>
+          </oj-button>
 
           <!-- Submit -->
           <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
-            <oj-c-button label="Submit" variant="borderless" title="Submit for Approval"
+            <oj-button label="Submit" variant="borderless" title="Submit for Approval"
                        on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit rate card ' + (cell.row.rate_card_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Approve L1 -->
           <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
-            <oj-c-button label="Approve L1" variant="borderless" title="Approve L1"
+            <oj-button label="Approve L1" variant="borderless" title="Approve L1"
                        on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve rate card ' + (cell.row.rate_card_number || '') + ' at L1? It will move to Pending L2 for Finance review.'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Approve L2 -->
           <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
-            <oj-c-button label="Approve L2" variant="borderless" title="Approve L2"
+            <oj-button label="Approve L2" variant="borderless" title="Approve L2"
                        on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to rate card ' + (cell.row.rate_card_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Reject -->
           <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
-            <oj-c-button label="Reject" variant="borderless" title="Reject"
+            <oj-button label="Reject" variant="borderless" title="Reject"
                        on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.rate_card_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Cancel -->
           <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
-            <oj-c-button label="Cancel" variant="borderless" title="Cancel Rate Card"
+            <oj-button label="Cancel" variant="borderless" title="Cancel Rate Card"
                        on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
           <!-- Copy -->
           <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-            <oj-c-button label="Copy" variant="borderless" title="Copy Rate Card"
+            <oj-button label="Copy" variant="borderless" title="Copy Rate Card"
                        on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Rate Card'; $page.variables.confirmDialogMessage = 'Copy rate card ' + (cell.row.rate_card_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
               <span slot="startIcon" class="oj-ux-ico-copy"></span>
-            </oj-c-button>
+            </oj-button>
           </oj-bind-if>
 
         </div>
@@ -277,8 +277,8 @@
         <p style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogMessage ]]"></oj-bind-text></p>
       </div>
       <div slot="footer">
-        <oj-c-button label="Cancel" on-oj-action="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]"></oj-c-button>
-        <oj-c-button label="Confirm" variant="callToAction"
+        <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]"></oj-button>
+        <oj-button label="Confirm" variant="callToAction"
                    on-oj-action="[[ function(){
                      $page.variables.confirmDialogOpen = false;
                      var action = $page.variables.confirmDialogAction;
@@ -287,7 +287,7 @@
                      if (action === 'approveL1') { $page.variables.pendingApproveL1Id = null; $page.variables.pendingApproveL1Id = id; }
                      if (action === 'approveL2') { $page.variables.pendingApproveL2Id = null; $page.variables.pendingApproveL2Id = id; }
                      if (action === 'copy')      { $page.variables.pendingCopyRateCardId = null; $page.variables.pendingCopyRateCardId = id; }
-                   } ]]"></oj-c-button>
+                   } ]]"></oj-button>
       </div>
     </oj-dialog>
   </oj-bind-if>
@@ -298,19 +298,19 @@
                cancel-behavior="icon"
                on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
       <div slot="body" class="oc-reject-dialog-body">
-        <oj-c-form-layout max-columns="1" label-edge="top">
-          <oj-c-text-area id="rejectCommentsField"
+        <oj-form-layout max-columns="1" label-edge="top">
+          <oj-text-area id="rejectCommentsField"
                         label="Rejection Comments (required)"
                         value="{{ $variables.rejectComments }}"
                         placeholder="Explain why this rate card is being rejected..."
                         rows="4"
                         required>
-          </oj-c-text-area>
-        </oj-c-form-layout>
+          </oj-text-area>
+        </oj-form-layout>
       </div>
       <div slot="footer">
-        <oj-c-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-c-button>
-        <oj-c-button label="Reject Rate Card" variant="danger" on-oj-action="[[$listeners.confirmReject]]"></oj-c-button>
+        <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-button>
+        <oj-button label="Reject Rate Card" variant="danger" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
       </div>
     </oj-dialog>
   </oj-bind-if>
@@ -323,8 +323,8 @@
         <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
       </div>
       <div slot="footer">
-        <oj-c-button label="OK" variant="callToAction"
-                   on-oj-action="[[ function(){ $page.variables.rejectSuccessDialogOpen = false; } ]]"></oj-c-button>
+        <oj-button label="OK" variant="callToAction"
+                   on-oj-action="[[ function(){ $page.variables.rejectSuccessDialogOpen = false; } ]]"></oj-button>
       </div>
     </oj-dialog>
   </oj-bind-if>
@@ -335,23 +335,23 @@
                cancel-behavior="icon"
                on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
       <div slot="body" style="padding:8px 0;">
-        <oj-c-form-layout max-columns="1" label-edge="top">
-          <oj-c-text-area id="cancelCommentsField"
+        <oj-form-layout max-columns="1" label-edge="top">
+          <oj-text-area id="cancelCommentsField"
                         label="Cancellation Reason (required)"
                         value="{{ $variables.cancelComments }}"
                         placeholder="Explain why this rate card is being cancelled..."
                         rows="4"
                         required>
-          </oj-c-text-area>
-        </oj-c-form-layout>
+          </oj-text-area>
+        </oj-form-layout>
       </div>
       <div slot="footer">
-        <oj-c-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-c-button>
-        <oj-c-button label="Yes, Cancel Rate Card" variant="danger"
+        <oj-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-button>
+        <oj-button label="Yes, Cancel Rate Card" variant="danger"
                    on-oj-action="[[ function(){
                      $page.variables.cancelConfirmDialogOpen = false;
                      $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
-                   } ]]"></oj-c-button>
+                   } ]]"></oj-button>
       </div>
     </oj-dialog>
   </oj-bind-if>
@@ -364,8 +364,8 @@
         <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>
       </div>
       <div slot="footer">
-        <oj-c-button label="OK" variant="callToAction"
-                   on-oj-action="[[ function(){ $page.variables.cancelSuccessDialogOpen = false; } ]]"></oj-c-button>
+        <oj-button label="OK" variant="callToAction"
+                   on-oj-action="[[ function(){ $page.variables.cancelSuccessDialogOpen = false; } ]]"></oj-button>
       </div>
     </oj-dialog>
   </oj-bind-if>
