@@ -154,6 +154,7 @@
 <div class="page-floating-card">
   <div class="page-card-toolbar">
     <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
+    <div style="flex:1;"></div>
     <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
       <oj-button label="Add Line" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
         <span slot="startIcon" class="oj-ux-ico-plus"></span>
