@@ -40,11 +40,10 @@
 <!-- Countries Floating Card -->
 <div class="page-floating-card">
   <div class="page-card-toolbar">
-    <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
-      <span slot="startIcon" class="oj-ux-ico-plus"></span>
-    </oj-button>
     <div class="page-card-toolbar-right">
-      <span style="font-size:12px; color:var(--rw-slate);">Countries</span>
+      <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
     </div>
   </div>
   <div class="tbl-wrap">

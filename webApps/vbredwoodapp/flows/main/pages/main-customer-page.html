@@ -4,16 +4,6 @@
 <oj-sp-header-welcome-banner page-title="Customers"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
 </oj-sp-header-welcome-banner>
-<div class="rw-page-toolbar">
-  <div style="flex:1;"></div>
-  <button class="btn btn-outline btn-sm"
-          style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
-          on-click="[[$listeners.navCustomerAudit]]">
-    <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
-    Audit
-  </button>
-</div>
-
 <!-- Loading Spinner -->
 <oj-bind-if test="[[ $variables.isFetching ]]">
   <div style="display:flex; justify-content:center; padding:48px;">
@@ -21,12 +11,16 @@
   </div>
 </oj-bind-if>
 
-<!-- View Toggle -->
-<div style="display:flex; align-items:center; gap:8px; margin-top:14px;">
+<!-- View Toggle + Audit -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
   <oj-buttonset-one value="{{ $variables.activeView }}" chroming="outlined">
     <oj-option value="groups">Groups</oj-option>
     <oj-option value="customers">Customers</oj-option>
   </oj-buttonset-one>
+  <button class="btn btn-outline btn-sm" on-click="[[$listeners.navCustomerAudit]]">
+    <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
+    Audit
+  </button>
 </div>
 
 <!-- ── Groups View ── -->
