@@ -6,3 +6,16 @@ private/
 
 node_modules/
 build/
+
+.mcp.json
+.vscode/
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+.idea/
+*.iml
+*.class
+*.jar
+*.war
