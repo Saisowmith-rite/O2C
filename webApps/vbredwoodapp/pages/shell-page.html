@@ -63,7 +63,10 @@
   .rw-nav-item.active { background:rgba(255,255,255,0.20); color:#fff; }
   .rw-nav-item.active::before { content:''; position:absolute; left:0; top:5px; bottom:5px;
                                   width:3px; background:#fff; border-radius:0 2px 2px 0; }
-  .rw-nav-arrow  { margin-left:auto; font-size:10px; opacity:0.75; transition:transform 0.2s; }
+  .rw-nav-arrow  { margin-left:auto; width:14px; height:14px; display:flex; align-items:center;
+                   justify-content:center; flex-shrink:0; transition:transform 0.2s; opacity:0.80; }
+  .rw-nav-arrow::before { content:'›'; font-size:16px; line-height:1;
+                           color:rgba(255,255,255,0.90); font-style:normal; }
   .rw-nav-arrow.open { transform:rotate(90deg); opacity:1; }
 
   /* Sub-nav items */
@@ -395,7 +398,7 @@
                on-click="[[$listeners.navConfiguration]]">
             <span class="oj-ux-ico-settings" style="font-size:14px;"></span>
             Configuration
-            <span class="rw-nav-arrow oj-ux-ico-arrow-end"
+            <span class="rw-nav-arrow"
                   :class="[[ $application.variables.activeNav === 'configuration' ? 'open' : '' ]]"
                   style="font-size:13px; color:rgba(255,255,255,0.80);"></span>
           </div>
@@ -427,7 +430,7 @@
                  :class="[[ $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'catalogue'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
               Catalogue
-              <span class="rw-nav-arrow oj-ux-ico-arrow-end"
+              <span class="rw-nav-arrow"
                     :class="[[ $variables.configCategory === 'catalogue' ? 'open' : '' ]]"
                     style="font-size:12px; margin-left:auto; color:rgba(255,255,255,0.80);"></span>
             </div>
@@ -457,7 +460,7 @@
              on-click="[[$listeners.navBillingClick]]">
           <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
           Billing
-          <span class="rw-nav-arrow oj-ux-ico-arrow-end"
+          <span class="rw-nav-arrow"
                 :class="[[ $application.variables.activeNav === 'billing' ? 'open' : '' ]]"
                 style="font-size:13px; color:rgba(255,255,255,0.80);"></span>
         </div>
