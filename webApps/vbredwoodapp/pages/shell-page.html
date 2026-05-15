@@ -29,7 +29,7 @@
   .rw-sidebar    { width:240px; min-width:240px; background:#1b7fa8; color:#fff;
                    display:flex; flex-direction:column; height:100%; overflow:hidden; flex-shrink:0;
                    transition:width 0.18s ease; }
-  .rw-sidebar-logo { padding:6px 12px; min-height:52px; border-bottom:1px solid rgba(255,255,255,0.12);
+  .rw-sidebar-logo { padding:6px 12px; min-height:51px; border-bottom:1px solid rgba(255,255,255,0.12);
                      display:flex; align-items:center; gap:10px; }
   .rw-sidebar-logo-texts { flex:1; min-width:0; }
   .rw-sidebar-logo-title { font-size:14px; font-weight:600; color:#fff; letter-spacing:0; margin:0; }
@@ -63,11 +63,16 @@
   .rw-nav-item.active { background:rgba(255,255,255,0.20); color:#fff; }
   .rw-nav-item.active::before { content:''; position:absolute; left:0; top:5px; bottom:5px;
                                   width:3px; background:#fff; border-radius:0 2px 2px 0; }
-  .rw-nav-arrow  { margin-left:auto; width:14px; height:14px; display:flex; align-items:center;
+  .rw-nav-arrow  { margin-left:4px; width:14px; height:14px; display:flex; align-items:center;
                    justify-content:center; flex-shrink:0; transition:transform 0.2s; opacity:0.80; }
   .rw-nav-arrow::before { content:'›'; font-size:16px; line-height:1;
                            color:rgba(255,255,255,0.90); font-style:normal; }
   .rw-nav-arrow.open { transform:rotate(90deg); opacity:1; }
+  /* Independent expand/collapse per nav group via DOM class */
+  .rw-nav-sub-group { display:none; }
+  .rw-nav-group.expanded > .rw-nav-sub-group { display:block; }
+  .rw-nav-group.expanded > .rw-nav-item > .rw-nav-arrow,
+  .rw-nav-group.expanded > .rw-nav-sub-item > .rw-nav-arrow { transform:rotate(90deg); opacity:1; }
 
   /* Sub-nav items */
   .rw-nav-sub-item { padding:6px 12px 6px 34px; font-size:12.5px; color:rgba(255,255,255,0.75);
@@ -393,83 +398,80 @@
 
         <!-- Configuration — Admin only -->
         <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-          <div class="rw-nav-item"
-               :class="[[ $application.variables.activeNav === 'configuration' ? 'active' : '' ]]"
-               on-click="[[$listeners.navConfiguration]]">
-            <span class="oj-ux-ico-settings" style="font-size:14px;"></span>
-            Configuration
-            <span class="rw-nav-arrow"
-                  :class="[[ $application.variables.activeNav === 'configuration' ? 'open' : '' ]]"
-                  style="font-size:13px; color:rgba(255,255,255,0.80);"></span>
+          <div class="rw-nav-group" id="navGroupConfig">
+            <div class="rw-nav-item"
+                 :class="[[ $application.variables.activeNav === 'configuration' ? 'active' : '' ]]"
+                 on-click="[[ function(){ document.getElementById('navGroupConfig').classList.toggle('expanded'); $listeners.navConfiguration(); } ]]">
+              <span class="oj-ux-ico-settings" style="font-size:14px;"></span>
+              Configuration
+              <span class="rw-nav-arrow"></span>
+            </div>
+            <div class="rw-nav-sub-group">
+              <div class="rw-nav-sub-item"
+                   :class="[[ $variables.configCategory === 'customer' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'customer'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'customer'}}); } ]]">
+                Customer
+              </div>
+              <div class="rw-nav-sub-item"
+                   :class="[[ $variables.configCategory === 'country' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'country'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'country'}}); } ]]">
+                Country
+              </div>
+              <div class="rw-nav-sub-item"
+                   :class="[[ $variables.configCategory === 'currency' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'currency'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'currency'}}); } ]]">
+                Currency
+              </div>
+              <div class="rw-nav-sub-item"
+                   :class="[[ $variables.configCategory === 'conversionFactor' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
+                Conversion Factor
+              </div>
+              <!-- Catalogue sub-group -->
+              <div class="rw-nav-group" id="navGroupCatalogue">
+                <div class="rw-nav-sub-item"
+                     :class="[[ $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
+                     on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
+                  Catalogue
+                  <span class="rw-nav-arrow" style="margin-left:4px;"></span>
+                </div>
+                <div class="rw-nav-sub-group">
+                  <div class="rw-nav-sub2-item"
+                       :class="[[ $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                       on-click="[[ function(){ $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
+                    Items
+                  </div>
+                  <div class="rw-nav-sub2-item"
+                       :class="[[ $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
+                       on-click="[[ function(){ $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
+                    Units
+                  </div>
+                </div>
+              </div>
+              <div class="rw-nav-sub-item"
+                   :class="[[ $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
+                Date Format
+              </div>
+            </div>
           </div>
-
-          <!-- Config sub-items — visible when config is active -->
-          <oj-bind-if test="[[ $application.variables.activeNav === 'configuration' ]]">
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'customer' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'customer'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'customer'}}); } ]]">
-              Customer
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'country' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'country'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'country'}}); } ]]">
-              Country
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'currency' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'currency'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'currency'}}); } ]]">
-              Currency
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'conversionFactor' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
-              Conversion Factor
-            </div>
-            <!-- Catalogue sub-group -->
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'catalogue'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
-              Catalogue
-              <span class="rw-nav-arrow"
-                    :class="[[ $variables.configCategory === 'catalogue' ? 'open' : '' ]]"
-                    style="font-size:12px; margin-left:auto; color:rgba(255,255,255,0.80);"></span>
-            </div>
-            <oj-bind-if test="[[ $variables.configCategory === 'catalogue' ]]">
-              <div class="rw-nav-sub2-item"
-                   :class="[[ $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
-                   on-click="[[ function(){ $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
-                Items
-              </div>
-              <div class="rw-nav-sub2-item"
-                   :class="[[ $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
-                   on-click="[[ function(){ $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
-                Units
-              </div>
-            </oj-bind-if>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
-              Date Format
-            </div>
-          </oj-bind-if>
         </oj-bind-if>
 
         <!-- Billing -->
-        <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
-             on-click="[[$listeners.navBillingClick]]">
-          <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
-          Billing
-          <span class="rw-nav-arrow"
-                :class="[[ $application.variables.activeNav === 'billing' ? 'open' : '' ]]"
-                style="font-size:13px; color:rgba(255,255,255,0.80);"></span>
-        </div>
-        <oj-bind-if test="[[ $application.variables.activeNav === 'billing' ]]">
-          <div class="rw-nav-sub-item"
-               on-click="[[$listeners.navVolume]]">
-            Volume Rate Cards
+        <div class="rw-nav-group" id="navGroupBilling">
+          <div class="rw-nav-item"
+               :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
+               on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
+            <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
+            Billing
+            <span class="rw-nav-arrow"></span>
           </div>
-        </oj-bind-if>
+          <div class="rw-nav-sub-group">
+            <div class="rw-nav-sub-item" on-click="[[$listeners.navVolume]]">
+              Volume Rate Cards
+            </div>
+          </div>
+        </div>
 
         <!-- Revenue Calc -->
         <div class="rw-nav-item"
