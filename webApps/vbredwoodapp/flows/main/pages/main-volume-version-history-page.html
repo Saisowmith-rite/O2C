@@ -1,7 +1,9 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="[[ 'Version History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"></oj-sp-header-welcome-banner>
+<oj-sp-header-welcome-banner page-title="[[ 'Version History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
+  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+</oj-sp-header-welcome-banner>
 <div class="rw-page-toolbar">
   <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
   <div style="flex:1;"></div>
