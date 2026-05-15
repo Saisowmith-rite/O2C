@@ -27,11 +27,27 @@
 
   /* ── Sidebar ── */
   .rw-sidebar    { width:240px; min-width:240px; background:var(--rw-coal); color:#fff;
-                   display:flex; flex-direction:column; height:100%; overflow:hidden; flex-shrink:0; }
-  .rw-sidebar-logo { padding:18px 18px 16px; border-bottom:1px solid rgba(255,255,255,0.07); }
+                   display:flex; flex-direction:column; height:100%; overflow:hidden; flex-shrink:0;
+                   transition:width 0.18s ease; }
+  .rw-sidebar-logo { padding:18px 18px 16px; border-bottom:1px solid rgba(255,255,255,0.07);
+                     display:flex; align-items:center; gap:10px; }
+  .rw-sidebar-logo-texts { flex:1; min-width:0; }
   .rw-sidebar-logo-title { font-size:14px; font-weight:600; color:#fff; letter-spacing:0; margin:0; }
   .rw-sidebar-logo-sub   { font-size:11px; color:rgba(255,255,255,0.45); margin-top:3px;
                             letter-spacing:.04em; text-transform:uppercase; }
+  .rw-sidebar-toggle { background:transparent; border:none; color:rgba(255,255,255,0.72);
+                       cursor:pointer; font-size:18px; padding:4px 6px; border-radius:3px;
+                       line-height:1; flex-shrink:0; }
+  .rw-sidebar-toggle:hover { background:rgba(255,255,255,0.10); color:#fff; }
+  /* Collapsed state */
+  .rw-sidebar.collapsed { width:56px; min-width:56px; }
+  .rw-sidebar.collapsed .rw-sidebar-logo { justify-content:center; }
+  .rw-sidebar.collapsed .rw-sidebar-logo-texts { display:none; }
+  .rw-sidebar.collapsed .rw-nav-item { font-size:0; padding:7px 0; justify-content:center; gap:0; }
+  .rw-sidebar.collapsed .rw-nav-arrow,
+  .rw-sidebar.collapsed .rw-nav-sub-item,
+  .rw-sidebar.collapsed .rw-nav-sub2-item,
+  .rw-sidebar.collapsed .rw-sidebar-footer { display:none; }
   .rw-sidebar-nav { flex:1; padding:8px 8px; overflow-y:auto; }
 
   /* Nav items */
@@ -322,8 +338,13 @@
     <div class="rw-sidebar">
 
       <div class="rw-sidebar-logo">
-        <div class="rw-sidebar-logo-title">Revenue Management</div>
-        <div class="rw-sidebar-logo-sub">O2C Platform</div>
+        <div class="rw-sidebar-logo-texts">
+          <div class="rw-sidebar-logo-title">Revenue Management</div>
+          <div class="rw-sidebar-logo-sub">O2C Platform</div>
+        </div>
+        <button class="rw-sidebar-toggle"
+                on-click="[[ function(){ document.querySelector('.rw-sidebar').classList.toggle('collapsed'); } ]]"
+                title="Toggle sidebar">&#9776;</button>
       </div>
 
       <nav class="rw-sidebar-nav">

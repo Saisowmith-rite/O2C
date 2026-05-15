@@ -240,22 +240,22 @@
         <div style="display:flex; align-items:center; gap:4px;">
           <!-- View mode -->
           <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-            <oj-button label="View" chroming="borderless" title="View"
+            <oj-button label="View" chroming="borderless" display="icons" title="View"
                        on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-view"></span>
             </oj-button>
           </oj-bind-if>
           <!-- Edit mode -->
           <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-            <oj-button label="Edit" chroming="borderless" title="Edit"
+            <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
                        on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-edit"></span>
             </oj-button>
-            <oj-button label="Delete" chroming="borderless" title="Delete"
+            <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
                        on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
               <span slot="startIcon" class="oj-ux-ico-trash"></span>
             </oj-button>
-            <oj-button label="Copy" chroming="borderless" title="Copy Line"
+            <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Line"
                        on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-copy"></span>
             </oj-button>

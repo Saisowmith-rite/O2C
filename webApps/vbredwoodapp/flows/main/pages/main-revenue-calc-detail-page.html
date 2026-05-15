@@ -148,17 +148,17 @@
 
       <template slot="lineActionsTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ cell.row.calculatedRevenue != null ]]">
-          <oj-button label=" " chroming="borderless"
+          <oj-button label=" " chroming="borderless" display="icons"
                      on-oj-action="[[ function(){ $page.variables.pendingBreakdownLineId = null; $page.variables.pendingBreakdownLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-information-s"></span>
           </oj-button>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-          <oj-button label=" " chroming="borderless"
+          <oj-button label=" " chroming="borderless" display="icons"
                      on-oj-action="[[ function(){ $page.variables.pendingCorrectionLineId = null; $page.variables.pendingCorrectionLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-edit"></span>
           </oj-button>
-          <oj-button label=" " chroming="borderless"
+          <oj-button label=" " chroming="borderless" display="icons"
                      on-oj-action="[[ function(){ $page.variables.pendingHoldLineId = null; $page.variables.pendingHoldLineId = cell.row.lineId + '|' + (cell.row.holdFlag === 'Y' ? 'N' : 'Y') } ]]">
             <span slot="startIcon" class="[[ cell.row.holdFlag === 'Y' ? 'oj-ux-ico-lock' : 'oj-ux-ico-unlock' ]]"></span>
           </oj-button>

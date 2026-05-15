@@ -88,7 +88,7 @@
 
         <template slot="actionsTemplate" data-oj-as="cell">
           <div style="display:flex; gap:4px; align-items:center;">
-            <oj-button label="Edit" chroming="borderless"
+            <oj-button label="Edit" chroming="borderless" display="icons"
                        on-oj-action="[[ function(){
                          var uid = cell.row.user_id;
                          var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
@@ -102,7 +102,7 @@
             </oj-button>
 
             <oj-bind-if test="[[ cell.row.status !== 'Invited' ]]">
-              <oj-button label="Toggle" chroming="borderless" title="Toggle Status"
+              <oj-button label="Toggle" chroming="borderless" display="icons" title="Toggle Status"
                          on-oj-action="[[ function(){
                            $page.variables.pendingToggleUserId = cell.row.user_id;
                            $page.variables.pendingToggleUserStatus = cell.row.status;
@@ -113,7 +113,7 @@
             </oj-bind-if>
 
             <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
-              <oj-button label="Resend" chroming="borderless"
+              <oj-button label="Resend" chroming="borderless" display="icons"
                          on-oj-action="[[ function(){
                            $page.variables.pendingResendUserId = null;
                            $page.variables.pendingResendUserId = cell.row.user_id;
