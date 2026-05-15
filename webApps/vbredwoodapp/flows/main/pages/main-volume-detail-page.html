@@ -161,11 +161,13 @@
       </oj-button>
     </oj-bind-if>
   </div>
-  <div class="tbl-wrap" style="overflow-x:auto; overflow-y:auto; max-height:500px;">
+  <div class="tbl-wrap" style="overflow-x:auto;">
     <oj-table
       id="linesTable"
       aria-label="Rate Card Lines Table"
       data="[[ $variables.linesADP ]]"
+      scroll-policy="loadMoreOnScroll"
+      scroll-policy-options='{"fetchSize": 15}'
       columns='[
         {"headerText": "#",            "field": "lineNo",                  "width": "45px",  "sortable": "disabled"},
         {"headerText": "Item",         "field": "itemName",    "template": "lineItemTemplate",     "width": "130px"},
@@ -180,7 +182,7 @@
         {"headerText": "End Date",     "field": "effectiveEndDate",   "template": "lineEndDateTemplate",   "width": "115px"},
         {"headerText": "Actions",      "template": "lineActionsTemplate", "width": "160px", "sortable": "disabled"}
       ]'
-      style="width:100%;">
+      style="width:100%; max-height:calc(100vh - 520px); min-height:220px;">
 
       <template slot="lineItemTemplate" data-oj-as="cell">
         <span :title="[[ cell.row.itemName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
