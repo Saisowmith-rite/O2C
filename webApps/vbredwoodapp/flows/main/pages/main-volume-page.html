@@ -72,7 +72,7 @@
 
 <!-- Rate Cards Floating Card -->
 <div class="page-floating-card">
-  <div class="tbl-wrap" style="overflow-x:auto;">
+  <div class="tbl-wrap" style="overflow-x:auto; overflow-y:auto; max-height:calc(100vh - 340px); min-height:200px;">
     <oj-table id="rateCardsTable" aria-label="Volume Rate Cards Table"
       data="[[ $variables.rateCardsADP ]]"
       columns='[
