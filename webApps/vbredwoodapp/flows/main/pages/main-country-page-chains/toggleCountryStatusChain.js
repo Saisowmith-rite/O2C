@@ -41,7 +41,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
-        await Actions.callChain(context, { chain: 'fetchCountriesChain' });
+        var countries = $page.variables.allCountries || [];
+        var idx = countries.findIndex(function(c) { return c.country_id === countryId; });
+        if (idx !== -1) { countries[idx].status = newStatus; }
+        $page.variables.allCountries = countries.slice();
+        await Actions.callChain(context, { chain: 'applyFiltersChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',

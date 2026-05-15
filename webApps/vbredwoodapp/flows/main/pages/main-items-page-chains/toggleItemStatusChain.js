@@ -30,7 +30,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
-        await Actions.callChain(context, { chain: 'fetchItemsChain' });
+        var items = $page.variables.allItems || [];
+        var idx = items.findIndex(function(i) { return i.item_id === itemId; });
+        if (idx !== -1) { items[idx].status = newStatus; }
+        $page.variables.allItems = items.slice();
+        await Actions.callChain(context, { chain: 'applyFiltersChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',

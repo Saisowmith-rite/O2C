@@ -30,7 +30,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
-        await Actions.callChain(context, { chain: 'fetchCurrenciesChain' });
+        var currencies = $page.variables.allCurrencies || [];
+        var idx = currencies.findIndex(function(c) { return c.currency_id === currencyId; });
+        if (idx !== -1) { currencies[idx].status = newStatus; }
+        $page.variables.allCurrencies = currencies.slice();
+        await Actions.callChain(context, { chain: 'applyFiltersChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',
