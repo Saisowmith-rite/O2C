@@ -29,7 +29,7 @@
   .rw-sidebar    { width:240px; min-width:240px; background:#1b7fa8; color:#fff;
                    display:flex; flex-direction:column; height:100%; overflow:hidden; flex-shrink:0;
                    transition:width 0.18s ease; }
-  .rw-sidebar-logo { padding:6px 12px; border-bottom:1px solid rgba(255,255,255,0.12);
+  .rw-sidebar-logo { padding:6px 12px; min-height:51px; border-bottom:1px solid rgba(255,255,255,0.12);
                      display:flex; align-items:center; gap:10px; }
   .rw-sidebar-logo-texts { flex:1; min-width:0; }
   .rw-sidebar-logo-title { font-size:14px; font-weight:600; color:#fff; letter-spacing:0; margin:0; }
@@ -49,6 +49,9 @@
   .rw-sidebar.collapsed .rw-nav-sub2-item,
   .rw-sidebar.collapsed .rw-sidebar-footer { display:none; }
   .rw-sidebar-nav { flex:1; padding:8px 8px; overflow-y:auto; }
+
+  /* Force all Oracle JET icons inside sidebar to white — some have semantic red color */
+  .rw-sidebar [class*="oj-ux-ico"] { color: rgba(255,255,255,0.85) !important; }
 
   /* Nav items */
   .rw-nav-item   { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:3px;
@@ -451,7 +454,7 @@
         <div class="rw-nav-item"
              :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
              on-click="[[$listeners.navBillingClick]]">
-          <span class="oj-ux-ico-currency" style="font-size:14px;"></span>
+          <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
           Billing
           <span class="rw-nav-arrow oj-ux-ico-arrow-end"
                 :class="[[ $application.variables.activeNav === 'billing' ? 'open' : '' ]]"
