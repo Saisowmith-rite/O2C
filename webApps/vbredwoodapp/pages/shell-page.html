@@ -333,9 +333,7 @@
     margin: -20px -24px 0;
     max-height: 120px;
     overflow: hidden;
-    background: linear-gradient(135deg, #374151 0%, #4b5563 50%, #6b7280 100%);
-    --oj-collection-header-bg-color: #374151;
-    --oj-private-header-bg-color: #374151;
+    filter: saturate(0.12) brightness(0.72);
   }
 
   /* ── Page action toolbar (below Oracle header) ── */
@@ -540,6 +538,8 @@
 
     <!-- Main Content Area -->
     <div class="rw-main">
+      <oj-vb-content id="vbRouterContent" config="[[vbRouterFlow]]">
+      </oj-vb-content>
       <oj-bind-if test="[[ $application.variables.isLoggedIn ]]">
         <oj-sp-messages-banner data="[[ $variables.messagesBannerADP ]]"
           on-sp-close="[[$listeners.messagesBannerSpClose]]">
@@ -547,8 +547,6 @@
         <oj-sp-messages-toast primary-text="[[ $variables.messageToast ]]" id="messageToast">
         </oj-sp-messages-toast>
       </oj-bind-if>
-      <oj-vb-content id="vbRouterContent" config="[[vbRouterFlow]]">
-      </oj-vb-content>
     </div>
 
   </div>
