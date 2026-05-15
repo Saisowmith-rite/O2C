@@ -130,11 +130,6 @@
   .rw-role-badge  { padding:2px 8px; border-radius:3px; font-size:10.5px; font-weight:600;
                     background:#eceae6; color:var(--rw-slate); letter-spacing:.04em; text-transform:uppercase; }
 
-  /* Logout icon */
-  .rw-logout-btn  { cursor:pointer; display:flex; align-items:center; justify-content:center;
-                    width:34px; height:34px; border-radius:3px; color:var(--rw-slate);
-                    transition:background 0.12s; }
-  .rw-logout-btn:hover { background:var(--rw-hover); color:var(--rw-danger); }
 
   /* ── Main content area ── */
   .rw-main { flex:1; overflow-y:auto; background:var(--rw-oyster); padding: 20px 24px; }
@@ -541,9 +536,10 @@
           </span>
         </div>
 
-        <div class="rw-logout-btn" on-click="[[$listeners.doLogout]]" title="Sign out">
-          <span class="oj-ux-ico-sign-out" style="font-size:18px;"></span>
-        </div>
+        <oj-button display="icons" chroming="borderless" on-click="[[$listeners.doLogout]]" title="Sign out">
+          <span slot="startIcon" class="oj-ux-ico-log-out"></span>
+          Sign out
+        </oj-button>
 
       </div>
     </header>
