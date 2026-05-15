@@ -104,6 +104,9 @@
   },
   "imports": {
     "components": {
+      "oj-sp-pillar-theme": {
+        "path": "oj-sp/pillar-theme/loader"
+      },
       "oj-sp-messages-banner": {
         "path": "oj-sp/messages-banner/loader"
       },
