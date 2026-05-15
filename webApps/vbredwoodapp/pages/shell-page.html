@@ -40,10 +40,14 @@
                        line-height:1; flex-shrink:0; }
   .rw-sidebar-toggle:hover { background:rgba(255,255,255,0.10); color:#fff; }
   /* Collapsed state */
-  .rw-sidebar.collapsed { width:56px; min-width:56px; }
-  .rw-sidebar.collapsed .rw-sidebar-logo { justify-content:center; }
+  .rw-sidebar.collapsed { width:56px; min-width:56px; background:#1b7fa8; }
+  .rw-sidebar.collapsed .rw-sidebar-logo { justify-content:center; background:#1b7fa8; }
   .rw-sidebar.collapsed .rw-sidebar-logo-texts { display:none; }
   .rw-sidebar.collapsed .rw-nav-item { font-size:0; padding:7px 0; justify-content:center; gap:0; }
+  .rw-sidebar.collapsed .rw-nav-item:hover { background:rgba(255,255,255,0.14); }
+  .rw-sidebar.collapsed .rw-nav-item.active { background:rgba(255,255,255,0.22); }
+  .rw-sidebar.collapsed .rw-nav-item.active::before { background:#fff; }
+  .rw-sidebar.collapsed .rw-sidebar-toggle { color:rgba(255,255,255,0.90); }
   .rw-sidebar.collapsed .rw-nav-arrow,
   .rw-sidebar.collapsed .rw-nav-sub-item,
   .rw-sidebar.collapsed .rw-nav-sub2-item,
@@ -313,6 +317,8 @@
   oj-sp-header-welcome-banner {
     display: block;
     margin: -20px -24px 0;
+    max-height: 120px;
+    overflow: hidden;
   }
 
   /* ── Page action toolbar (below Oracle header) ── */
