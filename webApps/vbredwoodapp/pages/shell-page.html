@@ -58,6 +58,14 @@
   .rw-main [class*="oj-ux-ico"],
   .rw-main [class*="oj-ux-ico"]::before { color: #485053; }
 
+  /* Oracle JET icons in topbar — keep slate, never let Oracle override to white */
+  .rw-topbar [class*="oj-ux-ico"],
+  .rw-topbar [class*="oj-ux-ico"]::before { color: var(--rw-slate) !important; }
+
+  /* Shell guest (logged out) — hide sidebar and topbar via parent class */
+  .rw-shell.shell-guest .rw-sidebar { display:none; }
+  .rw-shell.shell-guest .rw-topbar  { display:none; }
+
   /* Nav items */
   .rw-nav-item   { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:3px;
                    font-size:13px; font-weight:500; color:rgba(255,255,255,0.85);
@@ -389,11 +397,10 @@
 <!-- Oracle pillar theme — sets gallery CDN CSS variables (parachute illustration) -->
 <oj-sp-pillar-theme></oj-sp-pillar-theme>
 
-<div class="rw-shell">
+<div :class="[[ 'rw-shell' + ($application.variables.isLoggedIn ? '' : ' shell-guest') ]]">
 
-  <!-- Sidebar: full-height flex column, hidden via :style (not oj-bind-if) to preserve flex sizing -->
-  <aside class="rw-sidebar"
-         :style="[[ $application.variables.isLoggedIn ? '' : 'display:none' ]]">
+  <!-- Sidebar: hidden via .shell-guest CSS class on parent (reactive on application variable) -->
+  <aside class="rw-sidebar">
 
     <div class="rw-sidebar-logo">
       <div class="rw-sidebar-logo-texts">
@@ -510,8 +517,7 @@
   <!-- Right panel: topbar + scrollable content -->
   <div class="rw-right-panel">
 
-    <header class="rw-topbar"
-            :style="[[ $application.variables.isLoggedIn ? '' : 'display:none' ]]">
+    <header class="rw-topbar">
       <div class="rw-topbar-right">
 
         <div class="rw-bell">
