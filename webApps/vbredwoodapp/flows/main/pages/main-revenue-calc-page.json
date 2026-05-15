@@ -1,96 +1,246 @@
 {
   "description": "Revenue Calculations list page",
   "variables": {
-    "isFetching": { "type": "boolean", "defaultValue": false },
-    "allCalcs": { "type": "any", "defaultValue": [] },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCalcs": {
+      "type": "any",
+      "defaultValue": []
+    },
     "calcsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "calcSummaryType", "keyAttributes": "calc_id", "data": [] }
+      "defaultValue": {
+        "itemType": "calcSummaryType",
+        "keyAttributes": "calc_id",
+        "data": []
+      }
     },
     "filterCustomer": {
-      "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterCurrency": {
-      "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterStatus": {
-      "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "customerOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "currencyOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "statusOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "pendingViewCalcId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "calcId": "{{ $page.variables.pendingViewCalcId }}" }, "chain": "navigateToDetailChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "calcId": "{{ $page.variables.pendingViewCalcId }}"
+            },
+            "chain": "navigateToDetailChain"
+          }
+        ]
       }
     },
     "pendingSubmitCalcId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "calcId": "{{ $page.variables.pendingSubmitCalcId }}" }, "chain": "submitCalcChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "calcId": "{{ $page.variables.pendingSubmitCalcId }}"
+            },
+            "chain": "submitCalcChain"
+          }
+        ]
       }
     },
     "pendingApproveCalcId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "value": "{{ $page.variables.pendingApproveCalcId }}" }, "chain": "approveCalcChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "value": "{{ $page.variables.pendingApproveCalcId }}"
+            },
+            "chain": "approveCalcChain"
+          }
+        ]
       }
     },
     "customersADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "keyAttributes": "customer_id", "data": [] }
+      "defaultValue": {
+        "keyAttributes": "customer_id",
+        "data": []
+      }
     },
     "projectsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "keyAttributes": "project_id", "data": [] }
+      "defaultValue": {
+        "keyAttributes": "project_id",
+        "data": []
+      }
     },
-    "newCalcCustomerId": { "type": "any", "defaultValue": null },
-    "newCalcProjectId": { "type": "any", "defaultValue": null },
-    "newCalcPeriodFrom": { "type": "any", "defaultValue": null },
-    "newCalcPeriodTo": { "type": "any", "defaultValue": null },
-    "resolvedRateCardNumber": { "type": "string", "defaultValue": "" },
-    "resolvedCurrency": { "type": "string", "defaultValue": "" }
+    "newCalcCustomerId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "newCalcProjectId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "newCalcPeriodFrom": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "newCalcPeriodTo": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "resolvedRateCardNumber": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "resolvedCurrency": {
+      "type": "string",
+      "defaultValue": ""
+    }
   },
   "types": {
     "calcSummaryType": {
-      "calc_id": "number", "calc_number": "string", "customer_name": "string",
-      "project_number": "string", "project_name": "string", "period_from": "string",
-      "period_to": "string", "currency_code": "string", "total_calc_revenue": "number",
-      "total_final_billing": "number", "status": "string", "created_by": "string", "created_on": "string"
+      "calc_id": "number",
+      "calc_number": "string",
+      "customer_name": "string",
+      "project_number": "string",
+      "project_name": "string",
+      "period_from": "string",
+      "period_to": "string",
+      "currency_code": "string",
+      "total_calc_revenue": "number",
+      "total_final_billing": "number",
+      "status": "string",
+      "created_by": "string",
+      "created_on": "string"
     },
-    "lovOptionType": { "value": "string", "label": "string" }
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "loadCalcListChain" }] },
-    "openNewCalcDialog": { "chains": [{ "chain": "openNewCalcDialogChain" }] },
-    "newCalcCustomerChanged": { "chains": [{ "chain": "customerChangedChain" }] },
-    "createCalc": { "chains": [{ "chain": "createCalcChain" }] }
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadCalcListChain"
+        }
+      ]
+    },
+    "openNewCalcDialog": {
+      "chains": [
+        {
+          "chain": "openNewCalcDialogChain"
+        }
+      ]
+    },
+    "newCalcCustomerChanged": {
+      "chains": [
+        {
+          "chain": "customerChangedChain"
+        }
+      ]
+    },
+    "createCalc": {
+      "chains": [
+        {
+          "chain": "createCalcChain"
+        }
+      ]
+    }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

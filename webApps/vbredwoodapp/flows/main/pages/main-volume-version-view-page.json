@@ -113,10 +113,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "lineNo": "{{ $page.variables.pendingViewLineNo }}" },
-          "chain": "viewLineDetailsChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "lineNo": "{{ $page.variables.pendingViewLineNo }}"
+            },
+            "chain": "viewLineDetailsChain"
+          }
+        ]
       }
     }
   },
@@ -168,23 +172,50 @@
   },
   "eventListeners": {
     "vbEnter": {
-      "chains": [{ "chain": "loadSnapshotChain" }]
+      "chains": [
+        {
+          "chain": "loadSnapshotChain"
+        }
+      ]
     },
     "goBack": {
-      "chains": [{ "chain": "navigateBackChain" }]
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
     },
     "closeLineView": {
-      "chains": [{ "chain": "closeLineViewChain" }]
+      "chains": [
+        {
+          "chain": "closeLineViewChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

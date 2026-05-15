@@ -24,17 +24,35 @@
     "filterSearch": {
       "type": "string",
       "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterInUse": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterStatus": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "inUseOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -42,8 +60,14 @@
         "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Yes", "label": "Yes" },
-          { "value": "No",  "label": "No"  }
+          {
+            "value": "Yes",
+            "label": "Yes"
+          },
+          {
+            "value": "No",
+            "label": "No"
+          }
         ]
       }
     },
@@ -53,8 +77,14 @@
         "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Active",   "label": "Active"   },
-          { "value": "Inactive", "label": "Inactive" }
+          {
+            "value": "Active",
+            "label": "Active"
+          },
+          {
+            "value": "Inactive",
+            "label": "Inactive"
+          }
         ]
       }
     },
@@ -75,10 +105,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "unitId": "{{ $page.variables.pendingEditUnitId }}" },
-          "chain": "openEditUnitChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "unitId": "{{ $page.variables.pendingEditUnitId }}"
+            },
+            "chain": "openEditUnitChain"
+          }
+        ]
       }
     },
     "pendingDeleteUnitId": {
@@ -91,10 +125,14 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "unitId": "{{ $page.variables.pendingDeleteUnitId }}" },
-          "chain": "deleteUnitChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "unitId": "{{ $page.variables.pendingDeleteUnitId }}"
+            },
+            "chain": "deleteUnitChain"
+          }
+        ]
       }
     },
     "pendingToggleUnitId": {
@@ -111,13 +149,15 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": {
-            "unitId": "{{ $page.variables.pendingToggleUnitId }}",
-            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
-          },
-          "chain": "toggleUnitStatusChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "unitId": "{{ $page.variables.pendingToggleUnitId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleUnitStatusChain"
+          }
+        ]
       }
     }
   },
@@ -138,31 +178,68 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [
-        { "chain": "loadUnitsPageDataChain" }
+        {
+          "chain": "loadUnitsPageDataChain"
+        }
       ]
     },
     "openAddUnitDialog": {
-      "chains": [{ "chain": "openAddUnitDialogChain" }]
+      "chains": [
+        {
+          "chain": "openAddUnitDialogChain"
+        }
+      ]
     },
     "closeAddUnitDialog": {
-      "chains": [{ "chain": "closeAddUnitDialogChain" }]
+      "chains": [
+        {
+          "chain": "closeAddUnitDialogChain"
+        }
+      ]
     },
     "saveUnit": {
-      "chains": [{ "chain": "saveUnitChain" }]
+      "chains": [
+        {
+          "chain": "saveUnitChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

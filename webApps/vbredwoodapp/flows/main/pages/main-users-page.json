@@ -1,82 +1,196 @@
 {
-  "description": "User Management page (Admin only) — invite flow with role assignment",
+  "description": "User Management page (Admin only) \u2014 invite flow with role assignment",
   "variables": {
-    "isFetching": { "type": "boolean", "defaultValue": false },
-    "allUsers": { "type": "any", "defaultValue": [] },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allUsers": {
+      "type": "any",
+      "defaultValue": []
+    },
     "usersADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "userType", "keyAttributes": "user_id", "data": [] }
+      "defaultValue": {
+        "itemType": "userType",
+        "keyAttributes": "user_id",
+        "data": []
+      }
     },
-    "filterSearch": { "type": "string", "defaultValue": null, "input": "none" },
+    "filterSearch": {
+      "type": "string",
+      "defaultValue": null,
+      "input": "none"
+    },
     "filterSearchTrigger": {
-      "type": "number", "defaultValue": 0, "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterRole": {
-      "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterStatus": {
-      "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "roleOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
         "data": [
-          { "value": "Admin",              "label": "Admin"              },
-          { "value": "PM",                 "label": "PM"                 },
-          { "value": "PMO",                "label": "PMO"                },
-          { "value": "Rate Card Approver", "label": "Rate Card Approver" },
-          { "value": "Finance",            "label": "Finance"            }
+          {
+            "value": "Admin",
+            "label": "Admin"
+          },
+          {
+            "value": "PM",
+            "label": "PM"
+          },
+          {
+            "value": "PMO",
+            "label": "PMO"
+          },
+          {
+            "value": "Rate Card Approver",
+            "label": "Rate Card Approver"
+          },
+          {
+            "value": "Finance",
+            "label": "Finance"
+          }
         ]
       }
     },
     "userStatusOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
         "data": [
-          { "value": "Active",   "label": "Active"   },
-          { "value": "Invited",  "label": "Invited"  },
-          { "value": "Inactive", "label": "Inactive" }
+          {
+            "value": "Active",
+            "label": "Active"
+          },
+          {
+            "value": "Invited",
+            "label": "Invited"
+          },
+          {
+            "value": "Inactive",
+            "label": "Inactive"
+          }
         ]
       }
     },
     "inviteRecord": {
       "type": "object",
-      "defaultValue": { "full_name": "", "email": "", "role": "PM" }
-    },
-    "userExistsMsg": { "type": "string", "defaultValue": "" },
-    "lastInviteToken": { "type": "string", "defaultValue": "" },
-    "lastInviteEmail": { "type": "string", "defaultValue": "" },
-    "editingUserId": { "type": "any", "defaultValue": null },
-    "editRecord": {
-      "type": "object",
-      "defaultValue": { "full_name": "", "email": "", "role": "" }
-    },
-    "pendingEditUserId": {
-      "type": "any", "defaultValue": null, "input": "none",
-      "onValueChanged": {
-        "chains": [{ "parameters": { "userId": "{{ $page.variables.pendingEditUserId }}" }, "chain": "openEditUserChain" }]
+      "defaultValue": {
+        "full_name": "",
+        "email": "",
+        "role": "PM"
       }
     },
-    "pendingToggleUserId": { "type": "any", "defaultValue": null, "input": "none" },
-    "pendingToggleUserStatus": { "type": "string", "defaultValue": "" },
-    "userToggleCounter": {
-      "type": "number", "defaultValue": 0, "input": "none",
+    "userExistsMsg": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "lastInviteToken": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "lastInviteEmail": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "editingUserId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "editRecord": {
+      "type": "object",
+      "defaultValue": {
+        "full_name": "",
+        "email": "",
+        "role": ""
+      }
+    },
+    "pendingEditUserId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "userId": "{{ $page.variables.pendingToggleUserId }}", "currentStatus": "{{ $page.variables.pendingToggleUserStatus }}" },
-          "chain": "toggleUserStatusChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "userId": "{{ $page.variables.pendingEditUserId }}"
+            },
+            "chain": "openEditUserChain"
+          }
+        ]
+      }
+    },
+    "pendingToggleUserId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleUserStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "userToggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "userId": "{{ $page.variables.pendingToggleUserId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleUserStatus }}"
+            },
+            "chain": "toggleUserStatusChain"
+          }
+        ]
       }
     },
     "pendingResendUserId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "userId": "{{ $page.variables.pendingResendUserId }}" }, "chain": "resendInviteChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "userId": "{{ $page.variables.pendingResendUserId }}"
+            },
+            "chain": "resendInviteChain"
+          }
+        ]
       }
     },
     "rolesADP": {
@@ -84,41 +198,120 @@
       "defaultValue": {
         "keyAttributes": "id",
         "data": [
-          {"id": "Admin",               "label": "Admin"},
-          {"id": "PM",                  "label": "PM"},
-          {"id": "PMO",                 "label": "PMO"},
-          {"id": "Rate Card Approver",  "label": "Rate Card Approver"},
-          {"id": "Finance",             "label": "Finance"}
+          {
+            "id": "Admin",
+            "label": "Admin"
+          },
+          {
+            "id": "PM",
+            "label": "PM"
+          },
+          {
+            "id": "PMO",
+            "label": "PMO"
+          },
+          {
+            "id": "Rate Card Approver",
+            "label": "Rate Card Approver"
+          },
+          {
+            "id": "Finance",
+            "label": "Finance"
+          }
         ]
       }
     }
   },
   "types": {
     "userType": {
-      "user_id": "number", "email": "string", "full_name": "string",
-      "role": "string", "status": "string", "created_on": "string"
+      "user_id": "number",
+      "email": "string",
+      "full_name": "string",
+      "role": "string",
+      "status": "string",
+      "created_on": "string"
     },
-    "lovOptionType": { "value": "string", "label": "string" }
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "loadUsersChain" }] },
-    "openInviteDialog": { "chains": [{ "chain": "openInviteDialogChain" }] },
-    "closeInviteDialog": { "chains": [{ "chain": "closeInviteDialogChain" }] },
-    "sendInvite": { "chains": [{ "chain": "sendInviteChain" }] },
-    "closeEditDialog": { "chains": [{ "chain": "closeEditDialogChain" }] },
-    "saveEditUser": { "chains": [{ "chain": "saveEditUserChain" }] }
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadUsersChain"
+        }
+      ]
+    },
+    "openInviteDialog": {
+      "chains": [
+        {
+          "chain": "openInviteDialogChain"
+        }
+      ]
+    },
+    "closeInviteDialog": {
+      "chains": [
+        {
+          "chain": "closeInviteDialogChain"
+        }
+      ]
+    },
+    "sendInvite": {
+      "chains": [
+        {
+          "chain": "sendInviteChain"
+        }
+      ]
+    },
+    "closeEditDialog": {
+      "chains": [
+        {
+          "chain": "closeEditDialogChain"
+        }
+      ]
+    },
+    "saveEditUser": {
+      "chains": [
+        {
+          "chain": "saveEditUserChain"
+        }
+      ]
+    }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

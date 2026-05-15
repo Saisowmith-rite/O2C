@@ -20,28 +20,58 @@
     "filterClient": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterCurrency": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterStatus": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterCreatedBy": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterSearch": {
       "type": "string",
       "defaultValue": null,
       "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "clientOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -73,12 +103,30 @@
         "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Draft",     "label": "Draft"      },
-          { "value": "PendingL1", "label": "Pending L1" },
-          { "value": "PendingL2", "label": "Pending L2" },
-          { "value": "Approved",  "label": "Approved"   },
-          { "value": "Rejected",  "label": "Rejected"   },
-          { "value": "Cancelled", "label": "Cancelled"  }
+          {
+            "value": "Draft",
+            "label": "Draft"
+          },
+          {
+            "value": "PendingL1",
+            "label": "Pending L1"
+          },
+          {
+            "value": "PendingL2",
+            "label": "Pending L2"
+          },
+          {
+            "value": "Approved",
+            "label": "Approved"
+          },
+          {
+            "value": "Rejected",
+            "label": "Rejected"
+          },
+          {
+            "value": "Cancelled",
+            "label": "Cancelled"
+          }
         ]
       }
     },
@@ -92,10 +140,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingViewRateCardId }}" },
-          "chain": "navigateToDetailChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingViewRateCardId }}"
+            },
+            "chain": "navigateToDetailChain"
+          }
+        ]
       }
     },
     "pendingCopyRateCardId": {
@@ -103,10 +155,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingCopyRateCardId }}" },
-          "chain": "copyRateCardChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingCopyRateCardId }}"
+            },
+            "chain": "copyRateCardChain"
+          }
+        ]
       }
     },
     "pendingSubmitRateCardId": {
@@ -114,10 +170,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingSubmitRateCardId }}" },
-          "chain": "submitRateCardChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingSubmitRateCardId }}"
+            },
+            "chain": "submitRateCardChain"
+          }
+        ]
       }
     },
     "pendingCancelRateCardId": {
@@ -130,10 +190,14 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingCancelRateCardId }}" },
-          "chain": "cancelRateCardChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingCancelRateCardId }}"
+            },
+            "chain": "cancelRateCardChain"
+          }
+        ]
       }
     },
     "pendingApproveL1Id": {
@@ -141,10 +205,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingApproveL1Id }}" },
-          "chain": "approveL1Chain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingApproveL1Id }}"
+            },
+            "chain": "approveL1Chain"
+          }
+        ]
       }
     },
     "pendingApproveL2Id": {
@@ -152,10 +220,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "rateCardId": "{{ $page.variables.pendingApproveL2Id }}" },
-          "chain": "approveL2Chain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "rateCardId": "{{ $page.variables.pendingApproveL2Id }}"
+            },
+            "chain": "approveL2Chain"
+          }
+        ]
       }
     },
     "rejectTargetId": {
@@ -251,31 +323,68 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [
-        { "chain": "loadRateCardsChain" }
+        {
+          "chain": "loadRateCardsChain"
+        }
       ]
     },
     "openNewRateCard": {
-      "chains": [{ "chain": "navigateToNewRateCardChain" }]
+      "chains": [
+        {
+          "chain": "navigateToNewRateCardChain"
+        }
+      ]
     },
     "confirmReject": {
-      "chains": [{ "chain": "rejectRateCardChain" }]
+      "chains": [
+        {
+          "chain": "rejectRateCardChain"
+        }
+      ]
     },
     "applyFilters": {
-      "chains": [{ "chain": "applyFiltersChain" }]
+      "chains": [
+        {
+          "chain": "applyFiltersChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-text-area":         { "path": "ojs/ojinputtextarea" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-text-area": {
+        "path": "ojs/ojinputtextarea"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

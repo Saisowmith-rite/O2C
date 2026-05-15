@@ -1,79 +1,243 @@
 {
-  "description": "Revenue Calculation detail page — view, compute, approve",
+  "description": "Revenue Calculation detail page \u2014 view, compute, approve",
   "variables": {
-    "isFetching": { "type": "boolean", "defaultValue": false },
-    "calcId": { "type": "any", "defaultValue": null, "input": "fromCaller" },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "calcId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
     "calcRecord": {
       "type": "object",
       "defaultValue": {
-        "calcId": null, "calcNumber": "", "customerId": null, "customerName": "",
-        "projectId": null, "projectNumber": "", "projectName": "", "rateCardId": null,
-        "periodFrom": "", "periodTo": "", "currencyCode": "", "totalCalcRevenue": null,
-        "totalFinalBilling": null, "status": "", "createdBy": "", "createdOn": "", "rejectionReason": ""
+        "calcId": null,
+        "calcNumber": "",
+        "customerId": null,
+        "customerName": "",
+        "projectId": null,
+        "projectNumber": "",
+        "projectName": "",
+        "rateCardId": null,
+        "periodFrom": "",
+        "periodTo": "",
+        "currencyCode": "",
+        "totalCalcRevenue": null,
+        "totalFinalBilling": null,
+        "status": "",
+        "createdBy": "",
+        "createdOn": "",
+        "rejectionReason": ""
       }
     },
-    "linesArray": { "type": "any[]", "defaultValue": [] },
+    "linesArray": {
+      "type": "any[]",
+      "defaultValue": []
+    },
     "linesADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "calcLineType", "keyAttributes": "lineId", "data": [] }
+      "defaultValue": {
+        "itemType": "calcLineType",
+        "keyAttributes": "lineId",
+        "data": []
+      }
     },
-    "rejectComments": { "type": "string", "defaultValue": "" },
-    "breakdownText": { "type": "string", "defaultValue": "" },
-    "correctionAmount": { "type": "any", "defaultValue": null },
-    "correctionComments": { "type": "string", "defaultValue": "" },
-    "correctionLineId": { "type": "any", "defaultValue": null },
+    "rejectComments": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "breakdownText": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "correctionAmount": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "correctionComments": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "correctionLineId": {
+      "type": "any",
+      "defaultValue": null
+    },
     "pendingBreakdownLineId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "lineId": "{{ $page.variables.pendingBreakdownLineId }}" }, "chain": "openBreakdownChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "lineId": "{{ $page.variables.pendingBreakdownLineId }}"
+            },
+            "chain": "openBreakdownChain"
+          }
+        ]
       }
     },
     "pendingCorrectionLineId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "lineId": "{{ $page.variables.pendingCorrectionLineId }}" }, "chain": "openCorrectionDialogChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "lineId": "{{ $page.variables.pendingCorrectionLineId }}"
+            },
+            "chain": "openCorrectionDialogChain"
+          }
+        ]
       }
     },
     "pendingHoldLineId": {
-      "type": "any", "defaultValue": null, "input": "none",
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
       "onValueChanged": {
-        "chains": [{ "parameters": { "value": "{{ $page.variables.pendingHoldLineId }}" }, "chain": "toggleHoldChain" }]
+        "chains": [
+          {
+            "parameters": {
+              "value": "{{ $page.variables.pendingHoldLineId }}"
+            },
+            "chain": "toggleHoldChain"
+          }
+        ]
       }
     }
   },
   "types": {
     "calcLineType": {
-      "lineId": "number", "rateCardLineId": "number", "lineNo": "number", "itemName": "string",
-      "unitName": "string", "rateType": "string", "baselineVolume": "number", "upperBoundary": "number",
-      "lowerBoundary": "number", "accruedVolume": "number", "calculatedRevenue": "number",
-      "finalBillingAmount": "number", "mbgOverrideFlag": "string", "zoneLabel": "string",
-      "breakdownJson": "string", "correctionAmount": "number", "holdFlag": "string"
+      "lineId": "number",
+      "rateCardLineId": "number",
+      "lineNo": "number",
+      "itemName": "string",
+      "unitName": "string",
+      "rateType": "string",
+      "baselineVolume": "number",
+      "upperBoundary": "number",
+      "lowerBoundary": "number",
+      "accruedVolume": "number",
+      "calculatedRevenue": "number",
+      "finalBillingAmount": "number",
+      "mbgOverrideFlag": "string",
+      "zoneLabel": "string",
+      "breakdownJson": "string",
+      "correctionAmount": "number",
+      "holdFlag": "string"
     }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "loadCalcDetailChain" }] },
-    "goBack": { "chains": [{ "chain": "navigateBackChain" }] },
-    "saveVolumes": { "chains": [{ "chain": "saveVolumesChain" }] },
-    "compute": { "chains": [{ "chain": "computeChain" }] },
-    "submitCalc": { "chains": [{ "chain": "submitCalcDetailChain" }] },
-    "approveL1": { "chains": [{ "chain": "approveL1Chain" }] },
-    "finalApprove": { "chains": [{ "chain": "finalApproveChain" }] },
-    "openRejectDialog": { "chains": [{ "chain": "openRejectDialogChain" }] },
-    "confirmReject": { "chains": [{ "chain": "rejectCalcDetailChain" }] },
-    "confirmCorrection": { "chains": [{ "chain": "saveCorrectionChain" }] }
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadCalcDetailChain"
+        }
+      ]
+    },
+    "goBack": {
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
+    },
+    "saveVolumes": {
+      "chains": [
+        {
+          "chain": "saveVolumesChain"
+        }
+      ]
+    },
+    "compute": {
+      "chains": [
+        {
+          "chain": "computeChain"
+        }
+      ]
+    },
+    "submitCalc": {
+      "chains": [
+        {
+          "chain": "submitCalcDetailChain"
+        }
+      ]
+    },
+    "approveL1": {
+      "chains": [
+        {
+          "chain": "approveL1Chain"
+        }
+      ]
+    },
+    "finalApprove": {
+      "chains": [
+        {
+          "chain": "finalApproveChain"
+        }
+      ]
+    },
+    "openRejectDialog": {
+      "chains": [
+        {
+          "chain": "openRejectDialogChain"
+        }
+      ]
+    },
+    "confirmReject": {
+      "chains": [
+        {
+          "chain": "rejectCalcDetailChain"
+        }
+      ]
+    },
+    "confirmCorrection": {
+      "chains": [
+        {
+          "chain": "saveCorrectionChain"
+        }
+      ]
+    }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-number":      { "path": "ojs/ojinputnumber" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-text-area":         { "path": "ojs/ojinputtextarea" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-number": {
+        "path": "ojs/ojinputnumber"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-text-area": {
+        "path": "ojs/ojinputtextarea"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

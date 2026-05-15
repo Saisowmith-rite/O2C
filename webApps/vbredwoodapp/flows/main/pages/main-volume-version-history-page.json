@@ -1,5 +1,5 @@
 {
-  "description": "Volume Rate Card version history — snapshots in descending order",
+  "description": "Volume Rate Card version history \u2014 snapshots in descending order",
   "variables": {
     "isFetching": {
       "type": "boolean",
@@ -28,10 +28,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "historyId": "{{ $page.variables.pendingViewHistoryId }}" },
-          "chain": "openVersionViewChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "historyId": "{{ $page.variables.pendingViewHistoryId }}"
+            },
+            "chain": "openVersionViewChain"
+          }
+        ]
       }
     }
   },
@@ -52,19 +56,40 @@
   },
   "eventListeners": {
     "vbEnter": {
-      "chains": [{ "chain": "loadVersionHistoryChain" }]
+      "chains": [
+        {
+          "chain": "loadVersionHistoryChain"
+        }
+      ]
     },
     "goBack": {
-      "chains": [{ "chain": "navigateBackChain" }]
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

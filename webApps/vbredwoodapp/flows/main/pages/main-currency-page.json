@@ -20,12 +20,24 @@
     "filterCountry": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "filterStatus": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyFiltersChain"
+          }
+        ]
+      }
     },
     "countryOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -41,8 +53,14 @@
         "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Active",   "label": "Active"   },
-          { "value": "Inactive", "label": "Inactive" }
+          {
+            "value": "Active",
+            "label": "Active"
+          },
+          {
+            "value": "Inactive",
+            "label": "Inactive"
+          }
         ]
       }
     },
@@ -74,10 +92,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "currencyId": "{{ $page.variables.pendingEditCurrencyId }}" },
-          "chain": "openEditCurrencyChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "currencyId": "{{ $page.variables.pendingEditCurrencyId }}"
+            },
+            "chain": "openEditCurrencyChain"
+          }
+        ]
       }
     },
     "pendingDeleteCurrencyId": {
@@ -90,10 +112,14 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "currencyId": "{{ $page.variables.pendingDeleteCurrencyId }}" },
-          "chain": "deleteCurrencyChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "currencyId": "{{ $page.variables.pendingDeleteCurrencyId }}"
+            },
+            "chain": "deleteCurrencyChain"
+          }
+        ]
       }
     },
     "pendingToggleCurrencyId": {
@@ -110,13 +136,15 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": {
-            "currencyId": "{{ $page.variables.pendingToggleCurrencyId }}",
-            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
-          },
-          "chain": "toggleCurrencyStatusChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "currencyId": "{{ $page.variables.pendingToggleCurrencyId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleCurrencyStatusChain"
+          }
+        ]
       }
     }
   },
@@ -140,30 +168,65 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [
-        { "chain": "loadCurrencyPageDataChain" }
+        {
+          "chain": "loadCurrencyPageDataChain"
+        }
       ]
     },
     "openAddCurrencyDialog": {
-      "chains": [{ "chain": "openAddCurrencyDialogChain" }]
+      "chains": [
+        {
+          "chain": "openAddCurrencyDialogChain"
+        }
+      ]
     },
     "closeAddCurrencyDialog": {
-      "chains": [{ "chain": "closeAddCurrencyDialogChain" }]
+      "chains": [
+        {
+          "chain": "closeAddCurrencyDialogChain"
+        }
+      ]
     },
     "saveCurrency": {
-      "chains": [{ "chain": "saveCurrencyChain" }]
+      "chains": [
+        {
+          "chain": "saveCurrencyChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

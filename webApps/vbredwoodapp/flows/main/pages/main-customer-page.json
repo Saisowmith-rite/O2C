@@ -1,5 +1,5 @@
 {
-  "description": "Customer page — toggle between Groups view and Customers view",
+  "description": "Customer page \u2014 toggle between Groups view and Customers view",
   "variables": {
     "activeView": {
       "type": "string",
@@ -79,17 +79,35 @@
     "filterGroupsStatus": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyGroupFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyGroupFiltersChain"
+          }
+        ]
+      }
     },
     "filterCustomersGroup": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyCustomerFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyCustomerFiltersChain"
+          }
+        ]
+      }
     },
     "filterCustomersStatus": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyCustomerFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyCustomerFiltersChain"
+          }
+        ]
+      }
     },
     "groupOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -105,8 +123,14 @@
         "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Active",   "label": "Active"   },
-          { "value": "Inactive", "label": "Inactive" }
+          {
+            "value": "Active",
+            "label": "Active"
+          },
+          {
+            "value": "Inactive",
+            "label": "Inactive"
+          }
         ]
       }
     },
@@ -141,10 +165,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "groupId": "{{ $page.variables.pendingEditGroupId }}" },
-          "chain": "openEditGroupChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "groupId": "{{ $page.variables.pendingEditGroupId }}"
+            },
+            "chain": "openEditGroupChain"
+          }
+        ]
       }
     },
     "pendingEditCustomerId": {
@@ -152,10 +180,14 @@
       "defaultValue": null,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "customerId": "{{ $page.variables.pendingEditCustomerId }}" },
-          "chain": "openEditCustomerChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "customerId": "{{ $page.variables.pendingEditCustomerId }}"
+            },
+            "chain": "openEditCustomerChain"
+          }
+        ]
       }
     },
     "pendingDeleteGroupId": {
@@ -183,10 +215,14 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "groupId": "{{ $page.variables.pendingDeleteGroupId }}" },
-          "chain": "deleteCustomerGroupChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "groupId": "{{ $page.variables.pendingDeleteGroupId }}"
+            },
+            "chain": "deleteCustomerGroupChain"
+          }
+        ]
       }
     },
     "pendingDeleteCustomerName": {
@@ -204,10 +240,14 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": { "customerId": "{{ $page.variables.pendingDeleteCustomerId }}" },
-          "chain": "deleteCustomerChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "customerId": "{{ $page.variables.pendingDeleteCustomerId }}"
+            },
+            "chain": "deleteCustomerChain"
+          }
+        ]
       }
     },
     "pendingToggleCustomerId": {
@@ -245,16 +285,17 @@
       "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
-        "chains": [{
-          "parameters": {
-            "customerId": "{{ $page.variables.pendingToggleCustomerId }}",
-            "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
-          },
-          "chain": "toggleCustomerStatusChain"
-        }]
+        "chains": [
+          {
+            "parameters": {
+              "customerId": "{{ $page.variables.pendingToggleCustomerId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleCustomerStatusChain"
+          }
+        ]
       }
     }
-
   },
   "types": {
     "customerGroupType": {
@@ -271,14 +312,14 @@
       "effective_date": "string"
     },
     "customerAuditType": {
-      "audit_id":         "number",
-      "entity_type":      "string",
-      "entity_id":        "number",
-      "entity_name":      "string",
-      "action":           "string",
-      "old_value":        "string",
-      "new_value":        "string",
-      "performed_by":     "string",
+      "audit_id": "number",
+      "entity_type": "string",
+      "entity_id": "number",
+      "entity_name": "string",
+      "action": "string",
+      "old_value": "string",
+      "new_value": "string",
+      "performed_by": "string",
       "action_timestamp": "string"
     },
     "lovOptionType": {
@@ -289,46 +330,105 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [
-        { "chain": "loadPageDataChain" },
-        { "chain": "fetchCustomerAuditChain" }
+        {
+          "chain": "loadPageDataChain"
+        },
+        {
+          "chain": "fetchCustomerAuditChain"
+        }
       ]
     },
     "openAddGroupDialog": {
-      "chains": [{ "chain": "openAddGroupDialogChain" }]
+      "chains": [
+        {
+          "chain": "openAddGroupDialogChain"
+        }
+      ]
     },
     "closeAddGroupDialog": {
-      "chains": [{ "chain": "closeAddGroupDialogChain" }]
+      "chains": [
+        {
+          "chain": "closeAddGroupDialogChain"
+        }
+      ]
     },
     "saveGroup": {
-      "chains": [{ "chain": "saveCustomerGroupChain" }]
+      "chains": [
+        {
+          "chain": "saveCustomerGroupChain"
+        }
+      ]
     },
     "openAddCustomerDialog": {
-      "chains": [{ "chain": "openAddCustomerDialogChain" }]
+      "chains": [
+        {
+          "chain": "openAddCustomerDialogChain"
+        }
+      ]
     },
     "closeAddCustomerDialog": {
-      "chains": [{ "chain": "closeAddCustomerDialogChain" }]
+      "chains": [
+        {
+          "chain": "closeAddCustomerDialogChain"
+        }
+      ]
     },
     "saveCustomer": {
-      "chains": [{ "chain": "saveCustomerChain" }]
+      "chains": [
+        {
+          "chain": "saveCustomerChain"
+        }
+      ]
     },
     "navCustomerAudit": {
-      "chains": [{ "chain": "navCustomerAuditChain" }]
+      "chains": [
+        {
+          "chain": "navCustomerAuditChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-input-text":        { "path": "ojs/ojinputtext" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-form-layout":       { "path": "ojs/ojformlayout" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-dialog":            { "path": "ojs/ojdialog" },
-      "oj-buttonset-one":     { "path": "ojs/ojbutton" },
-      "oj-option":            { "path": "ojs/ojoption" },
-      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-buttonset-one": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-option": {
+        "path": "ojs/ojoption"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }

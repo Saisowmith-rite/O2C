@@ -20,35 +20,71 @@
     "filterEntityType": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyAuditFiltersChain"
+          }
+        ]
+      }
     },
     "filterAction": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyAuditFiltersChain"
+          }
+        ]
+      }
     },
     "filterPerformedBy": {
       "type": "any",
       "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyAuditFiltersChain"
+          }
+        ]
+      }
     },
     "filterDateFrom": {
       "type": "string",
       "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyAuditFiltersChain"
+          }
+        ]
+      }
     },
     "filterDateTo": {
       "type": "string",
       "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "applyAuditFiltersChain" }] }
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "applyAuditFiltersChain"
+          }
+        ]
+      }
     },
     "entityTypeOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "keyAttributes": "value",
         "data": [
-          { "value": "Customer", "label": "Customer" },
-          { "value": "Group",    "label": "Group"    }
+          {
+            "value": "Customer",
+            "label": "Customer"
+          },
+          {
+            "value": "Group",
+            "label": "Group"
+          }
         ]
       }
     },
@@ -57,10 +93,22 @@
       "defaultValue": {
         "keyAttributes": "value",
         "data": [
-          { "value": "Created",        "label": "Created"        },
-          { "value": "Updated",        "label": "Updated"        },
-          { "value": "Deleted",        "label": "Deleted"        },
-          { "value": "Status Changed", "label": "Status Changed" }
+          {
+            "value": "Created",
+            "label": "Created"
+          },
+          {
+            "value": "Updated",
+            "label": "Updated"
+          },
+          {
+            "value": "Deleted",
+            "label": "Deleted"
+          },
+          {
+            "value": "Status Changed",
+            "label": "Status Changed"
+          }
         ]
       }
     },
@@ -74,34 +122,59 @@
   },
   "types": {
     "auditLogType": {
-      "audit_id":         "number",
-      "entity_type":      "string",
-      "entity_id":        "number",
-      "entity_name":      "string",
-      "action":           "string",
-      "old_value":        "string",
-      "new_value":        "string",
-      "performed_by":     "string",
+      "audit_id": "number",
+      "entity_type": "string",
+      "entity_id": "number",
+      "entity_name": "string",
+      "action": "string",
+      "old_value": "string",
+      "new_value": "string",
+      "performed_by": "string",
       "action_timestamp": "string"
     }
   },
   "eventListeners": {
     "vbEnter": {
-      "chains": [{ "chain": "loadAuditPageChain" }]
+      "chains": [
+        {
+          "chain": "loadAuditPageChain"
+        }
+      ]
     },
     "navBack": {
-      "chains": [{ "chain": "navBackChain" }]
+      "chains": [
+        {
+          "chain": "navBackChain"
+        }
+      ]
     }
   },
   "imports": {
     "components": {
-      "oj-button":            { "path": "ojs/ojbutton" },
-      "oj-select-single":     { "path": "ojs/ojselectsingle" },
-      "oj-progress-circle":   { "path": "ojs/ojprogresscircle" },
-      "oj-table":             { "path": "ojs/ojtable" },
-      "oj-input-date":        { "path": "ojs/ojdatetimepicker" },
-      "oj-bind-if":           { "path": "ojs/ojbindif" },
-      "oj-bind-text":         { "path": "ojs/ojbindtext" }
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-header-welcome-banner": {
+        "path": "oj-sp/header-welcome-banner/loader"
+      }
     }
   }
 }
