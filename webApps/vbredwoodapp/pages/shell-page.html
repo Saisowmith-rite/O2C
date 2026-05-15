@@ -26,6 +26,9 @@
   .rw-shell        { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
   .rw-shell-header { display:flex; flex-shrink:0; }
   .rw-shell-body   { display:flex; flex:1; overflow:hidden; }
+  /* Make oj-bind-if transparent to flex layout so children participate directly */
+  .rw-shell > oj-bind-if,
+  .rw-shell-body > oj-bind-if { display:contents; }
 
   /* ── Sidebar ── */
   .rw-sidebar-logo { width:240px; min-width:240px; padding:6px 12px;
