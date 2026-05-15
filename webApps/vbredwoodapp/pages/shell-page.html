@@ -4,9 +4,9 @@
   /* ── Redwood Design Tokens ── */
   :root {
     --rw-coal:     #2a2c33;
-    --rw-red:      #454F52;
-    --rw-red-hov:  #374151;
-    --rw-maroon:   #2d3748;
+    --rw-red:      #607D8B;
+    --rw-red-hov:  #546E7A;
+    --rw-maroon:   #374151;
     --rw-forest:   #1f6a4a;
     --rw-oyster:   #f6f6f4;
     --rw-paper:    #ffffff;
@@ -320,21 +320,19 @@
                  padding:10px 14px; margin-bottom:12px; font-size:13px; color:#7a5a00; }
 
   /* ── Oracle JET callToAction button — override to match grey theme ── */
-  .oj-button-call-to-action .oj-button-button,
-  .oj-button-call-to-action .oj-button-button:visited {
-    background-color: #454F52 !important;
-    border-color:     #454F52 !important;
+  :root {
+    --oj-button-call-to-action-chrome-bg-color:        #607D8B;
+    --oj-button-call-to-action-chrome-bg-color-hover:  #546E7A;
+    --oj-button-call-to-action-chrome-bg-color-active: #374151;
+  }
+  oj-button[chroming="callToAction"] .oj-button-button {
+    background-color: #607D8B !important;
+    border-color:     #607D8B !important;
     color: #fff !important;
   }
-  .oj-button-call-to-action.oj-hover .oj-button-button,
-  .oj-button-call-to-action .oj-button-button:hover {
-    background-color: #374151 !important;
-    border-color:     #374151 !important;
-  }
-  .oj-button-call-to-action.oj-active .oj-button-button,
-  .oj-button-call-to-action .oj-button-button:active {
-    background-color: #2d3748 !important;
-    border-color:     #2d3748 !important;
+  oj-button[chroming="callToAction"] .oj-button-button:hover {
+    background-color: #546E7A !important;
+    border-color:     #546E7A !important;
   }
 
   /* ── Oracle Smart Pattern header — full bleed ── */
