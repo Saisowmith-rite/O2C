@@ -49,9 +49,11 @@
 <!-- Items Floating Card -->
 <div class="page-floating-card">
   <div class="page-card-toolbar">
-    <oj-button label="Add Item" chroming="callToAction" on-oj-action="[[$listeners.openAddItemDialog]]">
-      <span slot="startIcon" class="oj-ux-ico-plus"></span>
-    </oj-button>
+    <div class="page-card-toolbar-right">
+      <oj-button label="Add Item" chroming="callToAction" on-oj-action="[[$listeners.openAddItemDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
   </div>
   <div class="tbl-wrap">
     <oj-table id="itemsTable" aria-label="Catalogue Items Table" data="[[ $variables.itemsADP ]]"

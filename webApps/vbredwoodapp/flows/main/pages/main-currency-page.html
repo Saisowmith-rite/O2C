@@ -40,9 +40,11 @@
 <!-- Currencies Floating Card -->
 <div class="page-floating-card">
   <div class="page-card-toolbar">
-    <oj-button label="Add Currency" chroming="callToAction" on-oj-action="[[$listeners.openAddCurrencyDialog]]">
-      <span slot="startIcon" class="oj-ux-ico-plus"></span>
-    </oj-button>
+    <div class="page-card-toolbar-right">
+      <oj-button label="Add Currency" chroming="callToAction" on-oj-action="[[$listeners.openAddCurrencyDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
   </div>
   <div class="tbl-wrap">
     <oj-table id="currenciesTable" aria-label="Currencies Table" data="[[ $variables.currenciesADP ]]"

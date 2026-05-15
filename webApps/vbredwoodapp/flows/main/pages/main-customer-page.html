@@ -50,9 +50,11 @@
 
   <div class="page-floating-card">
     <div class="page-card-toolbar">
-      <oj-button label="Add Group" chroming="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-plus"></span>
-      </oj-button>
+      <div class="page-card-toolbar-right">
+        <oj-button label="Add Group" chroming="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
+          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+        </oj-button>
+      </div>
     </div>
     <div class="tbl-wrap">
       <oj-table id="groupsTable" aria-label="Customer Groups Table" data="[[ $variables.customerGroupsADP ]]"
@@ -117,9 +119,11 @@
 
   <div class="page-floating-card">
     <div class="page-card-toolbar">
-      <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-plus"></span>
-      </oj-button>
+      <div class="page-card-toolbar-right">
+        <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+        </oj-button>
+      </div>
     </div>
     <div class="tbl-wrap">
       <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersADP ]]"

@@ -49,9 +49,11 @@
 <!-- Units Floating Card -->
 <div class="page-floating-card">
   <div class="page-card-toolbar">
-    <oj-button label="Add Unit" chroming="callToAction" on-oj-action="[[$listeners.openAddUnitDialog]]">
-      <span slot="startIcon" class="oj-ux-ico-plus"></span>
-    </oj-button>
+    <div class="page-card-toolbar-right">
+      <oj-button label="Add Unit" chroming="callToAction" on-oj-action="[[$listeners.openAddUnitDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
   </div>
   <div class="tbl-wrap">
     <oj-table id="unitsTable" aria-label="Catalogue Units Table" data="[[ $variables.unitsADP ]]"
