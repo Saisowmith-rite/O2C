@@ -1,21 +1,16 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <div class="page-band-title">
-      Good day, <oj-bind-text value="[[ $application.variables.userName || 'User' ]]"></oj-bind-text>
-    </div>
-    <div class="page-band-actions">
-      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-        <button class="btn btn-outline btn-sm"
-                style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
-                on-click="[[$listeners.goBilling]]">
-          View Rate Cards
-        </button>
-      </oj-bind-if>
-    </div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="[[ 'Good day, ' + ($application.variables.userName || 'User') ]]"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <div style="flex:1;"></div>
+  <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+    <button class="btn btn-outline btn-sm"
+            style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
+            on-click="[[$listeners.goBilling]]">
+      View Rate Cards
+    </button>
+  </oj-bind-if>
 </div>
 
 <!-- Quick Navigation Cards -->

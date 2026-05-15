@@ -1,15 +1,12 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <button class="page-band-back" on-click="[[$listeners.navBack]]">&#8592;</button>
-    <div class="page-band-title">Customer Audit History</div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="Customer Audit History"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <button class="rw-toolbar-back" on-click="[[$listeners.navBack]]">&#8592; Back</button>
+  <div style="flex:1;"></div>
   <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div style="position:absolute; right:32px; top:50%; transform:translateY(-50%);">
-      <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
-    </div>
+    <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
   </oj-bind-if>
 </div>
 

@@ -1,83 +1,72 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
-    <div style="flex:1;">
-      <div class="page-band-title">
-        <oj-bind-if test="[[ $variables.isEditMode ]]">
-          <oj-bind-text value="[[ $variables.headerRecord.rateCardNumber || 'Rate Card' ]]"></oj-bind-text>
-        </oj-bind-if>
-        <oj-bind-if test="[[ !$variables.isEditMode ]]">New Rate Card</oj-bind-if>
-      </div>
-      <oj-bind-if test="[[ $variables.isEditMode ]]">
-        <div style="margin-top:4px;">
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
-            <span class="chip chip-draft"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
-            <span class="chip chip-pending1"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
-            <span class="chip chip-pending2"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
-            <span class="chip chip-approved"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
-            <span class="chip chip-rejected"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
-            <span class="chip chip-cancelled"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
-          </oj-bind-if>
-        </div>
-      </oj-bind-if>
-    </div>
-    <div class="page-band-actions">
-    <!-- Save Draft: new cards and Draft status only -->
-    <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
-      <oj-button label="Save Draft" chroming="callToAction" on-oj-action="[[$listeners.saveRateCard]]">
-        <span slot="startIcon" class="oj-ux-ico-save"></span>
-      </oj-button>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="[[ $variables.headerRecord.rateCardNumber || 'Rate Card' ]]"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+  <!-- Status chip -->
+  <oj-bind-if test="[[ $variables.isEditMode ]]">
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
+      <span class="chip chip-draft"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
     </oj-bind-if>
-    <!-- Submit for Approval: all editable non-Cancelled statuses -->
-    <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
-      <oj-button label="Submit for Approval" chroming="callToAction"
-                 on-oj-action="[[ function(){
-                   var status  = $page.variables.headerRecord.status;
-                   var version = $page.variables.headerRecord.versionNo || 1;
-                   if (status === 'Approved') {
-                     $page.variables.saveAndSubmitConfirmMsg = 'This Approved rate card (v' + version + ') will be saved as v' + (version + 1) + ' and submitted for L1 approval. The current approved version will be preserved in history.';
-                   } else if (status === 'PendingL1' || status === 'PendingL2') {
-                     $page.variables.saveAndSubmitConfirmMsg = 'Save changes and re-submit for L1 approval? The approval cycle will restart from L1.';
-                   } else {
-                     $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
-                   }
-                   document.getElementById('confirmSubmitDialog').open();
-                 } ]]"
-                 style="--oj-button-solid-chrome-bg-color:#16a34a;">
-        <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
-      </oj-button>
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
+      <span class="chip chip-pending1"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
     </oj-bind-if>
-    <!-- Reject: approvers only when pending -->
-    <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
-      <oj-button label="Reject" chroming="danger"
-                 on-oj-action="[[ function(){
-                   $page.variables.rejectComments = '';
-                   document.getElementById('rejectDetailDialog').open();
-                 } ]]">
-        <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-      </oj-button>
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
+      <span class="chip chip-pending2"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
     </oj-bind-if>
-    <!-- Copy: PM/PMO/Admin only, existing rate card -->
-    <oj-bind-if test="[[ $variables.isEditMode && ($application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin') ]]">
-      <oj-button label="Copy" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').open() } ]]">
-        <span slot="startIcon" class="oj-ux-ico-copy"></span>
-      </oj-button>
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
+      <span class="chip chip-approved"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
     </oj-bind-if>
-    </div>
-  </div>
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
+      <span class="chip chip-rejected"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+    </oj-bind-if>
+    <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
+      <span class="chip chip-cancelled"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+    </oj-bind-if>
+  </oj-bind-if>
+  <div style="flex:1;"></div>
+  <!-- Save Draft: new cards and Draft status only -->
+  <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
+    <oj-button label="Save Draft" chroming="callToAction" on-oj-action="[[$listeners.saveRateCard]]">
+      <span slot="startIcon" class="oj-ux-ico-save"></span>
+    </oj-button>
+  </oj-bind-if>
+  <!-- Submit for Approval: all editable non-Cancelled statuses -->
+  <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
+    <oj-button label="Submit for Approval" chroming="callToAction"
+               on-oj-action="[[ function(){
+                 var status  = $page.variables.headerRecord.status;
+                 var version = $page.variables.headerRecord.versionNo || 1;
+                 if (status === 'Approved') {
+                   $page.variables.saveAndSubmitConfirmMsg = 'This Approved rate card (v' + version + ') will be saved as v' + (version + 1) + ' and submitted for L1 approval. The current approved version will be preserved in history.';
+                 } else if (status === 'PendingL1' || status === 'PendingL2') {
+                   $page.variables.saveAndSubmitConfirmMsg = 'Save changes and re-submit for L1 approval? The approval cycle will restart from L1.';
+                 } else {
+                   $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
+                 }
+                 document.getElementById('confirmSubmitDialog').open();
+               } ]]"
+               style="--oj-button-solid-chrome-bg-color:#16a34a;">
+      <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
+    </oj-button>
+  </oj-bind-if>
+  <!-- Reject: approvers only when pending -->
+  <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
+    <oj-button label="Reject" chroming="danger"
+               on-oj-action="[[ function(){
+                 $page.variables.rejectComments = '';
+                 document.getElementById('rejectDetailDialog').open();
+               } ]]">
+      <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
+    </oj-button>
+  </oj-bind-if>
+  <!-- Copy: PM/PMO/Admin only, existing rate card -->
+  <oj-bind-if test="[[ $variables.isEditMode && ($application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin') ]]">
+    <oj-button label="Copy" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').open() } ]]">
+      <span slot="startIcon" class="oj-ux-ico-copy"></span>
+    </oj-button>
+  </oj-bind-if>
 </div>
 
 <!-- Loading Spinner -->

@@ -1,13 +1,10 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <div class="page-band-title">User Management</div>
-    <div class="page-band-actions">
-      <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
-    </div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="Users"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <div style="flex:1;"></div>
+  <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
 </div>
 
 <!-- Filter Bar -->

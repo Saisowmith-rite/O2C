@@ -1,66 +1,56 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
-    <div style="flex:1;">
-      <div class="page-band-title">
-        <oj-bind-text value="[[ $variables.calcRecord.calcNumber || 'Revenue Calculation' ]]"></oj-bind-text>
-      </div>
-      <oj-bind-if test="[[ $variables.calcRecord.status ]]">
-        <div style="margin-top:4px;">
-          <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-            <span class="chip chip-draft">Draft</span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-            <span class="chip chip-pending1">Pending L1</span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-            <span class="chip chip-pending2">Pending L2</span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.calcRecord.status === 'Posted' ]]">
-            <span class="chip chip-approved">Posted</span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.calcRecord.status === 'Rejected' ]]">
-            <span class="chip chip-rejected">Rejected</span>
-          </oj-bind-if>
-        </div>
-      </oj-bind-if>
-    </div>
-    <div class="page-band-actions">
-    <!-- Draft actions -->
-    <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-      <oj-button label="Save Volumes" chroming="outlined" on-oj-action="[[$listeners.saveVolumes]]">
-        <span slot="startIcon" class="oj-ux-ico-save"></span>
-      </oj-button>
-      <oj-button label="Compute" chroming="callToAction" on-oj-action="[[$listeners.compute]]">
-        <span slot="startIcon" class="oj-ux-ico-refresh"></span>
-      </oj-button>
-      <oj-button label="Submit" chroming="callToAction" on-oj-action="[[$listeners.submitCalc]]">
-        <span slot="startIcon" class="oj-ux-ico-send"></span>
-      </oj-button>
-    </oj-bind-if>
-    <!-- PendingL1 actions -->
-    <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-      <oj-button label="Approve L1" chroming="callToAction" on-oj-action="[[$listeners.approveL1]]">
-        <span slot="startIcon" class="oj-ux-ico-check"></span>
-      </oj-button>
-      <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-button>
-    </oj-bind-if>
-    <!-- PendingL2 actions -->
-    <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-      <oj-button label="Final Approve" chroming="callToAction" on-oj-action="[[$listeners.finalApprove]]">
-        <span slot="startIcon" class="oj-ux-ico-check"></span>
-      </oj-button>
-      <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-button>
-    </oj-bind-if>
-    </div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="[[ $variables.calcRecord.calcNumber || 'Revenue Calculation' ]]"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+  <!-- Status chip -->
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
+    <span class="chip chip-draft">Draft</span>
+  </oj-bind-if>
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
+    <span class="chip chip-pending1">Pending L1</span>
+  </oj-bind-if>
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
+    <span class="chip chip-pending2">Pending L2</span>
+  </oj-bind-if>
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'Posted' ]]">
+    <span class="chip chip-approved">Posted</span>
+  </oj-bind-if>
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'Rejected' ]]">
+    <span class="chip chip-rejected">Rejected</span>
+  </oj-bind-if>
+  <div style="flex:1;"></div>
+  <!-- Draft actions -->
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
+    <oj-button label="Save Volumes" chroming="outlined" on-oj-action="[[$listeners.saveVolumes]]">
+      <span slot="startIcon" class="oj-ux-ico-save"></span>
+    </oj-button>
+    <oj-button label="Compute" chroming="callToAction" on-oj-action="[[$listeners.compute]]">
+      <span slot="startIcon" class="oj-ux-ico-refresh"></span>
+    </oj-button>
+    <oj-button label="Submit" chroming="callToAction" on-oj-action="[[$listeners.submitCalc]]">
+      <span slot="startIcon" class="oj-ux-ico-send"></span>
+    </oj-button>
+  </oj-bind-if>
+  <!-- PendingL1 actions -->
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
+    <oj-button label="Approve L1" chroming="callToAction" on-oj-action="[[$listeners.approveL1]]">
+      <span slot="startIcon" class="oj-ux-ico-check"></span>
+    </oj-button>
+    <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+      <span slot="startIcon" class="oj-ux-ico-close"></span>
+    </oj-button>
+  </oj-bind-if>
+  <!-- PendingL2 actions -->
+  <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
+    <oj-button label="Final Approve" chroming="callToAction" on-oj-action="[[$listeners.finalApprove]]">
+      <span slot="startIcon" class="oj-ux-ico-check"></span>
+    </oj-button>
+    <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+      <span slot="startIcon" class="oj-ux-ico-close"></span>
+    </oj-button>
+  </oj-bind-if>
 </div>
 
 <!-- Loading Spinner -->

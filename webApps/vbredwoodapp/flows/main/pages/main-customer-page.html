@@ -1,18 +1,15 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <div class="page-band-title">Customer</div>
-    <div class="page-band-actions">
-      <button class="btn btn-outline btn-sm"
-              style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
-              on-click="[[$listeners.navCustomerAudit]]">
-        <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
-        Audit
-      </button>
-    </div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="Customers"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <div style="flex:1;"></div>
+  <button class="btn btn-outline btn-sm"
+          style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
+          on-click="[[$listeners.navCustomerAudit]]">
+    <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
+    Audit
+  </button>
 </div>
 
 <!-- Loading Spinner -->

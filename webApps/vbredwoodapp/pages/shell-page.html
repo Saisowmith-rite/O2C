@@ -164,15 +164,6 @@
     position: relative;
     color: #fff;
   }
-  .page-band::after {
-    content: '';
-    position: absolute; top: 0; right: 0;
-    width: 380px; height: 100%;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 130' preserveAspectRatio='xMaxYMid meet'><circle cx='270' cy='38' r='22' fill='rgba(255,225,180,0.16)'/><circle cx='270' cy='38' r='13' fill='rgba(255,225,180,0.24)'/><g stroke='rgba(255,255,255,0.50)' stroke-width='1.2' fill='rgba(255,255,255,0.07)'><path d='M 90 52 Q 90 28 122 28 Q 154 28 154 52 Z'/><line x1='92' y1='52' x2='120' y2='90' stroke-width='0.7'/><line x1='122' y1='52' x2='122' y2='90' stroke-width='0.7'/><line x1='152' y1='52' x2='124' y2='90' stroke-width='0.7'/><rect x='118' y='90' width='8' height='5' fill='rgba(255,255,255,0.40)' stroke='none'/></g></svg>");
-    background-repeat: no-repeat;
-    background-position: right center;
-  }
   .page-band > * { position: relative; z-index: 1; }
   .page-band-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap; }
   .page-band-back { background:transparent; border:none; color:#fff; cursor:pointer; opacity:0.85;
@@ -317,6 +308,37 @@
                  padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1f4a6a; }
   .warn-banner { background:#fbf3d8; border-left:3px solid #a96b00; border-radius:3px;
                  padding:10px 14px; margin-bottom:12px; font-size:13px; color:#7a5a00; }
+
+  /* ── Oracle Smart Pattern header — full bleed ── */
+  oj-sp-header-welcome-banner {
+    display: block;
+    margin: -20px -24px 0;
+  }
+
+  /* ── Page action toolbar (below Oracle header) ── */
+  .rw-page-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .rw-toolbar-back {
+    background: transparent;
+    border: none;
+    color: var(--rw-slate);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .rw-toolbar-back:hover { background: var(--rw-hover); color: var(--rw-coal); }
 
   /* ── Misc ── */
   .divider { border:none; border-top:1px solid var(--rw-border); margin:14px 0; }

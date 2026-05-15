@@ -1,18 +1,10 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Band -->
-<div class="page-band">
-  <div class="page-band-header">
-    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
-    <div>
-      <div class="page-band-title">Approval History</div>
-      <oj-bind-if test="[[ $variables.rateCardNumber ]]">
-        <div style="color:rgba(255,255,255,0.75); font-size:13px; margin-top:2px;">
-          <oj-bind-text value="[[ $variables.rateCardNumber ]]"></oj-bind-text>
-        </div>
-      </oj-bind-if>
-    </div>
-  </div>
+<!-- Page Header -->
+<oj-sp-header-welcome-banner page-title="[[ 'Approval History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"></oj-sp-header-welcome-banner>
+<div class="rw-page-toolbar">
+  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+  <div style="flex:1;"></div>
 </div>
 
 <!-- Loading Spinner -->
