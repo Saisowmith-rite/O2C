@@ -509,86 +509,103 @@
         </oj-form-layout>
 
         <oj-bind-if test="[[ $variables.currentLine.deadbandApplicable === 'Yes' ]]">
-          <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
-            <oj-select-single
-              label="Deadband Type"
-              data="[[ $variables.deadbandTypesADP ]]"
-              value="{{ $variables.currentLine.deadbandType }}"
-              item-text="label"
-              required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="Select deadband type">
-            </oj-select-single>
-            <oj-input-number
-              label="Baseline Volume"
-              value="{{ $variables.currentLine.baselineVolume }}"
-              required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="e.g. 1000"
-              step="1"
-              min="1">
-            </oj-input-number>
-            <oj-input-number
-              label="Upside %"
-              value="{{ $variables.currentLine.upsidePct }}"
-              required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="e.g. 10"
-              step="0.01"
-              min="0.01">
-            </oj-input-number>
-            <oj-input-number
-              label="Downside %"
-              value="{{ $variables.currentLine.downsidePct }}"
-              required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="e.g. 10"
-              step="0.01"
-              min="0.01">
-            </oj-input-number>
-            <oj-select-single
-              label="Revenue Calc From"
-              data="[[ $variables.revenueCalcFromADP ]]"
-              value="{{ $variables.currentLine.revenueCalcFrom }}"
-              item-text="label"
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="Select">
-            </oj-select-single>
-            <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
-              <oj-input-number
-                label="Rate"
-                value="{{ $variables.currentLine.rate }}"
+          <!-- Use explicit labels — oj-form-layout inside oj-bind-if drops labels on toggle -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+            <div>
+              <label class="form-label">Deadband Type *</label>
+              <oj-select-single
+                data="[[ $variables.deadbandTypesADP ]]"
+                value="{{ $variables.currentLine.deadbandType }}"
+                item-text="label"
                 required
                 readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-                placeholder="e.g. 25.50"
-                step="0.01"
-                min="0">
+                placeholder="Select deadband type">
+              </oj-select-single>
+            </div>
+            <div>
+              <label class="form-label">Baseline Volume *</label>
+              <oj-input-number
+                value="{{ $variables.currentLine.baselineVolume }}"
+                required
+                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                placeholder="e.g. 1000"
+                step="1"
+                min="1">
               </oj-input-number>
+            </div>
+            <div>
+              <label class="form-label">Upside % *</label>
+              <oj-input-number
+                value="{{ $variables.currentLine.upsidePct }}"
+                required
+                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                placeholder="e.g. 10"
+                step="0.01"
+                min="0.01">
+              </oj-input-number>
+            </div>
+            <div>
+              <label class="form-label">Downside % *</label>
+              <oj-input-number
+                value="{{ $variables.currentLine.downsidePct }}"
+                required
+                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                placeholder="e.g. 10"
+                step="0.01"
+                min="0.01">
+              </oj-input-number>
+            </div>
+            <div>
+              <label class="form-label">Revenue Calc From</label>
+              <oj-select-single
+                data="[[ $variables.revenueCalcFromADP ]]"
+                value="{{ $variables.currentLine.revenueCalcFrom }}"
+                item-text="label"
+                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                placeholder="Select">
+              </oj-select-single>
+            </div>
+            <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
+              <div>
+                <label class="form-label">Rate *</label>
+                <oj-input-number
+                  value="{{ $variables.currentLine.rate }}"
+                  required
+                  readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                  placeholder="e.g. 25.50"
+                  step="0.01"
+                  min="0">
+                </oj-input-number>
+              </div>
             </oj-bind-if>
-          </oj-form-layout>
+          </div>
 
           <!-- Flat Deadband: ARC/RRC unit rates -->
           <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' ]]">
-            <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
-              <oj-input-number
-                label="ARC Unit Rate"
-                value="{{ $variables.currentLine.arcUnitRate }}"
-                required
-                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-                placeholder="e.g. 5.00"
-                step="0.01"
-                min="0">
-              </oj-input-number>
-              <oj-input-number
-                label="RRC Unit Rate"
-                value="{{ $variables.currentLine.rrcUnitRate }}"
-                required
-                readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-                placeholder="e.g. 3.00"
-                step="0.01"
-                min="0">
-              </oj-input-number>
-            </oj-form-layout>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+              <div>
+                <label class="form-label">ARC Unit Rate *</label>
+                <oj-input-number
+                  value="{{ $variables.currentLine.arcUnitRate }}"
+                  required
+                  readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                  placeholder="e.g. 5.00"
+                  step="0.01"
+                  min="0">
+                </oj-input-number>
+              </div>
+              <div>
+                <label class="form-label">RRC Unit Rate *</label>
+                <oj-input-number
+                  value="{{ $variables.currentLine.rrcUnitRate }}"
+                  required
+                  readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+                  placeholder="e.g. 3.00"
+                  step="0.01"
+                  min="0">
+                </oj-input-number>
+              </div>
+            </div>
           </oj-bind-if>
 
           <!-- Tier-Based / Tier Range-Based: Tiers Sub-Table -->
