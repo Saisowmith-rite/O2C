@@ -1,136 +1,109 @@
-<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<div class="oj-sm-padding-4x">
+<!-- Page Band -->
+<div class="page-band">
+  <div class="page-band-header">
+    <div class="page-band-title">Catalogue Units</div>
+  </div>
+</div>
 
-  <!-- Page Header - Redwood page band -->
-  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%); margin:-24px -24px 0; padding:20px 28px 18px; position:relative; margin-bottom:16px;">
-    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <div style="font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:400; color:#fff; letter-spacing:-0.3px;">CATALOGUE UNITS</div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <oj-button label="Add Unit" variant="callToAction" on-oj-action="[[$listeners.openAddUnitDialog]]">
-          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+<!-- Loading Spinner -->
+<oj-bind-if test="[[ $variables.isFetching ]]">
+  <div style="display:flex; justify-content:center; padding:48px;">
+    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  </div>
+</oj-bind-if>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="oc-filter-item" style="width:240px;">
+    <label class="form-label">Search</label>
+    <oj-input-text value="{{ $variables.filterSearch }}"
+                   on-raw-value-changed="[[ function(e){ $variables.filterSearch = e.detail.value; } ]]"
+                   placeholder="Search by name or description...">
+      <span slot="startIcon" class="oj-ux-ico-search"></span>
+    </oj-input-text>
+  </div>
+  <div class="oc-filter-item" style="width:140px;">
+    <label class="form-label">In Use</label>
+    <oj-select-single data="[[ $variables.inUseOptionsADP ]]"
+                      value="{{ $variables.filterInUse }}"
+                      item-text="label" placeholder="All"></oj-select-single>
+  </div>
+  <div class="oc-filter-item" style="width:160px;">
+    <label class="form-label">Status</label>
+    <oj-select-single data="[[ $variables.statusOptionsADP ]]"
+                      value="{{ $variables.filterStatus }}"
+                      item-text="label" placeholder="All"></oj-select-single>
+  </div>
+  <div class="oc-filter-item" style="align-self:flex-end;">
+    <oj-button label="Clear" chroming="outlined"
+               on-oj-action="[[ function(){
+                 $variables.filterSearch = '';
+                 $variables.filterInUse  = null;
+                 $variables.filterStatus = null;
+               } ]]">
+      <span slot="startIcon" class="oj-ux-ico-close"></span>
+    </oj-button>
+  </div>
+</div>
+
+<!-- Units Floating Card -->
+<div class="page-floating-card">
+  <div class="page-card-toolbar">
+    <oj-button label="Add Unit" chroming="callToAction" on-oj-action="[[$listeners.openAddUnitDialog]]">
+      <span slot="startIcon" class="oj-ux-ico-plus"></span>
+    </oj-button>
+  </div>
+  <div class="tbl-wrap">
+    <oj-table id="unitsTable" aria-label="Catalogue Units Table" data="[[ $variables.unitsADP ]]"
+      columns='[{"headerText":"Unit Name","field":"unit_name","width":"20%"},{"headerText":"Description","field":"description","width":"25%"},{"headerText":"Effective Date","field":"effective_date","template":"unitEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"In Use","template":"inUseTemplate","width":"9%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"12%"},{"headerText":"Actions","template":"unitActionsTemplate","width":"20%","sortable":"disabled"}]'
+      style="width:100%;">
+      <template slot="unitEffDateTemplate" data-oj-as="cell">
+        <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+        </span>
+      </template>
+      <template slot="inUseTemplate" data-oj-as="cell">
+        <oj-bind-if test="[[ cell.row.in_use === true ]]"><span class="chip chip-yes">Yes</span></oj-bind-if>
+        <oj-bind-if test="[[ cell.row.in_use !== true ]]"><span class="chip chip-no">No</span></oj-bind-if>
+      </template>
+      <template slot="statusToggleTemplate" data-oj-as="cell">
+        <oj-button label="Toggle Status" chroming="borderless"
+                   on-oj-action="[[ function(){ $page.variables.pendingToggleUnitId = cell.row.unit_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1 } ]]">
+          <oj-bind-if test="[[ cell.row.status === 'Active' ]]"><span class="chip chip-active">Active</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status !== 'Active' ]]"><span class="chip chip-inactive">Inactive</span></oj-bind-if>
         </oj-button>
-      </div>
-    </div>
+      </template>
+      <template slot="unitActionsTemplate" data-oj-as="cell">
+        <oj-button label="Edit" chroming="borderless" display="icons"
+                   on-oj-action="[[ function(){
+                     var uid = cell.row.unit_id;
+                     var row = ($page.variables.allUnits || []).find(function(u){ return u.unit_id === uid; });
+                     if (!row) return;
+                     $page.variables.editingUnitId = uid;
+                     $page.variables.newUnitRecord = { unit_name: row.unit_name||'', description: row.description||'', effective_date: row.effective_date||null };
+                     document.getElementById('addUnitDialog').open();
+                   } ]]">
+          <span slot="startIcon" class="oj-ux-ico-edit"></span>
+        </oj-button>
+        <oj-button label="Delete" chroming="borderless" display="icons"
+                   on-oj-action="[[ function(){ $page.variables.pendingDeleteUnitId = cell.row.unit_id; document.getElementById('confirmDeleteUnitDialog').open(); } ]]">
+          <span slot="startIcon" class="oj-ux-ico-trash"></span>
+        </oj-button>
+      </template>
+    </oj-table>
   </div>
-
-  <!-- Loading Spinner -->
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-    </div>
-  </oj-bind-if>
-
-  <!-- Column Filters -->
-  <div style="display:flex; align-items:flex-end; gap:10px; padding:10px 14px; background:#fff; border:1px solid #dcdbd7; border-radius:4px; margin-bottom:14px; flex-wrap:wrap;">
-    <div class="oc-filter-item" style="width:240px;">
-      <label>Search</label>
-      <oj-input-text value="{{ $variables.filterSearch }}"
-                     on-raw-value-changed="[[ function(e){ $variables.filterSearch = e.detail.value; } ]]"
-                     placeholder="Search by name or description...">
-        <span slot="startIcon" class="oj-ux-ico-search"></span>
-      </oj-input-text>
-    </div>
-    <div class="oc-filter-item" style="width:140px;">
-      <label>In Use</label>
-      <oj-select-single data="[[ $variables.inUseOptionsADP ]]"
-                        value="{{ $variables.filterInUse }}"
-                        item-text="label" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item" style="width:160px;">
-      <label>Status</label>
-      <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                        value="{{ $variables.filterStatus }}"
-                        item-text="label" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item">
-      <label>&nbsp;</label>
-      <oj-button label="Clear" variant="outlined"
-                 on-oj-action="[[ function(){
-                   $variables.filterSearch = '';
-                   $variables.filterInUse  = null;
-                   $variables.filterStatus = null;
-                 } ]]">
-        <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-button>
-    </div>
-  </div>
-
-  <!-- Units Table -->
-  <div style="width:100%; overflow-x:auto;">
-  <oj-table
-    id="unitsTable"
-    aria-label="Catalogue Units Table"
-    data="[[ $variables.unitsADP ]]"
-    columns='[{"headerText":"Unit Name","field":"unit_name","width":"20%"},{"headerText":"Description","field":"description","width":"25%"},{"headerText":"Effective Date","field":"effective_date","template":"unitEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"In Use","template":"inUseTemplate","width":"9%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"12%"},{"headerText":"Actions","template":"unitActionsTemplate","width":"20%","sortable":"disabled"}]'
-    style="width:100%; table-layout:fixed; max-height:500px;">
-    <template slot="unitSnoTemplate" data-oj-as="cell">
-      <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
-    </template>
-    <template slot="unitNameTemplate" data-oj-as="cell">
-      <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-        <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
-      </span>
-    </template>
-    <template slot="unitDescTemplate" data-oj-as="cell">
-      <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-        <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
-      </span>
-    </template>
-    <template slot="unitEffDateTemplate" data-oj-as="cell">
-      <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-        <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
-      </span>
-    </template>
-    <template slot="inUseTemplate" data-oj-as="cell">
-      <oj-bind-if test="[[ cell.row.in_use === true ]]">
-        <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#e2f1ea; color:#1f6a4a;">Yes</span>
-      </oj-bind-if>
-      <oj-bind-if test="[[ cell.row.in_use !== true ]]">
-        <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#f8d7da; color:#721c24;">No</span>
-      </oj-bind-if>
-    </template>
-    <template slot="statusToggleTemplate" data-oj-as="cell">
-      <oj-button label="Toggle Status" variant="borderless"
-                 on-oj-action="[[ function(){ $page.variables.pendingToggleUnitId = cell.row.unit_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1 } ]]">
-        <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
-          <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#e2f1ea; color:#1f6a4a;">Active</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status !== 'Active' ]]">
-          <span style="display:inline-flex; align-items:center; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; background:#fff3cd; color:#856404;">Inactive</span>
-        </oj-bind-if>
-      </oj-button>
-    </template>
-    <template slot="unitActionsTemplate" data-oj-as="cell">
-      <oj-button label="Edit" variant="borderless" display="icons"
-                 on-oj-action="[[ function(){
-                   var uid = cell.row.unit_id;
-                   var row = ($page.variables.allUnits || []).find(function(u){ return u.unit_id === uid; });
-                   if (!row) return;
-                   $page.variables.editingUnitId = uid;
-                   $page.variables.newUnitRecord = { unit_name: row.unit_name||'', description: row.description||'', effective_date: row.effective_date||null };
-                   document.getElementById('addUnitDialog').open();
-                 } ]]">
-        <span slot="startIcon" class="oj-ux-ico-edit"></span>
-      </oj-button>
-      <oj-button label="Delete" variant="borderless" display="icons"
-                 on-oj-action="[[ function(){ $page.variables.pendingDeleteUnitId = cell.row.unit_id; document.getElementById('confirmDeleteUnitDialog').open(); } ]]">
-        <span slot="startIcon" class="oj-ux-ico-trash"></span>
-      </oj-button>
-    </template>
-  </oj-table>
-  </div>
-
 </div>
 
 <!-- Delete Unit Confirm Dialog -->
 <oj-dialog id="confirmDeleteUnitDialog" dialog-title="Delete Unit" cancel-behavior="icon" style="min-width:400px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
-    <p style="margin:0;">Are you sure you want to delete this unit?</p>
+  <div slot="body" style="padding:8px 0;">
+    <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete this unit?</p>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" variant="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteUnitDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" variant="danger"
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteUnitDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="danger"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteUnitDialog').close(); $page.variables.deleteUnitTrigger = ($page.variables.deleteUnitTrigger || 0) + 1; } ]]">
     </oj-button>
   </div>
@@ -141,29 +114,19 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text
-        label="Unit Name *"
-        value="{{ $variables.newUnitRecord.unit_name }}"
-        required
-        placeholder="e.g. Hours">
-      </oj-input-text>
-      <oj-input-text
-        label="Description"
-        value="{{ $variables.newUnitRecord.description }}"
-        placeholder="e.g. Billable hours of service">
-      </oj-input-text>
-      <oj-input-date
-        label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
-        value="{{ $variables.newUnitRecord.effective_date }}"
-        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-        converter-hint="none"
-        user-assistance-density="compact"
-        placeholder="[[ $application.variables.appDateDisplay ]]">
-      </oj-input-date>
+      <oj-input-text label="Unit Name *" value="{{ $variables.newUnitRecord.unit_name }}"
+                     required placeholder="e.g. Hours"></oj-input-text>
+      <oj-input-text label="Description" value="{{ $variables.newUnitRecord.description }}"
+                     placeholder="e.g. Billable hours of service"></oj-input-text>
+      <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
+                     value="{{ $variables.newUnitRecord.effective_date }}"
+                     converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                     converter-hint="none" user-assistance-density="compact"
+                     placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
     </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" variant="outlined" on-oj-action="[[$listeners.closeAddUnitDialog]]"></oj-button>
-    <oj-button label="Save" variant="callToAction" on-oj-action="[[$listeners.saveUnit]]"></oj-button>
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddUnitDialog]]"></oj-button>
+    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveUnit]]"></oj-button>
   </div>
 </oj-dialog>

@@ -1,49 +1,42 @@
-<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<div class="oj-sm-padding-4x">
-
-  <!-- Redwood Page Band Header -->
-  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <oj-button chroming="outlined" on-oj-action="[[$listeners.goBack]]">
-          <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
-          Back to Rate Card
-        </oj-button>
-        <div>
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">VERSION HISTORY</div>
-          <oj-bind-if test="[[ $variables.rateCardNumber ]]">
-            <div style="color:rgba(255,255,255,0.75);font-size:13px;margin-top:4px;">
-              <oj-bind-text value="[[ $variables.rateCardNumber ]]"></oj-bind-text>
-            </div>
-          </oj-bind-if>
+<!-- Page Band -->
+<div class="page-band">
+  <div class="page-band-header">
+    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
+    <div>
+      <div class="page-band-title">Version History</div>
+      <oj-bind-if test="[[ $variables.rateCardNumber ]]">
+        <div style="color:rgba(255,255,255,0.75); font-size:13px; margin-top:2px;">
+          <oj-bind-text value="[[ $variables.rateCardNumber ]]"></oj-bind-text>
         </div>
-      </div>
+      </oj-bind-if>
     </div>
   </div>
+</div>
 
-  <!-- Loading Spinner -->
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-    </div>
-  </oj-bind-if>
+<!-- Loading Spinner -->
+<oj-bind-if test="[[ $variables.isFetching ]]">
+  <div style="display:flex; justify-content:center; padding:48px;">
+    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  </div>
+</oj-bind-if>
 
-  <!-- History Table -->
-  <oj-bind-if test="[[ !$variables.isFetching ]]">
-    <div style="width:100%; overflow-x:auto;">
+<!-- Version History Floating Card -->
+<div class="page-floating-card">
+  <div class="tbl-wrap" style="overflow-x:auto;">
     <oj-table
       id="versionHistoryTable"
       aria-label="Rate Card Version History"
       data="[[ $variables.historyADP ]]"
       columns='[
-        {"headerText": "Version",     "field": "version_no",      "template": "versionTpl",     "width": "110px"},
-        {"headerText": "Status",      "template": "statusTemplate","width": "140px", "sortable": "disabled"},
-        {"headerText": "Client",      "field": "client_name",     "template": "clientTpl",      "width": "220px"},
-        {"headerText": "Opportunity", "field": "opportunity_name","template": "opportunityTpl", "width": "240px"},
-        {"headerText": "Currency",    "field": "currency_code",   "template": "currencyTpl",    "width": "120px"},
-        {"headerText": "Lines",       "field": "line_count",      "template": "linesTpl",       "width": "100px"},
-        {"headerText": "Archived By", "field": "created_by",      "template": "archivedByTpl",  "width": "260px"},
+        {"headerText": "Version",     "field": "version_no",       "template": "versionTpl",       "width": "110px"},
+        {"headerText": "Status",      "template": "statusTemplate", "width": "140px", "sortable": "disabled"},
+        {"headerText": "Client",      "field": "client_name",      "template": "clientTpl",        "width": "220px"},
+        {"headerText": "Opportunity", "field": "opportunity_name", "template": "opportunityTpl",   "width": "240px"},
+        {"headerText": "Currency",    "field": "currency_code",    "template": "currencyTpl",      "width": "120px"},
+        {"headerText": "Lines",       "field": "line_count",       "template": "linesTpl",         "width": "100px"},
+        {"headerText": "Archived By", "field": "created_by",       "template": "archivedByTpl",    "width": "260px"},
         {"headerText": "Archived On", "template": "dateTemplate",  "width": "220px", "sortable": "disabled"},
         {"headerText": "Snapshot",    "template": "snapshotTemplate", "width": "150px", "sortable": "disabled"}
       ]'
@@ -57,27 +50,32 @@
 
       <template slot="statusTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ cell.row.status === 'Approved' ]]">
-          <span :title="[[ cell.row.status ]]" style="background:#e2f1ea; color:#1f6a4a; padding:4px 10px; border-radius:3px; font-size:12px; font-weight:600;">
+          <span class="chip chip-approved" :title="[[ cell.row.status ]]">
             <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
           </span>
         </oj-bind-if>
         <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
-          <span :title="[[ cell.row.status ]]" style="background:#e2e8f0; color:#475569; padding:4px 10px; border-radius:3px; font-size:12px; font-weight:600;">
+          <span class="chip chip-draft" :title="[[ cell.row.status ]]">
             <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
           </span>
         </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2' ]]">
-          <span :title="[[ cell.row.status ]]" style="background:#dbe7f4; color:#1f4a7a; padding:4px 10px; border-radius:3px; font-size:12px; font-weight:600;">
+        <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
+          <span class="chip chip-pending1" :title="[[ cell.row.status ]]">
+            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+          </span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
+          <span class="chip chip-pending2" :title="[[ cell.row.status ]]">
             <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
           </span>
         </oj-bind-if>
         <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
-          <span :title="[[ cell.row.status ]]" style="background:#f4dad6; color:#8a2f23; padding:4px 10px; border-radius:3px; font-size:12px; font-weight:600;">
+          <span class="chip chip-rejected" :title="[[ cell.row.status ]]">
             <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
           </span>
         </oj-bind-if>
         <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]">
-          <span :title="[[ cell.row.status ]]" style="background:#f0eadb; color:#6b5b1f; padding:4px 10px; border-radius:3px; font-size:12px; font-weight:600;">
+          <span class="chip chip-cancelled" :title="[[ cell.row.status ]]">
             <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
           </span>
         </oj-bind-if>
@@ -130,7 +128,5 @@
         </oj-button>
       </template>
     </oj-table>
-    </div>
-  </oj-bind-if>
-
+  </div>
 </div>

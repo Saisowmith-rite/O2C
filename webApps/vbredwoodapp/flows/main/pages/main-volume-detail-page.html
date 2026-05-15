@@ -1,168 +1,175 @@
-<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<div class="oj-sm-padding-4x">
-
-  <!-- Redwood Page Band Header -->
-  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <oj-button label="Back" variant="borderless" on-oj-action="[[$listeners.goBack]]">
-          <span slot="startIcon" class="oj-ux-ico-arrow-start"></span>
-        </oj-button>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">
-          <oj-bind-if test="[[ $variables.isEditMode ]]">
-            <oj-bind-text value="[[ $variables.headerRecord.rateCardNumber || 'Rate Card' ]]"></oj-bind-text>
+<!-- Page Band -->
+<div class="page-band">
+  <div class="page-band-header">
+    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
+    <div style="flex:1;">
+      <div class="page-band-title">
+        <oj-bind-if test="[[ $variables.isEditMode ]]">
+          <oj-bind-text value="[[ $variables.headerRecord.rateCardNumber || 'Rate Card' ]]"></oj-bind-text>
+        </oj-bind-if>
+        <oj-bind-if test="[[ !$variables.isEditMode ]]">New Rate Card</oj-bind-if>
+      </div>
+      <oj-bind-if test="[[ $variables.isEditMode ]]">
+        <div style="margin-top:4px;">
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
+            <span class="chip chip-draft"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
           </oj-bind-if>
-          <oj-bind-if test="[[ !$variables.isEditMode ]]">
-            NEW RATE CARD
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
+            <span class="chip chip-pending1"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+          </oj-bind-if>
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
+            <span class="chip chip-pending2"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+          </oj-bind-if>
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
+            <span class="chip chip-approved"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+          </oj-bind-if>
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
+            <span class="chip chip-rejected"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+          </oj-bind-if>
+          <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
+            <span class="chip chip-cancelled"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
           </oj-bind-if>
         </div>
-        <oj-bind-if test="[[ $variables.isEditMode ]]">
-          <span style="background:#eceae6; color:#5b5d65; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">
-            <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <!-- Save Draft: new cards and Draft status only -->
-        <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
-          <oj-button label="Save Draft" variant="callToAction" on-oj-action="[[$listeners.saveRateCard]]">
-            <span slot="startIcon" class="oj-ux-ico-save"></span>
-          </oj-button>
-        </oj-bind-if>
-        <!-- Submit for Approval: all editable non-Cancelled statuses -->
-        <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
-          <oj-button label="Submit for Approval" variant="callToAction"
-                     on-oj-action="[[ function(){
-                       var status  = $page.variables.headerRecord.status;
-                       var version = $page.variables.headerRecord.versionNo || 1;
-                       if (status === 'Approved') {
-                         $page.variables.saveAndSubmitConfirmMsg = 'This Approved rate card (v' + version + ') will be saved as v' + (version + 1) + ' and submitted for L1 approval. The current approved version will be preserved in history.';
-                       } else if (status === 'PendingL1' || status === 'PendingL2') {
-                         $page.variables.saveAndSubmitConfirmMsg = 'Save changes and re-submit for L1 approval? The approval cycle will restart from L1.';
-                       } else {
-                         $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
-                       }
-                       document.getElementById('confirmSubmitDialog').open();
-                     } ]]"
-                     style="--oj-button-solid-chrome-bg-color:#16a34a;">
-            <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
-          </oj-button>
-        </oj-bind-if>
-        <!-- Reject: approvers only when pending -->
-        <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
-          <oj-button label="Reject" variant="danger"
-                     on-oj-action="[[ function(){
-                       $page.variables.rejectComments = '';
-                       document.getElementById('rejectDetailDialog').open();
-                     } ]]">
-            <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-          </oj-button>
-        </oj-bind-if>
-        <!-- Copy: PM/PMO/Admin only, existing rate card -->
-        <oj-bind-if test="[[ $variables.isEditMode && ($application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin') ]]">
-          <oj-button label="Copy" variant="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').open() } ]]">
-            <span slot="startIcon" class="oj-ux-ico-copy"></span>
-          </oj-button>
-        </oj-bind-if>
-      </div>
+      </oj-bind-if>
+    </div>
+    <div class="page-band-actions">
+    <!-- Save Draft: new cards and Draft status only -->
+    <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
+      <oj-button label="Save Draft" chroming="callToAction" on-oj-action="[[$listeners.saveRateCard]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
+    </oj-bind-if>
+    <!-- Submit for Approval: all editable non-Cancelled statuses -->
+    <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
+      <oj-button label="Submit for Approval" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   var status  = $page.variables.headerRecord.status;
+                   var version = $page.variables.headerRecord.versionNo || 1;
+                   if (status === 'Approved') {
+                     $page.variables.saveAndSubmitConfirmMsg = 'This Approved rate card (v' + version + ') will be saved as v' + (version + 1) + ' and submitted for L1 approval. The current approved version will be preserved in history.';
+                   } else if (status === 'PendingL1' || status === 'PendingL2') {
+                     $page.variables.saveAndSubmitConfirmMsg = 'Save changes and re-submit for L1 approval? The approval cycle will restart from L1.';
+                   } else {
+                     $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
+                   }
+                   document.getElementById('confirmSubmitDialog').open();
+                 } ]]"
+                 style="--oj-button-solid-chrome-bg-color:#16a34a;">
+        <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
+      </oj-button>
+    </oj-bind-if>
+    <!-- Reject: approvers only when pending -->
+    <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
+      <oj-button label="Reject" chroming="danger"
+                 on-oj-action="[[ function(){
+                   $page.variables.rejectComments = '';
+                   document.getElementById('rejectDetailDialog').open();
+                 } ]]">
+        <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
+      </oj-button>
+    </oj-bind-if>
+    <!-- Copy: PM/PMO/Admin only, existing rate card -->
+    <oj-bind-if test="[[ $variables.isEditMode && ($application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin') ]]">
+      <oj-button label="Copy" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').open() } ]]">
+        <span slot="startIcon" class="oj-ux-ico-copy"></span>
+      </oj-button>
+    </oj-bind-if>
     </div>
   </div>
+</div>
 
-  <!-- Loading Spinner -->
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-    </div>
-  </oj-bind-if>
-
-  <!-- Read-only notice for non-owners -->
-  <oj-bind-if test="[[ $variables.isEditMode && !$variables.canEdit ]]">
-    <div style="background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:12px 16px; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
-      <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:18px; flex-shrink:0;"></span>
-      <span style="color:#92400e; font-size:14px; font-weight:600;">
-        Read-only — This rate card was created by <oj-bind-text value="[[ $variables.headerRecord.createdBy ]]"></oj-bind-text>. Only the creator or an Admin can make changes.
-      </span>
-    </div>
-  </oj-bind-if>
-
-  <!-- Header Section -->
-  <div class="oj-panel oj-sm-margin-4x-bottom" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-    <h2 class="oj-typography-heading-sm" style="margin:0 0 16px 0;">Header Details</h2>
-    <oj-form-layout max-columns="2" label-edge="top">
-      <oj-select-single
-        label="Client  *"
-        data="[[ $variables.customersADP ]]"
-        value="{{ $variables.headerRecord.clientId }}"
-        item-text="customer_name"
-        required
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="Select a client">
-      </oj-select-single>
-      <oj-input-text
-        label="Opportunity Name *"
-        value="{{ $variables.headerRecord.opportunityName }}"
-        required
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="e.g. Cloud Migration FY26">
-      </oj-input-text>
-      <oj-select-single
-        label="Currency *"
-        data="[[ $variables.currenciesADP ]]"
-        value="{{ $variables.headerRecord.currencyCode }}"
-        item-text="currency_code"
-        value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
-        required
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="Select currency">
-      </oj-select-single>
-      <oj-input-text
-        label="Contract Number"
-        value="{{ $variables.headerRecord.contractNumber }}"
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="e.g. CON-2025-001 (optional)">
-      </oj-input-text>
-    </oj-form-layout>
-
-    <!-- Effective Dates -->
-    <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-      <oj-input-date
-        label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-        value="{{ $variables.headerRecord.effectiveStartDate }}"
-        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-        converter-hint="none"
-        user-assistance-density="compact"
-        required="true"
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="[[ $application.variables.appDateDisplay ]]">
-      </oj-input-date>
-      <oj-input-date
-        label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
-        value="{{ $variables.headerRecord.effectiveEndDate }}"
-        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-        converter-hint="none"
-        user-assistance-density="compact"
-        required="true"
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="[[ $application.variables.appDateDisplay ]]">
-      </oj-input-date>
-    </oj-form-layout>
+<!-- Loading Spinner -->
+<oj-bind-if test="[[ $variables.isFetching ]]">
+  <div style="display:flex; justify-content:center; padding:48px;">
+    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
   </div>
+</oj-bind-if>
 
-  <!-- Lines Section -->
-  <div class="oj-panel" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-    <div class="oj-flex oj-sm-align-items-center oj-sm-margin-2x-bottom">
-      <h2 class="oj-flex-item oj-typography-heading-sm" style="margin:0;">Rate Card Lines</h2>
-      <div class="oj-flex-item oj-sm-flex-initial">
-        <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-          <oj-button label="Add Line" variant="callToAction" on-oj-action="[[$listeners.addLine]]">
-            <span slot="startIcon" class="oj-ux-ico-plus"></span>
-          </oj-button>
-        </oj-bind-if>
-      </div>
-    </div>
+<!-- Read-only notice for non-owners -->
+<oj-bind-if test="[[ $variables.isEditMode && !$variables.canEdit ]]">
+  <div style="background:#fef3c7; border:1px solid #f59e0b; border-radius:4px; padding:12px 16px; margin-top:14px; display:flex; align-items:center; gap:10px;">
+    <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:18px; flex-shrink:0;"></span>
+    <span style="color:#92400e; font-size:14px; font-weight:600;">
+      Read-only — This rate card was created by <oj-bind-text value="[[ $variables.headerRecord.createdBy ]]"></oj-bind-text>. Only the creator or an Admin can make changes.
+    </span>
+  </div>
+</oj-bind-if>
 
-    <div style="width:100%; overflow-x:auto; overflow-y:auto; max-height:500px;">
+<!-- Header Section -->
+<div class="detail-section" style="margin-top:14px;">
+  <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
+  <oj-form-layout max-columns="2" label-edge="top">
+    <oj-select-single
+      label="Client  *"
+      data="[[ $variables.customersADP ]]"
+      value="{{ $variables.headerRecord.clientId }}"
+      item-text="customer_name"
+      required
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="Select a client">
+    </oj-select-single>
+    <oj-input-text
+      label="Opportunity Name *"
+      value="{{ $variables.headerRecord.opportunityName }}"
+      required
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="e.g. Cloud Migration FY26">
+    </oj-input-text>
+    <oj-select-single
+      label="Currency *"
+      data="[[ $variables.currenciesADP ]]"
+      value="{{ $variables.headerRecord.currencyCode }}"
+      item-text="currency_code"
+      value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
+      required
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="Select currency">
+    </oj-select-single>
+    <oj-input-text
+      label="Contract Number"
+      value="{{ $variables.headerRecord.contractNumber }}"
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="e.g. CON-2025-001 (optional)">
+    </oj-input-text>
+  </oj-form-layout>
+
+  <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
+    <oj-input-date
+      label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+      value="{{ $variables.headerRecord.effectiveStartDate }}"
+      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+      converter-hint="none"
+      user-assistance-density="compact"
+      required="true"
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="[[ $application.variables.appDateDisplay ]]">
+    </oj-input-date>
+    <oj-input-date
+      label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
+      value="{{ $variables.headerRecord.effectiveEndDate }}"
+      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+      converter-hint="none"
+      user-assistance-density="compact"
+      required="true"
+      readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+      placeholder="[[ $application.variables.appDateDisplay ]]">
+    </oj-input-date>
+  </oj-form-layout>
+</div>
+
+<!-- Lines Section -->
+<div class="page-floating-card">
+  <div class="page-card-toolbar">
+    <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
+    <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+      <oj-button label="Add Line" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </oj-bind-if>
+  </div>
+  <div class="tbl-wrap" style="overflow-x:auto; overflow-y:auto; max-height:500px;">
     <oj-table
       id="linesTable"
       aria-label="Rate Card Lines Table"
@@ -213,7 +220,7 @@
           </span>
         </oj-bind-if>
         <oj-bind-if test="[[ cell.row.rateType === 'Slab Incremental' || cell.row.rateType === 'Slab Bulk' ]]">
-          <span style="color:#6b7280; font-style:italic;">See slabs</span>
+          <span style="color:var(--rw-slate); font-style:italic;">See slabs</span>
         </oj-bind-if>
       </template>
 
@@ -233,22 +240,22 @@
         <div style="display:flex; align-items:center; gap:4px;">
           <!-- View mode -->
           <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-            <oj-button label="View" variant="borderless" title="View"
+            <oj-button label="View" chroming="borderless" title="View"
                        on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-view"></span>
             </oj-button>
           </oj-bind-if>
           <!-- Edit mode -->
           <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-            <oj-button label="Edit" variant="borderless" title="Edit"
+            <oj-button label="Edit" chroming="borderless" title="Edit"
                        on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-edit"></span>
             </oj-button>
-            <oj-button label="Delete" variant="borderless" title="Delete"
+            <oj-button label="Delete" chroming="borderless" title="Delete"
                        on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
               <span slot="startIcon" class="oj-ux-ico-trash"></span>
             </oj-button>
-            <oj-button label="Copy" variant="borderless" title="Copy Line"
+            <oj-button label="Copy" chroming="borderless" title="Copy Line"
                        on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
               <span slot="startIcon" class="oj-ux-ico-copy"></span>
             </oj-button>
@@ -256,42 +263,34 @@
         </div>
       </template>
     </oj-table>
-    </div>
   </div>
-
-  <!-- APPROVAL HISTORY (navigates to dedicated page) -->
-  <oj-bind-if test="[[ $variables.isEditMode ]]">
-    <div class="oj-panel oj-sm-margin-4x-top oj-flex oj-sm-align-items-center oj-sm-justify-content-space-between"
-         style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-      <div>
-        <h2 class="oj-typography-heading-sm" style="margin:0 0 4px 0;">Approval History</h2>
-        <p class="oj-typography-body-sm" style="margin:0; color:#64748b;">
-          View the full approval audit trail for this rate card.
-        </p>
-      </div>
-      <oj-button label="View Approval History" variant="callToAction" on-oj-action="[[$listeners.openApprovalHistory]]">
-        <span slot="startIcon" class="oj-ux-ico-check"></span>
-      </oj-button>
-    </div>
-  </oj-bind-if>
-
-  <!-- VERSION HISTORY (navigates to dedicated page) -->
-  <oj-bind-if test="[[ $variables.isEditMode ]]">
-    <div class="oj-panel oj-sm-margin-4x-top oj-flex oj-sm-align-items-center oj-sm-justify-content-space-between"
-         style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-      <div>
-        <h2 class="oj-typography-heading-sm" style="margin:0 0 4px 0;">Version History</h2>
-        <p class="oj-typography-body-sm" style="margin:0; color:#64748b;">
-          View prior snapshots captured when this rate card was edited and re-submitted.
-        </p>
-      </div>
-      <oj-button label="View Version History" variant="callToAction" on-oj-action="[[$listeners.openVersionHistory]]">
-        <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
-      </oj-button>
-    </div>
-  </oj-bind-if>
-
 </div>
+
+<!-- Approval History Link -->
+<oj-bind-if test="[[ $variables.isEditMode ]]">
+  <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Approval History</div>
+      <div style="font-size:13px; color:var(--rw-slate);">View the full approval audit trail for this rate card.</div>
+    </div>
+    <oj-button label="View Approval History" chroming="callToAction" on-oj-action="[[$listeners.openApprovalHistory]]">
+      <span slot="startIcon" class="oj-ux-ico-check"></span>
+    </oj-button>
+  </div>
+</oj-bind-if>
+
+<!-- Version History Link -->
+<oj-bind-if test="[[ $variables.isEditMode ]]">
+  <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Version History</div>
+      <div style="font-size:13px; color:var(--rw-slate);">View prior snapshots captured when this rate card was edited and re-submitted.</div>
+    </div>
+    <oj-button label="View Version History" chroming="callToAction" on-oj-action="[[$listeners.openVersionHistory]]">
+      <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
+    </oj-button>
+  </div>
+</oj-bind-if>
 
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
@@ -414,19 +413,19 @@
 
     <!-- Slabs Sub-Table -->
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Slab Incremental' || $variables.currentLine.rateType === 'Slab Bulk' ]]">
-      <div style="margin-top:16px; padding:16px; background:#f1f5f9; border-radius:8px;">
+      <div style="margin-top:16px; padding:16px; background:var(--rw-oyster); border:1px solid var(--rw-border); border-radius:4px;">
         <div class="oj-flex oj-sm-align-items-center oj-sm-margin-2x-bottom">
-          <h3 class="oj-flex-item oj-typography-heading-xs" style="margin:0;">Volume Slabs</h3>
+          <h3 class="oj-flex-item" style="margin:0; font-size:13px; font-weight:600; color:var(--rw-coal);">Volume Slabs</h3>
           <div class="oj-flex-item oj-sm-flex-initial">
             <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
-              <oj-button label="Add Slab" variant="outlined" on-oj-action="[[$listeners.addSlab]]">
+              <oj-button label="Add Slab" chroming="outlined" on-oj-action="[[$listeners.addSlab]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
           </div>
         </div>
 
-        <div style="font-size:12px; color:#6b7280; padding-bottom:12px; border-bottom:1px solid #cbd5e1; margin-bottom:16px;">
+        <div style="font-size:12px; color:var(--rw-slate); padding-bottom:12px; border-bottom:1px solid var(--rw-border); margin-bottom:16px;">
           Note: All volumes are considered on a monthly basis.
         </div>
 
@@ -465,7 +464,7 @@
           <template slot="slabDeleteTemplate" data-oj-as="cell">
             <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
               <span class="oj-ux-ico-trash" title="Delete Slab"
-                    style="cursor:pointer; font-size:18px; color:#64748b;"
+                    style="cursor:pointer; font-size:18px; color:var(--rw-slate);"
                     on-click="[[ function(){ $page.variables.pendingDeleteSlabNo = cell.row.slabNo; $page.variables.slabDeleteError = ''; document.getElementById('confirmDeleteSlabDialog').open(); } ]]"></span>
             </oj-bind-if>
           </template>
@@ -476,7 +475,7 @@
 
     <!-- MBG Section -->
     <div style="margin-top:20px;">
-      <h3 class="oj-typography-heading-xs" style="margin:0 0 8px 0;">Minimum Business Guarantee</h3>
+      <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single
           label="MBG Applicable"
@@ -505,7 +504,7 @@
     <!-- Deadband Section -->
     <oj-bind-if test="[[ $variables.currentLine.rateType !== 'Slab Incremental' && $variables.currentLine.rateType !== 'Slab Bulk' ]]">
       <div style="margin-top:20px;">
-        <h3 class="oj-typography-heading-xs" style="margin:0 0 8px 0;">Deadband</h3>
+        <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Deadband</h3>
 
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-select-single
@@ -603,15 +602,15 @@
 
           <!-- Tier-Based / Tier Range-Based: Tiers Sub-Table -->
           <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Tier Based' || $variables.currentLine.deadbandType === 'Tier Range Based' ]]">
-            <div style="margin-top:16px; padding:16px; background:#f1f5f9; border-radius:8px;">
+            <div style="margin-top:16px; padding:16px; background:var(--rw-oyster); border:1px solid var(--rw-border); border-radius:4px;">
               <div class="oj-flex oj-sm-align-items-center oj-sm-margin-2x-bottom">
-                <h3 class="oj-flex-item oj-typography-heading-xs" style="margin:0;">ARC / RRC Tiers</h3>
+                <h3 class="oj-flex-item" style="margin:0; font-size:13px; font-weight:600; color:var(--rw-coal);">ARC / RRC Tiers</h3>
                 <div class="oj-flex-item oj-sm-flex-initial" style="display:flex; gap:8px;">
                   <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
-                    <oj-button label="Add ARC Tier" variant="outlined" on-oj-action="[[$listeners.addArcTier]]">
+                    <oj-button label="Add ARC Tier" chroming="outlined" on-oj-action="[[$listeners.addArcTier]]">
                       <span slot="startIcon" class="oj-ux-ico-plus"></span>
                     </oj-button>
-                    <oj-button label="Add RRC Tier" variant="outlined" on-oj-action="[[$listeners.addRrcTier]]">
+                    <oj-button label="Add RRC Tier" chroming="outlined" on-oj-action="[[$listeners.addRrcTier]]">
                       <span slot="startIcon" class="oj-ux-ico-plus"></span>
                     </oj-button>
                   </oj-bind-if>
@@ -626,12 +625,12 @@
                   aria-label="ARC/RRC Tiers"
                   data="[[ $variables.currentTiersADP ]]"
                   columns='[
-                    {"headerText": "Direction",  "field": "direction",                       "width": "150px", "sortable": "disabled"},
-                    {"headerText": "Tier #",     "field": "tierNo",                          "width": "100px", "sortable": "disabled"},
-                    {"headerText": "Label",      "template": "tbLabelTemplate",              "width": "220px", "sortable": "disabled"},
-                    {"headerText": "% Change",   "template": "tbPctTemplate",                "width": "180px", "sortable": "disabled"},
-                    {"headerText": "Unit Rate",  "template": "tbUnitRateTemplate",           "width": "180px", "sortable": "disabled"},
-                    {"headerText": "",           "template": "tbDeleteTemplate",             "width": "60px",  "sortable": "disabled"}
+                    {"headerText": "Direction",  "field": "direction",              "width": "150px", "sortable": "disabled"},
+                    {"headerText": "Tier #",     "field": "tierNo",                 "width": "100px", "sortable": "disabled"},
+                    {"headerText": "Label",      "template": "tbLabelTemplate",     "width": "220px", "sortable": "disabled"},
+                    {"headerText": "% Change",   "template": "tbPctTemplate",       "width": "180px", "sortable": "disabled"},
+                    {"headerText": "Unit Rate",  "template": "tbUnitRateTemplate",  "width": "180px", "sortable": "disabled"},
+                    {"headerText": "",           "template": "tbDeleteTemplate",    "width": "60px",  "sortable": "disabled"}
                   ]'
                   style="width:100%; max-height:400px;">
                   <template slot="tbLabelTemplate" data-oj-as="cell">
@@ -652,7 +651,7 @@
                   <template slot="tbDeleteTemplate" data-oj-as="cell">
                     <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
                       <span class="oj-ux-ico-trash" title="Delete Tier"
-                            style="cursor:pointer; font-size:18px; color:#64748b;"
+                            style="cursor:pointer; font-size:18px; color:var(--rw-slate);"
                             on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span>
                     </oj-bind-if>
                   </template>
@@ -668,12 +667,12 @@
                   aria-label="ARC/RRC Tiers"
                   data="[[ $variables.currentTiersADP ]]"
                   columns='[
-                    {"headerText": "Direction",  "field": "direction",                       "width": "150px", "sortable": "disabled"},
-                    {"headerText": "Tier #",     "field": "tierNo",                          "width": "100px", "sortable": "disabled"},
-                    {"headerText": "Label",      "template": "trbLabelTemplate",             "width": "220px", "sortable": "disabled"},
-                    {"headerText": "% Change",   "template": "trbPctTemplate",               "width": "180px", "sortable": "disabled"},
-                    {"headerText": "Amount",     "template": "trbAmountTemplate",            "width": "180px", "sortable": "disabled"},
-                    {"headerText": "",           "template": "trbDeleteTemplate",            "width": "60px",  "sortable": "disabled"}
+                    {"headerText": "Direction",  "field": "direction",               "width": "150px", "sortable": "disabled"},
+                    {"headerText": "Tier #",     "field": "tierNo",                  "width": "100px", "sortable": "disabled"},
+                    {"headerText": "Label",      "template": "trbLabelTemplate",     "width": "220px", "sortable": "disabled"},
+                    {"headerText": "% Change",   "template": "trbPctTemplate",       "width": "180px", "sortable": "disabled"},
+                    {"headerText": "Amount",     "template": "trbAmountTemplate",    "width": "180px", "sortable": "disabled"},
+                    {"headerText": "",           "template": "trbDeleteTemplate",    "width": "60px",  "sortable": "disabled"}
                   ]'
                   style="width:100%; max-height:400px;">
                   <template slot="trbLabelTemplate" data-oj-as="cell">
@@ -694,7 +693,7 @@
                   <template slot="trbDeleteTemplate" data-oj-as="cell">
                     <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
                       <span class="oj-ux-ico-trash" title="Delete Tier"
-                            style="cursor:pointer; font-size:18px; color:#64748b;"
+                            style="cursor:pointer; font-size:18px; color:var(--rw-slate);"
                             on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span>
                     </oj-bind-if>
                   </template>
@@ -731,7 +730,7 @@
       <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">Cancel</oj-bind-if>
     </oj-button>
     <oj-bind-if test="[[ $variables.canEdit && (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') ]]">
-      <oj-button label="[[ $variables.editingLineNo ? 'Update Line' : 'Add Line' ]]" variant="callToAction" on-oj-action="[[$listeners.saveLine]]"></oj-button>
+      <oj-button label="[[ $variables.editingLineNo ? 'Update Line' : 'Add Line' ]]" chroming="callToAction" on-oj-action="[[$listeners.saveLine]]"></oj-button>
     </oj-bind-if>
   </div>
 </oj-dialog>
@@ -739,7 +738,7 @@
 <!-- Delete Slab Confirm Dialog -->
 <oj-dialog id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;"
            on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Slab #<oj-bind-text value="[[ $variables.pendingDeleteSlabNo ]]"></oj-bind-text></strong>?</p>
     <oj-bind-if test="[[ $variables.slabDeleteError ]]">
       <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:0.875rem;">
@@ -748,8 +747,8 @@
     </oj-bind-if>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.slabDeleteError = ''; document.getElementById('confirmDeleteSlabDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" variant="danger"
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.slabDeleteError = ''; document.getElementById('confirmDeleteSlabDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="danger"
                on-oj-action="[[ function(){
                  var slabs = $page.variables.currentSlabs || [];
                  var maxNo = slabs.reduce(function(m, s){ return s.slabNo > m ? s.slabNo : m; }, 0);
@@ -766,24 +765,24 @@
 
 <!-- Delete Line Confirm Dialog -->
 <oj-dialog id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Line <oj-bind-text value="[[ $variables.pendingDeleteLineNo ]]"></oj-bind-text></strong>? This will save the rate card immediately.</p>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" variant="danger"
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="danger"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); $page.variables.deleteLineTrigger = ($page.variables.deleteLineTrigger || 0) + 1; } ]]"></oj-button>
   </div>
 </oj-dialog>
 
 <!-- Submit for Approval Confirm Dialog -->
 <oj-dialog id="confirmSubmitDialog" dialog-title="Submit for Approval" cancel-behavior="icon" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.saveAndSubmitConfirmMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('confirmSubmitDialog').close(); } ]]"></oj-button>
-    <oj-button label="Submit" variant="callToAction"
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmSubmitDialog').close(); } ]]"></oj-button>
+    <oj-button label="Submit" chroming="callToAction"
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){
                  document.getElementById('confirmSubmitDialog').close();
@@ -798,11 +797,11 @@
 
 <!-- Submit Success Dialog -->
 <oj-dialog id="submitSuccessDialog" dialog-title="Submitted" cancel-behavior="none" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.submitSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" variant="callToAction"
+    <oj-button label="OK" chroming="callToAction"
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){
                  document.getElementById('submitSuccessDialog').close();
@@ -813,11 +812,11 @@
 
 <!-- Line Saved Dialog -->
 <oj-dialog id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" variant="callToAction"
+    <oj-button label="OK" chroming="callToAction"
                on-oj-action="[[ function(){ document.getElementById('lineSavedDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>
@@ -826,17 +825,17 @@
 <oj-dialog id="copyConfirmDialog" dialog-title="Copy Rate Card"
            cancel-behavior="icon" style="min-width:440px;">
   <div slot="body">
-    <p style="margin:0 0 8px 0; color:#334155;">
+    <p style="margin:0 0 8px 0; color:var(--rw-ink-2);">
       Create a new <strong>Draft</strong> rate card with all header fields, lines, slabs and tiers copied from
       <strong><oj-bind-text value="[[ $variables.headerRecord.rateCardNumber ]]"></oj-bind-text></strong>?
     </p>
-    <p style="margin:0; color:#64748b; font-size:13px;">
+    <p style="margin:0; color:var(--rw-slate); font-size:13px;">
       The new rate card will be owned by you and start fresh in Draft status.
     </p>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').close() } ]]"></oj-button>
-    <oj-button label="Copy to Draft" variant="callToAction" on-oj-action="[[$listeners.copyFromDetail]]">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').close() } ]]"></oj-button>
+    <oj-button label="Copy to Draft" chroming="callToAction" on-oj-action="[[$listeners.copyFromDetail]]">
       <span slot="startIcon" class="oj-ux-ico-copy"></span>
     </oj-button>
   </div>
@@ -855,8 +854,8 @@
     </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('rejectDetailDialog').close(); } ]]"></oj-button>
-    <oj-button label="Reject Rate Card" variant="danger"
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('rejectDetailDialog').close(); } ]]"></oj-button>
+    <oj-button label="Reject Rate Card" chroming="danger"
                on-oj-action="[[ function(){
                  $page.variables.confirmRejectDetailTrigger = ($page.variables.confirmRejectDetailTrigger || 0) + 1;
                } ]]"></oj-button>
@@ -865,11 +864,11 @@
 
 <!-- Reject Success Dialog -->
 <oj-dialog id="rejectSuccessDialog" dialog-title="Rate Card Rejected" cancel-behavior="none" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:#334155;">
+  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" variant="callToAction"
+    <oj-button label="OK" chroming="callToAction"
                on-oj-action="[[ function(){
                  document.getElementById('rejectSuccessDialog').close();
                  $page.variables.rejectSuccessTrigger = ($page.variables.rejectSuccessTrigger || 0) + 1;

@@ -1,132 +1,132 @@
-<!-- Copyright (c) 2025, Oracle and/or its affiliates -->
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<div class="oj-sm-padding-4x">
-
-  <!-- Redwood Page Band Header -->
-  <div style="background:linear-gradient(135deg,#5a1f1a 0%,#8b2f23 35%,#C74634 100%);margin:-24px -24px 0;padding:20px 28px 18px;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <oj-button label="Back" variant="borderless" on-oj-action="[[$listeners.goBack]]">
-          <span slot="startIcon" class="oj-ux-ico-arrow-start"></span>
-        </oj-button>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:400;color:#fff;">
-          <oj-bind-text value="[[ $variables.calcRecord.calcNumber || 'Revenue Calculation' ]]"></oj-bind-text>
-        </div>
-        <oj-bind-if test="[[ $variables.calcRecord.status ]]">
+<!-- Page Band -->
+<div class="page-band">
+  <div class="page-band-header">
+    <button class="page-band-back" on-click="[[$listeners.goBack]]">&#8592;</button>
+    <div style="flex:1;">
+      <div class="page-band-title">
+        <oj-bind-text value="[[ $variables.calcRecord.calcNumber || 'Revenue Calculation' ]]"></oj-bind-text>
+      </div>
+      <oj-bind-if test="[[ $variables.calcRecord.status ]]">
+        <div style="margin-top:4px;">
           <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-            <span style="background:#eceae6; color:#5b5d65; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Draft</span>
+            <span class="chip chip-draft">Draft</span>
           </oj-bind-if>
           <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-            <span style="background:#dbe7f4; color:#1f4a7a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Pending L1</span>
+            <span class="chip chip-pending1">Pending L1</span>
           </oj-bind-if>
           <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-            <span style="background:#dbe7f4; color:#1f4a7a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Pending L2</span>
+            <span class="chip chip-pending2">Pending L2</span>
           </oj-bind-if>
           <oj-bind-if test="[[ $variables.calcRecord.status === 'Posted' ]]">
-            <span style="background:#e2f1ea; color:#1f6a4a; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Posted</span>
+            <span class="chip chip-approved">Posted</span>
           </oj-bind-if>
           <oj-bind-if test="[[ $variables.calcRecord.status === 'Rejected' ]]">
-            <span style="background:#f4dad6; color:#8a2f23; padding:4px 12px; border-radius:3px; font-size:12px; font-weight:600;">Rejected</span>
+            <span class="chip chip-rejected">Rejected</span>
           </oj-bind-if>
-        </oj-bind-if>
+        </div>
+      </oj-bind-if>
+    </div>
+    <div class="page-band-actions">
+    <!-- Draft actions -->
+    <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
+      <oj-button label="Save Volumes" chroming="outlined" on-oj-action="[[$listeners.saveVolumes]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
+      <oj-button label="Compute" chroming="callToAction" on-oj-action="[[$listeners.compute]]">
+        <span slot="startIcon" class="oj-ux-ico-refresh"></span>
+      </oj-button>
+      <oj-button label="Submit" chroming="callToAction" on-oj-action="[[$listeners.submitCalc]]">
+        <span slot="startIcon" class="oj-ux-ico-send"></span>
+      </oj-button>
+    </oj-bind-if>
+    <!-- PendingL1 actions -->
+    <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
+      <oj-button label="Approve L1" chroming="callToAction" on-oj-action="[[$listeners.approveL1]]">
+        <span slot="startIcon" class="oj-ux-ico-check"></span>
+      </oj-button>
+      <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-close"></span>
+      </oj-button>
+    </oj-bind-if>
+    <!-- PendingL2 actions -->
+    <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
+      <oj-button label="Final Approve" chroming="callToAction" on-oj-action="[[$listeners.finalApprove]]">
+        <span slot="startIcon" class="oj-ux-ico-check"></span>
+      </oj-button>
+      <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-close"></span>
+      </oj-button>
+    </oj-bind-if>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Spinner -->
+<oj-bind-if test="[[ $variables.isFetching ]]">
+  <div style="display:flex; justify-content:center; padding:48px;">
+    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  </div>
+</oj-bind-if>
+
+<!-- Calculation Header -->
+<div class="detail-section">
+  <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Header</h2>
+  <div style="display:flex; gap:32px; flex-wrap:wrap;">
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Customer</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.calcRecord.customerName || '—' ]]"></oj-bind-text></div>
+    </div>
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Project</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ ($variables.calcRecord.projectNumber || '') + ' ' + ($variables.calcRecord.projectName || '') ]]"></oj-bind-text></div>
+    </div>
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Rate Card</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.calcRecord.rateCardId || '—' ]]"></oj-bind-text></div>
+    </div>
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Period From</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.calcRecord.periodFrom || '—' ]]"></oj-bind-text></div>
+    </div>
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Period To</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.calcRecord.periodTo || '—' ]]"></oj-bind-text></div>
+    </div>
+    <div>
+      <div style="font-size:11px; font-weight:600; color:var(--rw-slate); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Currency</div>
+      <div style="font-size:14px; font-weight:600; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.calcRecord.currencyCode || '—' ]]"></oj-bind-text></div>
+    </div>
+  </div>
+</div>
+
+<!-- Totals Bar -->
+<oj-bind-if test="[[ $variables.calcRecord.totalCalcRevenue !== null && $variables.calcRecord.totalCalcRevenue !== undefined ]]">
+  <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:16px; margin-bottom:14px;">
+    <div style="display:flex; gap:48px;">
+      <div>
+        <div style="font-size:11px; font-weight:600; color:#1e40af; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Total Calculated Revenue</div>
+        <div style="font-size:20px; font-weight:700; color:#1e3a5f;">
+          <oj-bind-text value="[[ $variables.calcRecord.totalCalcRevenue != null ? Number($variables.calcRecord.totalCalcRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <!-- Draft actions -->
-        <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
-          <oj-button label="Save Volumes" variant="outlined" on-oj-action="[[$listeners.saveVolumes]]">
-            <span slot="startIcon" class="oj-ux-ico-save"></span>
-          </oj-button>
-          <oj-button label="Compute" variant="callToAction" on-oj-action="[[$listeners.compute]]">
-            <span slot="startIcon" class="oj-ux-ico-refresh"></span>
-          </oj-button>
-          <oj-button label="Submit" variant="callToAction" on-oj-action="[[$listeners.submitCalc]]">
-            <span slot="startIcon" class="oj-ux-ico-send"></span>
-          </oj-button>
-        </oj-bind-if>
-        <!-- PendingL1 actions -->
-        <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-          <oj-button label="Approve L1" variant="callToAction" on-oj-action="[[$listeners.approveL1]]">
-            <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-button>
-          <oj-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
-            <span slot="startIcon" class="oj-ux-ico-close"></span>
-          </oj-button>
-        </oj-bind-if>
-        <!-- PendingL2 actions -->
-        <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-          <oj-button label="Final Approve" variant="callToAction" on-oj-action="[[$listeners.finalApprove]]">
-            <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-button>
-          <oj-button label="Reject" variant="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
-            <span slot="startIcon" class="oj-ux-ico-close"></span>
-          </oj-button>
-        </oj-bind-if>
+      <div>
+        <div style="font-size:11px; font-weight:600; color:#1e40af; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Total Final Billing</div>
+        <div style="font-size:20px; font-weight:700; color:#1e3a5f;">
+          <oj-bind-text value="[[ $variables.calcRecord.totalFinalBilling != null ? Number($variables.calcRecord.totalFinalBilling).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+        </div>
       </div>
     </div>
   </div>
+</oj-bind-if>
 
-  <!-- Loading Spinner -->
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div class="oj-flex oj-sm-justify-content-center oj-sm-padding-8x">
-      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-    </div>
-  </oj-bind-if>
-
-  <!-- Header Section -->
-  <div class="oj-panel oj-sm-margin-4x-bottom" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-    <h2 class="oj-typography-heading-sm" style="margin:0 0 16px 0;">Calculation Header</h2>
-    <div class="oj-flex" style="gap:32px; flex-wrap:wrap;">
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Customer</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ $variables.calcRecord.customerName || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Project</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ ($variables.calcRecord.projectNumber || '') + ' ' + ($variables.calcRecord.projectName || '') ]]"></oj-bind-text></div>
-      </div>
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Rate Card</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ $variables.calcRecord.rateCardId || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Period From</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ $variables.calcRecord.periodFrom || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Period To</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ $variables.calcRecord.periodTo || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div>
-        <div style="font-size:12px; color:#64748b; margin-bottom:4px;">Currency</div>
-        <div style="font-size:14px; font-weight:600;"><oj-bind-text value="[[ $variables.calcRecord.currencyCode || '—' ]]"></oj-bind-text></div>
-      </div>
-    </div>
+<!-- Calculation Lines -->
+<div class="page-floating-card">
+  <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+    <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Lines</h2>
   </div>
-
-  <!-- Totals Bar -->
-  <oj-bind-if test="[[ $variables.calcRecord.totalCalcRevenue !== null && $variables.calcRecord.totalCalcRevenue !== undefined ]]">
-    <div class="oj-panel oj-sm-margin-4x-bottom" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:16px;">
-      <div class="oj-flex" style="gap:48px;">
-        <div>
-          <div style="font-size:12px; color:#1e40af; margin-bottom:4px;">Total Calculated Revenue</div>
-          <div style="font-size:20px; font-weight:700; color:#1e3a5f;">
-            <oj-bind-text value="[[ $variables.calcRecord.totalCalcRevenue != null ? Number($variables.calcRecord.totalCalcRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
-          </div>
-        </div>
-        <div>
-          <div style="font-size:12px; color:#1e40af; margin-bottom:4px;">Total Final Billing</div>
-          <div style="font-size:20px; font-weight:700; color:#1e3a5f;">
-            <oj-bind-text value="[[ $variables.calcRecord.totalFinalBilling != null ? Number($variables.calcRecord.totalFinalBilling).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
-          </div>
-        </div>
-      </div>
-    </div>
-  </oj-bind-if>
-
-  <!-- Lines Section -->
-  <div class="oj-panel" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:20px;">
-    <h2 class="oj-typography-heading-sm" style="margin:0 0 16px 0;">Calculation Lines</h2>
-
+  <div class="tbl-wrap" style="overflow-x:auto;">
     <oj-table
       id="calcLinesTable"
       aria-label="Calculation Lines Table"
@@ -134,7 +134,6 @@
       columns='[{"headerText":"Item","field":"itemName"},{"headerText":"Unit","field":"unitName"},{"headerText":"Rate Type","field":"rateType"},{"headerText":"Baseline","field":"baselineVolume"},{"headerText":"Upper","field":"upperBoundary"},{"headerText":"Lower","field":"lowerBoundary"},{"headerText":"Accrued Vol","template":"accruedTemplate"},{"headerText":"Calc Revenue","field":"calculatedRevenue"},{"headerText":"Final Billing","field":"finalBillingAmount"},{"headerText":"Zone","field":"zoneLabel"},{"headerText":"MBG","field":"mbgOverrideFlag"},{"headerText":"Actions","template":"lineActionsTemplate","width":"120px","sortable":"disabled"}]'
       style="width:100%; min-height:200px;">
 
-      <!-- Accrued Volume: editable in Draft, read-only otherwise -->
       <template slot="accruedTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ $variables.calcRecord.status === 'Draft' ]]">
           <oj-input-number value="{{ $variables.linesArray[cell.index].accruedVolume }}"
@@ -147,20 +146,19 @@
         </oj-bind-if>
       </template>
 
-      <!-- Actions: Breakdown view + Correct/Hold for PendingL2 -->
       <template slot="lineActionsTemplate" data-oj-as="cell">
         <oj-bind-if test="[[ cell.row.calculatedRevenue != null ]]">
-          <oj-button label=" " variant="borderless"
+          <oj-button label=" " chroming="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingBreakdownLineId = null; $page.variables.pendingBreakdownLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-information-s"></span>
           </oj-button>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-          <oj-button label=" " variant="borderless"
+          <oj-button label=" " chroming="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingCorrectionLineId = null; $page.variables.pendingCorrectionLineId = cell.row.lineId } ]]">
             <span slot="startIcon" class="oj-ux-ico-edit"></span>
           </oj-button>
-          <oj-button label=" " variant="borderless"
+          <oj-button label=" " chroming="borderless"
                      on-oj-action="[[ function(){ $page.variables.pendingHoldLineId = null; $page.variables.pendingHoldLineId = cell.row.lineId + '|' + (cell.row.holdFlag === 'Y' ? 'N' : 'Y') } ]]">
             <span slot="startIcon" class="[[ cell.row.holdFlag === 'Y' ? 'oj-ux-ico-lock' : 'oj-ux-ico-unlock' ]]"></span>
           </oj-button>
@@ -168,16 +166,15 @@
       </template>
     </oj-table>
   </div>
-
-  <!-- Rejection Reason (if rejected) -->
-  <oj-bind-if test="[[ $variables.calcRecord.status === 'Rejected' && $variables.calcRecord.rejectionReason ]]">
-    <div class="oj-panel oj-sm-margin-4x-top" style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:16px;">
-      <div style="font-size:12px; color:#991b1b; margin-bottom:4px; font-weight:600;">Rejection Reason</div>
-      <div style="font-size:14px; color:#7f1d1d;"><oj-bind-text value="[[ $variables.calcRecord.rejectionReason ]]"></oj-bind-text></div>
-    </div>
-  </oj-bind-if>
-
 </div>
+
+<!-- Rejection Reason (if rejected) -->
+<oj-bind-if test="[[ $variables.calcRecord.status === 'Rejected' && $variables.calcRecord.rejectionReason ]]">
+  <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:4px; padding:16px; margin-top:14px;">
+    <div style="font-size:11px; font-weight:600; color:#991b1b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Rejection Reason</div>
+    <div style="font-size:14px; color:#7f1d1d;"><oj-bind-text value="[[ $variables.calcRecord.rejectionReason ]]"></oj-bind-text></div>
+  </div>
+</oj-bind-if>
 
 <!-- Reject Dialog -->
 <oj-dialog id="rejectDialog"
@@ -195,8 +192,8 @@
     </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('rejectDialog').close() } ]]"></oj-button>
-    <oj-button label="Confirm Reject" variant="callToAction" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('rejectDialog').close() } ]]"></oj-button>
+    <oj-button label="Confirm Reject" chroming="callToAction" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -205,12 +202,12 @@
            dialog-title="Calculation Breakdown"
            cancel-behavior="icon" style="min-width:500px;">
   <div slot="body">
-    <pre style="white-space:pre-wrap; font-family:monospace; font-size:13px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #e2e8f0;">
+    <pre style="white-space:pre-wrap; font-family:monospace; font-size:13px; background:var(--rw-oyster); padding:16px; border-radius:4px; border:1px solid var(--rw-border);">
       <oj-bind-text value="[[ $variables.breakdownText || 'No breakdown available.' ]]"></oj-bind-text>
     </pre>
   </div>
   <div slot="footer">
-    <oj-button label="Close" on-oj-action="[[ function(){ document.getElementById('breakdownDialog').close() } ]]"></oj-button>
+    <oj-button label="Close" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('breakdownDialog').close() } ]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -234,7 +231,7 @@
     </oj-form-layout>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" on-oj-action="[[ function(){ document.getElementById('correctionDialog').close() } ]]"></oj-button>
-    <oj-button label="Apply Correction" variant="callToAction" on-oj-action="[[$listeners.confirmCorrection]]"></oj-button>
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('correctionDialog').close() } ]]"></oj-button>
+    <oj-button label="Apply Correction" chroming="callToAction" on-oj-action="[[$listeners.confirmCorrection]]"></oj-button>
   </div>
 </oj-dialog>
