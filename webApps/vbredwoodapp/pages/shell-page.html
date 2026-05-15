@@ -51,7 +51,8 @@
   .rw-sidebar-nav { flex:1; padding:8px 8px; overflow-y:auto; }
 
   /* Force all Oracle JET icons inside sidebar to white — some have semantic red color */
-  .rw-sidebar [class*="oj-ux-ico"] { color: rgba(255,255,255,0.85) !important; }
+  .rw-sidebar [class*="oj-ux-ico"],
+  .rw-sidebar [class*="oj-ux-ico"]::before { color: rgba(255,255,255,0.85) !important; }
 
   /* Nav items */
   .rw-nav-item   { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:3px;
@@ -325,8 +326,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 0;
-    margin-bottom: 14px;
+    padding: 4px 0;
+    margin-bottom: 8px;
     flex-wrap: wrap;
   }
   .rw-toolbar-back {
@@ -480,7 +481,7 @@
           <div class="rw-nav-item"
                :class="[[ $application.variables.activeNav === 'main-users' ? 'active' : '' ]]"
                on-click="[[$listeners.navUsers]]">
-            <span class="oj-ux-ico-user" style="font-size:14px;"></span>
+            <span class="oj-ux-ico-contact" style="font-size:14px;"></span>
             Users
           </div>
         </oj-bind-if>
