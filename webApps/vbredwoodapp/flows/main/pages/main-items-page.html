@@ -69,11 +69,10 @@
         <oj-bind-if test="[[ cell.row.in_use !== true ]]"><span class="chip chip-no">No</span></oj-bind-if>
       </template>
       <template slot="statusToggleTemplate" data-oj-as="cell">
-        <oj-button label="Toggle Status" chroming="borderless"
-          on-oj-action="[[ function(){ $page.variables.pendingToggleItemId = cell.row.item_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1 } ]]">
-          <oj-bind-if test="[[ cell.row.status === 'Active' ]]"><span class="chip chip-active">Active</span></oj-bind-if>
-          <oj-bind-if test="[[ cell.row.status !== 'Active' ]]"><span class="chip chip-inactive">Inactive</span></oj-bind-if>
-        </oj-button>
+        <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+              on-click="[[ function(){ $page.variables.pendingToggleItemId = cell.row.item_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
+          <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+        </span>
       </template>
       <template slot="itemActionsTemplate" data-oj-as="cell">
         <oj-button label="Edit" chroming="borderless" display="icons"
