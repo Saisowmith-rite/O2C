@@ -46,11 +46,25 @@
     },
     "allCustomerGroups": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildCustomerGroupsSmartFilterOptionsChain"
+          }
+        ]
+      }
     },
     "allCustomers": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildCustomerSmartFilterOptionsChain"
+          }
+        ]
+      }
     },
     "customerGroupsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -295,6 +309,154 @@
           }
         ]
       }
+    },
+    "filterCriterionGroups": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "filterCriterionCustomers": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfigurationGroups": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/customerGroupSearchConfig.json' ]]"
+      }
+    },
+    "searchConfigurationCustomers": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/customerSearchConfig.json' ]]"
+      }
+    },
+    "searchContextGroups": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "GroupNameFilter": {
+              "label": "Group Name",
+              "options": {
+                "optionsData": "[[ $page.variables.groupNameOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "searchContextCustomers": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "CustomerNameFilter": {
+              "label": "Customer Name",
+              "options": {
+                "optionsData": "[[ $page.variables.customerNamesOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "GroupFilter": {
+              "label": "Group",
+              "options": {
+                "optionsData": "[[ $page.variables.groupOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "EffectiveDateFilter": {
+              "label": "Effective Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES_GROUPS": {
+      "type": "any",
+      "defaultValue": ["group_name"],
+      "input": "none"
+    },
+    "KEYWORD_FILTER_ATTRIBUTES_CUSTOMERS": {
+      "type": "any",
+      "defaultValue": ["customer_name"],
+      "input": "none"
+    },
+    "customerGroupsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.customerGroupsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterionGroups ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getGroupsSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES_GROUPS) ]]"
+          }
+        }
+      ]
+    },
+    "customersDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.customersADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterionCustomers ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getCustomersSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES_CUSTOMERS) ]]"
+          }
+        }
+      ]
+    },
+    "groupNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "effectiveDateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     }
   },
   "types": {
@@ -325,6 +487,9 @@
     "lovOptionType": {
       "value": "string",
       "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
     }
   },
   "eventListeners": {
@@ -428,6 +593,9 @@
       },
       "oj-sp-header-welcome-banner": {
         "path": "oj-sp/header-welcome-banner/loader"
+      },
+      "oj-sp-smart-search": {
+        "path": "oj-sp/smart-search/loader"
       }
     }
   }

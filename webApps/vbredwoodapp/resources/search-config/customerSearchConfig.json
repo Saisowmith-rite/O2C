@@ -1,0 +1,45 @@
+{
+  "description": "Customers smart search configuration",
+  "filters": {
+    "CustomerNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Customer Name",
+      "options": {
+        "field": "customer_name",
+        "optionsData": "[[ $search.filters.CustomerNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CustomerNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "GroupFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Group",
+      "options": {
+        "field": "group_name",
+        "optionsData": "[[ $search.filters.GroupFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.GroupFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "EffectiveDateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Effective Date",
+      "options": {
+        "field": "effective_date",
+        "optionsData": "[[ $search.filters.EffectiveDateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffectiveDateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}

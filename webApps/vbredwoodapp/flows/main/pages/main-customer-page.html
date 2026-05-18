@@ -26,6 +26,13 @@
 <!-- ── Groups View ── -->
 <oj-bind-if test="[[ $variables.activeView === 'groups' ]]">
 
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterionGroups }}"
+    search-config="[[ $variables.searchConfigurationGroups.provider ]]"
+    search-context="[[ $variables.searchContextGroups ]]"
+    placeholder="Search Groups...">
+  </oj-sp-smart-search>
+
   <!-- Filter Bar (Groups) -->
   <div class="filter-bar">
     <div class="oc-filter-item" style="width:160px;">
@@ -51,7 +58,7 @@
       </div>
     </div>
     <div class="tbl-wrap">
-      <oj-table id="groupsTable" aria-label="Customer Groups Table" data="[[ $variables.customerGroupsADP ]]"
+      <oj-table id="groupsTable" aria-label="Customer Groups Table" data="[[ $variables.customerGroupsDPV.instance ]]"
         columns='[{"headerText":"Group Name","field":"group_name","width":"45%"},{"headerText":"Status","field":"status","width":"20%"},{"headerText":"Actions","template":"groupActionsTemplate","width":"35%","sortable":"disabled"}]'
         style="width:100%;">
         <template slot="groupActionsTemplate" data-oj-as="cell">
@@ -79,6 +86,13 @@
 
 <!-- ── Customers View ── -->
 <oj-bind-if test="[[ $variables.activeView === 'customers' ]]">
+
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterionCustomers }}"
+    search-config="[[ $variables.searchConfigurationCustomers.provider ]]"
+    search-context="[[ $variables.searchContextCustomers ]]"
+    placeholder="Search Customers...">
+  </oj-sp-smart-search>
 
   <!-- Filter Bar (Customers) -->
   <div class="filter-bar">
@@ -120,7 +134,7 @@
       </div>
     </div>
     <div class="tbl-wrap">
-      <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersADP ]]"
+      <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersDPV.instance ]]"
         columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
         style="width:100%;">
         <template slot="custEffDateTemplate" data-oj-as="cell">

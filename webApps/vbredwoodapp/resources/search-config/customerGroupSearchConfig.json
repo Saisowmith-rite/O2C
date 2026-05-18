@@ -1,0 +1,25 @@
+{
+  "description": "Customer Groups smart search configuration",
+  "filters": {
+    "GroupNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Group Name",
+      "options": {
+        "field": "group_name",
+        "optionsData": "[[ $search.filters.GroupNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.GroupNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
