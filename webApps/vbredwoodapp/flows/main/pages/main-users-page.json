@@ -7,7 +7,14 @@
     },
     "allUsers": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildUsersSmartFilterOptionsChain"
+          }
+        ]
+      }
     },
     "usersADP": {
       "type": "vb/ArrayDataProvider2",
@@ -193,6 +200,80 @@
         ]
       }
     },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/userSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "FullNameFilter": {
+              "label": "Full Name",
+              "options": {
+                "optionsData": "[[ $page.variables.fullNameOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "RoleFilter": {
+              "label": "Role",
+              "options": {
+                "optionsData": "[[ $page.variables.roleOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.userStatusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["full_name", "email"],
+      "input": "none"
+    },
+    "usersDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.usersADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "fullNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
     "rolesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -234,6 +315,9 @@
     "lovOptionType": {
       "value": "string",
       "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
     }
   },
   "eventListeners": {
@@ -311,6 +395,9 @@
       },
       "oj-sp-header-welcome-banner": {
         "path": "oj-sp/header-welcome-banner/loader"
+      },
+      "oj-sp-smart-search": {
+        "path": "oj-sp/smart-search/loader"
       }
     }
   }

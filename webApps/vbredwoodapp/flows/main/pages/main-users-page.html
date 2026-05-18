@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Users"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Users...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 <div class="rw-page-toolbar">
   <div style="flex:1;"></div>
@@ -67,7 +73,7 @@
 <oj-bind-if test="[[ !$variables.isFetching ]]">
   <div class="page-floating-card">
     <div class="tbl-wrap">
-      <oj-table data="[[ $variables.usersADP ]]"
+      <oj-table data="[[ $variables.usersDPV.instance ]]"
         columns='[{"headerText":"Full Name","field":"full_name","width":"19%"},{"headerText":"Email","field":"email","width":"24%"},{"headerText":"Role","template":"roleTemplate","width":"18%"},{"headerText":"Status","template":"statusTemplate","width":"13%"},{"headerText":"Created On","field":"created_on","width":"16%"},{"headerText":"Actions","template":"actionsTemplate","width":"10%"}]'
         style="width:100%;">
 

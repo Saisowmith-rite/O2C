@@ -1,0 +1,35 @@
+{
+  "description": "Users smart search configuration",
+  "filters": {
+    "FullNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Full Name",
+      "options": {
+        "field": "full_name",
+        "optionsData": "[[ $search.filters.FullNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.FullNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "RoleFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Role",
+      "options": {
+        "field": "role",
+        "optionsData": "[[ $search.filters.RoleFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RoleFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
