@@ -1,9 +1,14 @@
+
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Volume Rate Cards"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-  <oj-sp-smart-search slot="search" placeholder="Search Rate Cards...">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Rate Cards...">
   </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 <div class="rw-page-toolbar">
@@ -76,7 +81,7 @@
 <div class="page-floating-card">
   <div class="tbl-wrap" style="overflow-x:auto;">
     <oj-table id="rateCardsTable" aria-label="Volume Rate Cards Table"
-      data="[[ $variables.rateCardsADP ]]"
+      data="[[ $variables.rateCardsDPV.instance ]]"
       scroll-policy="loadMoreOnScroll"
       scroll-policy-options='{"fetchSize": 15}'
       columns='[

@@ -73,6 +73,82 @@
         ]
       }
     },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/rateCardSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "ClientFilter": {
+              "label": "Client",
+              "options": {
+                "optionsData": "[[ $page.variables.clientOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "CurrencyFilter": {
+              "label": "Rate Card Currency",
+              "options": {
+                "optionsData": "[[ $page.variables.currencyOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "CreatedByFilter": {
+              "label": "Created By",
+              "options": {
+                "optionsData": "[[ $page.variables.createdByOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["rate_card_number", "opportunity_name"],
+      "input": "none"
+    },
+    "rateCardsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.rateCardsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
     "clientOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -301,6 +377,9 @@
     }
   },
   "types": {
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    },
     "rateCardSummaryType": {
       "rate_card_id": "number",
       "rate_card_number": "string",
