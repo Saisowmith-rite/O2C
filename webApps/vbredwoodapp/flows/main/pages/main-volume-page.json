@@ -7,7 +7,14 @@
     },
     "allRateCards": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildSmartFilterOptionsChain"
+          }
+        ]
+      }
     },
     "rateCardsADP": {
       "type": "vb/ArrayDataProvider2",

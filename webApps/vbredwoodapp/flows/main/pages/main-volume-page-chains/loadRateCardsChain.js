@@ -35,13 +35,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var seenClients = {};
         var seenCurrencies = {};
         var seenCreatedBy = {};
-        var seenRCNumbers = {};
-        var seenOpportunities = {};
         var clients = [];
         var currencies = [];
         var createdBys = [];
-        var rcNumbers = [];
-        var opportunities = [];
         for (var i = 0; i < items.length; i++) {
           var cn = items[i].client_name;
           if (cn && !seenClients[cn]) { seenClients[cn] = true; clients.push({ value: cn, label: cn }); }
@@ -49,22 +45,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (cc && !seenCurrencies[cc]) { seenCurrencies[cc] = true; currencies.push({ value: cc, label: cc }); }
           var cb = items[i].created_by;
           if (cb && !seenCreatedBy[cb]) { seenCreatedBy[cb] = true; createdBys.push({ value: cb, label: cb }); }
-          var rn = items[i].rate_card_number;
-          if (rn && !seenRCNumbers[rn]) { seenRCNumbers[rn] = true; rcNumbers.push({ value: rn, label: rn }); }
-          var op = items[i].opportunity_name;
-          if (op && !seenOpportunities[op]) { seenOpportunities[op] = true; opportunities.push({ value: op, label: op }); }
         }
-        clients.sort(function(a, b)      { return a.label.localeCompare(b.label); });
-        currencies.sort(function(a, b)   { return a.label.localeCompare(b.label); });
-        createdBys.sort(function(a, b)   { return a.label.localeCompare(b.label); });
-        rcNumbers.sort(function(a, b)    { return a.label.localeCompare(b.label); });
-        opportunities.sort(function(a, b){ return a.label.localeCompare(b.label); });
+        clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
+        currencies.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        createdBys.sort(function(a, b) { return a.label.localeCompare(b.label); });
 
-        $page.variables.clientOptionsADP.data      = clients;
-        $page.variables.currencyOptionsADP.data    = currencies;
-        $page.variables.createdByOptionsADP.data   = createdBys;
-        $page.variables.rcNumberOptionsADP.data    = rcNumbers;
-        $page.variables.opportunityOptionsADP.data = opportunities;
+        $page.variables.clientOptionsADP.data    = clients;
+        $page.variables.currencyOptionsADP.data  = currencies;
+        $page.variables.createdByOptionsADP.data = createdBys;
+        // rcNumberOptionsADP and opportunityOptionsADP are built automatically
+        // via allRateCards.onValueChanged → buildSmartFilterOptionsChain
 
         // Apply current filters (no-op on first load since all filters are null/empty)
         await Actions.callChain(context, { chain: 'applyFiltersChain' });
