@@ -21,12 +21,12 @@ define(['vb/action/actionChain'], (ActionChain) => {
         var mr = items[i].multiplier_rate;
         if (mr != null && !seenRates[mr]) {
           seenRates[mr] = true;
-          multiplierRates.push({ value: String(mr), label: String(mr) });
+          multiplierRates.push({ value: mr, label: String(mr) });
         }
         var dv = items[i].divisor;
         if (dv != null && !seenDivisors[dv]) {
           seenDivisors[dv] = true;
-          divisors.push({ value: String(dv), label: String(dv) });
+          divisors.push({ value: dv, label: String(dv) });
         }
       }
 

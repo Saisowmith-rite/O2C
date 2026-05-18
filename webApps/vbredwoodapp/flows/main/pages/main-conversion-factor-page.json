@@ -259,7 +259,7 @@
     "multiplierRateOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "lovOptionType",
+        "itemType": "lovNumericOptionType",
         "keyAttributes": "value",
         "data": []
       }
@@ -267,7 +267,7 @@
     "divisorOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "lovOptionType",
+        "itemType": "lovNumericOptionType",
         "keyAttributes": "value",
         "data": []
       }
@@ -297,6 +297,10 @@
     },
     "lovOptionType": {
       "value": "string",
+      "label": "string"
+    },
+    "lovNumericOptionType": {
+      "value": "number",
       "label": "string"
     },
     "ojs/ojlistdataproviderview": {
