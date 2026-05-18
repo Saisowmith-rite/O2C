@@ -1,0 +1,45 @@
+{
+  "description": "Items smart search configuration",
+  "filters": {
+    "ItemNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Item Name",
+      "options": {
+        "field": "item_name",
+        "optionsData": "[[ $search.filters.ItemNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ItemNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "EffectiveDateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Effective Date",
+      "options": {
+        "field": "effective_date",
+        "optionsData": "[[ $search.filters.EffectiveDateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffectiveDateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "InUseFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "In Use",
+      "options": {
+        "field": "in_use",
+        "optionsData": "[[ $search.filters.InUseFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.InUseFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}

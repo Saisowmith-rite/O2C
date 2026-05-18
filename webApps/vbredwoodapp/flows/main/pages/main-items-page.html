@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Items"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Items...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 
 <!-- Loading Spinner -->
@@ -56,7 +62,7 @@
     </div>
   </div>
   <div class="tbl-wrap">
-    <oj-table id="itemsTable" aria-label="Catalogue Items Table" data="[[ $variables.itemsADP ]]"
+    <oj-table id="itemsTable" aria-label="Catalogue Items Table" data="[[ $variables.itemsDPV.instance ]]"
       columns='[{"headerText":"Item Name","field":"item_name","width":"20%"},{"headerText":"Description","field":"description","width":"25%"},{"headerText":"Effective Date","field":"effective_date","template":"itemEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"In Use","template":"inUseTemplate","width":"9%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"12%"},{"headerText":"Actions","template":"itemActionsTemplate","width":"20%","sortable":"disabled"}]'
       style="width:100%;">
       <template slot="itemEffDateTemplate" data-oj-as="cell">
