@@ -156,6 +156,72 @@
           }
         ]
       }
+    },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/conversionFactorSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "CurrencyFromFilter": {
+              "label": "Currency From",
+              "options": {
+                "optionsData": "[[ $page.variables.currencyFromOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "CurrencyToFilter": {
+              "label": "Currency To",
+              "options": {
+                "optionsData": "[[ $page.variables.currencyToOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["currency_from", "currency_to"],
+      "input": "none"
+    },
+    "conversionFactorsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.conversionFactorsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
     }
   },
   "types": {
@@ -171,6 +237,9 @@
     "lovOptionType": {
       "value": "string",
       "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
     }
   },
   "eventListeners": {
@@ -240,6 +309,9 @@
       },
       "oj-sp-header-welcome-banner": {
         "path": "oj-sp/header-welcome-banner/loader"
+      },
+      "oj-sp-smart-search": {
+        "path": "oj-sp/smart-search/loader"
       }
     }
   }

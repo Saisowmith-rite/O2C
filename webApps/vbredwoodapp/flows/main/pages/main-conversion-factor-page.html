@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Conversion Factors"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Conversion Factors...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 
 <!-- Loading Spinner -->
@@ -55,7 +61,7 @@
   </div>
   <div class="tbl-wrap">
     <oj-table id="conversionFactorsTable" aria-label="Conversion Factors Table"
-      data="[[ $variables.conversionFactorsADP ]]"
+      data="[[ $variables.conversionFactorsDPV.instance ]]"
       columns='[{"headerText":"Currency From","field":"currency_from","width":"13%"},{"headerText":"Currency To","field":"currency_to","width":"13%"},{"headerText":"Effective Date","field":"effective_start_date","template":"cfEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"Multiplier Rate","field":"multiplier_rate","width":"13%"},{"headerText":"Divisor","field":"divisor","width":"10%"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"cfActionsTemplate","width":"24%","sortable":"disabled"}]'
       style="width:100%;">
       <template slot="cfEffDateTemplate" data-oj-as="cell">

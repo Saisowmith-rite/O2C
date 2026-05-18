@@ -1,0 +1,35 @@
+{
+  "description": "Conversion Factors smart search configuration",
+  "filters": {
+    "CurrencyFromFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency From",
+      "options": {
+        "field": "currency_from",
+        "optionsData": "[[ $search.filters.CurrencyFromFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyFromFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CurrencyToFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency To",
+      "options": {
+        "field": "currency_to",
+        "optionsData": "[[ $search.filters.CurrencyToFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyToFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
