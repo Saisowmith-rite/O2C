@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Currencies"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Currencies...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 
 <!-- Loading Spinner -->
@@ -47,7 +53,7 @@
     </div>
   </div>
   <div class="tbl-wrap">
-    <oj-table id="currenciesTable" aria-label="Currencies Table" data="[[ $variables.currenciesADP ]]"
+    <oj-table id="currenciesTable" aria-label="Currencies Table" data="[[ $variables.currenciesDPV.instance ]]"
       columns='[{"headerText":"Country","field":"country_name","width":"30%"},{"headerText":"Currency Code","field":"currency_code","width":"20%"},{"headerText":"Status","template":"statusToggleTemplate","width":"18%"},{"headerText":"Actions","template":"currencyActionsTemplate","width":"32%","sortable":"disabled"}]'
       style="width:100%;">
       <template slot="statusToggleTemplate" data-oj-as="cell">

@@ -1,0 +1,35 @@
+{
+  "description": "Currencies smart search configuration",
+  "filters": {
+    "CountryFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Country",
+      "options": {
+        "field": "country_name",
+        "optionsData": "[[ $search.filters.CountryFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CountryFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CurrencyCodeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency Code",
+      "options": {
+        "field": "currency_code",
+        "optionsData": "[[ $search.filters.CurrencyCodeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyCodeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
