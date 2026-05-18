@@ -7,7 +7,14 @@
     },
     "allConversionFactors": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildCFSmartFilterOptionsChain"
+          }
+        ]
+      }
     },
     "conversionFactorsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -201,6 +208,36 @@
                   "value": "value"
                 }
               }
+            },
+            "EffectiveDateFilter": {
+              "label": "Effective Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "MultiplierRateFilter": {
+              "label": "Multiplier Rate",
+              "options": {
+                "optionsData": "[[ $page.variables.multiplierRateOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "DivisorFilter": {
+              "label": "Divisor",
+              "options": {
+                "optionsData": "[[ $page.variables.divisorOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -210,6 +247,30 @@
       "type": "any",
       "defaultValue": ["currency_from", "currency_to"],
       "input": "none"
+    },
+    "effectiveDateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "multiplierRateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "divisorOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "conversionFactorsDPV": {
       "type": "ojs/ojlistdataproviderview",

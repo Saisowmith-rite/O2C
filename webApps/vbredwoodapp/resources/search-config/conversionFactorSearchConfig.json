@@ -30,6 +30,36 @@
         "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "EffectiveDateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Effective Date",
+      "options": {
+        "field": "effective_start_date",
+        "optionsData": "[[ $search.filters.EffectiveDateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffectiveDateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "MultiplierRateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Multiplier Rate",
+      "options": {
+        "field": "multiplier_rate",
+        "optionsData": "[[ $search.filters.MultiplierRateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.MultiplierRateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "DivisorFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Divisor",
+      "options": {
+        "field": "divisor",
+        "optionsData": "[[ $search.filters.DivisorFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.DivisorFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }
