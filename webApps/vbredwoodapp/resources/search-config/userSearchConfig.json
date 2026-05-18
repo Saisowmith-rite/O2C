@@ -30,6 +30,26 @@
         "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "EmailFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Email",
+      "options": {
+        "field": "email",
+        "optionsData": "[[ $search.filters.EmailFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EmailFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CreatedOnFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Created On",
+      "options": {
+        "field": "created_on",
+        "optionsData": "[[ $search.filters.CreatedOnFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CreatedOnFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }

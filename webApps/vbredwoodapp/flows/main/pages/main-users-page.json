@@ -244,6 +244,26 @@
                   "value": "value"
                 }
               }
+            },
+            "EmailFilter": {
+              "label": "Email",
+              "options": {
+                "optionsData": "[[ $page.variables.emailOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "CreatedOnFilter": {
+              "label": "Created On",
+              "options": {
+                "optionsData": "[[ $page.variables.createdOnOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -267,6 +287,22 @@
       ]
     },
     "fullNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "emailOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "createdOnOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",
