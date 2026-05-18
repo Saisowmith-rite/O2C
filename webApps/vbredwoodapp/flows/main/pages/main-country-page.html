@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Countries"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Countries...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 
 <!-- Loading Spinner -->
@@ -47,7 +53,7 @@
     </div>
   </div>
   <div class="tbl-wrap">
-    <oj-table id="countriesTable" aria-label="Countries Table" data="[[ $variables.countriesADP ]]"
+    <oj-table id="countriesTable" aria-label="Countries Table" data="[[ $variables.countriesDPV.instance ]]"
       columns='[{"headerText":"Continent","field":"continent","width":"18%"},{"headerText":"Country Name","field":"country_name","width":"25%"},{"headerText":"Country Code","field":"country_code","width":"14%"},{"headerText":"Status","template":"statusToggleTemplate","width":"15%"},{"headerText":"Actions","template":"countryActionsTemplate","width":"28%","sortable":"disabled"}]'
       style="width:100%;"
       on-first-selected-row-changed="[[$listeners.countriesTableFirstSelectedRow]]" selection-mode.row="single">

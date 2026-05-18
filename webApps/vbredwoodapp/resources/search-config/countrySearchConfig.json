@@ -1,0 +1,35 @@
+{
+  "description": "Countries smart search configuration",
+  "filters": {
+    "CountryNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Country Name",
+      "options": {
+        "field": "country_name",
+        "optionsData": "[[ $search.filters.CountryNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CountryNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ContinentFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Continent",
+      "options": {
+        "field": "continent",
+        "optionsData": "[[ $search.filters.ContinentFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ContinentFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
