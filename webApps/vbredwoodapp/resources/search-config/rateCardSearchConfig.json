@@ -1,6 +1,13 @@
 {
   "description": "Volume Rate Cards smart search configuration",
   "filters": {
+    "RCNumberFilter": {
+      "type": "oj-sp/smart-search/default-filters/KeywordFilter",
+      "label": "RC Number",
+      "options": {
+        "field": "rate_card_number"
+      }
+    },
     "ClientFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Client",
@@ -20,6 +27,13 @@
         "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "OpportunityFilter": {
+      "type": "oj-sp/smart-search/default-filters/KeywordFilter",
+      "label": "Opportunity",
+      "options": {
+        "field": "opportunity_name"
+      }
     },
     "CurrencyFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
