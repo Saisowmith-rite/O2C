@@ -211,6 +211,16 @@
                   "value": "value"
                 }
               }
+            },
+            "EffectiveDateFilter": {
+              "label": "Effective Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -234,6 +244,14 @@
       ]
     },
     "unitNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "effectiveDateOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",

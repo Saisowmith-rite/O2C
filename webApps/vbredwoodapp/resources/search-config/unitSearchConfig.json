@@ -30,6 +30,16 @@
         "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "EffectiveDateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Effective Date",
+      "options": {
+        "field": "effective_date",
+        "optionsData": "[[ $search.filters.EffectiveDateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffectiveDateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }
