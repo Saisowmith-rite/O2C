@@ -30,6 +30,16 @@
         "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "CountryCodeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Country Code",
+      "options": {
+        "field": "country_code",
+        "optionsData": "[[ $search.filters.CountryCodeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CountryCodeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }

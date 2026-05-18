@@ -194,6 +194,16 @@
                   "value": "value"
                 }
               }
+            },
+            "CountryCodeFilter": {
+              "label": "Country Code",
+              "options": {
+                "optionsData": "[[ $page.variables.countryCodeOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -217,6 +227,14 @@
       ]
     },
     "countryNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "countryCodeOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",
