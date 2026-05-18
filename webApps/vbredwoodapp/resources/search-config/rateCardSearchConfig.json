@@ -2,11 +2,14 @@
   "description": "Volume Rate Cards smart search configuration",
   "filters": {
     "RCNumberFilter": {
-      "type": "oj-sp/smart-search/default-filters/KeywordFilter",
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "RC Number",
       "options": {
-        "field": "rate_card_number"
-      }
+        "field": "rate_card_number",
+        "optionsData": "[[ $search.filters.RCNumberFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RCNumberFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     },
     "ClientFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
@@ -29,11 +32,14 @@
       "data": {}
     },
     "OpportunityFilter": {
-      "type": "oj-sp/smart-search/default-filters/KeywordFilter",
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Opportunity",
       "options": {
-        "field": "opportunity_name"
-      }
+        "field": "opportunity_name",
+        "optionsData": "[[ $search.filters.OpportunityFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.OpportunityFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     },
     "CurrencyFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",

@@ -88,6 +88,16 @@
       "defaultValue": {
         "$search": {
           "filters": {
+            "RCNumberFilter": {
+              "label": "RC Number",
+              "options": {
+                "optionsData": "[[ $page.variables.rcNumberOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
             "ClientFilter": {
               "label": "Client",
               "options": {
@@ -102,6 +112,16 @@
               "label": "Status",
               "options": {
                 "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "OpportunityFilter": {
+              "label": "Opportunity",
+              "options": {
+                "optionsData": "[[ $page.variables.opportunityOptionsADP ]]",
                 "optionsKeys": {
                   "label": "label",
                   "value": "value"
@@ -166,6 +186,22 @@
       }
     },
     "createdByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "rcNumberOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "opportunityOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",
