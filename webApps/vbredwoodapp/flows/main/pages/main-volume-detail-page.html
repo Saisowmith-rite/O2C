@@ -464,6 +464,15 @@
           </template>
         </oj-table>
         </div>
+
+        <!-- Slab overlap validation error — shown directly below the slabs table -->
+        <oj-bind-if test="[[ $variables.lineSlabError !== '' ]]">
+          <div style="display:flex; align-items:center; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-top:12px; color:#92400e; font-size:0.85rem;">
+            <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
+            <span><oj-bind-text value="[[ $variables.lineSlabError ]]"></oj-bind-text></span>
+          </div>
+        </oj-bind-if>
+
       </div>
     </oj-bind-if>
 
@@ -731,14 +740,6 @@
             placeholder="Select">
           </oj-select-single>
         </oj-form-layout>
-      </div>
-    </oj-bind-if>
-
-    <!-- Slab overlap error pinned at bottom (visible without scrolling up) -->
-    <oj-bind-if test="[[ $variables.lineSlabError !== '' ]]">
-      <div style="display:flex; align-items:center; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-top:16px; color:#92400e; font-size:0.85rem;">
-        <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
-        <span><oj-bind-text value="[[ $variables.lineSlabError ]]"></oj-bind-text></span>
       </div>
     </oj-bind-if>
 
