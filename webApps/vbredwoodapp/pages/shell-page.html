@@ -351,14 +351,30 @@
     filter: saturate(0.12) brightness(0.72);
   }
 
-  /* Move banner title/search toward the top */
-  oj-sp-header-welcome-banner [class*="oj-sp-header-welcome-banner-content"],
-  oj-sp-header-welcome-banner [class*="text-area"],
-  oj-sp-header-welcome-banner [class*="title-area"],
-  oj-sp-header-welcome-banner [class*="banner-title"] {
+  /* Move banner title toward top — universal child selectors work regardless of Shadow DOM */
+  oj-sp-header-welcome-banner > div {
+    align-items: flex-start !important;
+  }
+  oj-sp-header-welcome-banner > div > div:first-child {
     align-self: flex-start !important;
-    justify-content: flex-start !important;
-    padding-top: 20px !important;
+    padding-top: 16px !important;
+  }
+  /* Named Oracle JET Spectra class targeting */
+  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-layout {
+    align-items: flex-start !important;
+  }
+  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content-section,
+  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content-wrapper,
+  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content {
+    align-self: flex-start !important;
+    padding-top: 16px !important;
+  }
+  /* CSS parts — for Shadow DOM components that expose parts */
+  oj-sp-header-welcome-banner::part(content),
+  oj-sp-header-welcome-banner::part(content-section),
+  oj-sp-header-welcome-banner::part(content-wrapper) {
+    align-self: flex-start !important;
+    padding-top: 16px !important;
   }
 
   /* ── Page action toolbar (below Oracle header) ── */
