@@ -351,6 +351,16 @@
     filter: saturate(0.12) brightness(0.72);
   }
 
+  /* Move banner title/search toward the top */
+  oj-sp-header-welcome-banner [class*="oj-sp-header-welcome-banner-content"],
+  oj-sp-header-welcome-banner [class*="text-area"],
+  oj-sp-header-welcome-banner [class*="title-area"],
+  oj-sp-header-welcome-banner [class*="banner-title"] {
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: 20px !important;
+  }
+
   /* ── Page action toolbar (below Oracle header) ── */
   .rw-page-toolbar {
     display: flex;
