@@ -30,6 +30,26 @@
         "optionsKeys": "[[ $search.filters.PerformedByFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "OldValueFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Old Value",
+      "options": {
+        "field": "old_value",
+        "optionsData": "[[ $search.filters.OldValueFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.OldValueFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "NewValueFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "New Value",
+      "options": {
+        "field": "new_value",
+        "optionsData": "[[ $search.filters.NewValueFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.NewValueFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }

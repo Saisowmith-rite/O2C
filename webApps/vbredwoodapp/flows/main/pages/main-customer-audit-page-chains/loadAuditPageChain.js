@@ -31,16 +31,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allAuditLogs      = items;
         $page.variables.auditLogsADP.data = items;
 
-        // Build Performed By filter options from distinct values
-        var seen = {};
-        var byOptions = [];
+        // Build distinct filter options for Performed By, Old Value, New Value
+        var seenBy = {}, seenOld = {}, seenNew = {};
+        var byOptions = [], oldOptions = [], newOptions = [];
         items.forEach(function(r) {
-          if (r.performed_by && !seen[r.performed_by]) {
-            seen[r.performed_by] = true;
+          if (r.performed_by && !seenBy[r.performed_by]) {
+            seenBy[r.performed_by] = true;
             byOptions.push({ value: r.performed_by, label: r.performed_by });
+          }
+          if (r.old_value && !seenOld[r.old_value]) {
+            seenOld[r.old_value] = true;
+            oldOptions.push({ value: r.old_value, label: r.old_value });
+          }
+          if (r.new_value && !seenNew[r.new_value]) {
+            seenNew[r.new_value] = true;
+            newOptions.push({ value: r.new_value, label: r.new_value });
           }
         });
         $page.variables.performedByOptionsADP.data = byOptions;
+        $page.variables.oldValueOptionsADP.data     = oldOptions;
+        $page.variables.newValueOptionsADP.data     = newOptions;
 
       } catch (err) {
         console.error('[loadAuditPageChain] Error:', err);

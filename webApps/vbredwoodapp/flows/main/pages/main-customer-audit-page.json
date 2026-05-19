@@ -61,6 +61,26 @@
                   "value": "value"
                 }
               }
+            },
+            "OldValueFilter": {
+              "label": "Old Value",
+              "options": {
+                "optionsData": "[[ $page.variables.oldValueOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "NewValueFilter": {
+              "label": "New Value",
+              "options": {
+                "optionsData": "[[ $page.variables.newValueOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -68,7 +88,7 @@
     },
     "KEYWORD_FILTER_ATTRIBUTES": {
       "type": "any",
-      "defaultValue": ["entity_name", "performed_by"],
+      "defaultValue": ["entity_name", "performed_by", "old_value", "new_value"],
       "input": "none"
     },
     "auditLogsDPV": {
@@ -108,6 +128,22 @@
       }
     },
     "performedByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "oldValueOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "newValueOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",
