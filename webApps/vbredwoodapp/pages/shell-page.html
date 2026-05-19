@@ -351,28 +351,11 @@
     filter: saturate(0.12) brightness(0.72);
   }
 
-  /* Move banner title toward top — universal child selectors work regardless of Shadow DOM */
-  oj-sp-header-welcome-banner > div {
+  /* Move banner title toward top — keyed on the observed _title id suffix in rendered DOM */
+  oj-sp-header-welcome-banner div:has(div[id$="_title"]) {
     align-items: flex-start !important;
   }
-  oj-sp-header-welcome-banner > div > div:first-child {
-    align-self: flex-start !important;
-    padding-top: 16px !important;
-  }
-  /* Named Oracle JET Spectra class targeting */
-  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-layout {
-    align-items: flex-start !important;
-  }
-  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content-section,
-  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content-wrapper,
-  oj-sp-header-welcome-banner .oj-sp-header-welcome-banner-content {
-    align-self: flex-start !important;
-    padding-top: 16px !important;
-  }
-  /* CSS parts — for Shadow DOM components that expose parts */
-  oj-sp-header-welcome-banner::part(content),
-  oj-sp-header-welcome-banner::part(content-section),
-  oj-sp-header-welcome-banner::part(content-wrapper) {
+  oj-sp-header-welcome-banner div:has(> div[id$="_title"]) {
     align-self: flex-start !important;
     padding-top: 16px !important;
   }
