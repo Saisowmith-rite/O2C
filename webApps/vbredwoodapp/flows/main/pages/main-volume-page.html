@@ -162,7 +162,7 @@
              on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 0;">
       <oj-form-layout max-columns="1" label-edge="top">
-        <oj-text-area id="rejectCommentsField" label="Rejection Comments (required)"
+        <oj-text-area id="rejectCommentsField" label-hint="Rejection Comments (required)"
                       value="{{ $variables.rejectComments }}"
                       placeholder="Explain why this rate card is being rejected..."
                       rows="4" required></oj-text-area>
@@ -196,7 +196,7 @@
              on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 0;">
       <oj-form-layout max-columns="1" label-edge="top">
-        <oj-text-area id="cancelCommentsField" label="Cancellation Reason (required)"
+        <oj-text-area id="cancelCommentsField" label-hint="Cancellation Reason (required)"
                       value="{{ $variables.cancelComments }}"
                       placeholder="Explain why this rate card is being cancelled..."
                       rows="4" required></oj-text-area>

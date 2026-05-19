@@ -93,7 +93,7 @@
   <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
   <oj-form-layout max-columns="2" label-edge="top">
     <oj-select-single
-      label="Client  *"
+      label-hint="Client  *"
       data="[[ $variables.customersADP ]]"
       value="{{ $variables.headerRecord.clientId }}"
       item-text="customer_name"
@@ -102,14 +102,14 @@
       placeholder="Select a client">
     </oj-select-single>
     <oj-input-text
-      label="Opportunity Name *"
+      label-hint="Opportunity Name *"
       value="{{ $variables.headerRecord.opportunityName }}"
       required
       readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
       placeholder="e.g. Cloud Migration FY26">
     </oj-input-text>
     <oj-select-single
-      label="Currency *"
+      label-hint="Currency *"
       data="[[ $variables.currenciesADP ]]"
       value="{{ $variables.headerRecord.currencyCode }}"
       item-text="currency_code"
@@ -119,7 +119,7 @@
       placeholder="Select currency">
     </oj-select-single>
     <oj-input-text
-      label="Contract Number"
+      label-hint="Contract Number"
       value="{{ $variables.headerRecord.contractNumber }}"
       readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
       placeholder="e.g. CON-2025-001 (optional)">
@@ -303,7 +303,7 @@
     <!-- Core fields -->
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single
-        label="Item *"
+        label-hint="Item *"
         data="[[ $variables.itemsADP ]]"
         value="{{ $variables.currentLine.itemId }}"
         item-text="item_name"
@@ -312,7 +312,7 @@
         placeholder="Select an item">
       </oj-select-single>
       <oj-select-single
-        label="Unit *"
+        label-hint="Unit *"
         data="[[ $variables.unitsADP ]]"
         value="{{ $variables.currentLine.unitId }}"
         item-text="unit_name"
@@ -321,7 +321,7 @@
         placeholder="Select a unit">
       </oj-select-single>
       <oj-select-single
-        label="Rate Type *"
+        label-hint="Rate Type *"
         data="[[ $variables.rateTypesADP ]]"
         value="{{ $variables.currentLine.rateType }}"
         item-text="label"
@@ -379,7 +379,7 @@
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label="Rate *"
+          label-hint="Rate *"
           value="{{ $variables.currentLine.rate }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -394,7 +394,7 @@
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label="Fixed Amount"
+          label-hint="Fixed Amount"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -472,7 +472,7 @@
       <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single
-          label="MBG Applicable"
+          label-hint="MBG Applicable"
           data="[[ $variables.yesNoADP ]]"
           value="{{ $variables.currentLine.mbgApplicable }}"
           item-text="label"
@@ -483,7 +483,7 @@
       <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-input-number
-            label="MBG Amount"
+            label-hint="MBG Amount"
             value="{{ $variables.currentLine.mbgAmount }}"
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -502,7 +502,7 @@
 
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-select-single
-            label="Deadband Applicable"
+            label-hint="Deadband Applicable"
             data="[[ $variables.yesNoADP ]]"
             value="{{ $variables.currentLine.deadbandApplicable }}"
             item-text="label"
@@ -723,7 +723,7 @@
       <div style="margin-top:20px;">
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-select-single
-            label="Quarterly Adhoc"
+            label-hint="Quarterly Adhoc"
             data="[[ $variables.yesNoADP ]]"
             value="{{ $variables.currentLine.quarterlyAdhoc }}"
             item-text="label"
@@ -856,7 +856,7 @@
 <oj-dialog id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 0;">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-text-area label="Rejection Comments (required)"
+      <oj-text-area label-hint="Rejection Comments (required)"
                     value="{{ $variables.rejectComments }}"
                     placeholder="Explain why this rate card is being rejected..."
                     rows="4"
