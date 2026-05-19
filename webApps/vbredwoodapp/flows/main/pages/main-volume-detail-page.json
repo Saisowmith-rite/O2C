@@ -116,6 +116,11 @@
       "type": "string",
       "defaultValue": ""
     },
+    "lineSlabError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "lineSavedMessage": {
       "type": "string",
       "defaultValue": ""

@@ -23,6 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       // Clear prior inline error and date highlights on every attempt
       $page.variables.lineDialogError      = '';
+      $page.variables.lineSlabError        = '';
       $page.variables.lineStartDateMessages = [];
       $page.variables.lineEndDateMessages   = [];
 
@@ -101,11 +102,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var currTo   = (curr.volumeTo   !== null && curr.volumeTo   !== undefined && curr.volumeTo   !== '') ? Number(curr.volumeTo)   : null;
           var nextFrom = (next.volumeFrom !== null && next.volumeFrom !== undefined && next.volumeFrom !== '') ? Number(next.volumeFrom) : null;
           if (currTo === null) {
-            fail('Slab #' + curr.slabNo + ' has no Volume To — subsequent slabs would overlap. Please define an upper limit.');
+            var msg1 = 'Slab #' + curr.slabNo + ' has no Volume To — subsequent slabs would overlap. Please define an upper limit.';
+            $page.variables.lineSlabError = msg1;
+            fail(msg1);
             return;
           }
           if (nextFrom !== null && nextFrom <= currTo) {
-            fail('Slabs #' + curr.slabNo + ' and #' + next.slabNo + ' have overlapping volume ranges. Slab #' + next.slabNo + ' must start at ' + (currTo + 1) + ' or higher.');
+            var msg2 = 'Slabs #' + curr.slabNo + ' and #' + next.slabNo + ' have overlapping volume ranges. Slab #' + next.slabNo + ' must start at ' + (currTo + 1) + ' or higher.';
+            $page.variables.lineSlabError = msg2;
+            fail(msg2);
             return;
           }
         }

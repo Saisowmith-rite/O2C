@@ -75,6 +75,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.currentTiersADP.data = JSON.parse(JSON.stringify(tiers));
 
       $page.variables.lineDialogError    = '';
+      $page.variables.lineSlabError      = '';
       $page.variables.lineStartDateError = '';
       $page.variables.lineEndDateError   = '';
       $page.variables.lineDateError      = '';

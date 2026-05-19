@@ -39,6 +39,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.currentTiers = [];
       $page.variables.currentTiersADP.data = [];
       $page.variables.lineDialogError       = '';
+      $page.variables.lineSlabError         = '';
       $page.variables.lineStartDateMessages = [];
       $page.variables.lineEndDateMessages   = [];
 
