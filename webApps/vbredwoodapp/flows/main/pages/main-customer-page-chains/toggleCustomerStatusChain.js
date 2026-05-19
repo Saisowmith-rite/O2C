@@ -53,8 +53,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var customers = $page.variables.allCustomers || [];
         var idx = customers.findIndex(function(c) { return c.customer_id === customerId; });
         if (idx !== -1) { customers[idx].status = newStatus; }
-        $page.variables.allCustomers = customers.slice();
-        await Actions.callChain(context, { chain: 'applyCustomerFiltersChain' });
+        var updated = customers.slice();
+        $page.variables.allCustomers = updated;
+        $page.variables.customersADP.data = updated;
         await Actions.callChain(context, { chain: 'fetchCustomerAuditChain' });
 
       } catch (err) {

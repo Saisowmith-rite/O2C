@@ -23,6 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
 
           $page.variables.allCustomerGroups = groups;
+          $page.variables.customerGroupsADP.data = groups;
           $page.variables.customerGroupsLovADP.data = groups;
 
           // Build a lookup map: group_id -> group_name
@@ -38,7 +39,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           $page.variables.groupOptionsADP.data = groupOpts;
 
-          await Actions.callChain(context, { chain: 'applyGroupFiltersChain' });
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',

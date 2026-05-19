@@ -33,22 +33,6 @@
     placeholder="Search Groups...">
   </oj-sp-smart-search>
 
-  <!-- Filter Bar (Groups) -->
-  <div class="filter-bar">
-    <div class="oc-filter-item" style="width:160px;">
-      <label class="form-label">Status</label>
-      <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                        value="{{ $variables.filterGroupsStatus }}"
-                        item-text="label" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item" style="align-self:flex-end;">
-      <oj-button label="Clear" chroming="outlined"
-                 on-oj-action="[[ function(){ $variables.filterGroupsStatus = null; } ]]">
-        <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-button>
-    </div>
-  </div>
-
   <div class="page-floating-card">
     <div class="page-card-toolbar">
       <div class="page-card-toolbar-right">
@@ -93,37 +77,6 @@
     search-context="[[ $variables.searchContextCustomers ]]"
     placeholder="Search Customers...">
   </oj-sp-smart-search>
-
-  <!-- Filter Bar (Customers) -->
-  <div class="filter-bar">
-    <div class="oc-filter-item" style="width:200px;">
-      <label class="form-label">Customer Name</label>
-      <oj-select-single data="[[ $variables.customerNamesOptionsADP ]]"
-                        value="{{ $variables.filterCustomerName }}" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item" style="width:200px;">
-      <label class="form-label">Group</label>
-      <oj-select-single data="[[ $variables.groupOptionsADP ]]"
-                        value="{{ $variables.filterCustomersGroup }}"
-                        item-text="label" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item" style="width:160px;">
-      <label class="form-label">Status</label>
-      <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                        value="{{ $variables.filterCustomersStatus }}"
-                        item-text="label" placeholder="All"></oj-select-single>
-    </div>
-    <div class="oc-filter-item" style="align-self:flex-end;">
-      <oj-button label="Clear" chroming="outlined"
-                 on-oj-action="[[ function(){
-                   $variables.filterCustomersGroup  = null;
-                   $variables.filterCustomersStatus = null;
-                   $variables.filterCustomerName    = null;
-                 } ]]">
-        <span slot="startIcon" class="oj-ux-ico-close"></span>
-      </oj-button>
-    </div>
-  </div>
 
   <div class="page-floating-card">
     <div class="page-card-toolbar">

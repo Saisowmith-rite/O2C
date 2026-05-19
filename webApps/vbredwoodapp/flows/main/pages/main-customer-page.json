@@ -12,34 +12,6 @@
         "keyAttributes": "value"
       }
     },
-    "filterCustomerName": {
-      "type": "any",
-      "defaultValue": "null",
-      "onValueChanged": {
-        "chains": [
-          {
-            "parameters": {
-              "event": "{{ $event }}"
-            },
-            "chain": "applyCustomerFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterGroupName": {
-      "type": "any",
-      "defaultValue": "\"\"",
-      "onValueChanged": {
-        "chains": [
-          {
-            "parameters": {
-              "event": "{{ $event }}"
-            },
-            "chain": "applyGroupFiltersChain"
-          }
-        ]
-      }
-    },
     "isFetching": {
       "type": "boolean",
       "defaultValue": false
@@ -88,39 +60,6 @@
         "itemType": "customerType",
         "keyAttributes": "customer_id",
         "data": []
-      }
-    },
-    "filterGroupsStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyGroupFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterCustomersGroup": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyCustomerFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterCustomersStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyCustomerFiltersChain"
-          }
-        ]
       }
     },
     "groupOptionsADP": {
