@@ -76,10 +76,10 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-select-single label="Country *" data="[[ $variables.countriesADP ]]"
+      <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]"
                         value="{{ $variables.newCurrencyRecord.country_id }}"
                         item-text="country_name" required placeholder="Select a country"></oj-select-single>
-      <oj-input-text label="Currency Code *" value="{{ $variables.newCurrencyRecord.currency_code }}"
+      <oj-input-text label-hint="Currency Code *" value="{{ $variables.newCurrencyRecord.currency_code }}"
                      required placeholder="e.g. INR"></oj-input-text>
     </oj-form-layout>
   </div>

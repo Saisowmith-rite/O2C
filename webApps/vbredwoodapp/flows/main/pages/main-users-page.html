@@ -93,11 +93,11 @@
       Enter the user's details below. They will receive an invite token to set their own password.
     </p>
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
+      <oj-input-text label-hint="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
                      placeholder="e.g. John Smith" required></oj-input-text>
-      <oj-input-text label="Email *" value="{{ $variables.inviteRecord.email }}"
+      <oj-input-text label-hint="Email *" value="{{ $variables.inviteRecord.email }}"
                      placeholder="john@company.com" required></oj-input-text>
-      <oj-select-single label="Role" data="[[ $variables.rolesADP ]]"
+      <oj-select-single label-hint="Role" data="[[ $variables.rolesADP ]]"
                         value="{{ $variables.inviteRecord.role }}"
                         item-text="label" required></oj-select-single>
     </oj-form-layout>

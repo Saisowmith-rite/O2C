@@ -82,18 +82,18 @@
            cancel-behavior="icon" style="min-width:450px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Currency From *" value="{{ $variables.newCFRecord.currency_from }}"
+      <oj-input-text label-hint="Currency From *" value="{{ $variables.newCFRecord.currency_from }}"
                      required placeholder="e.g. USD"></oj-input-text>
-      <oj-input-text label="Currency To *" value="{{ $variables.newCFRecord.currency_to }}"
+      <oj-input-text label-hint="Currency To *" value="{{ $variables.newCFRecord.currency_to }}"
                      required placeholder="e.g. INR"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCFRecord.effective_start_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                      converter-hint="none" user-assistance-density="compact" required="true"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
-      <oj-input-number label="Multiplier Rate *" value="{{ $variables.newCFRecord.multiplier_rate }}"
+      <oj-input-number label-hint="Multiplier Rate *" value="{{ $variables.newCFRecord.multiplier_rate }}"
                        required placeholder="e.g. 83.5" step="0.0001"></oj-input-number>
-      <oj-input-number label="Divisor" value="{{ $variables.newCFRecord.divisor }}"
+      <oj-input-number label-hint="Divisor" value="{{ $variables.newCFRecord.divisor }}"
                        placeholder="e.g. 1" step="0.0001"></oj-input-number>
     </oj-form-layout>
   </div>

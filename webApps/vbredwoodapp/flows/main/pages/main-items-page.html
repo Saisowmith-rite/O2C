@@ -85,9 +85,9 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Item Name *" value="{{ $variables.newItemRecord.item_name }}"
+      <oj-input-text label-hint="Item Name *" value="{{ $variables.newItemRecord.item_name }}"
                      required placeholder="e.g. Cloud Hosting"></oj-input-text>
-      <oj-input-text label="Description" value="{{ $variables.newItemRecord.description }}"
+      <oj-input-text label-hint="Description" value="{{ $variables.newItemRecord.description }}"
                      placeholder="e.g. Monthly cloud hosting service"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newItemRecord.effective_date }}"

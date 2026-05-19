@@ -77,16 +77,16 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Continent *" value="{{ $variables.newCountryRecord.continent }}"
+      <oj-input-text label-hint="Continent *" value="{{ $variables.newCountryRecord.continent }}"
                      required placeholder="e.g. Asia"></oj-input-text>
-      <oj-input-text label="Country Name *" value="{{ $variables.newCountryRecord.country_name }}"
+      <oj-input-text label-hint="Country Name *" value="{{ $variables.newCountryRecord.country_name }}"
                      required placeholder="e.g. India"></oj-input-text>
       <oj-bind-if test="[[ $page.variables.countryErrorMessage && $page.variables.countryErrorMessage.trim() !== '' ]]">
         <div style="color:#d93025; background:#fce8e6; border:1px solid #f5c2c0; padding:10px; border-radius:4px; margin-top:10px; font-size:13px;">
           <oj-bind-text value="[[ $page.variables.countryErrorMessage ]]"></oj-bind-text>
         </div>
       </oj-bind-if>
-      <oj-input-text label="Country Code *" value="{{ $variables.newCountryRecord.country_code }}"
+      <oj-input-text label-hint="Country Code *" value="{{ $variables.newCountryRecord.country_code }}"
                      required placeholder="e.g. IND"></oj-input-text>
     </oj-form-layout>
   </div>

@@ -85,9 +85,9 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Unit Name *" value="{{ $variables.newUnitRecord.unit_name }}"
+      <oj-input-text label-hint="Unit Name *" value="{{ $variables.newUnitRecord.unit_name }}"
                      required placeholder="e.g. Hours"></oj-input-text>
-      <oj-input-text label="Description" value="{{ $variables.newUnitRecord.description }}"
+      <oj-input-text label-hint="Description" value="{{ $variables.newUnitRecord.description }}"
                      placeholder="e.g. Billable hours of service"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newUnitRecord.effective_date }}"

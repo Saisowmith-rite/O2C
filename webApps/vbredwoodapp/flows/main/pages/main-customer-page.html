@@ -191,7 +191,7 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label="Group Name *" value="{{ $variables.newGroupRecord.group_name }}"
+      <oj-input-text label-hint="Group Name *" value="{{ $variables.newGroupRecord.group_name }}"
                      required placeholder="e.g. Tata"></oj-input-text>
     </oj-form-layout>
   </div>
@@ -206,10 +206,10 @@
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-select-single label="Group *" data="[[ $variables.customerGroupsLovADP ]]"
+      <oj-select-single label-hint="Group *" data="[[ $variables.customerGroupsLovADP ]]"
                         value="{{ $variables.newCustomerRecord.group_id }}"
                         item-text="group_name" required placeholder="Select a group"></oj-select-single>
-      <oj-input-text label="Customer Name *" value="{{ $variables.newCustomerRecord.customer_name }}"
+      <oj-input-text label-hint="Customer Name *" value="{{ $variables.newCustomerRecord.customer_name }}"
                      required placeholder="e.g. Tata Motors"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newCustomerRecord.effective_date }}"
