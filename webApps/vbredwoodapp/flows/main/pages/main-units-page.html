@@ -18,40 +18,6 @@
   </div>
 </oj-bind-if>
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <div class="oc-filter-item" style="width:240px;">
-    <label class="form-label">Search</label>
-    <oj-input-text value="{{ $variables.filterSearch }}"
-                   on-raw-value-changed="[[ function(e){ $variables.filterSearch = e.detail.value; } ]]"
-                   placeholder="Search by name or description...">
-      <span slot="startIcon" class="oj-ux-ico-search"></span>
-    </oj-input-text>
-  </div>
-  <div class="oc-filter-item" style="width:140px;">
-    <label class="form-label">In Use</label>
-    <oj-select-single data="[[ $variables.inUseOptionsADP ]]"
-                      value="{{ $variables.filterInUse }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:160px;">
-    <label class="form-label">Status</label>
-    <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                      value="{{ $variables.filterStatus }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="align-self:flex-end;">
-    <oj-button label="Clear" chroming="outlined"
-               on-oj-action="[[ function(){
-                 $variables.filterSearch = '';
-                 $variables.filterInUse  = null;
-                 $variables.filterStatus = null;
-               } ]]">
-      <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-button>
-  </div>
-</div>
-
 <!-- Units Floating Card -->
 <div class="page-floating-card">
   <div class="page-card-toolbar">

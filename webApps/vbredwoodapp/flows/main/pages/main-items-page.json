@@ -28,39 +28,6 @@
       "type": "any",
       "defaultValue": []
     },
-    "filterSearch": {
-      "type": "string",
-      "defaultValue": "",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterInUse": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "inUseOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

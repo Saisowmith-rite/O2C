@@ -27,28 +27,6 @@
         "data": []
       }
     },
-    "filterContinent": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "continentOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

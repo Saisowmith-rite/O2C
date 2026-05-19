@@ -24,39 +24,6 @@
         "data": []
       }
     },
-    "filterCurrencyFrom": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterCurrencyTo": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "currencyFromOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

@@ -24,28 +24,6 @@
         "data": []
       }
     },
-    "filterCountry": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "countryOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

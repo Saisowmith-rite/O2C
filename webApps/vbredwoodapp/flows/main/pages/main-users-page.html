@@ -15,53 +15,6 @@
   <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
 </div>
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <div class="oc-filter-item">
-    <label class="form-label">Search</label>
-    <div style="position:relative; display:inline-flex; align-items:center;">
-      <oj-input-text value="{{ $variables.filterSearch }}"
-                     placeholder="Search name or email..."
-                     on-raw-value-changed="[[ function(event){
-                       $page.variables.filterSearch = event.detail.value;
-                       $page.variables.filterSearchTrigger = ($page.variables.filterSearchTrigger || 0) + 1;
-                     } ]]"
-                     style="width:220px;">
-      </oj-input-text>
-      <oj-bind-if test="[[ $variables.filterSearch ]]">
-        <span style="position:absolute; right:8px; cursor:pointer; color:var(--rw-slate); font-size:13px; font-weight:700; line-height:1; user-select:none;"
-              on-click="[[ function(){
-                $page.variables.filterSearch = null;
-                $page.variables.filterSearchTrigger = ($page.variables.filterSearchTrigger || 0) + 1;
-              } ]]">&#10005;</span>
-      </oj-bind-if>
-    </div>
-  </div>
-  <div class="oc-filter-item" style="width:200px;">
-    <label class="form-label">Role</label>
-    <oj-select-single data="[[ $variables.roleOptionsADP ]]"
-                      value="{{ $variables.filterRole }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:160px;">
-    <label class="form-label">Status</label>
-    <oj-select-single data="[[ $variables.userStatusOptionsADP ]]"
-                      value="{{ $variables.filterStatus }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="align-self:flex-end;">
-    <oj-button label="Clear" chroming="outlined"
-               on-oj-action="[[ function(){
-                 $variables.filterSearch        = null;
-                 $variables.filterSearchTrigger = ($variables.filterSearchTrigger || 0) + 1;
-                 $variables.filterRole          = null;
-                 $variables.filterStatus        = null;
-               } ]]">
-      <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-button>
-  </div>
-</div>
-
 <!-- Loading spinner -->
 <oj-bind-if test="[[ $variables.isFetching ]]">
   <div style="display:flex; justify-content:center; padding:48px;">

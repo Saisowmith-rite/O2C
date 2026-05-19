@@ -24,45 +24,6 @@
         "data": []
       }
     },
-    "filterSearch": {
-      "type": "string",
-      "defaultValue": null,
-      "input": "none"
-    },
-    "filterSearchTrigger": {
-      "type": "number",
-      "defaultValue": 0,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterRole": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "roleOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
