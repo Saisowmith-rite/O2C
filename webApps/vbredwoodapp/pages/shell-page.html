@@ -351,9 +351,9 @@
     filter: saturate(0.12) brightness(0.72);
   }
 
-  /* Move banner title toward top — keyed on the observed _title id suffix in rendered DOM */
+  /* Move banner title toward top — column flex uses justify-content for vertical axis */
   oj-sp-header-welcome-banner div:has(div[id$="_title"]) {
-    align-items: flex-start !important;
+    justify-content: flex-start !important;
   }
   oj-sp-header-welcome-banner div:has(> div[id$="_title"]) {
     padding-top: 16px !important;
