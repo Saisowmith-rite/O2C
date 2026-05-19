@@ -28,7 +28,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
 
           $page.variables.allItems = items;
-          await Actions.callChain(context, { chain: 'applyFiltersChain' });
+          $page.variables.itemsADP.data = items;
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',

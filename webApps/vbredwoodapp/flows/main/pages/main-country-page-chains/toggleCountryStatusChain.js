@@ -44,8 +44,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var countries = $page.variables.allCountries || [];
         var idx = countries.findIndex(function(c) { return c.country_id === countryId; });
         if (idx !== -1) { countries[idx].status = newStatus; }
-        $page.variables.allCountries = countries.slice();
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        var updated = countries.slice();
+        $page.variables.allCountries = updated;
+        $page.variables.countriesADP.data = updated;
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',

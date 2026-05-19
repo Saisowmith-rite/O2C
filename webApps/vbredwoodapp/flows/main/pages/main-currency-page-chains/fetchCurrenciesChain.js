@@ -30,6 +30,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
 
           $page.variables.allCurrencies = currencies;
+          $page.variables.currenciesADP.data = currencies;
 
           // Build distinct country LOV from loaded currencies
           var countrySet = {};
@@ -40,8 +41,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             return { value: n, label: n };
           });
           $page.variables.countryOptionsADP.data = countryOpts;
-
-          await Actions.callChain(context, { chain: 'applyFiltersChain' });
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',

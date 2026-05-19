@@ -17,7 +17,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // Reload table
         var users = await $page.functions.fetchUsers();
         $page.variables.allUsers = users;
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        $page.variables.usersADP.data = users;
 
         await Actions.fireNotificationEvent(context, {
           summary: 'Status Updated',

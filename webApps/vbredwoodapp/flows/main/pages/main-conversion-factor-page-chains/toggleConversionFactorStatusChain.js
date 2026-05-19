@@ -33,8 +33,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var cfs = $page.variables.allConversionFactors || [];
         var idx = cfs.findIndex(function(c) { return c.conversion_id === conversionId; });
         if (idx !== -1) { cfs[idx].status = newStatus; }
-        $page.variables.allConversionFactors = cfs.slice();
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        var updated = cfs.slice();
+        $page.variables.allConversionFactors = updated;
+        $page.variables.conversionFactorsADP.data = updated;
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',

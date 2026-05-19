@@ -23,6 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
 
           $page.variables.allConversionFactors = items;
+          $page.variables.conversionFactorsADP.data = items;
 
           // Build distinct currency from/to LOVs
           var fromSet = {}, toSet = {};
@@ -38,8 +39,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           $page.variables.currencyFromOptionsADP.data = fromOpts;
           $page.variables.currencyToOptionsADP.data   = toOpts;
-
-          await Actions.callChain(context, { chain: 'applyFiltersChain' });
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',

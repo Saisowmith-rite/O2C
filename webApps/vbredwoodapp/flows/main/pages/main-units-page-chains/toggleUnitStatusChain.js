@@ -33,8 +33,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var units = $page.variables.allUnits || [];
         var idx = units.findIndex(function(u) { return u.unit_id === unitId; });
         if (idx !== -1) { units[idx].status = newStatus; }
-        $page.variables.allUnits = units.slice();
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        var updated = units.slice();
+        $page.variables.allUnits = updated;
+        $page.variables.unitsADP.data = updated;
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',

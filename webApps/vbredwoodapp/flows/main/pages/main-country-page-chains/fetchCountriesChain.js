@@ -23,6 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
 
           $page.variables.allCountries = countries;
+          $page.variables.countriesADP.data = countries;
 
           // Build distinct continent LOV from loaded countries
           var contSet = {};
@@ -33,8 +34,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             return { value: n, label: n };
           });
           $page.variables.continentOptionsADP.data = contOpts;
-
-          await Actions.callChain(context, { chain: 'applyFiltersChain' });
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',

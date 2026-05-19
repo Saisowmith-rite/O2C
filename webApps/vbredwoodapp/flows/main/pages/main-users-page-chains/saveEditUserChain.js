@@ -55,7 +55,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var users = await $page.functions.fetchUsers();
         $page.variables.allUsers = users;
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        $page.variables.usersADP.data = users;
       } catch (e) { /* silent — table will show on next load */ }
 
       var isCorsBlock = saveError && saveError instanceof TypeError &&

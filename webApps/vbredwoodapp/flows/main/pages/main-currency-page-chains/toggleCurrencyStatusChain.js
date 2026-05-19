@@ -33,8 +33,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var currencies = $page.variables.allCurrencies || [];
         var idx = currencies.findIndex(function(c) { return c.currency_id === currencyId; });
         if (idx !== -1) { currencies[idx].status = newStatus; }
-        $page.variables.allCurrencies = currencies.slice();
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
+        var updated = currencies.slice();
+        $page.variables.allCurrencies = updated;
+        $page.variables.currenciesADP.data = updated;
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',
