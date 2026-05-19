@@ -135,7 +135,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             msg = 'Rate Card updated.' +
                   (result.resetApproval ? ' Approval flow reset to PendingL1.' : '');
           } else {
-            msg = 'Rate Card created: ' + (result.rateCardNumber || result.rateCardId);
+            msg = 'Rate Card created: ' + (result.rateCardNumber || result.rate_card_number || result.rateCardId || result.rate_card_id || '');
           }
           await Actions.fireNotificationEvent(context, {
             summary: 'Success',
@@ -149,8 +149,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         // On create, switch to edit mode on the same page so the user sees Submit
         // without a full navigation. On edit, reload the detail to refresh status/history.
-        if (!isEdit && result && result.rateCardId) {
-          $page.variables.rateCardId = result.rateCardId;
+        var createdId = result && (result.rateCardId || result.rate_card_id);
+        if (!isEdit && createdId) {
+          $page.variables.rateCardId = createdId;
           $page.variables.isEditMode = true;
           await Actions.callChain(context, { chain: 'loadDetailPageChain' });
         } else if (isEdit) {
