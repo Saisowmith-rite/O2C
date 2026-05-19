@@ -101,6 +101,11 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return 'e.g. 12/31/2026';
     }
 
+    notify(page, type, summary, message) {
+      page.variables.notifyPayload = { type: type, summary: summary, message: message };
+      page.variables.notifyTrigger = (page.variables.notifyTrigger || 0) + 1;
+    }
+
     formatDateForDisplay(isoDateStr, appDateFormat) {
       if (!isoDateStr) return '';
       var d = new Date(isoDateStr.split('T')[0] + 'T00:00:00');

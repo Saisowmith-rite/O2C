@@ -145,8 +145,10 @@
                    $page.variables.deleteGroupError = '';
                    document.getElementById('confirmDeleteGroupDialog').close();
                    await $page.functions.refreshGroups($page);
+                   $page.functions.notify($page, 'confirmation', 'Success', 'Customer group deleted.');
                  } catch(e) {
                    $page.variables.deleteGroupError = e.message;
+                   $page.functions.notify($page, 'error', 'Error', e.message);
                  }
                } ]]">
     </oj-button>
@@ -174,8 +176,10 @@
                    $page.variables.deleteCustomerError = '';
                    document.getElementById('confirmDeleteCustomerDialog').close();
                    await $page.functions.refreshCustomers($page);
+                   $page.functions.notify($page, 'confirmation', 'Success', 'Customer deleted.');
                  } catch(e) {
                    $page.variables.deleteCustomerError = e.message;
+                   $page.functions.notify($page, 'error', 'Error', e.message);
                  }
                } ]]">
     </oj-button>

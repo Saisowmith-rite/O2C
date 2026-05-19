@@ -396,6 +396,23 @@
         "keyAttributes": "value",
         "data": []
       }
+    },
+    "notifyPayload": {
+      "type": "object",
+      "defaultValue": {},
+      "input": "none"
+    },
+    "notifyTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "firePageNotificationChain"
+          }
+        ]
+      }
     }
   },
   "types": {
