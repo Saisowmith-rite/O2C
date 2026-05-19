@@ -734,6 +734,14 @@
       </div>
     </oj-bind-if>
 
+    <!-- Sticky validation error at bottom (visible without scrolling up) -->
+    <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
+      <div style="display:flex; align-items:center; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-top:16px; color:#92400e; font-size:0.85rem;">
+        <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
+        <span><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+      </div>
+    </oj-bind-if>
+
   </div>
   <div slot="footer">
     <oj-button on-oj-action="[[$listeners.closeLineDialog]]">
