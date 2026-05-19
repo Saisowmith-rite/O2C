@@ -30,8 +30,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
 
         $page.variables.allRateCards = items;
+        $page.variables.rateCardsADP.data = items;
 
-        // Build distinct-value LOVs for dropdown filters
+        // Build distinct-value LOVs for smart search filters
         var seenClients = {};
         var seenCurrencies = {};
         var seenCreatedBy = {};
@@ -55,18 +56,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.createdByOptionsADP.data = createdBys;
         // rcNumberOptionsADP and opportunityOptionsADP are built automatically
         // via allRateCards.onValueChanged → buildSmartFilterOptionsChain
-
-        // Apply current filters (no-op on first load since all filters are null/empty)
-        await Actions.callChain(context, { chain: 'applyFiltersChain' });
-
-        // Scroll wrapper to end so Actions column is visible without manual scroll
-        setTimeout(function() {
-          var w = document.querySelector('.oc-table-wrapper');
-          if (w) w.scrollLeft = w.scrollWidth;
-        }, 300);
-
-                // Page load: set data directly from API (descending order preserved)
-        // $page.variables.rateCardsADP.data = items;
       } catch (err) {
         if (err.name === 'AbortError') return;
         await Actions.fireNotificationEvent(context, {

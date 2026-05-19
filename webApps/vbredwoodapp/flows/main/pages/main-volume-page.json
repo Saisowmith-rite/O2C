@@ -24,62 +24,6 @@
         "data": []
       }
     },
-    "filterClient": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterCurrency": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterStatus": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterCreatedBy": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterSearch": {
-      "type": "string",
-      "defaultValue": null,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyFiltersChain"
-          }
-        ]
-      }
-    },
     "filterCriterion": {
       "type": "any",
       "defaultValue": null
@@ -464,13 +408,6 @@
         }
       ]
     },
-    "applyFilters": {
-      "chains": [
-        {
-          "chain": "applyFiltersChain"
-        }
-      ]
-    }
   },
   "imports": {
     "components": {

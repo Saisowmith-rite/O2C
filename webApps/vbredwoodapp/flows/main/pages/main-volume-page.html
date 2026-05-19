@@ -20,62 +20,12 @@
   </oj-bind-if>
 </div>
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <div class="oc-filter-item">
-    <label class="form-label">Search</label>
-    <div style="position:relative; display:inline-flex; align-items:center;">
-      <oj-input-text value="{{ $variables.filterSearch }}"
-                     placeholder="Search RC#, Client or Opportunity..."
-                     on-raw-value-changed="[[ function(event){ $page.variables.filterSearch = event.detail.value; } ]]"
-                     style="width:240px;">
-      </oj-input-text>
-      <oj-bind-if test="[[ $variables.filterSearch ]]">
-        <span style="position:absolute; right:8px; cursor:pointer; color:var(--rw-slate); font-size:13px; font-weight:700; line-height:1; user-select:none;"
-              on-click="[[ function(){ $page.variables.filterSearch = null; } ]]">&#10005;</span>
-      </oj-bind-if>
-    </div>
+<!-- Loading Spinner -->
+<oj-bind-if test="[[ $variables.isFetching ]]">
+  <div style="display:flex; justify-content:center; padding:48px;">
+    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
   </div>
-  <div class="oc-filter-item" style="width:160px;">
-    <label class="form-label">Client</label>
-    <oj-select-single data="[[ $variables.clientOptionsADP ]]"
-                    value="{{ $variables.filterClient }}"
-                    item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:130px;">
-    <label class="form-label">Currency</label>
-    <oj-select-single data="[[ $variables.currencyOptionsADP ]]"
-                    value="{{ $variables.filterCurrency }}"
-                    item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:140px;">
-    <label class="form-label">Status</label>
-    <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                    value="{{ $variables.filterStatus }}"
-                    item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:170px;">
-    <label class="form-label">Created By</label>
-    <oj-select-single data="[[ $variables.createdByOptionsADP ]]"
-                    value="{{ $variables.filterCreatedBy }}"
-                    item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="align-self:flex-end;">
-    <oj-button label="Clear" chroming="borderless"
-               on-oj-action="[[ function(){
-                 $variables.filterSearch    = null;
-                 $variables.filterClient    = null;
-                 $variables.filterCurrency  = null;
-                 $variables.filterStatus    = null;
-                 $variables.filterCreatedBy = null;
-               } ]]">
-      <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-button>
-  </div>
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <oj-progress-circle value="-1" size="sm" style="margin-left:auto;"></oj-progress-circle>
-  </oj-bind-if>
-</div>
+</oj-bind-if>
 
 <!-- Rate Cards Floating Card -->
 <div class="page-floating-card">
