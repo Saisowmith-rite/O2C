@@ -17,104 +17,100 @@
         "data": []
       }
     },
-    "filterEntityType": {
+    "filterCriterion": {
       "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyAuditFiltersChain"
-          }
-        ]
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/customerAuditSearchConfig.json' ]]"
       }
     },
-    "filterAction": {
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "EntityTypeFilter": {
+              "label": "Entity Type",
+              "options": {
+                "optionsData": "[[ $page.variables.entityTypeOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "ActionFilter": {
+              "label": "Action",
+              "options": {
+                "optionsData": "[[ $page.variables.actionOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "PerformedByFilter": {
+              "label": "Performed By",
+              "options": {
+                "optionsData": "[[ $page.variables.performedByOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
       "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyAuditFiltersChain"
-          }
-        ]
-      }
+      "defaultValue": ["entity_name", "performed_by"],
+      "input": "none"
     },
-    "filterPerformedBy": {
-      "type": "any",
-      "defaultValue": null,
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyAuditFiltersChain"
+    "auditLogsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.auditLogsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getAuditSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
           }
-        ]
-      }
-    },
-    "filterDateFrom": {
-      "type": "string",
-      "defaultValue": "",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyAuditFiltersChain"
-          }
-        ]
-      }
-    },
-    "filterDateTo": {
-      "type": "string",
-      "defaultValue": "",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "applyAuditFiltersChain"
-          }
-        ]
-      }
+        }
+      ]
     },
     "entityTypeOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
+        "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          {
-            "value": "Customer",
-            "label": "Customer"
-          },
-          {
-            "value": "Group",
-            "label": "Group"
-          }
+          { "value": "Customer", "label": "Customer" },
+          { "value": "Group", "label": "Group" }
         ]
       }
     },
     "actionOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
+        "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": [
-          {
-            "value": "Created",
-            "label": "Created"
-          },
-          {
-            "value": "Updated",
-            "label": "Updated"
-          },
-          {
-            "value": "Deleted",
-            "label": "Deleted"
-          },
-          {
-            "value": "Status Changed",
-            "label": "Status Changed"
-          }
+          { "value": "Created", "label": "Created" },
+          { "value": "Updated", "label": "Updated" },
+          { "value": "Deleted", "label": "Deleted" },
+          { "value": "Status Changed", "label": "Status Changed" }
         ]
       }
     },
     "performedByOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
+        "itemType": "lovOptionType",
         "keyAttributes": "value",
         "data": []
       }
@@ -131,6 +127,13 @@
       "new_value": "string",
       "performed_by": "string",
       "action_timestamp": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
     }
   },
   "eventListeners": {
@@ -154,17 +157,11 @@
       "oj-button": {
         "path": "ojs/ojbutton"
       },
-      "oj-select-single": {
-        "path": "ojs/ojselectsingle"
-      },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
       },
       "oj-table": {
         "path": "ojs/ojtable"
-      },
-      "oj-input-date": {
-        "path": "ojs/ojdatetimepicker"
       },
       "oj-bind-if": {
         "path": "ojs/ojbindif"
@@ -174,6 +171,9 @@
       },
       "oj-sp-header-welcome-banner": {
         "path": "oj-sp/header-welcome-banner/loader"
+      },
+      "oj-sp-smart-search": {
+        "path": "oj-sp/smart-search/loader"
       }
     }
   }

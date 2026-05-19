@@ -1,0 +1,35 @@
+{
+  "description": "Customer Audit smart search configuration",
+  "filters": {
+    "EntityTypeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Entity Type",
+      "options": {
+        "field": "entity_type",
+        "optionsData": "[[ $search.filters.EntityTypeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EntityTypeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ActionFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Action",
+      "options": {
+        "field": "action",
+        "optionsData": "[[ $search.filters.ActionFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ActionFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "PerformedByFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Performed By",
+      "options": {
+        "field": "performed_by",
+        "optionsData": "[[ $search.filters.PerformedByFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.PerformedByFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}

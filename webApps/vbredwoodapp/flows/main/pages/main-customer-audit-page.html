@@ -3,6 +3,12 @@
 <!-- Page Header -->
 <oj-sp-header-welcome-banner page-title="Customer Audit History"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Audit Logs...">
+  </oj-sp-smart-search>
 </oj-sp-header-welcome-banner>
 <div class="rw-page-toolbar">
   <button class="rw-toolbar-back" on-click="[[$listeners.navBack]]">&#8592; Back</button>
@@ -12,64 +18,15 @@
   </oj-bind-if>
 </div>
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <div class="oc-filter-item" style="width:160px;">
-    <label class="form-label">Entity Type</label>
-    <oj-select-single data="[[ $variables.entityTypeOptionsADP ]]"
-                      value="{{ $variables.filterEntityType }}"
-                      item-text="label" placeholder="All">
-    </oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:140px;">
-    <label class="form-label">Action</label>
-    <oj-select-single data="[[ $variables.actionOptionsADP ]]"
-                      value="{{ $variables.filterAction }}"
-                      item-text="label" placeholder="All">
-    </oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:180px;">
-    <label class="form-label">Performed By</label>
-    <oj-select-single data="[[ $variables.performedByOptionsADP ]]"
-                      value="{{ $variables.filterPerformedBy }}"
-                      item-text="label" placeholder="All">
-    </oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:150px;">
-    <label class="form-label">Date From</label>
-    <oj-input-date value="{{ $variables.filterDateFrom }}"
-                   converter="[[ {type:'datetime', options:{pattern: $application.variables.appDateFormat}} ]]"
-                   placeholder="[[ $application.variables.appDateDisplay ]]">
-    </oj-input-date>
-  </div>
-  <div class="oc-filter-item" style="width:150px;">
-    <label class="form-label">Date To</label>
-    <oj-input-date value="{{ $variables.filterDateTo }}"
-                   converter="[[ {type:'datetime', options:{pattern: $application.variables.appDateFormat}} ]]"
-                   placeholder="[[ $application.variables.appDateDisplay ]]">
-    </oj-input-date>
-  </div>
-  <div class="oc-filter-item" style="align-self:flex-end;">
-    <oj-button label="Clear" chroming="outlined"
-               on-oj-action="[[ function(){
-                 $variables.filterEntityType  = null;
-                 $variables.filterAction      = null;
-                 $variables.filterPerformedBy = null;
-                 $variables.filterDateFrom    = '';
-                 $variables.filterDateTo      = '';
-               } ]]">
-      <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-button>
-  </div>
-</div>
-
 <!-- Audit History Floating Card -->
 <div class="page-floating-card">
   <div class="tbl-wrap" style="overflow-x:auto;">
     <oj-table
       id="auditHistoryTable"
       aria-label="Customer Audit History"
-      data="[[ $variables.auditLogsADP ]]"
+      data="[[ $variables.auditLogsDPV.instance ]]"
+      scroll-policy="loadMoreOnScroll"
+      scroll-policy-options='{"fetchSize": 15}'
       columns='[
         {"headerText": "Timestamp",    "template": "tsTemplate",          "width": "200px", "sortable": "disabled"},
         {"headerText": "Entity Type",  "template": "entityTypeTemplate",  "width": "120px", "sortable": "disabled"},
@@ -79,7 +36,7 @@
         {"headerText": "New Value",    "template": "newValTemplate",      "width": "280px", "sortable": "disabled"},
         {"headerText": "Performed By", "template": "performedByTemplate", "width": "200px", "sortable": "disabled"}
       ]'
-      style="width:100%; min-width:1430px; height:500px;">
+      style="width:100%; min-width:1430px; height:calc(100vh - 275px);">
 
       <template slot="tsTemplate" data-oj-as="cell">
         <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
