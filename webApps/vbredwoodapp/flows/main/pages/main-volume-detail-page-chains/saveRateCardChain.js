@@ -128,6 +128,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var result = response.body;
+        if (typeof result === 'string') {
+          try { result = JSON.parse(result); } catch(e) { result = {}; }
+        }
+        result = result || {};
+
+        var createdId = result.rateCardId || result.rate_card_id;
+
+        // On create, switch to edit mode on the same page so the user sees Submit
+        // without a full navigation. On edit, reload the detail to refresh status/history.
+        if (!isEdit && createdId) {
+          $page.variables.rateCardId = createdId;
+          $page.variables.isEditMode = true;
+          await Actions.callChain(context, { chain: 'loadDetailPageChain' });
+        } else if (isEdit) {
+          await Actions.callChain(context, { chain: 'loadDetailPageChain' });
+        }
 
         try {
           var msg;
@@ -135,7 +151,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             msg = 'Rate Card updated.' +
                   (result.resetApproval ? ' Approval flow reset to PendingL1.' : '');
           } else {
-            msg = 'Rate Card created: ' + (result.rateCardNumber || result.rate_card_number || result.rateCardId || result.rate_card_id || '');
+            var rcNum = $page.variables.headerRecord && $page.variables.headerRecord.rateCardNumber;
+            msg = 'Rate Card created' + (rcNum ? ': ' + rcNum : ' successfully') + '.';
           }
           await Actions.fireNotificationEvent(context, {
             summary: 'Success',
@@ -145,17 +162,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
         } catch (notifErr) {
           console.warn('[saveRateCardChain] Notification error (non-fatal):', notifErr);
-        }
-
-        // On create, switch to edit mode on the same page so the user sees Submit
-        // without a full navigation. On edit, reload the detail to refresh status/history.
-        var createdId = result && (result.rateCardId || result.rate_card_id);
-        if (!isEdit && createdId) {
-          $page.variables.rateCardId = createdId;
-          $page.variables.isEditMode = true;
-          await Actions.callChain(context, { chain: 'loadDetailPageChain' });
-        } else if (isEdit) {
-          await Actions.callChain(context, { chain: 'loadDetailPageChain' });
         }
       } catch (err) {
         console.error('[saveRateCardChain] Error:', err);
