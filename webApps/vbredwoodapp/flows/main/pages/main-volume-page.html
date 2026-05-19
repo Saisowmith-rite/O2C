@@ -136,7 +136,7 @@
     <div slot="header">
       <h4 style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogTitle ]]"></oj-bind-text></h4>
     </div>
-    <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogMessage ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
@@ -179,7 +179,7 @@
 <oj-bind-if test="[[ $variables.rejectSuccessDialogOpen ]]">
   <oj-dialog initial-visibility="show" dialog-title="Rate Card Rejected"
              cancel-behavior="none" style="min-width:440px;">
-    <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
@@ -194,7 +194,7 @@
   <oj-dialog initial-visibility="show" dialog-title="Cancel Rate Card" style="min-width:480px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
-    <div slot="body" style="padding:8px 0;">
+    <div slot="body" style="padding:8px 16px;">
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-text-area id="cancelCommentsField" label-hint="Cancellation Reason (required)"
                       value="{{ $variables.cancelComments }}"
@@ -217,7 +217,7 @@
 <oj-bind-if test="[[ $variables.cancelSuccessDialogOpen ]]">
   <oj-dialog initial-visibility="show" dialog-title="Rate Card Cancelled"
              cancel-behavior="none" style="min-width:440px;">
-    <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">

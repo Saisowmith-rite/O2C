@@ -758,7 +758,7 @@
 <!-- Delete Slab Confirm Dialog -->
 <oj-dialog id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;"
            on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Slab #<oj-bind-text value="[[ $variables.pendingDeleteSlabNo ]]"></oj-bind-text></strong>?</p>
     <oj-bind-if test="[[ $variables.slabDeleteError ]]">
       <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:0.875rem;">
@@ -785,7 +785,7 @@
 
 <!-- Delete Line Confirm Dialog -->
 <oj-dialog id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Line <oj-bind-text value="[[ $variables.pendingDeleteLineNo ]]"></oj-bind-text></strong>? This will save the rate card immediately.</p>
   </div>
   <div slot="footer">
@@ -797,7 +797,7 @@
 
 <!-- Submit for Approval Confirm Dialog -->
 <oj-dialog id="confirmSubmitDialog" dialog-title="Submit for Approval" cancel-behavior="icon" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.saveAndSubmitConfirmMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
@@ -817,7 +817,7 @@
 
 <!-- Submit Success Dialog -->
 <oj-dialog id="submitSuccessDialog" dialog-title="Submitted" cancel-behavior="none" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.submitSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
@@ -832,7 +832,7 @@
 
 <!-- Line Saved Dialog -->
 <oj-dialog id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
@@ -884,7 +884,7 @@
 
 <!-- Reject Success Dialog -->
 <oj-dialog id="rejectSuccessDialog" dialog-title="Rate Card Rejected" cancel-behavior="none" style="min-width:440px;">
-  <div slot="body" style="padding:8px 0; color:var(--rw-ink-2);">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
