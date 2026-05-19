@@ -31,10 +31,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allAuditLogs      = items;
         $page.variables.auditLogsADP.data = items;
 
-        // Build distinct filter options for Performed By, Old Value, New Value
-        var seenBy = {}, seenOld = {}, seenNew = {};
-        var byOptions = [], oldOptions = [], newOptions = [];
+        // Build distinct filter options for Entity Name, Performed By, Old Value, New Value
+        var seenName = {}, seenBy = {}, seenOld = {}, seenNew = {};
+        var nameOptions = [], byOptions = [], oldOptions = [], newOptions = [];
         items.forEach(function(r) {
+          if (r.entity_name && !seenName[r.entity_name]) {
+            seenName[r.entity_name] = true;
+            nameOptions.push({ value: r.entity_name, label: r.entity_name });
+          }
           if (r.performed_by && !seenBy[r.performed_by]) {
             seenBy[r.performed_by] = true;
             byOptions.push({ value: r.performed_by, label: r.performed_by });
@@ -48,9 +52,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             newOptions.push({ value: r.new_value, label: r.new_value });
           }
         });
+        $page.variables.entityNameOptionsADP.data  = nameOptions;
         $page.variables.performedByOptionsADP.data = byOptions;
-        $page.variables.oldValueOptionsADP.data     = oldOptions;
-        $page.variables.newValueOptionsADP.data     = newOptions;
+        $page.variables.oldValueOptionsADP.data    = oldOptions;
+        $page.variables.newValueOptionsADP.data    = newOptions;
 
       } catch (err) {
         console.error('[loadAuditPageChain] Error:', err);

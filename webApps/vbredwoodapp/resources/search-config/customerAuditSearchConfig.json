@@ -1,6 +1,16 @@
 {
   "description": "Customer Audit smart search configuration",
   "filters": {
+    "EntityNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Entity Name",
+      "options": {
+        "field": "entity_name",
+        "optionsData": "[[ $search.filters.EntityNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EntityNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
     "EntityTypeFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Entity Type",

@@ -32,6 +32,16 @@
       "defaultValue": {
         "$search": {
           "filters": {
+            "EntityNameFilter": {
+              "label": "Entity Name",
+              "options": {
+                "optionsData": "[[ $page.variables.entityNameOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
             "EntityTypeFilter": {
               "label": "Entity Type",
               "options": {
@@ -102,6 +112,14 @@
           }
         }
       ]
+    },
+    "entityNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "entityTypeOptionsADP": {
       "type": "vb/ArrayDataProvider2",
