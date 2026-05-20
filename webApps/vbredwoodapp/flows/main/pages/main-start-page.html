@@ -8,211 +8,101 @@
   page-subtitle="Opportunity to Cash — Platform Overview"
   primary-action.display="off">
 
-  <div slot="main"
-       class="oj-flex oj-sm-flex-direction-column"
-       style="padding:20px 24px 36px; gap:20px; min-width:0; background:var(--rw-oyster);">
+  <div slot="main" style="padding:0 24px 36px; background:var(--rw-oyster);">
 
-    <!-- ── KPI Stat Cards ── -->
-    <div class="br-stats-grid">
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar">
+      <div style="flex:1;"></div>
+      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+        <button class="btn btn-outline btn-sm"
+                on-click="[[$listeners.goBilling]]">
+          View Rate Cards
+        </button>
+      </oj-bind-if>
+    </div>
 
-      <div class="br-stat-card">
-        <div class="br-stat-card__header">
-          <span class="br-stat-card__label">Rate Cards</span>
-          <span class="oj-ux-ico-trending-up br-stat-card__icon"
-                style="color:#1565c0; background:rgba(21,101,192,0.10);"></span>
+    <!-- Quick Navigation Cards -->
+    <div class="grid-3 mt-4">
+
+      <!-- Configuration — Admin only -->
+      <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
+        <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+             on-click="[[$listeners.goConfiguration]]"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+             onmouseout="this.style.boxShadow='none'">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span class="oj-ux-ico-settings" style="font-size:22px; color:var(--rw-red);"></span>
+            <div class="stat-label" style="margin:0;">Configuration</div>
+          </div>
+          <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+            Manage customers, countries, currencies, conversion factors, and catalogue.
+          </div>
+          <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+            Open &rarr;
+          </div>
         </div>
-        <div class="br-stat-card__value" style="color:#1565c0;">--</div>
-        <div class="br-stat-card__sub">active rate cards</div>
+      </oj-bind-if>
+
+      <!-- Billing — all roles -->
+      <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+           on-click="[[$listeners.goBilling]]"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+           onmouseout="this.style.boxShadow='none'">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span class="oj-ux-ico-currency" style="font-size:22px; color:var(--rw-red);"></span>
+          <div class="stat-label" style="margin:0;">Billing</div>
+        </div>
+        <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+          Define volume rate cards, pricing tiers, and manage the approval workflow.
+        </div>
+        <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+          Open &rarr;
+        </div>
       </div>
 
-      <div class="br-stat-card">
-        <div class="br-stat-card__header">
-          <span class="br-stat-card__label">Pending Approvals</span>
-          <span class="oj-ux-ico-clock br-stat-card__icon"
-                style="color:#b86e00; background:rgba(184,110,0,0.10);"></span>
+      <!-- Revenue Calc — all roles -->
+      <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+           on-click="[[$listeners.goRevenueCalc]]"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+           onmouseout="this.style.boxShadow='none'">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span class="oj-ux-ico-chart-bar" style="font-size:22px; color:var(--rw-red);"></span>
+          <div class="stat-label" style="margin:0;">Revenue Calc</div>
         </div>
-        <div class="br-stat-card__value" style="color:#b86e00;">--</div>
-        <div class="br-stat-card__sub">awaiting review</div>
+        <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+          Calculate and analyse revenue across billing cycles with detailed breakdowns.
+        </div>
+        <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+          Open &rarr;
+        </div>
       </div>
 
-      <div class="br-stat-card">
-        <div class="br-stat-card__header">
-          <span class="br-stat-card__label">Revenue Calc</span>
-          <span class="oj-ux-ico-chart-bar br-stat-card__icon"
-                style="color:#1e7d32; background:rgba(30,125,50,0.10);"></span>
+      <!-- User Management — Admin only -->
+      <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
+        <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+             on-click="[[$listeners.navUsers]]"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+             onmouseout="this.style.boxShadow='none'">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span class="oj-ux-ico-user" style="font-size:22px; color:var(--rw-red);"></span>
+            <div class="stat-label" style="margin:0;">User Management</div>
+          </div>
+          <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+            Invite and manage platform users, roles, and access permissions.
+          </div>
+          <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+            Open &rarr;
+          </div>
         </div>
-        <div class="br-stat-card__value" style="color:#1e7d32;">--</div>
-        <div class="br-stat-card__sub">calculations this month</div>
-      </div>
-
-      <div class="br-stat-card">
-        <div class="br-stat-card__header">
-          <span class="br-stat-card__label">Active Users</span>
-          <span class="oj-ux-ico-group br-stat-card__icon"
-                style="color:#a23541; background:rgba(162,53,65,0.10);"></span>
-        </div>
-        <div class="br-stat-card__value" style="color:#a23541;">--</div>
-        <div class="br-stat-card__sub">platform users</div>
-      </div>
+      </oj-bind-if>
 
     </div>
 
-    <!-- ── Two-column: Modules | Quick Start ── -->
-    <div class="br-two-col">
-
-      <!-- Left: Module navigation list -->
-      <div class="oj-flex oj-sm-flex-direction-column" style="gap:10px;">
-        <div style="font-size:13px; font-weight:700; color:#161513;
-                    text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px;">
-          Modules
-        </div>
-
-        <!-- Billing — all roles -->
-        <div class="br-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-             on-click="[[$listeners.goBilling]]"
-             onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.10)'"
-             onmouseout="this.style.boxShadow=''">
-          <div style="padding:14px 18px; display:flex; align-items:center; gap:14px;">
-            <div style="width:40px; height:40px; border-radius:8px; flex-shrink:0;
-                        background:rgba(21,101,192,0.10);
-                        display:flex; align-items:center; justify-content:center;">
-              <span class="oj-ux-ico-currency" style="font-size:20px; color:#1565c0;"></span>
-            </div>
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:14px; font-weight:600; color:#161513;">Billing</div>
-              <div style="font-size:12px; color:#5c5c5c; margin-top:2px;">
-                Volume rate cards, pricing tiers &amp; approval workflow
-              </div>
-            </div>
-            <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px; flex-shrink:0;"></span>
-          </div>
-        </div>
-
-        <!-- Revenue Calc — all roles -->
-        <div class="br-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-             on-click="[[$listeners.goRevenueCalc]]"
-             onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.10)'"
-             onmouseout="this.style.boxShadow=''">
-          <div style="padding:14px 18px; display:flex; align-items:center; gap:14px;">
-            <div style="width:40px; height:40px; border-radius:8px; flex-shrink:0;
-                        background:rgba(30,125,50,0.10);
-                        display:flex; align-items:center; justify-content:center;">
-              <span class="oj-ux-ico-chart-bar" style="font-size:20px; color:#1e7d32;"></span>
-            </div>
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:14px; font-weight:600; color:#161513;">Revenue Calc</div>
-              <div style="font-size:12px; color:#5c5c5c; margin-top:2px;">
-                Revenue calculations &amp; billing cycle analysis
-              </div>
-            </div>
-            <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px; flex-shrink:0;"></span>
-          </div>
-        </div>
-
-        <!-- Configuration — Admin only -->
-        <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-          <div class="br-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-               on-click="[[$listeners.goConfiguration]]"
-               onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.10)'"
-               onmouseout="this.style.boxShadow=''">
-            <div style="padding:14px 18px; display:flex; align-items:center; gap:14px;">
-              <div style="width:40px; height:40px; border-radius:8px; flex-shrink:0;
-                          background:rgba(217,94,0,0.10);
-                          display:flex; align-items:center; justify-content:center;">
-                <span class="oj-ux-ico-settings" style="font-size:20px; color:#d95e00;"></span>
-              </div>
-              <div style="flex:1; min-width:0;">
-                <div style="font-size:14px; font-weight:600; color:#161513;">Configuration</div>
-                <div style="font-size:12px; color:#5c5c5c; margin-top:2px;">
-                  Customers, currencies, conversion factors &amp; catalogue
-                </div>
-              </div>
-              <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px; flex-shrink:0;"></span>
-            </div>
-          </div>
-        </oj-bind-if>
-
-        <!-- User Management — Admin only -->
-        <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-          <div class="br-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-               on-click="[[$listeners.navUsers]]"
-               onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.10)'"
-               onmouseout="this.style.boxShadow=''">
-            <div style="padding:14px 18px; display:flex; align-items:center; gap:14px;">
-              <div style="width:40px; height:40px; border-radius:8px; flex-shrink:0;
-                          background:rgba(108,62,193,0.10);
-                          display:flex; align-items:center; justify-content:center;">
-                <span class="oj-ux-ico-group" style="font-size:20px; color:#6c3ec1;"></span>
-              </div>
-              <div style="flex:1; min-width:0;">
-                <div style="font-size:14px; font-weight:600; color:#161513;">User Management</div>
-                <div style="font-size:12px; color:#5c5c5c; margin-top:2px;">
-                  Invite &amp; manage users, roles &amp; access permissions
-                </div>
-              </div>
-              <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px; flex-shrink:0;"></span>
-            </div>
-          </div>
-        </oj-bind-if>
-
-      </div>
-
-      <!-- Right: Quick Start -->
-      <div class="br-card">
-        <div class="br-card__head">
-          <div style="font-size:14px; font-weight:700; color:#161513;">Quick Start</div>
-        </div>
-        <div style="padding:6px 0;">
-
-          <div class="br-quickstart-item" on-click="[[$listeners.goBilling]]">
-            <div class="br-quickstart-icon">
-              <span class="oj-ux-ico-currency" style="font-size:15px; color:#1565c0;"></span>
-            </div>
-            <div class="br-quickstart-text">
-              <div style="font-size:13px; font-weight:600; color:#161513;">View Rate Cards</div>
-              <div style="font-size:11px; color:#5c5c5c;">Browse &amp; manage billing rate cards</div>
-            </div>
-            <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px;"></span>
-          </div>
-
-          <div class="br-quickstart-item" on-click="[[$listeners.goRevenueCalc]]">
-            <div class="br-quickstart-icon" style="background:rgba(30,125,50,0.10);">
-              <span class="oj-ux-ico-chart-bar" style="font-size:15px; color:#1e7d32;"></span>
-            </div>
-            <div class="br-quickstart-text">
-              <div style="font-size:13px; font-weight:600; color:#161513;">Calculate Revenue</div>
-              <div style="font-size:11px; color:#5c5c5c;">Run a revenue calculation</div>
-            </div>
-            <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px;"></span>
-          </div>
-
-          <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-            <div class="br-quickstart-item" on-click="[[$listeners.goConfiguration]]">
-              <div class="br-quickstart-icon" style="background:rgba(217,94,0,0.10);">
-                <span class="oj-ux-ico-settings" style="font-size:15px; color:#d95e00;"></span>
-              </div>
-              <div class="br-quickstart-text">
-                <div style="font-size:13px; font-weight:600; color:#161513;">Configuration</div>
-                <div style="font-size:11px; color:#5c5c5c;">Manage system settings</div>
-              </div>
-              <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px;"></span>
-            </div>
-
-            <div class="br-quickstart-item" on-click="[[$listeners.navUsers]]">
-              <div class="br-quickstart-icon" style="background:rgba(108,62,193,0.10);">
-                <span class="oj-ux-ico-group" style="font-size:15px; color:#6c3ec1;"></span>
-              </div>
-              <div class="br-quickstart-text">
-                <div style="font-size:13px; font-weight:600; color:#161513;">Manage Users</div>
-                <div style="font-size:11px; color:#5c5c5c;">Invite &amp; manage platform users</div>
-              </div>
-              <span class="oj-ux-ico-arrow-right" style="color:#aaa; font-size:14px;"></span>
-            </div>
-          </oj-bind-if>
-
-        </div>
-      </div>
-
+    <!-- Footer -->
+    <div style="margin-top:40px; padding-top:16px; border-top:1px solid var(--rw-border);
+                font-size:12px; color:var(--rw-slate); text-align:center;">
+      &copy; 2026 Oracle. Powered by Oracle Visual Builder &amp; ORDS.
     </div>
+
   </div>
 </oj-sp-general-overview-page>
