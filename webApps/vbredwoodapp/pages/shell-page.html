@@ -99,6 +99,17 @@
     content: ''; position:absolute; left:0; top:5px; bottom:5px;
     width:3px; background:#fff; border-radius:0 2px 2px 0;
   }
+  /* Force anchor tags and labels inside nav list to white — overrides default browser link blue */
+  #shellNavList a,
+  #shellNavList a:visited,
+  #shellNavList a:hover,
+  #shellNavList a:active,
+  #shellNavList .oj-navigationlist-item-label {
+    color: rgba(255,255,255,0.85) !important;
+    text-decoration: none !important;
+  }
+  /* Remove any residual bullet markers from nested lists */
+  #shellNavList ul { list-style: none !important; }
 
   /* ── Right panel ── */
   .rw-right-panel { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
