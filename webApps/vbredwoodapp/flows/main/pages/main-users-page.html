@@ -27,7 +27,7 @@
   <div class="page-floating-card">
     <div class="tbl-wrap">
       <oj-table data="[[ $variables.usersDPV.instance ]]"
-        columns='[{"headerText":"Full Name","field":"full_name","width":"19%"},{"headerText":"Email","field":"email","width":"24%"},{"headerText":"Role","template":"roleTemplate","width":"18%"},{"headerText":"Status","template":"statusTemplate","width":"13%"},{"headerText":"Created On","field":"created_on","width":"16%"},{"headerText":"Actions","template":"actionsTemplate","width":"10%"}]'
+        columns='[{"headerText":"Full Name","field":"full_name","width":"18%"},{"headerText":"Email","field":"email","width":"23%"},{"headerText":"Role","template":"roleTemplate","width":"17%"},{"headerText":"Status","template":"statusTemplate","width":"12%"},{"headerText":"Created On","field":"created_on","width":"15%"},{"headerText":"Actions","template":"actionsTemplate","width":"15%"}]'
         style="width:100%;">
 
         <template slot="roleTemplate" data-oj-as="cell">
@@ -77,7 +77,7 @@
                            var dlg = document.getElementById('resetConfirmDialog');
                            if (dlg) dlg.open();
                          } ]]">
-                <span slot="startIcon" class="oj-ux-ico-restore"></span>
+                <span slot="startIcon" class="oj-ux-ico-key"></span>
               </oj-button>
             </oj-bind-if>
 
