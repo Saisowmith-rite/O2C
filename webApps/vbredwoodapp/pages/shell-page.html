@@ -99,11 +99,21 @@
   #shellNavList .oj-navigationlist-item-element { border-radius: 3px; }
   /* All states: force white text, no olive/yellow brand bleed */
   #shellNavList .oj-navigationlist-item-element,
+  /* All states: force white text, no olive/yellow brand bleed */
+  #shellNavList .oj-navigationlist-item-element,
   #shellNavList .oj-hover   .oj-navigationlist-item-element,
   #shellNavList .oj-focus   .oj-navigationlist-item-element,
   #shellNavList .oj-selected .oj-navigationlist-item-element { color: rgba(255,255,255,0.85) !important; }
   #shellNavList .oj-hover    .oj-navigationlist-item-element { background: rgba(255,255,255,0.12) !important; }
   #shellNavList .oj-selected .oj-navigationlist-item-element { background: rgba(255,255,255,0.20) !important; }
+  /* Force consistent font for items rendered via oj-bind-if (Configuration, Users) */
+  #shellNavList li > a {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 500;
+    color: rgba(255,255,255,0.85) !important;
+    text-decoration: none !important;
+    padding: 8px 12px; border-radius: 3px;
+  }
   #shellNavList .oj-selected > .oj-navigationlist-item-element::before {
     content: ''; position:absolute; left:0; top:5px; bottom:5px;
     width:3px; background:#fff; border-radius:0 2px 2px 0;
