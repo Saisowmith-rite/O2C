@@ -175,6 +175,15 @@
                     background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.85); letter-spacing:.04em; text-transform:uppercase; }
 
 
+  /* ── Smart Search — white text on dark banner background ── */
+  oj-sp-smart-search input,
+  oj-sp-smart-search .oj-inputtext-input,
+  oj-sp-smart-search [class*="oj-inputtext"] { color: #ffffff !important; }
+  oj-sp-smart-search input::placeholder,
+  oj-sp-smart-search .oj-inputtext-input::placeholder { color: rgba(255,255,255,0.65) !important; }
+  oj-sp-smart-search { --oj-text-field-input-value-color: #ffffff !important;
+                        --oj-text-field-placeholder-color: rgba(255,255,255,0.65) !important; }
+
   /* ── Main content area ── */
   .rw-main { flex:1; overflow-y:auto; background:var(--rw-oyster); padding: 20px 24px; }
 
