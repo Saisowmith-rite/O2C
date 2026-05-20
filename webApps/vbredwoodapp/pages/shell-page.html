@@ -509,10 +509,17 @@
     --oj-private-sp-general-overview-page-panel-padding-inline:    0px;
     background-color: #6c3f49;
   }
-  /* ::part() selectors — allow strip to escape shadow DOM content padding */
-  oj-sp-general-overview-page::part(panel)   { overflow:visible; padding-inline:0; }
-  oj-sp-general-overview-page::part(content) { overflow:visible; padding-inline:0; }
-  oj-sp-general-overview-page::part(main)    { overflow:visible; padding-inline:0; }
+  /* ::part() selectors — remove content padding, no resize handles */
+  oj-sp-general-overview-page::part(panel)   { overflow:visible; padding-inline:0; resize:none; }
+  oj-sp-general-overview-page::part(content) { overflow:visible; padding-inline:0; resize:none; }
+  oj-sp-general-overview-page::part(main)    { overflow:visible; padding-inline:0; resize:none; }
+  /* Reduce header height */
+  oj-sp-general-overview-page::part(header)  { padding-top:16px !important; padding-bottom:16px !important; min-height:auto !important; }
+  oj-sp-general-overview-page {
+    --oj-private-sp-general-overview-page-header-padding-top:    16px;
+    --oj-private-sp-general-overview-page-header-padding-bottom: 16px;
+    --oj-private-sp-general-overview-page-header-min-height:     auto;
+  }
   /* Light selectors that may reach the rendered header region */
   oj-sp-general-overview-page .oj-sp-general-overview-page-header,
   oj-sp-general-overview-page [class*="general-overview-page-header"],
