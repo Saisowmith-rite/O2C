@@ -446,7 +446,9 @@
                           drill-mode="collapsible"
                           display="all"
                           selection="{{ $variables.selectedNavItem }}"
-                          on-selection-changed="[[ $listeners.shellNavSelectionChanged ]]">
+                          :expanded="{{ $variables.navExpanded }}"
+                          on-selection-changed="[[ $listeners.shellNavSelectionChanged ]]"
+                          on-expanded-changed="[[ $listeners.shellNavExpandedChanged ]]">
         <ul>
           <li id="home">
             <a href="#"><span slot="startIcon" class="oj-ux-ico-home"></span>Home</a>

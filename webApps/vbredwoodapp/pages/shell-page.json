@@ -43,6 +43,10 @@
     "selectedNavItem": {
       "type": "string",
       "defaultValue": "home"
+    },
+    "navExpanded": {
+      "type": "any",
+      "defaultValue": null
     }
   },
   "metadata": {},
@@ -107,6 +111,9 @@
     },
     "shellNavSelectionChanged": {
       "chains": [{ "parameters": { "event": "{{ $event }}" }, "chain": "shellNavSelectionChangedChain" }]
+    },
+    "shellNavExpandedChanged": {
+      "chains": [{ "parameters": { "event": "{{ $event }}" }, "chain": "shellNavExpandedChangedChain" }]
     }
   },
   "imports": {
