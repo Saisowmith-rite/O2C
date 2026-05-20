@@ -547,8 +547,11 @@
       "oj-bind-text": {
         "path": "ojs/ojbindtext"
       },
-      "oj-sp-header-welcome-banner": {
-        "path": "oj-sp/header-welcome-banner/loader"
+      "oj-sp-general-overview-page": {
+        "path": "oj-sp/general-overview-page/loader"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
       },
       "oj-sp-smart-search": {
         "path": "oj-sp/smart-search/loader"

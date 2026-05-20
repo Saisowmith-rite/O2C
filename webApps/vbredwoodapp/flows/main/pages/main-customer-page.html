@@ -1,128 +1,150 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Customers"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-  </div>
-</oj-bind-if>
+<oj-sp-general-overview-page
+  id="customerHome"
+  display-mode="mixed"
+  display-options.responsive-padding="off"
+  page-title="Customers"
+  page-subtitle="Manage customer groups and account details"
+  primary-action.display="off"
+>
 
-<!-- View Toggle + Audit -->
-<div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
-  <oj-buttonset-one value="{{ $variables.activeView }}" chroming="outlined">
-    <oj-option value="groups">Groups</oj-option>
-    <oj-option value="customers">Customers</oj-option>
-  </oj-buttonset-one>
-  <button class="btn btn-outline btn-sm" on-click="[[$listeners.navCustomerAudit]]">
-    <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
-    Audit
-  </button>
-</div>
+  <div slot="main" style="padding:0; background:var(--rw-oyster);">
 
-<!-- ── Groups View ── -->
-<oj-bind-if test="[[ $variables.activeView === 'groups' ]]">
+    <!-- Color strip -->
+    <div style="background:#6c3f49; margin-top:-32px;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
 
-  <oj-sp-smart-search
-    filter-criterion="{{ $variables.filterCriterionGroups }}"
-    search-config="[[ $variables.searchConfigurationGroups.provider ]]"
-    search-context="[[ $variables.searchContextGroups ]]"
-    placeholder="Search Groups...">
-  </oj-sp-smart-search>
+    <div style="padding:16px 24px 36px;">
 
-  <div class="page-floating-card">
-    <div class="page-card-toolbar">
-      <div class="page-card-toolbar-right">
-        <oj-button label="Add Group" chroming="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
-          <span slot="startIcon" class="oj-ux-ico-plus"></span>
-        </oj-button>
+      <!-- Loading Spinner -->
+      <oj-bind-if test="[[ $variables.isFetching ]]">
+        <div style="display:flex; justify-content:center; padding:48px;">
+          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+        </div>
+      </oj-bind-if>
+
+      <!-- View Toggle + Audit -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+        <oj-buttonset-one value="{{ $variables.activeView }}" chroming="outlined">
+          <oj-option value="groups">Groups</oj-option>
+          <oj-option value="customers">Customers</oj-option>
+        </oj-buttonset-one>
+        <button class="btn btn-outline btn-sm" on-click="[[$listeners.navCustomerAudit]]">
+          <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
+          Audit
+        </button>
       </div>
-    </div>
-    <div class="tbl-wrap">
-      <oj-table id="groupsTable" aria-label="Customer Groups Table" data="[[ $variables.customerGroupsDPV.instance ]]"
-        columns='[{"headerText":"Group Name","field":"group_name","width":"45%"},{"headerText":"Status","field":"status","width":"20%"},{"headerText":"Actions","template":"groupActionsTemplate","width":"35%","sortable":"disabled"}]'
-        style="width:100%;">
-        <template slot="groupActionsTemplate" data-oj-as="cell">
-          <oj-button label="Edit" chroming="borderless" display="icons"
-                     on-oj-action="[[ function(){
-                       var gid = cell.row.group_id;
-                       var row = ($page.variables.allCustomerGroups || []).find(function(g){ return g.group_id === gid; });
-                       if (!row) return;
-                       $page.variables.auditOldRecord = { entity_type:'Group', entity_id:row.group_id, entity_name:row.group_name, old_value:'Name: '+row.group_name };
-                       $page.variables.editingGroupId = gid;
-                       $page.variables.newGroupRecord = { group_name: row.group_name };
-                       document.getElementById('addGroupDialog').open();
-                     } ]]">
-            <span slot="startIcon" class="oj-ux-ico-edit"></span>
-          </oj-button>
-          <oj-button label="Delete" chroming="borderless" display="icons"
-                     on-oj-action="[[ function(){ $page.variables.pendingDeleteGroupId = cell.row.group_id; $page.variables.pendingDeleteGroupName = cell.row.group_name; document.getElementById('confirmDeleteGroupDialog').open(); } ]]">
-            <span slot="startIcon" class="oj-ux-ico-trash"></span>
-          </oj-button>
-        </template>
-      </oj-table>
-    </div>
+
+      <!-- ── Groups View ── -->
+      <oj-bind-if test="[[ $variables.activeView === 'groups' ]]">
+
+        <oj-sp-smart-search
+          filter-criterion="{{ $variables.filterCriterionGroups }}"
+          search-config="[[ $variables.searchConfigurationGroups.provider ]]"
+          search-context="[[ $variables.searchContextGroups ]]"
+          placeholder="Search Groups...">
+        </oj-sp-smart-search>
+
+        <div class="page-floating-card">
+          <div class="page-card-toolbar">
+            <div class="page-card-toolbar-right">
+              <oj-button label="Add Group" chroming="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
+                <span slot="startIcon" class="oj-ux-ico-plus"></span>
+              </oj-button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <oj-table id="groupsTable" aria-label="Customer Groups Table" data="[[ $variables.customerGroupsDPV.instance ]]"
+              columns='[{"headerText":"Group Name","field":"group_name","width":"45%"},{"headerText":"Status","field":"status","width":"20%"},{"headerText":"Actions","template":"groupActionsTemplate","width":"35%","sortable":"disabled"}]'
+              style="width:100%;">
+              <template slot="groupActionsTemplate" data-oj-as="cell">
+                <oj-button label="Edit" chroming="borderless" display="icons"
+                           on-oj-action="[[ function(){
+                             var gid = cell.row.group_id;
+                             var row = ($page.variables.allCustomerGroups || []).find(function(g){ return g.group_id === gid; });
+                             if (!row) return;
+                             $page.variables.auditOldRecord = { entity_type:'Group', entity_id:row.group_id, entity_name:row.group_name, old_value:'Name: '+row.group_name };
+                             $page.variables.editingGroupId = gid;
+                             $page.variables.newGroupRecord = { group_name: row.group_name };
+                             document.getElementById('addGroupDialog').open();
+                           } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                </oj-button>
+                <oj-button label="Delete" chroming="borderless" display="icons"
+                           on-oj-action="[[ function(){ $page.variables.pendingDeleteGroupId = cell.row.group_id; $page.variables.pendingDeleteGroupName = cell.row.group_name; document.getElementById('confirmDeleteGroupDialog').open(); } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                </oj-button>
+              </template>
+            </oj-table>
+          </div>
+        </div>
+      </oj-bind-if>
+
+      <!-- ── Customers View ── -->
+      <oj-bind-if test="[[ $variables.activeView === 'customers' ]]">
+
+        <oj-sp-smart-search
+          filter-criterion="{{ $variables.filterCriterionCustomers }}"
+          search-config="[[ $variables.searchConfigurationCustomers.provider ]]"
+          search-context="[[ $variables.searchContextCustomers ]]"
+          placeholder="Search Customers...">
+        </oj-sp-smart-search>
+
+        <div class="page-floating-card">
+          <div class="page-card-toolbar">
+            <div class="page-card-toolbar-right">
+              <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+                <span slot="startIcon" class="oj-ux-ico-plus"></span>
+              </oj-button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersDPV.instance ]]"
+              columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
+              style="width:100%;">
+              <template slot="custEffDateTemplate" data-oj-as="cell">
+                <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+                </span>
+              </template>
+              <template slot="statusToggleTemplate" data-oj-as="cell">
+                <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                      on-click="[[ function(){ $page.variables.pendingToggleCustomerId = cell.row.customer_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
+                  <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+                </span>
+              </template>
+              <template slot="customerActionsTemplate" data-oj-as="cell">
+                <oj-button label="Edit" chroming="borderless" display="icons"
+                           on-oj-action="[[ function(){
+                             var cid = cell.row.customer_id;
+                             var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
+                             if (!row) return;
+                             $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
+                             $page.variables.editingCustomerId = cid;
+                             $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, effective_date:row.effective_date||null };
+                             document.getElementById('addCustomerDialog').open();
+                           } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                </oj-button>
+                <oj-button label="Delete" chroming="borderless" display="icons"
+                           on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                </oj-button>
+              </template>
+            </oj-table>
+          </div>
+        </div>
+      </oj-bind-if>
+
+    </div><!-- end inner padded content -->
   </div>
-</oj-bind-if>
 
-<!-- ── Customers View ── -->
-<oj-bind-if test="[[ $variables.activeView === 'customers' ]]">
-
-  <oj-sp-smart-search
-    filter-criterion="{{ $variables.filterCriterionCustomers }}"
-    search-config="[[ $variables.searchConfigurationCustomers.provider ]]"
-    search-context="[[ $variables.searchContextCustomers ]]"
-    placeholder="Search Customers...">
-  </oj-sp-smart-search>
-
-  <div class="page-floating-card">
-    <div class="page-card-toolbar">
-      <div class="page-card-toolbar-right">
-        <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
-          <span slot="startIcon" class="oj-ux-ico-plus"></span>
-        </oj-button>
-      </div>
-    </div>
-    <div class="tbl-wrap">
-      <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersDPV.instance ]]"
-        columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
-        style="width:100%;">
-        <template slot="custEffDateTemplate" data-oj-as="cell">
-          <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-            <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
-          </span>
-        </template>
-        <template slot="statusToggleTemplate" data-oj-as="cell">
-          <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
-                on-click="[[ function(){ $page.variables.pendingToggleCustomerId = cell.row.customer_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </template>
-        <template slot="customerActionsTemplate" data-oj-as="cell">
-          <oj-button label="Edit" chroming="borderless" display="icons"
-                     on-oj-action="[[ function(){
-                       var cid = cell.row.customer_id;
-                       var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
-                       if (!row) return;
-                       $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
-                       $page.variables.editingCustomerId = cid;
-                       $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, effective_date:row.effective_date||null };
-                       document.getElementById('addCustomerDialog').open();
-                     } ]]">
-            <span slot="startIcon" class="oj-ux-ico-edit"></span>
-          </oj-button>
-          <oj-button label="Delete" chroming="borderless" display="icons"
-                     on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
-            <span slot="startIcon" class="oj-ux-ico-trash"></span>
-          </oj-button>
-        </template>
-      </oj-table>
-    </div>
-  </div>
-</oj-bind-if>
+</oj-sp-general-overview-page>
 
 <!-- Delete Group Confirm Dialog -->
 <oj-dialog id="confirmDeleteGroupDialog" dialog-title="Delete Group" cancel-behavior="icon" style="min-width:400px;"
