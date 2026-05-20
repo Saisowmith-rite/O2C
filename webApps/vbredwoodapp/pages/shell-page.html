@@ -24,11 +24,19 @@
   }
 
   /* ── Shell layout ── */
-  .rw-shell { display:flex; height:100vh; overflow:hidden; }
+  .rw-shell { display:flex; height:100vh; overflow:hidden; position:relative; }
 
-  /* ── Sidebar (full-height flex column) ── */
+  /* ── Sidebar (overlay mode — fixed, slides over content) ── */
   .rw-sidebar { width:240px; min-width:240px; background:#454F52; color:#fff;
-                display:flex; flex-direction:column; flex-shrink:0; overflow:hidden; }
+                display:flex; flex-direction:column; flex-shrink:0; overflow:hidden;
+                position:fixed; top:0; left:0; height:100vh; z-index:200;
+                box-shadow:4px 0 24px rgba(0,0,0,0.28);
+                transition:transform 0.25s ease; }
+
+  /* ── Backdrop (shown when sidebar is open) ── */
+  .rw-sidebar-backdrop { display:none; position:fixed; inset:0;
+                         background:rgba(0,0,0,0.38); z-index:199; cursor:pointer; }
+  .rw-sidebar-backdrop.visible { display:block; }
   .rw-sidebar-logo { height:var(--shell-header-height); min-height:var(--shell-header-height);
                      padding:0 12px; border-bottom:1px solid rgba(255,255,255,0.08);
                      display:flex; align-items:center; gap:10px; flex-shrink:0; }
@@ -41,14 +49,8 @@
                        line-height:1; flex-shrink:0; }
   .rw-sidebar-toggle:hover { background:rgba(255,255,255,0.12); color:#fff; }
   .rw-sidebar-nav  { flex:1; overflow:hidden; padding:8px; }
-  /* Collapsed */
-  .rw-sidebar.collapsed { width:56px; min-width:56px; }
-  .rw-sidebar.collapsed .rw-sidebar-logo { justify-content:center; }
-  .rw-sidebar.collapsed .rw-sidebar-logo-texts { display:none; }
-  .rw-sidebar.collapsed .rw-nav-item { font-size:0; padding:7px 0; justify-content:center; gap:0; }
-  .rw-sidebar.collapsed .rw-nav-arrow,
-  .rw-sidebar.collapsed .rw-nav-sub-item,
-  .rw-sidebar.collapsed .rw-nav-sub2-item { display:none; }
+  /* Collapsed — slides off-screen to the left */
+  .rw-sidebar.collapsed { transform:translateX(-240px); box-shadow:none; }
 
   /* Force all Oracle JET icons inside sidebar to white */
   .rw-sidebar [class*="oj-ux-ico"],
@@ -105,8 +107,12 @@
   /* ── Topbar ── */
   .rw-topbar { height:var(--shell-header-height); min-height:var(--shell-header-height);
                background:#fff; border-bottom:1px solid var(--rw-border);
-               display:flex; align-items:center; justify-content:flex-end;
+               display:flex; align-items:center; justify-content:space-between;
                padding:0 20px; gap:12px; flex-shrink:0; }
+  .rw-topbar-hamburger { background:transparent; border:none; color:var(--rw-slate);
+                         cursor:pointer; font-size:18px; padding:6px 8px; border-radius:3px;
+                         line-height:1; display:flex; align-items:center; font-family:inherit; }
+  .rw-topbar-hamburger:hover { background:var(--rw-hover); color:var(--rw-coal); }
   .rw-topbar-right { display:flex; align-items:center; gap:12px; }
 
   /* Bell */
@@ -402,8 +408,15 @@
 
 <div :class="[[ 'rw-shell' + ($application.variables.isLoggedIn ? '' : ' shell-guest') ]]">
 
+  <!-- Overlay backdrop: click to close sidebar -->
+  <div class="rw-sidebar-backdrop" id="sidebarBackdrop"
+       on-click="[[ function(){
+         document.querySelector('.rw-sidebar').classList.add('collapsed');
+         document.getElementById('sidebarBackdrop').classList.remove('visible');
+       } ]]"></div>
+
   <!-- Sidebar: hidden via .shell-guest CSS class on parent (reactive on application variable) -->
-  <aside class="rw-sidebar">
+  <aside class="rw-sidebar collapsed">
 
     <div class="rw-sidebar-logo">
       <div class="rw-sidebar-logo-texts">
@@ -411,8 +424,11 @@
         <div class="rw-sidebar-logo-sub">O2C Platform</div>
       </div>
       <button class="rw-sidebar-toggle"
-              on-click="[[ function(){ document.querySelector('.rw-sidebar').classList.toggle('collapsed'); } ]]"
-              title="Toggle sidebar">&#9776;</button>
+              on-click="[[ function(){
+                document.querySelector('.rw-sidebar').classList.add('collapsed');
+                document.getElementById('sidebarBackdrop').classList.remove('visible');
+              } ]]"
+              title="Close sidebar">&#10005;</button>
     </div>
 
     <nav class="rw-sidebar-nav">
@@ -521,6 +537,16 @@
   <div class="rw-right-panel">
 
     <header class="rw-topbar">
+      <div class="rw-topbar-left">
+        <button class="rw-topbar-hamburger"
+                on-click="[[ function(){
+                  var sb = document.querySelector('.rw-sidebar');
+                  var bd = document.getElementById('sidebarBackdrop');
+                  sb.classList.remove('collapsed');
+                  bd.classList.add('visible');
+                } ]]"
+                title="Open menu">&#9776;</button>
+      </div>
       <div class="rw-topbar-right">
 
         <div class="rw-bell">
