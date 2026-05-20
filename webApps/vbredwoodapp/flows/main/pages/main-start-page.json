@@ -1,6 +1,6 @@
 {
   "title": "Home",
-  "description": "Opportunity to Cash \u2014 Home page",
+  "description": "Opportunity to Cash — Home page",
   "variables": {},
   "types": {},
   "eventListeners": {
@@ -36,19 +36,30 @@
           "chain": "goToPageChain"
         }
       ]
+    },
+    "navUsers": {
+      "chains": [
+        {
+          "parameters": {
+            "page": "main-users-page",
+            "nav": "users"
+          },
+          "chain": "goToPageChain"
+        }
+      ]
     }
   },
   "chains": {},
   "imports": {
     "components": {
-      "oj-bind-text": {
-        "path": "ojs/ojbindtext"
+      "oj-sp-general-overview-page": {
+        "path": "oj-sp/general-overview-page/loader"
       },
       "oj-bind-if": {
         "path": "ojs/ojbindif"
       },
-      "oj-sp-header-welcome-banner": {
-        "path": "oj-sp/header-welcome-banner/loader"
+      "oj-bind-text": {
+        "path": "ojs/ojbinddom"
       }
     }
   }
