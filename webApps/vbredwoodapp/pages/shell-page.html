@@ -77,30 +77,28 @@
   .rw-nav-item.active { background:rgba(255,255,255,0.20); color:#fff; }
   .rw-nav-item.active::before { content:''; position:absolute; left:0; top:5px; bottom:5px;
                                   width:3px; background:#fff; border-radius:0 2px 2px 0; }
-  .rw-nav-arrow  { margin-left:4px; width:14px; height:14px; display:flex; align-items:center;
-                   justify-content:center; flex-shrink:0; transition:transform 0.2s; opacity:0.80; }
-  .rw-nav-arrow::before { content:'›'; font-size:16px; line-height:1;
-                           color:rgba(255,255,255,0.90); font-style:normal; }
-  .rw-nav-arrow.open { transform:rotate(90deg); opacity:1; }
-  /* Independent expand/collapse per nav group via DOM class */
-  .rw-nav-sub-group { display:none; }
-  .rw-nav-group.expanded > .rw-nav-sub-group { display:block; }
-  .rw-nav-group.expanded > .rw-nav-item > .rw-nav-arrow,
-  .rw-nav-group.expanded > .rw-nav-sub-item > .rw-nav-arrow { transform:rotate(90deg); opacity:1; }
-
-  /* Sub-nav items */
-  .rw-nav-sub-item { padding:9px 12px 9px 20px; font-size:12.5px; color:rgba(255,255,255,0.75);
-                     cursor:pointer; border-radius:3px; transition:background 0.12s, color 0.12s;
-                     display:flex; align-items:center; gap:9px; }
-  .rw-nav-sub-item:hover { background:rgba(255,255,255,0.12); color:#fff; }
-  .rw-nav-sub-item.active { color:#fff; background:rgba(255,255,255,0.18); }
-
-  /* Sub-sub-nav items (catalogue) */
-  .rw-nav-sub2-item { padding:9px 12px 9px 34px; font-size:12px; color:rgba(255,255,255,0.65);
-                      cursor:pointer; border-radius:3px; transition:background 0.12s, color 0.12s;
-                      display:flex; align-items:center; gap:9px; }
-  .rw-nav-sub2-item:hover { background:rgba(255,255,255,0.10); color:#fff; }
-  .rw-nav-sub2-item.active { color:#fff; background:rgba(255,255,255,0.15); }
+  /* ── oj-navigation-list dark theme overrides ── */
+  #shellNavList {
+    --oj-navigation-list-bg-color:                    transparent;
+    --oj-navigation-list-item-label-color:            rgba(255,255,255,0.85);
+    --oj-navigation-list-item-label-color-hover:      #fff;
+    --oj-navigation-list-item-label-color-selected:   #fff;
+    --oj-navigation-list-item-bg-color-hover:         rgba(255,255,255,0.12);
+    --oj-navigation-list-item-bg-color-selected:      rgba(255,255,255,0.20);
+    --oj-navigation-list-group-label-color:           rgba(255,255,255,0.55);
+    --oj-navigation-list-divider-color:               rgba(255,255,255,0.08);
+    --oj-navigation-list-item-padding-start:          12px;
+    --oj-navigation-list-icon-color:                  rgba(255,255,255,0.85);
+    --oj-core-icon-color:                             rgba(255,255,255,0.85);
+    font-size: 13px;
+  }
+  #shellNavList .oj-navigationlist-item-element { border-radius: 3px; }
+  #shellNavList .oj-navigationlist-item-element:hover { background: rgba(255,255,255,0.12); }
+  #shellNavList .oj-selected > .oj-navigationlist-item-element { background: rgba(255,255,255,0.20); }
+  #shellNavList .oj-selected > .oj-navigationlist-item-element::before {
+    content: ''; position:absolute; left:0; top:5px; bottom:5px;
+    width:3px; background:#fff; border-radius:0 2px 2px 0;
+  }
 
   /* ── Right panel ── */
   .rw-right-panel { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
@@ -433,104 +431,50 @@
     </div>
 
     <nav class="rw-sidebar-nav">
-
-      <div class="rw-nav-item"
-           :class="[[ $application.variables.activeNav === 'main-start' ? 'active' : '' ]]"
-           on-click="[[$listeners.navHome]]">
-        <span class="oj-ux-ico-home" style="font-size:14px;"></span>
-        Home
-      </div>
-
-      <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-        <div class="rw-nav-group" id="navGroupConfig">
-          <div class="rw-nav-item"
-               :class="[[ $application.variables.activeNav === 'configuration' ? 'active' : '' ]]"
-               on-click="[[ function(){ document.getElementById('navGroupConfig').classList.toggle('expanded'); $listeners.navConfiguration(); } ]]">
-            <span class="oj-ux-ico-settings" style="font-size:14px;"></span>
-            Configuration
-            <span class="rw-nav-arrow"></span>
-          </div>
-          <div class="rw-nav-sub-group">
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'customer' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'customer'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'customer'}}); } ]]">
-              Customer
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'country' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'country'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'country'}}); } ]]">
-              Country
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'currency' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'currency'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'currency'}}); } ]]">
-              Currency
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'conversionFactor' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
-              Conversion Factor
-            </div>
-            <div class="rw-nav-group" id="navGroupCatalogue">
-              <div class="rw-nav-sub-item"
-                   :class="[[ $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
-                   on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
-                Catalogue
-                <span class="rw-nav-arrow" style="margin-left:4px;"></span>
-              </div>
-              <div class="rw-nav-sub-group">
-                <div class="rw-nav-sub2-item"
-                     :class="[[ $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
-                  Items
-                </div>
-                <div class="rw-nav-sub2-item"
-                     :class="[[ $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
-                  Units
-                </div>
-              </div>
-            </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
-                Date Format
-            </div>
-          </div>
-        </div>
-      </oj-bind-if>
-
-      <div class="rw-nav-group" id="navGroupBilling">
-        <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
-             on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
-          <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
-          Billing
-          <span class="rw-nav-arrow"></span>
-        </div>
-        <div class="rw-nav-sub-group">
-          <div class="rw-nav-sub-item" on-click="[[$listeners.navVolume]]">
-            Volume Rate Cards
-          </div>
-        </div>
-      </div>
-
-      <div class="rw-nav-item"
-           :class="[[ $application.variables.activeNav === 'main-revenue-calc' ? 'active' : '' ]]"
-           on-click="[[$listeners.navRevenueCalc]]">
-        <span class="oj-ux-ico-calculator" style="font-size:14px;"></span>
-        Revenue Calc
-      </div>
-
-      <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-        <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'main-users' ? 'active' : '' ]]"
-             on-click="[[$listeners.navUsers]]">
-          <span class="oj-ux-ico-contact-group" style="font-size:14px;"></span>
-          Users
-        </div>
-      </oj-bind-if>
-
+      <oj-navigation-list id="shellNavList"
+                          drill-mode="collapsible"
+                          display="all"
+                          selection="{{ $variables.selectedNavItem }}"
+                          on-selection-changed="[[ $listeners.shellNavSelectionChanged ]]">
+        <ul>
+          <li id="home">
+            <a href="#"><span slot="startIcon" class="oj-ux-ico-home"></span>Home</a>
+          </li>
+          <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
+            <li id="configuration">
+              <a href="#"><span slot="startIcon" class="oj-ux-ico-settings"></span>Configuration</a>
+              <ul>
+                <li id="customer"><a href="#"><span slot="startIcon" class="oj-ux-ico-contact-group"></span>Customer</a></li>
+                <li id="country"><a href="#"><span slot="startIcon" class="oj-ux-ico-address"></span>Country</a></li>
+                <li id="currency"><a href="#"><span slot="startIcon" class="oj-ux-ico-bank"></span>Currency</a></li>
+                <li id="conversionFactor"><a href="#"><span slot="startIcon" class="oj-ux-ico-refresh"></span>Conversion Factor</a></li>
+                <li id="catalogue">
+                  <a href="#"><span slot="startIcon" class="oj-ux-ico-activity-list"></span>Catalogue</a>
+                  <ul>
+                    <li id="items"><a href="#">Items</a></li>
+                    <li id="units"><a href="#">Units</a></li>
+                  </ul>
+                </li>
+                <li id="dateFormat"><a href="#"><span slot="startIcon" class="oj-ux-ico-calendar"></span>Date Format</a></li>
+              </ul>
+            </li>
+          </oj-bind-if>
+          <li id="billing">
+            <a href="#"><span slot="startIcon" class="oj-ux-ico-invoice"></span>Billing</a>
+            <ul>
+              <li id="volume"><a href="#">Volume Rate Cards</a></li>
+            </ul>
+          </li>
+          <li id="revenueCalc">
+            <a href="#"><span slot="startIcon" class="oj-ux-ico-calculator"></span>Revenue Calc</a>
+          </li>
+          <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
+            <li id="users">
+              <a href="#"><span slot="startIcon" class="oj-ux-ico-contact-group"></span>Users</a>
+            </li>
+          </oj-bind-if>
+        </ul>
+      </oj-navigation-list>
     </nav>
   </aside>
 
