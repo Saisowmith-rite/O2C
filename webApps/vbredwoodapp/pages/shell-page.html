@@ -90,24 +90,31 @@
     --oj-navigation-list-item-padding-start:          12px;
     --oj-navigation-list-icon-color:                  rgba(255,255,255,0.85);
     --oj-core-icon-color:                             rgba(255,255,255,0.85);
+    /* Kill the JET Redwood olive/mustard brand color inside the sidebar nav */
+    --oj-core-text-color-brand:                       #fff;
+    --oj-core-focus-border-color:                     rgba(255,255,255,0.45);
+    --oj-collection-color-accent:                     rgba(255,255,255,0.20);
     font-size: 13px;
   }
   #shellNavList .oj-navigationlist-item-element { border-radius: 3px; }
-  #shellNavList .oj-navigationlist-item-element:hover { background: rgba(255,255,255,0.12); }
-  #shellNavList .oj-selected > .oj-navigationlist-item-element { background: rgba(255,255,255,0.20); }
+  /* All states: force white text, no olive/yellow brand bleed */
+  #shellNavList .oj-navigationlist-item-element,
+  #shellNavList .oj-hover   .oj-navigationlist-item-element,
+  #shellNavList .oj-focus   .oj-navigationlist-item-element,
+  #shellNavList .oj-selected .oj-navigationlist-item-element { color: rgba(255,255,255,0.85) !important; }
+  #shellNavList .oj-hover    .oj-navigationlist-item-element { background: rgba(255,255,255,0.12) !important; }
+  #shellNavList .oj-selected .oj-navigationlist-item-element { background: rgba(255,255,255,0.20) !important; }
   #shellNavList .oj-selected > .oj-navigationlist-item-element::before {
     content: ''; position:absolute; left:0; top:5px; bottom:5px;
     width:3px; background:#fff; border-radius:0 2px 2px 0;
   }
-  /* Force anchor tags and labels inside nav list to white — overrides default browser link blue */
+  /* Force anchor tags and all text nodes to white — overrides browser default blue and JET brand olive */
   #shellNavList a,
   #shellNavList a:visited,
   #shellNavList a:hover,
   #shellNavList a:active,
-  #shellNavList .oj-navigationlist-item-label {
-    color: rgba(255,255,255,0.85) !important;
-    text-decoration: none !important;
-  }
+  #shellNavList .oj-navigationlist-item-label,
+  #shellNavList .oj-navigationlist-group-header { color: rgba(255,255,255,0.85) !important; text-decoration: none !important; }
   /* Remove any residual bullet markers from nested lists */
   #shellNavList ul { list-style: none !important; }
 
