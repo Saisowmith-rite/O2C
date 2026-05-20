@@ -4,259 +4,96 @@
 <oj-sp-header-welcome-banner page-title="[[ 'Good day, ' + ($application.variables.userName || 'User') ]]"
   illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
 </oj-sp-header-welcome-banner>
-
-<!-- KPI Metric Cards -->
-<div style="display:flex; gap:12px; margin:20px 0 24px 0;">
-
-  <div class="stat-card" style="flex:1; min-width:110px; padding:14px 16px; border-radius:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:38px; height:38px; border-radius:8px; background:rgba(27,111,227,0.10);
-                  display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <span class="oj-ux-ico-currency" style="font-size:20px; color:#1B6FE3;"></span>
-      </div>
-      <div>
-        <div style="font-size:20px; font-weight:700; color:#1A2332; letter-spacing:-0.5px;" id="kpiRateCards">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;">Rate Cards</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stat-card" style="flex:1; min-width:110px; padding:14px 16px; border-radius:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:38px; height:38px; border-radius:8px; background:rgba(14,138,61,0.10);
-                  display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <span class="oj-ux-ico-chart-bar" style="font-size:20px; color:#0E8A3D;"></span>
-      </div>
-      <div>
-        <div style="font-size:20px; font-weight:700; color:#1A2332; letter-spacing:-0.5px;" id="kpiRevenue">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;">Revenue Calculations</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stat-card" style="flex:1; min-width:110px; padding:14px 16px; border-radius:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:38px; height:38px; border-radius:8px; background:rgba(207,128,0,0.10);
-                  display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <span class="oj-ux-ico-warning-s" style="font-size:20px; color:#CF8000;"></span>
-      </div>
-      <div>
-        <div style="font-size:20px; font-weight:700; color:#1A2332; letter-spacing:-0.5px;" id="kpiPending">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;">Pending Approvals</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stat-card" style="flex:1; min-width:110px; padding:14px 16px; border-radius:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:38px; height:38px; border-radius:8px; background:rgba(14,138,125,0.10);
-                  display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <span class="oj-ux-ico-catalog" style="font-size:20px; color:#0E8A7D;"></span>
-      </div>
-      <div>
-        <div style="font-size:20px; font-weight:700; color:#1A2332; letter-spacing:-0.5px;" id="kpiCatalogue">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;">Catalogue Items</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stat-card" style="flex:1; min-width:110px; padding:14px 16px; border-radius:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div style="width:38px; height:38px; border-radius:8px; background:rgba(108,62,193,0.10);
-                  display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <span class="oj-ux-ico-user" style="font-size:20px; color:#6C3EC1;"></span>
-      </div>
-      <div>
-        <div style="font-size:20px; font-weight:700; color:#1A2332; letter-spacing:-0.5px;" id="kpiUsers">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;">Active Users</div>
-      </div>
-    </div>
-  </div>
-
+<div class="rw-page-toolbar">
+  <div style="flex:1;"></div>
+  <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+    <button class="btn btn-outline btn-sm"
+            style="background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.30);color:#fff;"
+            on-click="[[$listeners.goBilling]]">
+      View Rate Cards
+    </button>
+  </oj-bind-if>
 </div>
 
-<!-- Module Navigation Tiles -->
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
-
-  <!-- Billing -->
-  <div style="background:#fff; border:1px solid var(--rw-border); border-radius:10px; overflow:hidden;
-              cursor:pointer; transition:box-shadow 0.15s, transform 0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.06);"
-       on-click="[[$listeners.goBilling]]"
-       onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; this.style.transform='translateY(-2px)'"
-       onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.06)'; this.style.transform='translateY(0)'">
-    <div style="background:linear-gradient(135deg,#1B6FE3 0%,#4A90E2 100%); padding:22px 22px 18px 22px;">
-      <div style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.20);
-                  display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
-        <span class="oj-ux-ico-currency" style="font-size:24px; color:#fff;"></span>
-      </div>
-      <div style="font-size:18px; font-weight:700; color:#fff; margin-bottom:6px;">Billing</div>
-      <div style="font-size:11.5px; color:rgba(255,255,255,0.70); line-height:1.55;">
-        Define volume rate cards, pricing tiers, and manage the approval workflow.
-      </div>
-    </div>
-    <div style="padding:14px 22px; display:flex; align-items:center; justify-content:space-between;">
-      <div style="display:flex; gap:24px;">
-        <div>
-          <div style="font-size:15px; font-weight:700; color:#1A2332;">--</div>
-          <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Rate Cards</div>
-        </div>
-        <div>
-          <div style="font-size:15px; font-weight:700; color:#CF8000;">--</div>
-          <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Pending</div>
-        </div>
-      </div>
-      <span style="font-size:12px; font-weight:600; color:#1B6FE3;">Open &rarr;</span>
-    </div>
-  </div>
-
-  <!-- Revenue Calc -->
-  <div style="background:#fff; border:1px solid var(--rw-border); border-radius:10px; overflow:hidden;
-              cursor:pointer; transition:box-shadow 0.15s, transform 0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.06);"
-       on-click="[[$listeners.goRevenueCalc]]"
-       onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; this.style.transform='translateY(-2px)'"
-       onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.06)'; this.style.transform='translateY(0)'">
-    <div style="background:linear-gradient(135deg,#0E8A3D 0%,#27AE60 100%); padding:22px 22px 18px 22px;">
-      <div style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.20);
-                  display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
-        <span class="oj-ux-ico-chart-bar" style="font-size:24px; color:#fff;"></span>
-      </div>
-      <div style="font-size:18px; font-weight:700; color:#fff; margin-bottom:6px;">Revenue Calc</div>
-      <div style="font-size:11.5px; color:rgba(255,255,255,0.70); line-height:1.55;">
-        Calculate and analyse revenue across billing cycles with detailed breakdowns.
-      </div>
-    </div>
-    <div style="padding:14px 22px; display:flex; align-items:center; justify-content:space-between;">
-      <div style="display:flex; gap:24px;">
-        <div>
-          <div style="font-size:15px; font-weight:700; color:#1A2332;">--</div>
-          <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Calculations</div>
-        </div>
-        <div>
-          <div style="font-size:15px; font-weight:700; color:#0E8A7D;">--</div>
-          <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">This Month</div>
-        </div>
-      </div>
-      <span style="font-size:12px; font-weight:600; color:#0E8A3D;">Open &rarr;</span>
-    </div>
-  </div>
+<!-- Quick Navigation Cards -->
+<div class="grid-3 mt-4">
 
   <!-- Configuration — Admin only -->
   <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-    <div style="background:#fff; border:1px solid var(--rw-border); border-radius:10px; overflow:hidden;
-                cursor:pointer; transition:box-shadow 0.15s, transform 0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.06);"
+    <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
          on-click="[[$listeners.goConfiguration]]"
-         onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; this.style.transform='translateY(-2px)'"
-         onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.06)'; this.style.transform='translateY(0)'">
-      <div style="background:linear-gradient(135deg,#D95E00 0%,#F0883A 100%); padding:22px 22px 18px 22px;">
-        <div style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.20);
-                    display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
-          <span class="oj-ux-ico-settings" style="font-size:24px; color:#fff;"></span>
-        </div>
-        <div style="font-size:18px; font-weight:700; color:#fff; margin-bottom:6px;">Configuration</div>
-        <div style="font-size:11.5px; color:rgba(255,255,255,0.70); line-height:1.55;">
-          Manage customers, countries, currencies, conversion factors, and catalogue.
-        </div>
+         onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+         onmouseout="this.style.boxShadow='none'">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <span class="oj-ux-ico-settings" style="font-size:22px; color:var(--rw-red);"></span>
+        <div class="stat-label" style="margin:0;">Configuration</div>
       </div>
-      <div style="padding:14px 22px; display:flex; align-items:center; justify-content:space-between;">
-        <div style="display:flex; gap:24px;">
-          <div>
-            <div style="font-size:15px; font-weight:700; color:#1A2332;">--</div>
-            <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Customers</div>
-          </div>
-          <div>
-            <div style="font-size:15px; font-weight:700; color:#1A2332;">--</div>
-            <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Currencies</div>
-          </div>
-        </div>
-        <span style="font-size:12px; font-weight:600; color:#D95E00;">Open &rarr;</span>
+      <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+        Manage customers, countries, currencies, conversion factors, and catalogue.
+      </div>
+      <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+        Open &rarr;
       </div>
     </div>
   </oj-bind-if>
+
+  <!-- Billing — all roles -->
+  <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+       on-click="[[$listeners.goBilling]]"
+       onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+       onmouseout="this.style.boxShadow='none'">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <span class="oj-ux-ico-currency" style="font-size:22px; color:var(--rw-red);"></span>
+      <div class="stat-label" style="margin:0;">Billing</div>
+    </div>
+    <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+      Define volume rate cards, pricing tiers, and manage the approval workflow.
+    </div>
+    <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+      Open &rarr;
+    </div>
+  </div>
+
+  <!-- Revenue Calc — all roles -->
+  <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
+       on-click="[[$listeners.goRevenueCalc]]"
+       onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+       onmouseout="this.style.boxShadow='none'">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <span class="oj-ux-ico-chart-bar" style="font-size:22px; color:var(--rw-red);"></span>
+      <div class="stat-label" style="margin:0;">Revenue Calc</div>
+    </div>
+    <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+      Calculate and analyse revenue across billing cycles with detailed breakdowns.
+    </div>
+    <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+      Open &rarr;
+    </div>
+  </div>
 
   <!-- User Management — Admin only -->
   <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-    <div style="background:#fff; border:1px solid var(--rw-border); border-radius:10px; overflow:hidden;
-                cursor:pointer; transition:box-shadow 0.15s, transform 0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.06);"
+    <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
          on-click="[[$listeners.navUsers]]"
-         onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; this.style.transform='translateY(-2px)'"
-         onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.06)'; this.style.transform='translateY(0)'">
-      <div style="background:linear-gradient(135deg,#6C3EC1 0%,#8B5CF6 100%); padding:22px 22px 18px 22px;">
-        <div style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.20);
-                    display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
-          <span class="oj-ux-ico-user" style="font-size:24px; color:#fff;"></span>
-        </div>
-        <div style="font-size:18px; font-weight:700; color:#fff; margin-bottom:6px;">User Management</div>
-        <div style="font-size:11.5px; color:rgba(255,255,255,0.70); line-height:1.55;">
-          Invite and manage platform users, roles, and access permissions.
-        </div>
+         onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+         onmouseout="this.style.boxShadow='none'">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <span class="oj-ux-ico-user" style="font-size:22px; color:var(--rw-red);"></span>
+        <div class="stat-label" style="margin:0;">User Management</div>
       </div>
-      <div style="padding:14px 22px; display:flex; align-items:center; justify-content:space-between;">
-        <div style="display:flex; gap:24px;">
-          <div>
-            <div style="font-size:15px; font-weight:700; color:#1A2332;">--</div>
-            <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Total Users</div>
-          </div>
-          <div>
-            <div style="font-size:15px; font-weight:700; color:#0E8A3D;">--</div>
-            <div style="font-size:9.5px; color:#8899A6; margin-top:1px;">Active</div>
-          </div>
-        </div>
-        <span style="font-size:12px; font-weight:600; color:#6C3EC1;">Open &rarr;</span>
+      <div style="font-size:13px; color:var(--rw-slate); line-height:1.6;">
+        Invite and manage platform users, roles, and access permissions.
+      </div>
+      <div style="margin-top:12px; font-size:12px; font-weight:600; color:var(--rw-red);">
+        Open &rarr;
       </div>
     </div>
   </oj-bind-if>
 
 </div>
 
-<!-- Quick Access Pipeline Banner -->
-<div style="background:#fff; border:1px solid var(--rw-border); border-radius:10px; overflow:hidden;
-            box-shadow:0 1px 4px rgba(0,0,0,0.06); margin-bottom:24px;">
-  <div style="background:linear-gradient(135deg,#23252F 0%,#3a3c48 100%); padding:14px 22px;
-              display:flex; align-items:center; justify-content:space-between;">
-    <div>
-      <div style="font-size:14px; font-weight:700; color:#fff;">My Rate Card Pipeline</div>
-      <div style="font-size:11px; color:rgba(255,255,255,0.50); margin-top:2px;">Recent billing activity across all customers</div>
-    </div>
-    <button class="btn btn-outline btn-sm"
-            style="background:rgba(255,255,255,0.10); border-color:rgba(255,255,255,0.25); color:#fff;"
-            on-click="[[$listeners.goBilling]]">
-      View All &rarr;
-    </button>
-  </div>
-
-  <div style="padding:14px 22px;">
-    <div style="display:flex; gap:16px;">
-      <div style="flex:1; background:#F4F6F9; border-radius:8px; padding:14px 16px; border-top:3px solid #8899A6;">
-        <div style="font-size:10px; font-weight:700; color:#8899A6; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Draft</div>
-        <div style="font-size:18px; font-weight:700; color:#1A2332;">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px;">rate cards</div>
-      </div>
-      <div style="flex:1; background:#F4F6F9; border-radius:8px; padding:14px 16px; border-top:3px solid #1B6FE3;">
-        <div style="font-size:10px; font-weight:700; color:#1B6FE3; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Pending Review</div>
-        <div style="font-size:18px; font-weight:700; color:#1A2332;">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px;">awaiting approval</div>
-      </div>
-      <div style="flex:1; background:#F4F6F9; border-radius:8px; padding:14px 16px; border-top:3px solid #CF8000;">
-        <div style="font-size:10px; font-weight:700; color:#CF8000; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">In Review</div>
-        <div style="font-size:18px; font-weight:700; color:#1A2332;">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px;">under review</div>
-      </div>
-      <div style="flex:1; background:#F4F6F9; border-radius:8px; padding:14px 16px; border-top:3px solid #0E8A3D;">
-        <div style="font-size:10px; font-weight:700; color:#0E8A3D; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Approved</div>
-        <div style="font-size:18px; font-weight:700; color:#1A2332;">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px;">active rate cards</div>
-      </div>
-      <div style="flex:1; background:#F4F6F9; border-radius:8px; padding:14px 16px; border-top:3px solid #C0392B;">
-        <div style="font-size:10px; font-weight:700; color:#C0392B; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Rejected</div>
-        <div style="font-size:18px; font-weight:700; color:#1A2332;">--</div>
-        <div style="font-size:10px; color:#8899A6; margin-top:2px;">need revision</div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Footer -->
-<div style="padding-top:16px; border-top:1px solid var(--rw-border);
+<div style="margin-top:40px; padding-top:16px; border-top:1px solid var(--rw-border);
             font-size:12px; color:var(--rw-slate); text-align:center;">
   &copy; 2026 Oracle. Powered by Oracle Visual Builder &amp; ORDS.
 </div>
