@@ -166,6 +166,14 @@
       "defaultValue": null,
       "input": "none"
     },
+    "resetResultToken": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "resetResultEmail": {
+      "type": "string",
+      "defaultValue": ""
+    },
     "resetCounter": {
       "type": "number",
       "defaultValue": 0,

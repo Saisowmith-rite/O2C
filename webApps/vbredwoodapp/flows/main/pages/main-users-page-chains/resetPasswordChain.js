@@ -11,11 +11,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!userId) return;
 
       try {
-        await $page.functions.resetPassword(userId);
+        var result = await $page.functions.resetPassword(userId);
+
+        var token = result.resetToken || result.reset_token || result.token || '';
+        var email = result.email || '';
+
+        $page.variables.resetResultToken = token;
+        $page.variables.resetResultEmail = email;
+
+        var dlg = document.getElementById('resetResultDialog');
+        if (dlg) dlg.open();
 
         await Actions.fireNotificationEvent(context, {
-          summary: 'Password Reset',
-          message: 'Password reset email has been sent to the user.',
+          summary: 'Success',
+          message: 'Reset token generated for ' + email + '.',
           type: 'confirmation',
           displayMode: 'transient'
         });
