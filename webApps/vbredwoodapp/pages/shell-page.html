@@ -546,12 +546,14 @@
     --oj-sp-smart-search-bar-border-opacity:  0.45 !important;
     --oj-sp-smart-search-border-width:        1px !important;
     --oj-sp-smart-search-border-style:        solid !important;
-    /* Inline layout — chips alongside input, not below */
+    padding: 4px 12px !important;
+  }
+  /* Override JET's oj-sm-flex-direction-column !important — beat it with higher specificity */
+  oj-sp-general-overview-page .oj-sp-smart-search-bar.oj-sm-flex-direction-column {
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 8px !important;
-    padding: 4px 12px !important;
   }
   /* Constrain the text input so chips have room */
   oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container {
@@ -563,13 +565,6 @@
     color: #ffffff !important;
     caret-color: #ffffff !important;
     min-width: 0 !important;
-  }
-  /* Chips row — keep chips visible and light-styled */
-  oj-sp-general-overview-page .oj-sp-smart-search-filters {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    gap: 6px !important;
   }
 
   /* Light selectors that may reach the rendered header region */
