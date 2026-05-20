@@ -4,6 +4,32 @@ define([], () => {
   'use strict';
 
   class MainCountryPage {
+
+    pageActivated() {
+      const tryInject = (attempts) => {
+        const ss = document.querySelector('oj-sp-smart-search');
+        if (ss && ss.shadowRoot) {
+          if (!ss.shadowRoot.querySelector('#o2c-ss-style')) {
+            const s = document.createElement('style');
+            s.id = 'o2c-ss-style';
+            s.textContent = `
+              :host {
+                --oj-sp-smart-search-bar-bg-color: rgba(255,255,255,0.10) !important;
+                --oj-sp-smart-search-bar-border-color: 255,255,255 !important;
+                --oj-sp-smart-search-bar-border-opacity: 0.45 !important;
+                --oj-sp-smart-search-border-width: 1px !important;
+                --oj-sp-smart-search-border-style: solid !important;
+                --oj-core-text-color-primary: #ffffff !important;
+              }
+            `;
+            ss.shadowRoot.appendChild(s);
+          }
+        }
+        if (attempts < 6) setTimeout(() => tryInject(attempts + 1), 300);
+      };
+      requestAnimationFrame(() => tryInject(0));
+    }
+
   }
 
   function _deepClone(fc) {
