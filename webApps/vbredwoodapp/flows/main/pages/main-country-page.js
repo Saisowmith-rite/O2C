@@ -4,64 +4,6 @@ define([], () => {
   'use strict';
 
   class MainCountryPage {
-
-    pageActivated() {
-      this._styleSmartSearch();
-    }
-
-    _styleSmartSearch() {
-      const css = `
-        :host { background: transparent !important; }
-        * { box-sizing: border-box; }
-        [class*="input-container"], [class*="search-input"], [class*="smart-search"],
-        [class*="field-container"], [class*="text-field"], .oj-text-field-container,
-        .oj-sp-smart-search-input, [class*="oj-sp-smart-search"] {
-          background: rgba(255,255,255,0.10) !important;
-          border: 1px solid rgba(255,255,255,0.40) !important;
-          border-radius: 4px !important;
-          color: #ffffff !important;
-        }
-        input, textarea, [role="textbox"], [contenteditable] {
-          background: transparent !important;
-          color: #ffffff !important;
-          caret-color: #ffffff !important;
-        }
-        [class*="placeholder"], ::placeholder { color: rgba(255,255,255,0.65) !important; }
-        oj-button, [class*="chip"], [class*="filter-btn"], [class*="quick-filter"] {
-          background: rgba(255,255,255,0.12) !important;
-          border-color: rgba(255,255,255,0.45) !important;
-          color: #ffffff !important;
-        }
-        [class*="button"], button { color: #ffffff !important; }
-      `;
-
-      const inject = (root, depth) => {
-        if (!root || depth > 6) return;
-        if (!root.querySelector('#o2c-search-style')) {
-          const s = document.createElement('style');
-          s.id = 'o2c-search-style';
-          s.textContent = css;
-          root.appendChild(s);
-        }
-        root.querySelectorAll('*').forEach(el => {
-          if (el.shadowRoot) inject(el.shadowRoot, depth + 1);
-        });
-      };
-
-      const tryInject = (attempts) => {
-        const el = document.querySelector('oj-sp-smart-search');
-        if (el) {
-          if (el.shadowRoot) inject(el.shadowRoot, 0);
-          el.querySelectorAll('*').forEach(child => {
-            if (child.shadowRoot) inject(child.shadowRoot, 0);
-          });
-        }
-        if (attempts < 5) setTimeout(() => tryInject(attempts + 1), 400);
-      };
-
-      requestAnimationFrame(() => tryInject(0));
-    }
-
   }
 
   function _deepClone(fc) {
