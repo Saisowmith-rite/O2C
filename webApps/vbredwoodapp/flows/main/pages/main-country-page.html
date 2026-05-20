@@ -1,63 +1,86 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Countries"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-  <oj-sp-smart-search slot="search"
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    search-context="[[ $variables.searchContext ]]"
-    placeholder="Search Countries...">
-  </oj-sp-smart-search>
-</oj-sp-header-welcome-banner>
+<oj-sp-general-overview-page
+  id="countryHome"
+  display-mode="mixed"
+  display-options.responsive-padding="off"
+  page-title="Countries"
+  page-subtitle="Manage countries and regional configurations"
+  primary-action.display="off"
+>
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-  </div>
-</oj-bind-if>
+  <div slot="main" style="padding:0; background:var(--rw-oyster);">
 
-<!-- Countries Floating Card -->
-<div class="page-floating-card">
-  <div class="page-card-toolbar">
-    <div class="page-card-toolbar-right">
-      <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-plus"></span>
-      </oj-button>
+    <!-- Color strip -->
+    <div style="background:#6c3f49; margin-top:-32px;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
     </div>
+
+    <div style="padding:16px 24px 36px;">
+
+      <!-- Loading Spinner -->
+      <oj-bind-if test="[[ $variables.isFetching ]]">
+        <div style="display:flex; justify-content:center; padding:48px;">
+          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+        </div>
+      </oj-bind-if>
+
+      <!-- Search -->
+      <oj-sp-smart-search
+        filter-criterion="{{ $variables.filterCriterion }}"
+        search-config="[[ $variables.searchConfiguration.provider ]]"
+        search-context="[[ $variables.searchContext ]]"
+        placeholder="Search Countries...">
+      </oj-sp-smart-search>
+
+      <!-- Countries Floating Card -->
+      <div class="page-floating-card">
+        <div class="page-card-toolbar">
+          <div class="page-card-toolbar-right">
+            <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
+              <span slot="startIcon" class="oj-ux-ico-plus"></span>
+            </oj-button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <oj-table id="countriesTable" aria-label="Countries Table" data="[[ $variables.countriesDPV.instance ]]"
+            columns='[{"headerText":"Continent","field":"continent","width":"18%"},{"headerText":"Country Name","field":"country_name","width":"25%"},{"headerText":"Country Code","field":"country_code","width":"14%"},{"headerText":"Status","template":"statusToggleTemplate","width":"15%"},{"headerText":"Actions","template":"countryActionsTemplate","width":"28%","sortable":"disabled"}]'
+            style="width:100%;"
+            on-first-selected-row-changed="[[$listeners.countriesTableFirstSelectedRow]]" selection-mode.row="single">
+            <template slot="statusToggleTemplate" data-oj-as="cell">
+              <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                    on-click="[[ function(){ $page.variables.pendingToggleCountryId = cell.row.country_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="countryActionsTemplate" data-oj-as="cell">
+              <oj-button label="Edit" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){
+                           var cid = cell.row.country_id;
+                           var row = ($page.variables.allCountries || []).find(function(c){ return c.country_id === cid; });
+                           if (!row) return;
+                           $page.variables.editingCountryId = cid;
+                           $page.variables.newCountryRecord = { continent: row.continent||'', country_name: row.country_name||'', country_code: row.country_code||'', effective_date: row.effective_date||null };
+                           document.getElementById('addCountryDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              </oj-button>
+              <oj-button label="Delete" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){ $page.variables.pendingDeleteCountryId = cell.row.country_id; document.getElementById('confirmDeleteCountryDialog').open(); } ]]">
+                <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+
+    </div><!-- end inner padded content -->
   </div>
-  <div class="tbl-wrap">
-    <oj-table id="countriesTable" aria-label="Countries Table" data="[[ $variables.countriesDPV.instance ]]"
-      columns='[{"headerText":"Continent","field":"continent","width":"18%"},{"headerText":"Country Name","field":"country_name","width":"25%"},{"headerText":"Country Code","field":"country_code","width":"14%"},{"headerText":"Status","template":"statusToggleTemplate","width":"15%"},{"headerText":"Actions","template":"countryActionsTemplate","width":"28%","sortable":"disabled"}]'
-      style="width:100%;"
-      on-first-selected-row-changed="[[$listeners.countriesTableFirstSelectedRow]]" selection-mode.row="single">
-      <template slot="statusToggleTemplate" data-oj-as="cell">
-        <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
-              on-click="[[ function(){ $page.variables.pendingToggleCountryId = cell.row.country_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
-          <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-        </span>
-      </template>
-      <template slot="countryActionsTemplate" data-oj-as="cell">
-        <oj-button label="Edit" chroming="borderless" display="icons"
-                   on-oj-action="[[ function(){
-                     var cid = cell.row.country_id;
-                     var row = ($page.variables.allCountries || []).find(function(c){ return c.country_id === cid; });
-                     if (!row) return;
-                     $page.variables.editingCountryId = cid;
-                     $page.variables.newCountryRecord = { continent: row.continent||'', country_name: row.country_name||'', country_code: row.country_code||'', effective_date: row.effective_date||null };
-                     document.getElementById('addCountryDialog').open();
-                   } ]]">
-          <span slot="startIcon" class="oj-ux-ico-edit"></span>
-        </oj-button>
-        <oj-button label="Delete" chroming="borderless" display="icons"
-                   on-oj-action="[[ function(){ $page.variables.pendingDeleteCountryId = cell.row.country_id; document.getElementById('confirmDeleteCountryDialog').open(); } ]]">
-          <span slot="startIcon" class="oj-ux-ico-trash"></span>
-        </oj-button>
-      </template>
-    </oj-table>
-  </div>
-</div>
+
+</oj-sp-general-overview-page>
 
 <!-- Delete Country Confirm Dialog -->
 <oj-dialog id="confirmDeleteCountryDialog" dialog-title="Delete Country" cancel-behavior="icon" style="min-width:400px;">
