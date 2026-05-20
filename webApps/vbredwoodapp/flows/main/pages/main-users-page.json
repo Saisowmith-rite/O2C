@@ -161,6 +161,26 @@
         ]
       }
     },
+    "pendingResetUserId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "resetCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "userId": "{{ $page.variables.pendingResetUserId }}"
+            },
+            "chain": "resetPasswordChain"
+          }
+        ]
+      }
+    },
     "filterCriterion": {
       "type": "any",
       "defaultValue": null

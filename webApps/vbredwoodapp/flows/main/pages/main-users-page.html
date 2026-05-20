@@ -70,6 +70,17 @@
               </oj-button>
             </oj-bind-if>
 
+            <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
+              <oj-button label="Reset Password" chroming="borderless" display="icons" title="Reset Password"
+                         on-oj-action="[[ function(){
+                           $page.variables.pendingResetUserId = cell.row.user_id;
+                           var dlg = document.getElementById('resetConfirmDialog');
+                           if (dlg) dlg.open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-restore"></span>
+              </oj-button>
+            </oj-bind-if>
+
             <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
               <oj-button label="Resend" chroming="borderless" display="icons"
                          on-oj-action="[[ function(){
@@ -129,6 +140,25 @@
   <div slot="footer">
     <oj-button label="OK" chroming="callToAction"
                on-oj-action="[[ function(){ document.getElementById('userExistsDialog').close(); } ]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- RESET PASSWORD CONFIRMATION DIALOG -->
+<oj-dialog id="resetConfirmDialog" dialog-title="Reset Password" cancel-behavior="icon" style="min-width:420px;">
+  <div slot="body" style="padding:4px 0;">
+    <p style="margin:0; color:var(--rw-slate); font-size:13px; line-height:1.6;">
+      Are you sure you want to reset this user's password?<br/>
+      A password reset email will be sent to the user.
+    </p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel"
+               on-oj-action="[[ function(){ document.getElementById('resetConfirmDialog').close(); } ]]"></oj-button>
+    <oj-button label="Reset Password" chroming="callToAction"
+               on-oj-action="[[ function(){
+                 document.getElementById('resetConfirmDialog').close();
+                 $page.variables.resetCounter = ($page.variables.resetCounter || 0) + 1;
+               } ]]"></oj-button>
   </div>
 </oj-dialog>
 

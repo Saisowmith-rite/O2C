@@ -50,6 +50,18 @@ define([], () => {
       return data;
     }
 
+    async resetPassword(userId) {
+      var resp = await fetch(BASE_URL + '/oc/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+      });
+      var data = {};
+      try { data = await resp.json(); } catch(e) {}
+      if (!resp.ok) throw new Error(data.error || 'Failed to reset password');
+      return data;
+    }
+
     formatDateTimeForDisplay(isoDateTimeStr, appDateFormat) {
       if (!isoDateTimeStr) return '';
       var d = new Date(isoDateTimeStr);
