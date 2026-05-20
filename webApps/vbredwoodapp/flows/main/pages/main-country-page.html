@@ -9,6 +9,14 @@
   primary-action.display="off"
 >
 
+  <!-- Search lives inside the header -->
+  <oj-sp-smart-search slot="search"
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    search-context="[[ $variables.searchContext ]]"
+    placeholder="Search Countries...">
+  </oj-sp-smart-search>
+
   <div slot="main" style="padding:0; background:var(--rw-oyster);">
 
     <!-- Color strip -->
@@ -27,14 +35,6 @@
           <oj-progress-circle value="-1" size="md"></oj-progress-circle>
         </div>
       </oj-bind-if>
-
-      <!-- Search -->
-      <oj-sp-smart-search
-        filter-criterion="{{ $variables.filterCriterion }}"
-        search-config="[[ $variables.searchConfiguration.provider ]]"
-        search-context="[[ $variables.searchContext ]]"
-        placeholder="Search Countries...">
-      </oj-sp-smart-search>
 
       <!-- Countries Floating Card -->
       <div class="page-floating-card">
