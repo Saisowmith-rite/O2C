@@ -17,8 +17,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                     result.password_reset_token || result.passwordResetToken ||
                     result.inviteToken || result.invite_token || result.newToken || '';
         var email = result.email || '';
-        /* DEBUG — remove after confirming token field name */
-        if (!token) { token = 'API keys: ' + Object.keys(result).join(', '); }
 
         $page.variables.resetResultToken = token;
         $page.variables.resetResultEmail = email;
