@@ -13,11 +13,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       context.$application.variables.activeNav = 'configuration';
 
-      var sb = document.querySelector('.rw-sidebar');
-      var bd = document.getElementById('sidebarBackdrop');
-      if (sb) sb.classList.add('collapsed');
-      if (bd) bd.classList.remove('visible');
-
       if (cat === 'catalogue') {
         // Default to Items when Catalogue is first selected
         var sub = $page.variables.catalogueSubPage || 'items';

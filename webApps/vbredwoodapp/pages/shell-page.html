@@ -26,17 +26,14 @@
   /* ── Shell layout ── */
   .rw-shell { display:flex; height:100vh; overflow:hidden; position:relative; }
 
-  /* ── Sidebar (overlay — hidden by default, opens on hamburger click) ── */
+  /* ── Sidebar (push layout — toggles via hamburger, pushes content right) ── */
   .rw-sidebar { width:240px; min-width:240px; background:#454F52; color:#fff;
-                display:flex; flex-direction:column; flex-shrink:0; overflow:hidden;
-                position:fixed; top:0; left:0; height:100vh; z-index:200;
-                box-shadow:4px 0 24px rgba(0,0,0,0.28);
-                transition:transform 0.25s ease; }
+                display:flex; flex-direction:column; flex-shrink:0;
+                overflow:hidden; transition:width 0.25s ease, min-width 0.25s ease; }
+  .rw-sidebar.collapsed { width:0; min-width:0; }
 
-  /* ── Backdrop (shown when sidebar is open) ── */
-  .rw-sidebar-backdrop { display:none; position:fixed; inset:0;
-                         background:rgba(0,0,0,0.38); z-index:199; cursor:pointer; }
-  .rw-sidebar-backdrop.visible { display:block; }
+  /* ── Backdrop — not used in push layout ── */
+  .rw-sidebar-backdrop { display:none; }
   .rw-sidebar-logo { height:var(--shell-header-height); min-height:var(--shell-header-height);
                      padding:0 12px; border-bottom:1px solid rgba(255,255,255,0.08);
                      display:flex; align-items:center; gap:10px; flex-shrink:0; }
@@ -49,9 +46,6 @@
                        line-height:1; flex-shrink:0; }
   .rw-sidebar-toggle:hover { background:rgba(255,255,255,0.12); color:#fff; }
   .rw-sidebar-nav  { flex:1; overflow-y:auto; padding:8px; }
-  /* Collapsed — slides off-screen to the left */
-  .rw-sidebar.collapsed { transform:translateX(-240px); box-shadow:none; }
-
   /* Force all Oracle JET icons inside sidebar to white */
   .rw-sidebar [class*="oj-ux-ico"],
   .rw-sidebar [class*="oj-ux-ico"]::before { color: rgba(255,255,255,0.85) !important; }
@@ -472,10 +466,9 @@
       </div>
       <button class="rw-sidebar-toggle"
               on-click="[[ function(){
-                document.querySelector('.rw-sidebar').classList.add('collapsed');
-                document.getElementById('sidebarBackdrop').classList.remove('visible');
+                document.querySelector('.rw-sidebar').classList.toggle('collapsed');
               } ]]"
-              title="Close sidebar">&#10005;</button>
+              title="Toggle sidebar">&#10005;</button>
     </div>
 
     <nav class="rw-sidebar-nav">
@@ -587,12 +580,9 @@
       <div class="rw-topbar-left">
         <button class="rw-topbar-hamburger"
                 on-click="[[ function(){
-                  var sb = document.querySelector('.rw-sidebar');
-                  var bd = document.getElementById('sidebarBackdrop');
-                  sb.classList.remove('collapsed');
-                  bd.classList.add('visible');
+                  document.querySelector('.rw-sidebar').classList.toggle('collapsed');
                 } ]]"
-                title="Open menu">&#9776;</button>
+                title="Toggle menu">&#9776;</button>
       </div>
       <div class="rw-topbar-right">
 

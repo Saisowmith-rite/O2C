@@ -14,11 +14,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       context.$application.variables.activeNav = nav || page;
 
-      var sb = document.querySelector('.rw-sidebar');
-      var bd = document.getElementById('sidebarBackdrop');
-      if (sb) sb.classList.add('collapsed');
-      if (bd) bd.classList.remove('visible');
-
       await Actions.navigateToFlow(context, {
         flow: 'main',
         page: page
