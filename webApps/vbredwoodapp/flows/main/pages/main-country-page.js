@@ -4,38 +4,6 @@ define([], () => {
   'use strict';
 
   class MainCountryPage {
-
-    pageActivated() {
-      const apply = () => {
-        /* Make search bar inline: input + chips in one row */
-        const bar = document.querySelector('.oj-sp-smart-search-bar');
-        if (bar) {
-          bar.style.setProperty('flex-direction', 'row', 'important');
-          bar.style.setProperty('flex-wrap', 'nowrap', 'important');
-          bar.style.setProperty('align-items', 'center', 'important');
-          bar.style.setProperty('gap', '8px', 'important');
-        }
-        /* Also try the wrapper in case chips are siblings of the bar */
-        const wrapper = document.querySelector('.oj-sp-smart-search-bar-wrapper');
-        if (wrapper) {
-          wrapper.style.setProperty('display', 'flex', 'important');
-          wrapper.style.setProperty('flex-direction', 'row', 'important');
-          wrapper.style.setProperty('align-items', 'center', 'important');
-          wrapper.style.setProperty('gap', '8px', 'important');
-        }
-        /* Constrain input width so chips have room */
-        const inputCtr = document.querySelector('.oj-sp-smart-search-bar-input-text-container');
-        if (inputCtr) {
-          inputCtr.style.setProperty('flex', '0 1 240px', 'important');
-          inputCtr.style.setProperty('min-width', '160px', 'important');
-        }
-      };
-
-      requestAnimationFrame(apply);
-      setTimeout(apply, 300);
-      setTimeout(apply, 800);
-    }
-
   }
 
   function _deepClone(fc) {

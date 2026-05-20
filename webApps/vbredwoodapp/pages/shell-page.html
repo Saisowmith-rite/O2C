@@ -548,23 +548,15 @@
     --oj-sp-smart-search-border-style:        solid !important;
     padding: 4px 12px !important;
   }
-  /* Override JET's oj-sm-flex-direction-column !important — beat it with higher specificity */
-  oj-sp-general-overview-page .oj-sp-smart-search-bar.oj-sm-flex-direction-column {
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
-  /* Constrain the text input so chips have room */
-  oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container {
-    flex: 0 1 240px !important;
-    min-width: 160px !important;
+  /* Compact smart search — limit width so it doesn't span full header */
+  oj-sp-general-overview-page oj-sp-smart-search {
+    max-width: 480px !important;
+    width: 480px !important;
   }
   oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container input {
     background-color: transparent !important;
     color: #ffffff !important;
     caret-color: #ffffff !important;
-    min-width: 0 !important;
   }
 
   /* Light selectors that may reach the rendered header region */
