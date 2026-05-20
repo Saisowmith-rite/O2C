@@ -175,22 +175,16 @@
                     background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.85); letter-spacing:.04em; text-transform:uppercase; }
 
 
-  /* ── Smart Search — white text (CSS vars cascade into shadow DOM) ── */
-  oj-sp-smart-search {
-    --oj-text-field-placeholder-color:        rgba(255,255,255,0.70);
-    --oj-text-field-value-color:              #ffffff;
-    --oj-text-field-input-value-color:        #ffffff;
-    --oj-core-text-color-primary:             #ffffff;
-    --oj-core-text-color-secondary:           rgba(255,255,255,0.70);
-    --oj-sp-smart-search-placeholder-color:   rgba(255,255,255,0.70);
-    --oj-sp-smart-search-input-color:         #ffffff;
-    color: #ffffff !important;
-  }
-  /* Light-DOM fallback */
-  oj-sp-smart-search input,
-  oj-sp-smart-search .oj-sp-smart-search-bar input { color: #ffffff !important; }
-  oj-sp-smart-search input::placeholder,
-  oj-sp-smart-search .oj-sp-smart-search-bar input::placeholder { color: rgba(255,255,255,0.70) !important; opacity:1 !important; }
+  /* ── Smart Search — white text ── */
+  .oj-sp-smart-search-bar-input-text-container input,
+  input.oj-sp-smart-search-bar-input-text,
+  input.oj-sp-smart-search-chromeless-input-text { color: #ffffff !important; }
+
+  .oj-sp-smart-search-bar-input-text-container input::placeholder,
+  input.oj-sp-smart-search-bar-input-text::placeholder,
+  input.oj-sp-smart-search-chromeless-input-text::placeholder { color: rgba(255,255,255,0.70) !important; opacity:1 !important; }
+
+  oj-sp-smart-search { --oj-core-text-color-primary: #ffffff; }
 
   /* ── Main content area ── */
   .rw-main { flex:1; overflow-y:auto; background:var(--rw-oyster); padding: 20px 24px; }
