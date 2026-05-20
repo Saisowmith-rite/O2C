@@ -36,6 +36,17 @@
           "chain": "goToPageChain"
         }
       ]
+    },
+    "navUsers": {
+      "chains": [
+        {
+          "parameters": {
+            "page": "main-users-page",
+            "nav": "users"
+          },
+          "chain": "goToPageChain"
+        }
+      ]
     }
   },
   "chains": {},
