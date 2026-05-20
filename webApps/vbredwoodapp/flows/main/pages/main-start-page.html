@@ -9,14 +9,16 @@
   primary-action.display="off"
 >
 
-  <div slot="main" style="padding:0 24px 36px; background:var(--rw-oyster);">
+  <div slot="main" style="padding:0; background:var(--rw-oyster); overflow:hidden;">
 
-    <!-- Color strip — dark wrapper pulls flush to header bottom, then HCM strip -->
-    <div style="background:#6c3f49; margin:-32px -24px 16px;">
+    <!-- Color strip — full-bleed, no horizontal padding to fight against -->
+    <div style="background:#6c3f49; margin-top:-32px;">
       <div style="height:12px;
                   background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
                   background-size:100% 100%; background-repeat:no-repeat;"></div>
     </div>
+
+    <div style="padding:16px 24px 36px;">
 
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
@@ -112,5 +114,6 @@
       &copy; 2026 Oracle. Powered by Oracle Visual Builder &amp; ORDS.
     </div>
 
+    </div><!-- end inner padded content -->
   </div>
 </oj-sp-general-overview-page>
