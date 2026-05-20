@@ -11,10 +11,12 @@
 
   <div slot="main" style="padding:0 24px 36px; background:var(--rw-oyster);">
 
-    <!-- Color strip — full-bleed, matches BidRite header-strip -->
-    <div style="height:12px; margin:0 -24px 16px;
-                background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
-                background-size:100% 100%; background-repeat:no-repeat;"></div>
+    <!-- Color strip — dark wrapper pulls flush to header bottom, then HCM strip -->
+    <div style="background:#6c3f49; margin:-24px -24px 16px;">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
 
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
