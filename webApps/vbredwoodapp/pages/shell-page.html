@@ -460,13 +460,13 @@
             <div class="rw-nav-sub-item"
                  :class="[[ $variables.configCategory === 'country' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'country'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'country'}}); } ]]">
-              <span class="oj-ux-ico-location" style="font-size:13px; flex-shrink:0;"></span>
+              <span class="oj-ux-ico-globe" style="font-size:13px; flex-shrink:0;"></span>
               Country
             </div>
             <div class="rw-nav-sub-item"
                  :class="[[ $variables.configCategory === 'currency' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'currency'; $application.variables.activeNav = 'configuration'; $listeners.configCategoryChanged({detail:{value:'currency'}}); } ]]">
-              <span class="oj-ux-ico-cash" style="font-size:13px; flex-shrink:0;"></span>
+              <span class="oj-ux-ico-currency" style="font-size:13px; flex-shrink:0;"></span>
               Currency
             </div>
             <div class="rw-nav-sub-item"
@@ -518,7 +518,7 @@
         </div>
         <div class="rw-nav-sub-group">
           <div class="rw-nav-sub-item" on-click="[[$listeners.navVolume]]">
-            <span class="oj-ux-ico-document" style="font-size:13px; flex-shrink:0;"></span>
+            <span class="oj-ux-ico-file-text" style="font-size:13px; flex-shrink:0;"></span>
             Volume Rate Cards
           </div>
         </div>
