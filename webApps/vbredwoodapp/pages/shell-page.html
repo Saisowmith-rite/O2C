@@ -54,9 +54,9 @@
   .rw-main [class*="oj-ux-ico"],
   .rw-main [class*="oj-ux-ico"]::before { color: #485053; }
 
-  /* Oracle JET icons in topbar — keep slate, never let Oracle override to white */
+  /* Oracle JET icons in topbar — white on dark navy background */
   .rw-topbar [class*="oj-ux-ico"],
-  .rw-topbar [class*="oj-ux-ico"]::before { color: var(--rw-slate) !important; }
+  .rw-topbar [class*="oj-ux-ico"]::before { color: rgba(255,255,255,0.85) !important; }
 
   /* Shell guest (logged out) — hide sidebar and topbar via parent class */
   .rw-shell.shell-guest .rw-sidebar { display:none; }
@@ -147,35 +147,35 @@
 
   /* ── Topbar ── */
   .rw-topbar { height:var(--shell-header-height); min-height:var(--shell-header-height);
-               background:#fff; border-bottom:1px solid var(--rw-border);
+               background:#162B4D; border-bottom:1px solid rgba(255,255,255,0.08);
                display:flex; align-items:center; justify-content:space-between;
                padding:0 20px; gap:12px; flex-shrink:0; }
-  .rw-topbar-hamburger { background:transparent; border:none; color:var(--rw-slate);
+  .rw-topbar-hamburger { background:transparent; border:none; color:rgba(255,255,255,0.85);
                          cursor:pointer; font-size:18px; padding:6px 8px; border-radius:3px;
                          line-height:1; display:flex; align-items:center; font-family:inherit; }
-  .rw-topbar-hamburger:hover { background:var(--rw-hover); color:var(--rw-coal); }
+  .rw-topbar-hamburger:hover { background:rgba(255,255,255,0.10); color:#fff; }
   .rw-topbar-right { display:flex; align-items:center; gap:12px; }
 
   /* Bell */
   .rw-bell { position:relative; cursor:pointer; display:flex; align-items:center;
               justify-content:center; width:34px; height:34px; border-radius:3px;
-              transition:background 0.12s; color:var(--rw-slate); }
-  .rw-bell:hover { background:var(--rw-hover); }
-  .rw-bell-badge { position:absolute; top:2px; right:2px; background:var(--rw-red); color:#fff;
+              transition:background 0.12s; color:rgba(255,255,255,0.85); }
+  .rw-bell:hover { background:rgba(255,255,255,0.10); }
+  .rw-bell-badge { position:absolute; top:2px; right:2px; background:#ef4444; color:#fff;
                    font-size:9px; font-weight:700; min-width:16px; height:16px; border-radius:8px;
                    display:flex; align-items:center; justify-content:center; padding:0 3px;
-                   border:2px solid #fff; }
+                   border:2px solid #162B4D; }
 
   /* User badge */
   .rw-user-badge  { display:flex; align-items:center; gap:8px; cursor:default;
                     padding:4px 10px 4px 4px; border-radius:3px; transition:background 0.12s; }
-  .rw-user-badge:hover { background:var(--rw-hover); }
-  .rw-user-avatar { width:30px; height:30px; border-radius:50%; background:var(--rw-red); color:#fff;
+  .rw-user-badge:hover { background:rgba(255,255,255,0.10); }
+  .rw-user-avatar { width:30px; height:30px; border-radius:50%; background:#3b82f6; color:#fff;
                     font-size:11px; font-weight:700; display:flex; align-items:center;
                     justify-content:center; letter-spacing:.02em; }
-  .rw-user-name   { font-size:13px; font-weight:600; color:var(--rw-coal); white-space:nowrap; }
+  .rw-user-name   { font-size:13px; font-weight:600; color:rgba(255,255,255,0.90); white-space:nowrap; }
   .rw-role-badge  { padding:2px 8px; border-radius:3px; font-size:10.5px; font-weight:600;
-                    background:#eceae6; color:var(--rw-slate); letter-spacing:.04em; text-transform:uppercase; }
+                    background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.85); letter-spacing:.04em; text-transform:uppercase; }
 
 
   /* ── Main content area ── */
