@@ -722,7 +722,7 @@
     color: #ffffff !important;
     caret-color: #ffffff !important;
   }
-  /* Filter chips inside the expanded active bar — visible styling */
+  /* Filter chips inside the expanded active bar — no border boxes */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip,
   oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"],
   oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"],
@@ -730,12 +730,25 @@
   oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
     background: #e8edf5 !important;
     color: #1a3a5c !important;
-    border: 1px solid #b8cfe0 !important;
-    border-radius: 3px !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
     font-size: 11px !important;
-    padding: 2px 6px !important;
+    padding: 2px 8px !important;
     display: inline-flex !important;
     align-items: center !important;
+  }
+  /* Remove borders from all internal chip segments */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip *,
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"] *,
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #1a3a5c !important;
+    font-size: 11px !important;
+    padding: 0 2px !important;
+    margin: 0 !important;
   }
 
   /* Light selectors that may reach the rendered header region */
