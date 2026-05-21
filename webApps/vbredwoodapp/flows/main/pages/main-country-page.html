@@ -10,8 +10,9 @@
   announcement.display="off"
 >
 
-  <!-- Search lives inside the header -->
+  <!-- Search inside header slot -->
   <oj-sp-smart-search slot="search"
+    display-mode="compact"
     filter-criterion="{{ $variables.filterCriterion }}"
     search-config="[[ $variables.searchConfiguration.provider ]]"
     search-context="[[ $variables.searchContext ]]"

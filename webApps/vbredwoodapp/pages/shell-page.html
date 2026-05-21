@@ -548,10 +548,21 @@
     --oj-sp-smart-search-border-style:        solid !important;
     padding: 4px 12px !important;
   }
-  /* Compact smart search — limit width so it doesn't span full header */
+  /* Compact smart search — limit width */
   oj-sp-general-overview-page oj-sp-smart-search {
     max-width: 480px !important;
     width: 480px !important;
+  }
+  /* Hide header illustration so it doesn't inflate height */
+  oj-sp-general-overview-page [class*="illustration"],
+  oj-sp-general-overview-page [class*="parachute"],
+  oj-sp-general-overview-page [class*="hero-image"],
+  oj-sp-general-overview-page [class*="foreground-image"] {
+    display: none !important;
+  }
+  /* Hide filter chips row inside the header to keep height compact */
+  oj-sp-general-overview-page .oj-sp-smart-search-bar > :not(.oj-sp-smart-search-bar-input-text-container) {
+    display: none !important;
   }
   oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container input {
     background-color: transparent !important;
