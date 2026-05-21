@@ -14,6 +14,17 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
+  <!-- Search inside header slot -->
+  <div slot="search" class="rw-search-wrapper" style="max-width:500px; width:500px; flex:0 0 500px; flex-shrink:0; overflow:visible; align-self:center;">
+    <oj-sp-smart-search
+      oracle-button.display="off"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      search-context="[[ $variables.searchContext ]]"
+      placeholder="Search Countries...">
+    </oj-sp-smart-search>
+  </div>
+
   <div slot="main" style="padding:0; background:#6c3f49;">
 
     <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
@@ -36,19 +47,8 @@
         </div>
       </oj-bind-if>
 
-      <!-- Search bar — full width in content area so chip renders on white background -->
-      <div style="padding-top:16px;">
-        <oj-sp-smart-search
-          oracle-button.display="off"
-          filter-criterion="{{ $variables.filterCriterion }}"
-          search-config="[[ $variables.searchConfiguration.provider ]]"
-          search-context="[[ $variables.searchContext ]]"
-          placeholder="Search Countries...">
-        </oj-sp-smart-search>
-      </div>
-
       <!-- Countries Floating Card -->
-      <div class="page-floating-card">
+      <div class="page-floating-card" style="margin-top:0;">
         <div class="page-card-toolbar">
           <div class="page-card-toolbar-right">
             <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
