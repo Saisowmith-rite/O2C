@@ -159,82 +159,48 @@ define([], () => {
     setTimeout(tryFix, 600);
   };
 
-  /* Force smart-search chips to remain visible after focus leaves the bar.
-     JET collapses the criterion row on blur; we walk shadow DOM to re-show it. */
+  /* Keep smart-search filter chips visible after focus leaves.
+     Strategy: find oj-chip elements by traversing shadow DOM, then walk each
+     chip's ancestor chain and un-hide any element that JET hid on blur. */
   MainCountryPage.prototype.keepSmartSearchChipsVisible = function() {
-    var _observer = null;
 
-    function _collectCriterionContainers(root, out) {
+    /* Recursively find all oj-chip elements across shadow DOM boundaries */
+    function _findAllChips(root, chips) {
       try {
+        root.querySelectorAll('oj-chip').forEach(function(c) { chips.push(c); });
         root.querySelectorAll('*').forEach(function(el) {
-          var cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-          /* Match JET's criterion / chip row containers but skip suggestions / count-badge */
-          if ((cls.indexOf('criterion') !== -1 || cls.indexOf('chip') !== -1) &&
-              cls.indexOf('suggestion') === -1 &&
-              cls.indexOf('count') === -1) {
-            out.push(el);
-          }
-          if (el.shadowRoot) { _collectCriterionContainers(el.shadowRoot, out); }
+          if (el.shadowRoot) { _findAllChips(el.shadowRoot, chips); }
         });
-      } catch (e) { /* cross-origin shadow root */ }
+      } catch(e) {}
     }
 
-    function _showNonEmptyContainers(ssEl) {
-      var containers = [];
-      _collectCriterionContainers(ssEl, containers);
-      containers.forEach(function(el) {
-        /* Only show if the element has chip children (i.e. filter is active) */
-        if (el.children && el.children.length > 0) {
+    /* Walk up from a chip element, crossing shadow DOM host boundaries,
+       and force every hidden ancestor to become visible. Stop at ssEl. */
+    function _unhideChainUp(el, ssEl) {
+      var depth = 0;
+      while (el && el !== ssEl && depth < 15) {
+        var cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || el.style.display === 'none') {
           el.style.setProperty('display', 'inline-flex', 'important');
           el.style.setProperty('visibility', 'visible', 'important');
           el.style.setProperty('max-height', 'none', 'important');
           el.style.setProperty('overflow', 'visible', 'important');
         }
-      });
+        /* Cross shadow DOM boundary if needed */
+        var parent = el.parentElement;
+        if (!parent) {
+          var root = el.getRootNode();
+          parent = (root && root.host) ? root.host : null;
+        }
+        el = parent;
+        depth++;
+      }
     }
 
-    function _attachObserver(ssEl) {
-      if (_observer) { _observer.disconnect(); }
-      var _suppressing = false;
-      /* MutationObserver: whenever JET hides a chip container, re-show it */
-      _observer = new MutationObserver(function(mutations) {
-        if (_suppressing) return;
-        mutations.forEach(function(m) {
-          if (m.type === 'attributes' && m.attributeName === 'style') {
-            var target = m.target;
-            var cls = (typeof target.className === 'string' ? target.className : '').toLowerCase();
-            if ((cls.indexOf('criterion') !== -1 || cls.indexOf('chip') !== -1) &&
-                cls.indexOf('suggestion') === -1 && cls.indexOf('count') === -1) {
-              /* Only act if element has chip children and is currently hidden */
-              var hidden = (window.getComputedStyle(target).display === 'none' ||
-                            target.style.display === 'none' ||
-                            window.getComputedStyle(target).visibility === 'hidden');
-              if (hidden && target.children && target.children.length > 0) {
-                _suppressing = true;
-                target.style.setProperty('display', 'inline-flex', 'important');
-                target.style.setProperty('visibility', 'visible', 'important');
-                _suppressing = false;
-              }
-            }
-          }
-        });
-      });
-
-      /* Observe all chip container descendants for style changes */
-      var containers = [];
-      _collectCriterionContainers(ssEl, containers);
-      containers.forEach(function(el) {
-        _observer.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
-      });
-
-      /* Also re-run on focusout in case new chip elements appear */
-      ssEl.addEventListener('focusout', function() {
-        requestAnimationFrame(function() {
-          _showNonEmptyContainers(ssEl);
-          /* Re-attach observer in case DOM changed */
-          _attachObserver(ssEl);
-        });
-      });
+    function _forceChipsVisible(ssEl) {
+      var chips = [];
+      _findAllChips(ssEl, chips);
+      chips.forEach(function(chip) { _unhideChainUp(chip, ssEl); });
     }
 
     var attempt = 0;
@@ -245,7 +211,12 @@ define([], () => {
         if (attempt < 20) { setTimeout(trySetup, 500); }
         return;
       }
-      _attachObserver(ssEl);
+      /* On blur, wait for JET to finish hiding, then restore chip visibility */
+      ssEl.addEventListener('focusout', function() {
+        setTimeout(function() { _forceChipsVisible(ssEl); }, 150);
+      });
+      /* Also poll every 500ms as a safety net for any missed hide events */
+      setInterval(function() { _forceChipsVisible(ssEl); }, 500);
     }
     setTimeout(trySetup, 800);
   };
