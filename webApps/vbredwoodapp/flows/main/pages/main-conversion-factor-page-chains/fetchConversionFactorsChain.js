@@ -57,6 +57,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
       } finally {
         $page.variables.isFetching = false;
+        $page.functions.fixOverviewPageSpacing();
+        $page.functions.fixSmartSearchPlaceholder('Search Conversion Factors...');
       }
     }
   }

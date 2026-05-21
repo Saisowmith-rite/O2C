@@ -1,68 +1,109 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Conversion Factors"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-  <oj-sp-smart-search slot="search"
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    search-context="[[ $variables.searchContext ]]"
-    placeholder="Search Conversion Factors...">
-  </oj-sp-smart-search>
-</oj-sp-header-welcome-banner>
+<oj-sp-general-overview-page
+  id="conversionFactorHome"
+  display-mode="mixed"
+  display-options.responsive-padding="off"
+  page-title="Conversion Factors"
+  page-subtitle="Manage currency conversion rates"
+  primary-action.display="off"
+  announcement.display="off"
+  search.display="off"
+  draggable="off"
+>
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-  </div>
-</oj-bind-if>
+  <!-- Suppress announcement slot -->
+  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-<!-- Conversion Factors Floating Card -->
-<div class="page-floating-card">
-  <div class="page-card-toolbar">
-    <div class="page-card-toolbar-right">
-      <oj-button label="Add Conversion Factor" chroming="callToAction" on-oj-action="[[$listeners.openAddCFDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-plus"></span>
-      </oj-button>
+  <div slot="main" style="padding:0; background:#6c3f49;">
+
+    <!-- Shadow-DOM gap filler -->
+    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
+
+    <!-- Smart search -->
+    <div style="position:relative; padding:0 24px 16px;">
+      <div style="position:absolute; top:0; bottom:0; width:100vw;
+                  left:50%; transform:translateX(-50%);
+                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
+      <div style="position:relative; z-index:1;">
+        <oj-sp-smart-search
+          oracle-button.display="off"
+          filter-criterion="{{ $variables.filterCriterion }}"
+          search-config="[[ $variables.searchConfiguration.provider ]]"
+          search-context="[[ $variables.searchContext ]]"
+          placeholder="Search Conversion Factors..."
+          class="rw-conversion-factor-search">
+        </oj-sp-smart-search>
+      </div>
     </div>
+
+    <!-- Color strip -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
+
+    <div style="background:var(--rw-oyster); padding:0 24px 36px;">
+
+      <!-- Loading Spinner -->
+      <oj-bind-if test="[[ $variables.isFetching ]]">
+        <div style="display:flex; justify-content:center; padding:48px;">
+          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+        </div>
+      </oj-bind-if>
+
+      <!-- Conversion Factors Floating Card -->
+      <div class="page-floating-card" style="margin-top:0;">
+        <div class="page-card-toolbar">
+          <div class="page-card-toolbar-right">
+            <oj-button label="Add Conversion Factor" chroming="callToAction" on-oj-action="[[$listeners.openAddCFDialog]]">
+              <span slot="startIcon" class="oj-ux-ico-plus"></span>
+            </oj-button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <oj-table id="conversionFactorsTable" aria-label="Conversion Factors Table"
+            data="[[ $variables.conversionFactorsDPV.instance ]]"
+            columns='[{"headerText":"Currency From","field":"currency_from","width":"13%"},{"headerText":"Currency To","field":"currency_to","width":"13%"},{"headerText":"Effective Date","field":"effective_start_date","template":"cfEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"Multiplier Rate","field":"multiplier_rate","width":"13%"},{"headerText":"Divisor","field":"divisor","width":"10%"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"cfActionsTemplate","width":"24%","sortable":"disabled"}]'
+            style="width:100%;">
+            <template slot="cfEffDateTemplate" data-oj-as="cell">
+              <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="statusToggleTemplate" data-oj-as="cell">
+              <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                    on-click="[[ function(){ $page.variables.pendingToggleCFId = cell.row.conversion_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="cfActionsTemplate" data-oj-as="cell">
+              <oj-button label="Edit" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){
+                           var cid = cell.row.conversion_id;
+                           var row = ($page.variables.conversionFactorsADP.data || []).find(function(r){ return r.conversion_id === cid; });
+                           if (!row) return;
+                           $page.variables.editingCFId = cid;
+                           $page.variables.newCFRecord = { currency_from: row.currency_from||'', currency_to: row.currency_to||'', effective_start_date: row.effective_start_date||'', multiplier_rate: row.multiplier_rate, divisor: row.divisor };
+                           document.getElementById('addCFDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              </oj-button>
+              <oj-button label="Delete" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){ $page.variables.pendingDeleteCFId = cell.row.conversion_id; document.getElementById('confirmDeleteCFDialog').open(); } ]]">
+                <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+
+    </div><!-- end inner padded content -->
   </div>
-  <div class="tbl-wrap">
-    <oj-table id="conversionFactorsTable" aria-label="Conversion Factors Table"
-      data="[[ $variables.conversionFactorsDPV.instance ]]"
-      columns='[{"headerText":"Currency From","field":"currency_from","width":"13%"},{"headerText":"Currency To","field":"currency_to","width":"13%"},{"headerText":"Effective Date","field":"effective_start_date","template":"cfEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"Multiplier Rate","field":"multiplier_rate","width":"13%"},{"headerText":"Divisor","field":"divisor","width":"10%"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"cfActionsTemplate","width":"24%","sortable":"disabled"}]'
-      style="width:100%;">
-      <template slot="cfEffDateTemplate" data-oj-as="cell">
-        <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
-        </span>
-      </template>
-      <template slot="statusToggleTemplate" data-oj-as="cell">
-        <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
-              on-click="[[ function(){ $page.variables.pendingToggleCFId = cell.row.conversion_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
-          <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-        </span>
-      </template>
-      <template slot="cfActionsTemplate" data-oj-as="cell">
-        <oj-button label="Edit" chroming="borderless" display="icons"
-                   on-oj-action="[[ function(){
-                     var cid = cell.row.conversion_id;
-                     var row = ($page.variables.conversionFactorsADP.data || []).find(function(r){ return r.conversion_id === cid; });
-                     if (!row) return;
-                     $page.variables.editingCFId = cid;
-                     $page.variables.newCFRecord = { currency_from: row.currency_from||'', currency_to: row.currency_to||'', effective_start_date: row.effective_start_date||'', multiplier_rate: row.multiplier_rate, divisor: row.divisor };
-                     document.getElementById('addCFDialog').open();
-                   } ]]">
-          <span slot="startIcon" class="oj-ux-ico-edit"></span>
-        </oj-button>
-        <oj-button label="Delete" chroming="borderless" display="icons"
-                   on-oj-action="[[ function(){ $page.variables.pendingDeleteCFId = cell.row.conversion_id; document.getElementById('confirmDeleteCFDialog').open(); } ]]">
-          <span slot="startIcon" class="oj-ux-ico-trash"></span>
-        </oj-button>
-      </template>
-    </oj-table>
-  </div>
-</div>
+
+</oj-sp-general-overview-page>
 
 <!-- Delete Conversion Factor Confirm Dialog -->
 <oj-dialog id="confirmDeleteCFDialog" dialog-title="Delete Conversion Factor" cancel-behavior="icon" style="min-width:400px;">
