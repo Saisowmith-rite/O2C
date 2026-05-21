@@ -14,7 +14,7 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-  <div slot="main" style="padding:0; margin:0; background:#6c3f49; overflow-x:hidden;">
+  <div slot="main" style="padding:0; margin:0; background:#6c3f49;">
 
     <!-- Shadow-DOM gap filler -->
     <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
@@ -22,10 +22,16 @@
 
     <!-- Smart search -->
     <div style="position:relative; padding:0 24px 16px;">
+      <!-- Maroon background — full content-area width -->
       <div style="position:absolute; top:0; bottom:0; width:100vw;
                   left:50%; transform:translateX(-50%);
                   background:#6c3f49; pointer-events:none; z-index:0;"></div>
-      <div style="position:relative; z-index:1;">
+      <!-- White search bar background — full content-area width -->
+      <div style="position:absolute; top:6px; bottom:6px; width:100vw;
+                  left:50%; transform:translateX(-50%);
+                  background:#ffffff; border-radius:4px; pointer-events:none; z-index:1;"></div>
+      <!-- Actual search input -->
+      <div style="position:relative; z-index:2;">
         <oj-sp-smart-search
           oracle-button.display="off"
           filter-criterion="{{ $variables.filterCriterion }}"
