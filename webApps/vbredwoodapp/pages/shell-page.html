@@ -548,12 +548,19 @@
     --oj-sp-smart-search-border-style:        solid !important;
     padding: 4px 12px !important;
   }
-  /* Compact smart search — limit width and clip chips row */
+  /* Compact smart search — limit width */
   oj-sp-general-overview-page oj-sp-smart-search {
     max-width: 480px !important;
     width: 480px !important;
-    max-height: 46px !important;
-    overflow: hidden !important;
+  }
+  /* Hide the filter chip buttons inside smart search in header */
+  oj-sp-general-overview-page oj-sp-smart-search oj-button,
+  oj-sp-general-overview-page oj-sp-smart-search [class*="quick-filter"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-label"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="chip"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="sm-drawer"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="smart-search-sm"] {
+    display: none !important;
   }
   /* Hide header illustration */
   oj-sp-general-overview-page [class*="illustration"],
