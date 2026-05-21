@@ -10,14 +10,16 @@
   announcement.display="off"
 >
 
-  <!-- Search inside header slot -->
-  <oj-sp-smart-search slot="search"
-    display-mode="compact"
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    search-context="[[ $variables.searchContext ]]"
-    placeholder="Search Countries...">
-  </oj-sp-smart-search>
+  <!-- Search inside header slot — wrapped to constrain width -->
+  <div slot="search" class="rw-search-wrapper" style="max-width:280px; width:280px; flex:0 0 280px; flex-shrink:0; overflow:hidden;">
+    <oj-sp-smart-search
+      display-mode="compact"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      search-context="[[ $variables.searchContext ]]"
+      placeholder="Search Countries...">
+    </oj-sp-smart-search>
+  </div>
 
   <div slot="main" style="padding:0; background:var(--rw-oyster);">
 
