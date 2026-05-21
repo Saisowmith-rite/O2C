@@ -1,15 +1,21 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Customer Audit History"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-  <oj-sp-smart-search slot="search"
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    search-context="[[ $variables.searchContext ]]"
-    placeholder="Search Audit Logs...">
-  </oj-sp-smart-search>
-</oj-sp-header-welcome-banner>
+<oj-sp-general-overview-page id="auditHome"
+  page-title="Customer Audit History"
+  page-subtitle="View a complete history of all customer data changes">
+
+  <div slot="main" style="background:var(--rw-oyster);">
+    <oj-sp-smart-search class="rw-audit-search"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      search-context="[[ $variables.searchContext ]]"
+      placeholder="Search Audit Logs...">
+    </oj-sp-smart-search>
+  </div>
+
+</oj-sp-general-overview-page>
+
 <div class="rw-page-toolbar">
   <button class="rw-toolbar-back" on-click="[[$listeners.navBack]]">&#8592; Back</button>
   <div style="flex:1;"></div>

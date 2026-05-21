@@ -61,6 +61,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         console.error('[loadAuditPageChain] Error:', err);
       } finally {
         $page.variables.isFetching = false;
+        $page.functions.fixOverviewPageSpacing();
+        $page.functions.fixSmartSearchPlaceholder('Search Audit Logs...');
       }
     }
   }
