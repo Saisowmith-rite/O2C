@@ -118,7 +118,8 @@ define([], () => {
       try {
         root.querySelectorAll('*').forEach(function(el) {
           var cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-          if (cls.indexOf('oracle') !== -1 || cls.indexOf('ask-oracle') !== -1) {
+          if (cls.indexOf('oracle') !== -1 || cls.indexOf('ask-oracle') !== -1 ||
+              cls.indexOf('suggestions') !== -1 || cls.indexOf('search-attributes') !== -1) {
             el.style.setProperty('display', 'none', 'important');
           }
           var txt = el.childNodes.length === 1 && el.childNodes[0].nodeType === 3
