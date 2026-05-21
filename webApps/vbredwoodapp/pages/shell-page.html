@@ -605,6 +605,22 @@
   oj-sp-general-overview-page [class*="foreground-image"] {
     display: none !important;
   }
+  /* Hide announcement slot area */
+  oj-sp-general-overview-page [slot="announcement"],
+  oj-sp-general-overview-page [class*="announcement"],
+  oj-sp-general-overview-page .oj-sp-general-overview-page-announcement {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  oj-sp-general-overview-page::part(announcement) {
+    display: none !important;
+    height: 0 !important;
+    padding: 0 !important;
+  }
   oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container input {
     background-color: transparent !important;
     color: #ffffff !important;
