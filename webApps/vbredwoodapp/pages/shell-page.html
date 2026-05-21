@@ -609,31 +609,21 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active/focused state — single line, white background, dark text */
+  /* Active/focused state — auto height so chip + input both sit inside the white box */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
-    height: 34px !important;
+    height: auto !important;
     min-height: 34px !important;
-    max-height: 34px !important;
+    max-height: none !important;
     overflow: visible !important;
     background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 0 8px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 6px !important;
+    padding: 4px 8px !important;
+    align-items: flex-start !important;
   }
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
-    height: 30px !important;
-    min-height: 30px !important;
-    max-height: 30px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    flex: 1 !important;
+    height: auto !important;
+    min-height: 26px !important;
+    max-height: none !important;
     overflow: visible !important;
   }
   /* All text inside active bar — dark and readable */
