@@ -732,6 +732,17 @@
     color: #ffffff !important;
     caret-color: #ffffff !important;
   }
+  /* Prevent JET from hiding chip rows when smart search loses focus */
+  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="filter-criterion"],
+  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="criterion-row"],
+  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="criteria-row"],
+  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="chip-row"],
+  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="chips-row"] {
+    display: inline-flex !important;
+    visibility: visible !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
   /* Filter chips — idle state (dark bar): white text, no borders */
   .rw-search-wrapper oj-sp-smart-search oj-chip,
   .rw-search-wrapper oj-sp-smart-search [class*="oj-chip"],
