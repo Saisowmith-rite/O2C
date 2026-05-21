@@ -11,16 +11,17 @@
   draggable="off"
 >
 
-  <div slot="main" style="padding:0; background:var(--rw-oyster);">
+  <div slot="main" style="padding:0; background:#6c3f49;">
 
-    <!-- Color strip — viewport-width, guaranteed edge-to-edge -->
-    <div style="background:#6c3f49; width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+    <!-- Color strip — viewport-width, guaranteed edge-to-edge.
+         Parent background matches header (#6c3f49) so any internal gap is invisible. -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
       <div style="height:12px;
                   background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
                   background-size:100% 100%; background-repeat:no-repeat;"></div>
     </div>
 
-    <div style="padding:16px 24px 36px;">
+    <div style="background:var(--rw-oyster); padding:16px 24px 36px;">
 
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
