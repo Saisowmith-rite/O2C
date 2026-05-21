@@ -26,17 +26,20 @@
     </oj-sp-smart-search>
   </div>
 
-  <div slot="main" style="padding:0; background:var(--rw-oyster);">
+  <div slot="main" style="padding:0; background:#6c3f49;">
+
+    <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
+    <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
 
     <!-- Color strip -->
-    <div style="background:#6c3f49; margin-top:-32px;
-                width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
       <div style="height:12px;
                   background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
                   background-size:100% 100%; background-repeat:no-repeat;"></div>
     </div>
 
-    <div style="padding:0 24px 36px;">
+    <div style="background:var(--rw-oyster); padding:0 24px 36px;">
 
       <!-- Loading Spinner -->
       <oj-bind-if test="[[ $variables.isFetching ]]">
