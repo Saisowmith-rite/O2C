@@ -609,33 +609,64 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active/focused state — compact, shows chip on one line, clips empty input row below */
+  /* Active/focused state — compact single-line bar */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
-    overflow: hidden !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    overflow: visible !important;
     background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 4px 8px !important;
+    padding: 2px 8px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     box-sizing: border-box !important;
+    gap: 4px !important;
   }
+  /* Force chips + input onto one horizontal line */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
     height: 30px !important;
     min-height: 30px !important;
     max-height: 30px !important;
     overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 4px !important;
+  }
+  /* Each child (chip or input) — compact inline */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container > * {
+    display: inline-flex !important;
     align-items: center !important;
+    flex-shrink: 1 !important;
+    height: 24px !important;
+    max-height: 24px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  /* Text input inside active bar — expands to fill remaining space */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar input {
+    flex: 1 1 auto !important;
+    min-width: 40px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    background-color: transparent !important;
+    color: #333333 !important;
+    caret-color: #333333 !important;
   }
   /* All text inside active bar — dark and readable */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
-  }
-  /* Dropdown appears below the bar via the component's own popup — not clipped */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within {
-    overflow: visible !important;
   }
   /* Smaller font throughout smart search (idle + active) */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar,
