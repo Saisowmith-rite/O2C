@@ -586,37 +586,50 @@
     height: 0 !important;
     overflow: hidden !important;
   }
-  /* Smart search bar — flex-row so chip and input sit side-by-side (VB Cookbook style) */
+  /* Smart search bar — background colors only, no layout overrides */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar {
     background-color: rgba(255,255,255,0.10) !important;
     --oj-sp-smart-search-bar-bg-color:        rgba(255,255,255,0.10) !important;
     --oj-sp-smart-search-bar-border-color:    255, 255, 255 !important;
     --oj-sp-smart-search-bar-border-opacity:  0.45 !important;
-    padding: 0px 10px !important;
-    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  /* Force row layout on every container in the JET bar hierarchy */
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar,
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-container,
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-content {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     overflow: visible !important;
   }
-  /* Filter criterion (chip) row — auto width, shrinks to chip content */
-  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion-row"],
-  oj-sp-general-overview-page oj-sp-smart-search [class*="criterion-row"],
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-filter-criterion-row {
+  /* Chip/criterion row — shrink to content width so input sits beside it */
+  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"],
+  .rw-search-wrapper oj-sp-smart-search [class*="criterion-row"],
+  .rw-search-wrapper oj-sp-smart-search [class*="criteria-row"],
+  .rw-search-wrapper oj-sp-smart-search [class*="chips-row"],
+  .rw-search-wrapper oj-sp-smart-search [class*="chip-row"] {
     flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     overflow: visible !important;
   }
-  /* Search row (icon + input + button) — takes remaining space */
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-search-row {
+  /* Search row (icon + input + clear button) — takes remaining width */
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-search-row,
+  .rw-search-wrapper oj-sp-smart-search [class*="search-row"],
+  .rw-search-wrapper oj-sp-smart-search [class*="input-row"] {
     flex: 1 1 auto !important;
     display: flex !important;
     align-items: center !important;
-    min-width: 0 !important;
+    min-width: 60px !important;
+    overflow: visible !important;
   }
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
+  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
     display: flex !important;
     align-items: center !important;
     flex: 1 1 auto !important;
@@ -720,24 +733,24 @@
     caret-color: #ffffff !important;
   }
   /* Filter chips — idle state (dark bar): white text, no borders */
-  oj-sp-general-overview-page oj-sp-smart-search oj-chip,
-  oj-sp-general-overview-page oj-sp-smart-search [class*="oj-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion"],
-  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search [class*="smart-search-chip"] {
+  .rw-search-wrapper oj-sp-smart-search oj-chip,
+  .rw-search-wrapper oj-sp-smart-search [class*="oj-chip"],
+  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"],
+  .rw-search-wrapper oj-sp-smart-search [class*="filter-chip"],
+  .rw-search-wrapper oj-sp-smart-search [class*="smart-search-chip"] {
     background: transparent !important;
     color: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     font-size: 12px !important;
-    padding: 0 !important;
+    padding: 0 4px 0 0 !important;
     display: inline-flex !important;
     align-items: center !important;
   }
-  oj-sp-general-overview-page oj-sp-smart-search oj-chip *,
-  oj-sp-general-overview-page oj-sp-smart-search [class*="oj-chip"] *,
-  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion"] * {
+  .rw-search-wrapper oj-sp-smart-search oj-chip *,
+  .rw-search-wrapper oj-sp-smart-search [class*="oj-chip"] *,
+  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"] * {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
@@ -747,16 +760,16 @@
     margin: 0 !important;
   }
   /* Filter chips — focused state (white bar): dark text */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
+  .rw-search-wrapper oj-sp-smart-search:focus-within oj-chip,
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="oj-chip"],
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-criterion"],
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-chip"],
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
     color: #333333 !important;
   }
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip *,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"] *,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
+  .rw-search-wrapper oj-sp-smart-search:focus-within oj-chip *,
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="oj-chip"] *,
+  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
     color: #333333 !important;
   }
 
