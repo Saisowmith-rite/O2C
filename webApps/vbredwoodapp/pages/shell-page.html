@@ -615,6 +615,7 @@
     min-height: 36px !important;
     max-height: none !important;
     background-color: #ffffff !important;
+    color: #333333 !important;
     padding: 4px 10px !important;
     align-items: center !important;
   }
@@ -623,11 +624,10 @@
     min-height: 28px !important;
     max-height: none !important;
   }
-  /* Chip and input text dark on white when bar is active */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container input {
+  /* All text inside active bar — dark so chip labels, values, and input are readable */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
-    background-color: transparent !important;
   }
   /* Compact smart search — width 340px, height 30px.
      overflow:visible allows filter-value chips/dropdown to render when active. */
