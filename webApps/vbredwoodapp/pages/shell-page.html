@@ -609,27 +609,33 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active/focused state — auto height so chip + input both sit inside the white box */
+  /* Active/focused state — compact, shows chip on one line, clips empty input row below */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
-    height: auto !important;
-    min-height: 34px !important;
-    max-height: none !important;
-    overflow: visible !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    overflow: hidden !important;
     background-color: #ffffff !important;
     color: #333333 !important;
     padding: 4px 8px !important;
-    align-items: flex-start !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
   }
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
-    height: auto !important;
-    min-height: 26px !important;
-    max-height: none !important;
-    overflow: visible !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    overflow: hidden !important;
+    align-items: center !important;
   }
   /* All text inside active bar — dark and readable */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
+  }
+  /* Dropdown appears below the bar via the component's own popup — not clipped */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within {
+    overflow: visible !important;
   }
   /* Smaller font throughout smart search (idle + active) */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar,
