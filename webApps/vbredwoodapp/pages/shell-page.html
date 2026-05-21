@@ -509,10 +509,19 @@
     --oj-private-sp-general-overview-page-panel-padding-inline:    0px;
     background-color: #6c3f49;
   }
-  /* ::part() selectors — remove content padding, no resize handles */
-  oj-sp-general-overview-page::part(panel)   { overflow:visible; padding-inline:0; resize:none; }
-  oj-sp-general-overview-page::part(content) { overflow:visible; padding-inline:0; resize:none; }
-  oj-sp-general-overview-page::part(main)    { overflow:visible; padding-inline:0; resize:none; }
+  /* ::part() selectors — remove all content padding, no resize handles */
+  oj-sp-general-overview-page::part(panel) {
+    overflow: visible; padding: 0 !important; padding-inline: 0 !important;
+    padding-block: 0 !important; margin: 0 !important; resize: none;
+  }
+  oj-sp-general-overview-page::part(content) {
+    overflow: visible; padding: 0 !important; padding-inline: 0 !important;
+    padding-block: 0 !important; margin: 0 !important; resize: none;
+  }
+  oj-sp-general-overview-page::part(main) {
+    overflow: visible; padding: 0 !important; padding-inline: 0 !important;
+    padding-block: 0 !important; margin: 0 !important; resize: none;
+  }
   /* Compact header — match BidRite ~120px total height */
   oj-sp-general-overview-page::part(header),
   oj-sp-general-overview-page::part(hero),
