@@ -110,6 +110,30 @@ define([], () => {
 
   /* Replace "Ask Oracle" label with custom placeholder text in the smart search.
      Traverses both light DOM and shadow DOM since OJ SP components use shadow DOM internally. */
+  MainCountryPage.prototype.fixOverviewPageSpacing = function() {
+    var attempt = 0;
+    function tryFix() {
+      attempt++;
+      var overviewEl = document.getElementById('countryHome');
+      if (!overviewEl || !overviewEl.shadowRoot) {
+        if (attempt < 20) { setTimeout(tryFix, 300); }
+        return;
+      }
+      var sr = overviewEl.shadowRoot;
+      var searchSlot = sr.querySelector('slot[name="search"]');
+      if (searchSlot && searchSlot.parentElement) {
+        var wrapper = searchSlot.parentElement;
+        wrapper.style.setProperty('display', 'none', 'important');
+        wrapper.style.setProperty('height', '0', 'important');
+        wrapper.style.setProperty('min-height', '0', 'important');
+        wrapper.style.setProperty('padding', '0', 'important');
+        wrapper.style.setProperty('margin', '0', 'important');
+        wrapper.style.setProperty('overflow', 'hidden', 'important');
+      }
+    }
+    setTimeout(tryFix, 500);
+  };
+
   MainCountryPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {
     var attempt = 0;
     var maxAttempts = 30;
