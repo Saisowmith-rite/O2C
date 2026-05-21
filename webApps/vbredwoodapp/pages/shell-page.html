@@ -609,8 +609,7 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active/focused state — height:auto lets bar expand to contain the chip inside
-     the white area (chip is a child of the bar; fixed height clips it out of view). */
+  /* Active/focused state — compact, constrain each row to prevent large empty space */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
     height: auto !important;
     min-height: 30px !important;
@@ -618,11 +617,28 @@
     overflow: visible !important;
     background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 4px 10px !important;
+    padding: 2px 10px !important;
     box-sizing: border-box !important;
+  }
+  /* Constrain every direct child row (chip row + input row) to 28px */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar > * {
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
+    overflow: hidden !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
   }
   /* Input text container in active state */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
+    height: 28px !important;
+    min-height: 0 !important;
+    max-height: 28px !important;
     display: flex !important;
     align-items: center !important;
     overflow: visible !important;
@@ -634,6 +650,7 @@
     background: transparent !important;
     color: #333333 !important;
     caret-color: #333333 !important;
+    height: 24px !important;
     padding: 0 !important;
     min-width: 40px !important;
   }
