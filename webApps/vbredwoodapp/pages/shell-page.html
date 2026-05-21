@@ -546,9 +546,24 @@
     --oj-sp-smart-search-bar-border-opacity:  0.45 !important;
     --oj-sp-smart-search-border-width:        1px !important;
     --oj-sp-smart-search-border-style:        solid !important;
-    padding: 4px 12px !important;
+    padding: 2px 10px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
   }
-  /* Compact smart search — limit width to ~280px */
+  /* Reduce input container height */
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  /* Reduce the overall component height */
+  oj-sp-general-overview-page oj-sp-smart-search,
+  /* Compact smart search — limit width to ~280px and height to 36px */
   oj-sp-general-overview-page oj-sp-smart-search {
     max-width: 280px !important;
     width: 280px !important;
@@ -559,6 +574,8 @@
     align-self: center !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
+    max-height: 36px !important;
+    height: 36px !important;
   }
   /* Also constrain internal bar wrappers in case they override */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
@@ -575,6 +592,9 @@
     flex: 0 0 280px !important;
     flex-shrink: 0 !important;
     overflow: hidden !important;
+    max-height: 36px !important;
+    height: 36px !important;
+    align-self: center !important;
   }
   /* Hide the chips/suggestions row — confirmed class from DevTools */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-suggestions-container {
