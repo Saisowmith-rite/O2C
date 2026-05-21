@@ -527,25 +527,34 @@
   oj-sp-general-overview-page::part(hero),
   oj-sp-general-overview-page::part(banner),
   oj-sp-general-overview-page::part(header-region) {
-    padding-top:10px !important; padding-bottom:10px !important;
-    padding-block-start:10px !important; padding-block-end:10px !important;
+    padding-top:4px !important; padding-bottom:4px !important;
+    padding-block-start:4px !important; padding-block-end:4px !important;
     min-height:auto !important; max-height:none !important;
     min-block-size:auto !important;
-    resize:none;
+    resize:none !important;
+    overflow:hidden !important;
   }
   oj-sp-general-overview-page {
     /* Header vertical padding CSS vars — cascade into shadow DOM */
-    --oj-private-sp-general-overview-page-header-padding-top:              10px;
-    --oj-private-sp-general-overview-page-header-padding-bottom:           10px;
+    --oj-private-sp-general-overview-page-header-padding-top:              4px;
+    --oj-private-sp-general-overview-page-header-padding-bottom:           4px;
     --oj-private-sp-general-overview-page-header-min-height:               auto;
-    --oj-private-sp-header-general-overview-padding-block-start:           10px;
-    --oj-private-sp-header-general-overview-padding-block-end:             10px;
+    --oj-private-sp-header-general-overview-padding-block-start:           4px;
+    --oj-private-sp-header-general-overview-padding-block-end:             4px;
     --oj-private-sp-header-general-overview-min-block-size:                auto;
-    --oj-sp-header-general-overview-padding-top:                           10px;
-    --oj-sp-header-general-overview-padding-bottom:                        10px;
+    --oj-sp-header-general-overview-padding-top:                           4px;
+    --oj-sp-header-general-overview-padding-bottom:                        4px;
     --oj-sp-header-general-overview-min-height:                            auto;
-    /* CONFIRMED from DevTools: this is the exact variable controlling vertical header padding */
-    --oj-sp-header-outer-padding-vertical:                                 8px;
+    /* CONFIRMED from DevTools: exact variable controlling vertical header padding */
+    --oj-sp-header-outer-padding-vertical:                                 4px;
+  }
+  /* Hide resize handle arrow */
+  oj-sp-general-overview-page [class*="resize"],
+  oj-sp-general-overview-page [class*="drag"],
+  oj-sp-general-overview-page::part(resize-handle) {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
   /* Smart search in header — direct class override (light DOM, confirmed via DevTools) */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar {
