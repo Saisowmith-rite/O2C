@@ -16,9 +16,9 @@
 
   <div slot="main" style="padding:0; background:#6c3f49;">
 
-    <!-- Shadow-DOM gap filler: extends upward (negative margin-top) with matching dark colour
-         to paint over the white band the component renders between header and slot="main". -->
-    <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;"></div>
+    <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
+    <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
 
     <!-- Color strip — viewport-width, guaranteed edge-to-edge -->
     <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
