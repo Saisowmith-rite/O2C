@@ -23,8 +23,9 @@
     <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;
                 width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
 
-    <!-- Smart search — in main slot so chips persist naturally (no header-slot collapse) -->
-    <div style="padding: 0 24px 16px;">
+    <!-- Smart search — full-viewport-width wrapper covers corner white boxes -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);
+                background:#6c3f49; padding:0 24px 16px;">
       <oj-sp-smart-search
         oracle-button.display="off"
         filter-criterion="{{ $variables.filterCriterion }}"
