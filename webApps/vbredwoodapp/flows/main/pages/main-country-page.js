@@ -125,6 +125,21 @@ define([], () => {
     function walkShadow(root) {
       if (!root) { return; }
       try {
+        // Target the exact element DevTools revealed: the secondary row with search padding
+        root.querySelectorAll('.oj-sp-header-general-overview-with-search-padding-top').forEach(function(el) {
+          el.style.setProperty('padding-top', '0', 'important');
+          el.style.setProperty('padding-bottom', '0', 'important');
+          el.style.setProperty('margin-top', '0', 'important');
+          el.style.setProperty('height', '0', 'important');
+          el.style.setProperty('min-height', '0', 'important');
+          el.style.setProperty('overflow', 'hidden', 'important');
+        });
+        root.querySelectorAll('.oj-sp-header-general-overview-secondary-row').forEach(function(el) {
+          el.style.setProperty('padding-top', '0', 'important');
+          el.style.setProperty('height', '0', 'important');
+          el.style.setProperty('min-height', '0', 'important');
+          el.style.setProperty('overflow', 'hidden', 'important');
+        });
         var searchSlot = root.querySelector('slot[name="search"]');
         if (searchSlot) {
           collapseEl(searchSlot);
