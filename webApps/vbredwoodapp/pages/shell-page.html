@@ -609,25 +609,36 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active/focused state — expand bar so filter chips are fully visible and removable */
+  /* Active/focused state — single-line chip row, white background, dark text */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
     height: auto !important;
-    min-height: 36px !important;
+    min-height: 32px !important;
     max-height: none !important;
     background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 4px 10px !important;
+    padding: 2px 8px !important;
     align-items: center !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
   }
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
     height: auto !important;
     min-height: 28px !important;
     max-height: none !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
   }
-  /* All text inside active bar — dark so chip labels, values, and input are readable */
+  /* All text inside active bar — dark and readable */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
+  }
+  /* Smaller font throughout smart search (idle + active) */
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar,
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar * {
+    font-size: 12px !important;
   }
   /* Compact smart search — width 340px, height 30px.
      overflow:visible allows filter-value chips/dropdown to render when active. */
