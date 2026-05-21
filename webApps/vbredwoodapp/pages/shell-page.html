@@ -586,73 +586,53 @@
     height: 0 !important;
     overflow: hidden !important;
   }
-  /* Smart search idle state — compact 30px bar */
+  /* Smart search bar — flex-row so chip and input sit side-by-side (VB Cookbook style) */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar {
     background-color: rgba(255,255,255,0.10) !important;
     --oj-sp-smart-search-bar-bg-color:        rgba(255,255,255,0.10) !important;
     --oj-sp-smart-search-bar-border-color:    255, 255, 255 !important;
     --oj-sp-smart-search-bar-border-opacity:  0.45 !important;
-    --oj-sp-smart-search-border-width:        1px !important;
-    --oj-sp-smart-search-border-style:        solid !important;
     padding: 0px 10px !important;
-    height: 30px !important;
-    min-height: 30px !important;
-    max-height: 30px !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
+    overflow: visible !important;
   }
-  /* Reduce input container height in idle state */
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
-    height: 26px !important;
-    min-height: 26px !important;
-    max-height: 26px !important;
+  /* Filter criterion (chip) row — auto width, shrinks to chip content */
+  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion-row"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="criterion-row"],
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-filter-criterion-row {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    overflow: visible !important;
+  }
+  /* Search row (icon + input + button) — takes remaining space */
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-search-row {
+    flex: 1 1 auto !important;
     display: flex !important;
     align-items: center !important;
+    min-width: 0 !important;
   }
-  /* Active/focused state — compact, constrain each row to prevent large empty space */
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  /* Active/focused state — white background, dark text */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
-    height: auto !important;
-    min-height: 30px !important;
-    max-height: none !important;
     overflow: visible !important;
     background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 2px 10px !important;
-    box-sizing: border-box !important;
-  }
-  /* Constrain every direct child row (chip row + input row) to 28px */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar > * {
-    height: 28px !important;
-    min-height: 0 !important;
-    max-height: 28px !important;
-    overflow: hidden !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-  }
-  /* Input text container in active state */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
-    height: 28px !important;
-    min-height: 0 !important;
-    max-height: 28px !important;
-    display: flex !important;
-    align-items: center !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    margin: 0 !important;
   }
   /* Input element in active state */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar input {
     background: transparent !important;
     color: #333333 !important;
     caret-color: #333333 !important;
-    height: 24px !important;
-    padding: 0 !important;
-    min-width: 40px !important;
   }
   /* All text inside active bar — dark on white */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
@@ -676,13 +656,13 @@
     overflow: visible !important;
     box-sizing: border-box !important;
   }
-  /* Internal bar wrappers */
+  /* Internal bar wrappers — constrain to 500px */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-container,
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-search-row {
+  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-container {
     max-width: 500px !important;
     width: 500px !important;
     box-sizing: border-box !important;
+    overflow: visible !important;
   }
   /* Containing div that wraps the smart search in the slot */
   oj-sp-general-overview-page .rw-search-wrapper {
@@ -739,14 +719,14 @@
     color: #ffffff !important;
     caret-color: #ffffff !important;
   }
-  /* Filter chips — no background, no border, plain text with × */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-chip"],
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
+  /* Filter chips — idle state (dark bar): white text, no borders */
+  oj-sp-general-overview-page oj-sp-smart-search oj-chip,
+  oj-sp-general-overview-page oj-sp-smart-search [class*="oj-chip"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-chip"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="smart-search-chip"] {
     background: transparent !important;
-    color: #333333 !important;
+    color: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
@@ -755,17 +735,29 @@
     display: inline-flex !important;
     align-items: center !important;
   }
-  /* All internal chip segments — transparent, no border */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip *,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"] *,
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
+  oj-sp-general-overview-page oj-sp-smart-search oj-chip *,
+  oj-sp-general-overview-page oj-sp-smart-search [class*="oj-chip"] *,
+  oj-sp-general-overview-page oj-sp-smart-search [class*="filter-criterion"] * {
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
-    color: #333333 !important;
+    color: #ffffff !important;
     font-size: 12px !important;
     padding: 0 2px !important;
     margin: 0 !important;
+  }
+  /* Filter chips — focused state (white bar): dark text */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip,
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"],
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"],
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-chip"],
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
+    color: #333333 !important;
+  }
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within oj-chip *,
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="oj-chip"] *,
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
+    color: #333333 !important;
   }
 
   /* Light selectors that may reach the rendered header region */
@@ -776,6 +768,7 @@
   oj-sp-general-overview-page [class*="page-header"] {
     background-color: #6c3f49 !important;
     background:       #6c3f49 !important;
+    overflow: visible !important;
   }
 </style>
 
