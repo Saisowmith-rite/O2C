@@ -638,6 +638,11 @@
     height: 0 !important;
     overflow: hidden !important;
   }
+  /* Audit page — suppress outer horizontal scroll caused by 100vw elements */
+  #auditHome { overflow-x: hidden !important; }
+  /* Audit tbl-wrap — hide scrollbar track (scroll still works via trackpad/swipe) */
+  #auditTblWrap::-webkit-scrollbar { height: 0 !important; display: none !important; }
+  #auditTblWrap { scrollbar-width: none !important; -ms-overflow-style: none !important; }
   /* Audit search — full width in its container */
   oj-sp-smart-search.rw-audit-search {
     display: block !important;

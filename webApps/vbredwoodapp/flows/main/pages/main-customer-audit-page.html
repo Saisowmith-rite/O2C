@@ -16,25 +16,33 @@
 
   <div slot="main" style="padding:0; margin:0; background:#6c3f49; overflow-x:hidden;">
 
-    <!-- Shadow-DOM gap filler — no 100vw, block div fills full width -->
-    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49;"></div>
+    <!-- Shadow-DOM gap filler -->
+    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
 
-    <!-- Smart search — padded inside full-width maroon background -->
-    <div style="padding:0 24px 16px;">
-      <oj-sp-smart-search
-        oracle-button.display="off"
-        filter-criterion="{{ $variables.filterCriterion }}"
-        search-config="[[ $variables.searchConfiguration.provider ]]"
-        search-context="[[ $variables.searchContext ]]"
-        placeholder="Search Audit Logs..."
-        class="rw-audit-search">
-      </oj-sp-smart-search>
+    <!-- Smart search -->
+    <div style="position:relative; padding:0 24px 16px;">
+      <div style="position:absolute; top:0; bottom:0; width:100vw;
+                  left:50%; transform:translateX(-50%);
+                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
+      <div style="position:relative; z-index:1;">
+        <oj-sp-smart-search
+          oracle-button.display="off"
+          filter-criterion="{{ $variables.filterCriterion }}"
+          search-config="[[ $variables.searchConfiguration.provider ]]"
+          search-context="[[ $variables.searchContext ]]"
+          placeholder="Search Audit Logs..."
+          class="rw-audit-search">
+        </oj-sp-smart-search>
+      </div>
     </div>
 
-    <!-- Color strip — block div fills full width naturally -->
-    <div style="height:12px;
-                background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
-                background-size:100% 100%; background-repeat:no-repeat;"></div>
+    <!-- Color strip -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
 
     <div style="background:var(--rw-oyster);">
 
@@ -48,7 +56,7 @@
 
       <!-- Audit History Floating Card -->
       <div class="page-floating-card">
-        <div class="tbl-wrap" style="overflow-x:auto;">
+        <div id="auditTblWrap" class="tbl-wrap" style="overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none;">
           <oj-table
             id="auditHistoryTable"
             aria-label="Customer Audit History"

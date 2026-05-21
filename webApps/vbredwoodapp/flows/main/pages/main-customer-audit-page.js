@@ -54,6 +54,7 @@ define([], () => {
         overviewEl.style.setProperty('--oj-sp-general-overview-page-search-min-height', '0px');
         overviewEl.style.setProperty('--oj-private-sp-general-overview-page-search-height', '0px');
         overviewEl.style.setProperty('--oj-private-sp-general-overview-page-search-min-height', '0px');
+        overviewEl.style.setProperty('overflow-x', 'hidden', 'important');
         if (overviewEl.shadowRoot) {
           walkShadow(overviewEl.shadowRoot);
         } else if (attempt < 20) {
