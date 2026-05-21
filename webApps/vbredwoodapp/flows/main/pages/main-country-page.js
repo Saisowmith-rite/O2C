@@ -108,6 +108,57 @@ define([], () => {
     return this._searchMapFilterCriterion;
   };
 
+  /* Replace "Ask Oracle" label with custom placeholder text in the smart search.
+     Traverses both light DOM and shadow DOM since OJ SP components use shadow DOM internally. */
+  MainCountryPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {
+    var attempt = 0;
+    var maxAttempts = 30;
+
+    function _walkAndHide(root) {
+      try {
+        root.querySelectorAll('*').forEach(function(el) {
+          var cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+          if (cls.indexOf('oracle') !== -1 || cls.indexOf('ask-oracle') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+          var txt = el.childNodes.length === 1 && el.childNodes[0].nodeType === 3
+            ? el.childNodes[0].nodeValue.trim() : '';
+          if (txt === 'Ask Oracle') {
+            el.style.setProperty('display', 'none', 'important');
+          }
+          if (el.shadowRoot) { _walkAndHide(el.shadowRoot); }
+        });
+      } catch (e) { /* cross-origin shadow root — skip */ }
+    }
+
+    function _findInput(root) {
+      var inp = root.querySelector('input');
+      if (inp) return inp;
+      var found = null;
+      try {
+        root.querySelectorAll('*').forEach(function(el) {
+          if (!found && el.shadowRoot) { found = _findInput(el.shadowRoot); }
+        });
+      } catch (e) { /* ignore */ }
+      return found;
+    }
+
+    function tryFix() {
+      attempt++;
+      var ssEl = document.querySelector('oj-sp-smart-search');
+      if (!ssEl) {
+        if (attempt < maxAttempts) { setTimeout(tryFix, 300); }
+        return;
+      }
+      _walkAndHide(ssEl);
+      var input = _findInput(ssEl);
+      if (input) {
+        input.setAttribute('placeholder', placeholderText);
+      }
+    }
+    setTimeout(tryFix, 600);
+  };
+
   MainCountryPage.prototype.getDateExample = function(appDateFormat) {
     if (appDateFormat === 'dd/MM/yyyy')  return 'e.g. 31/12/2026';
     if (appDateFormat === 'yyyy-MM-dd')  return 'e.g. 2026-12-31';
