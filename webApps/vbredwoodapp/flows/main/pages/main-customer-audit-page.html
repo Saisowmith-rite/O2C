@@ -2,105 +2,140 @@
 
 <!-- Page Header -->
 <oj-sp-general-overview-page id="auditHome"
+  display-mode="mixed"
+  display-options.responsive-padding="off"
   page-title="Customer Audit History"
-  page-subtitle="View a complete history of all customer data changes">
+  page-subtitle="View a complete history of all customer data changes"
+  primary-action.display="off"
+  announcement.display="off"
+  search.display="off"
+  draggable="off">
 
-  <div slot="main" style="background:var(--rw-oyster);">
-    <oj-sp-smart-search class="rw-audit-search"
-      filter-criterion="{{ $variables.filterCriterion }}"
-      search-config="[[ $variables.searchConfiguration.provider ]]"
-      search-context="[[ $variables.searchContext ]]"
-      placeholder="Search Audit Logs...">
-    </oj-sp-smart-search>
+  <!-- Suppress announcement slot -->
+  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
+
+  <div slot="main" style="padding:0; margin:0; background:#6c3f49;">
+
+    <!-- Shadow-DOM gap filler -->
+    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
+
+    <!-- Smart search -->
+    <div style="position:relative; padding:0 24px 16px;">
+      <div style="position:absolute; top:0; bottom:0; width:100vw;
+                  left:50%; transform:translateX(-50%);
+                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
+      <div style="position:relative; z-index:1;">
+        <oj-sp-smart-search
+          oracle-button.display="off"
+          filter-criterion="{{ $variables.filterCriterion }}"
+          search-config="[[ $variables.searchConfiguration.provider ]]"
+          search-context="[[ $variables.searchContext ]]"
+          placeholder="Search Audit Logs..."
+          class="rw-audit-search">
+        </oj-sp-smart-search>
+      </div>
+    </div>
+
+    <!-- Color strip -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
+
+    <div style="background:var(--rw-oyster);">
+
+      <div class="rw-page-toolbar">
+        <button class="rw-toolbar-back" on-click="[[$listeners.navBack]]">&#8592; Back</button>
+        <div style="flex:1;"></div>
+        <oj-bind-if test="[[ $variables.isFetching ]]">
+          <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
+        </oj-bind-if>
+      </div>
+
+      <!-- Audit History Floating Card -->
+      <div class="page-floating-card">
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="auditHistoryTable"
+            aria-label="Customer Audit History"
+            data="[[ $variables.auditLogsDPV.instance ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 15}'
+            columns='[
+              {"headerText": "Timestamp",    "template": "tsTemplate",          "width": "200px", "sortable": "disabled"},
+              {"headerText": "Entity Type",  "template": "entityTypeTemplate",  "width": "120px", "sortable": "disabled"},
+              {"headerText": "Entity Name",  "template": "entityNameTemplate",  "width": "200px", "sortable": "disabled"},
+              {"headerText": "Action",       "template": "actionBadgeTemplate", "width": "150px", "sortable": "disabled"},
+              {"headerText": "Old Value",    "template": "oldValTemplate",      "width": "280px", "sortable": "disabled"},
+              {"headerText": "New Value",    "template": "newValTemplate",      "width": "280px", "sortable": "disabled"},
+              {"headerText": "Performed By", "template": "performedByTemplate", "width": "200px", "sortable": "disabled"}
+            ]'
+            style="width:100%; min-width:1430px; height:calc(100vh - 275px);">
+
+            <template slot="tsTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.action_timestamp ]]">
+                <oj-bind-text value="[[ cell.row.action_timestamp ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="entityTypeTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.entity_type ]]">
+                <oj-bind-text value="[[ cell.row.entity_type ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="entityNameTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.entity_name ]]">
+                <oj-bind-text value="[[ cell.row.entity_name ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="actionBadgeTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.action === 'Created' ]]">
+                <span class="chip chip-approved">Created</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.action === 'Updated' ]]">
+                <span class="chip chip-pending1">Updated</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.action === 'Deleted' ]]">
+                <span class="chip chip-rejected">Deleted</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.action === 'Status Changed' ]]">
+                <span class="chip chip-cancelled">Status Changed</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="oldValTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.old_value ]]">
+                <oj-bind-text value="[[ cell.row.old_value ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="newValTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.new_value ]]">
+                <oj-bind-text value="[[ cell.row.new_value ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="performedByTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                    :title="[[ cell.row.performed_by ]]">
+                <oj-bind-text value="[[ cell.row.performed_by ]]"></oj-bind-text>
+              </span>
+            </template>
+
+          </oj-table>
+        </div>
+      </div>
+
+    </div>
   </div>
 
 </oj-sp-general-overview-page>
-
-<div class="rw-page-toolbar">
-  <button class="rw-toolbar-back" on-click="[[$listeners.navBack]]">&#8592; Back</button>
-  <div style="flex:1;"></div>
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
-  </oj-bind-if>
-</div>
-
-<!-- Audit History Floating Card -->
-<div class="page-floating-card">
-  <div class="tbl-wrap" style="overflow-x:auto;">
-    <oj-table
-      id="auditHistoryTable"
-      aria-label="Customer Audit History"
-      data="[[ $variables.auditLogsDPV.instance ]]"
-      scroll-policy="loadMoreOnScroll"
-      scroll-policy-options='{"fetchSize": 15}'
-      columns='[
-        {"headerText": "Timestamp",    "template": "tsTemplate",          "width": "200px", "sortable": "disabled"},
-        {"headerText": "Entity Type",  "template": "entityTypeTemplate",  "width": "120px", "sortable": "disabled"},
-        {"headerText": "Entity Name",  "template": "entityNameTemplate",  "width": "200px", "sortable": "disabled"},
-        {"headerText": "Action",       "template": "actionBadgeTemplate", "width": "150px", "sortable": "disabled"},
-        {"headerText": "Old Value",    "template": "oldValTemplate",      "width": "280px", "sortable": "disabled"},
-        {"headerText": "New Value",    "template": "newValTemplate",      "width": "280px", "sortable": "disabled"},
-        {"headerText": "Performed By", "template": "performedByTemplate", "width": "200px", "sortable": "disabled"}
-      ]'
-      style="width:100%; min-width:1430px; height:calc(100vh - 275px);">
-
-      <template slot="tsTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.action_timestamp ]]">
-          <oj-bind-text value="[[ cell.row.action_timestamp ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="entityTypeTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.entity_type ]]">
-          <oj-bind-text value="[[ cell.row.entity_type ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="entityNameTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.entity_name ]]">
-          <oj-bind-text value="[[ cell.row.entity_name ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="actionBadgeTemplate" data-oj-as="cell">
-        <oj-bind-if test="[[ cell.row.action === 'Created' ]]">
-          <span class="chip chip-approved">Created</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.action === 'Updated' ]]">
-          <span class="chip chip-pending1">Updated</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.action === 'Deleted' ]]">
-          <span class="chip chip-rejected">Deleted</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.action === 'Status Changed' ]]">
-          <span class="chip chip-cancelled">Status Changed</span>
-        </oj-bind-if>
-      </template>
-
-      <template slot="oldValTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.old_value ]]">
-          <oj-bind-text value="[[ cell.row.old_value ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="newValTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.new_value ]]">
-          <oj-bind-text value="[[ cell.row.new_value ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="performedByTemplate" data-oj-as="cell">
-        <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-              :title="[[ cell.row.performed_by ]]">
-          <oj-bind-text value="[[ cell.row.performed_by ]]"></oj-bind-text>
-        </span>
-      </template>
-
-    </oj-table>
-  </div>
-</div>
