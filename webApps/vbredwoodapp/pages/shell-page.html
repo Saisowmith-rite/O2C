@@ -636,6 +636,16 @@
     height: 30px !important;
     align-self: center !important;
   }
+  /* Hide the Oracle AI "Ask Oracle" assistant button/label */
+  oj-sp-general-overview-page oj-sp-smart-search [class*="oracle-button"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="oracle-search"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="oracle-btn"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="ask-oracle"],
+  oj-sp-general-overview-page oj-sp-smart-search [class*="ai-search"],
+  oj-sp-general-overview-page oj-sp-smart-search::part(oracle-button),
+  oj-sp-general-overview-page oj-sp-smart-search::part(search-assistant) {
+    display: none !important;
+  }
   /* Hide the chips/suggestions row — confirmed class from DevTools */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-suggestions-container {
     display: none !important;
