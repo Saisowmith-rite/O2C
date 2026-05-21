@@ -47,6 +47,20 @@
         </div>
       </oj-bind-if>
 
+      <!-- Active filter chips (custom display — replaces the built-in chip that renders outside the bar) -->
+      <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+        <div style="display:flex; align-items:center; gap:8px; padding:10px 0 4px; flex-wrap:wrap;">
+          <span style="font-size:11px; color:var(--rw-slate); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Filter:</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; background:#e8edf5; color:#1a3a5c; border:1px solid #b8cfe0; border-radius:12px; font-size:12px; font-weight:500; padding:3px 8px 3px 12px;">
+            <span class="oj-ux-ico-filter" style="font-size:11px; color:#4a7aaa;"></span>
+            Search filter active
+            <button title="Clear filter"
+                    on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]"
+                    style="display:inline-flex; align-items:center; justify-content:center; background:rgba(74,122,170,0.12); border:none; border-radius:50%; cursor:pointer; color:#4a7aaa; font-size:13px; font-weight:700; line-height:1; width:18px; height:18px; padding:0; font-family:inherit; margin-left:2px;">×</button>
+          </span>
+        </div>
+      </oj-bind-if>
+
       <!-- Countries Floating Card -->
       <div class="page-floating-card" style="margin-top:0;">
         <div class="page-card-toolbar">

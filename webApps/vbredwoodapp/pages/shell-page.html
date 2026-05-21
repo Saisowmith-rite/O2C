@@ -609,33 +609,16 @@
     display: flex !important;
     align-items: center !important;
   }
-  /* Active state: the wrapper provides the unified white background for chip + bar.
-     The chip renders outside the .oj-sp-smart-search-bar (component's own design),
-     so we target the wrapper to cover both chip and bar with a single white box. */
-  oj-sp-general-overview-page .rw-search-wrapper:has(oj-sp-smart-search:focus-within) {
-    background: #ffffff !important;
-    border: 2px solid #f07c00 !important;
-    border-radius: 4px !important;
-    height: auto !important;
-    min-height: 30px !important;
-    padding: 4px 8px !important;
-    box-sizing: border-box !important;
-    align-self: flex-start !important;
-    margin-top: auto !important;
-    margin-bottom: auto !important;
-  }
-  /* Active bar — transparent bg (wrapper provides it), remove default JET border */
+  /* Active state: white bar with orange border. The built-in chip that the component
+     renders outside the bar is replaced by a custom chip in slot="main". */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
-    height: 26px !important;
-    min-height: 26px !important;
-    max-height: 26px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
     overflow: visible !important;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
+    background-color: #ffffff !important;
     color: #333333 !important;
-    padding: 0 !important;
+    padding: 0 10px !important;
     display: flex !important;
     align-items: center !important;
     box-sizing: border-box !important;
@@ -644,7 +627,9 @@
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar-input-text-container {
     display: flex !important;
     align-items: center !important;
+    height: 26px !important;
     min-height: 0 !important;
+    max-height: 26px !important;
     overflow: visible !important;
     flex: 1 !important;
     padding: 0 !important;
@@ -655,13 +640,13 @@
     background: transparent !important;
     color: #333333 !important;
     caret-color: #333333 !important;
-    height: 22px !important;
+    height: 24px !important;
     padding: 0 !important;
     flex: 1 !important;
     min-width: 40px !important;
   }
-  /* All text and icons inside active smart search — dark on white bg */
-  oj-sp-general-overview-page oj-sp-smart-search:focus-within * {
+  /* All text inside active bar — dark on white */
+  oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
     min-height: 0 !important;
