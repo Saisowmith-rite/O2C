@@ -112,19 +112,13 @@ define([], () => {
      Traverses both light DOM and shadow DOM since OJ SP components use shadow DOM internally. */
   MainCountryPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {
     var attempt = 0;
-    var maxAttempts = 50;
+    var maxAttempts = 30;
 
     function _walkAndHide(root) {
       try {
         root.querySelectorAll('*').forEach(function(el) {
-          var cls = (el.className && el.className.baseVal !== undefined
-            ? el.className.baseVal : (typeof el.className === 'string' ? el.className : '')).toLowerCase();
-          var label = (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title') || '')).toLowerCase();
-          var src = (el.getAttribute && (el.getAttribute('src') || el.getAttribute('href') || '')).toLowerCase();
-          if (cls.indexOf('oracle') !== -1 || cls.indexOf('ask-oracle') !== -1 ||
-              cls.indexOf('ai-search') !== -1 || cls.indexOf('hint-button') !== -1 ||
-              label.indexOf('oracle') !== -1 || label.indexOf('ask oracle') !== -1 ||
-              src.indexOf('oracle') !== -1) {
+          var cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+          if (cls.indexOf('oracle') !== -1 || cls.indexOf('ask-oracle') !== -1) {
             el.style.setProperty('display', 'none', 'important');
           }
           var txt = el.childNodes.length === 1 && el.childNodes[0].nodeType === 3
@@ -153,7 +147,7 @@ define([], () => {
       attempt++;
       var ssEl = document.querySelector('oj-sp-smart-search');
       if (!ssEl) {
-        if (attempt < maxAttempts) { setTimeout(tryFix, 200); }
+        if (attempt < maxAttempts) { setTimeout(tryFix, 300); }
         return;
       }
       _walkAndHide(ssEl);
@@ -161,9 +155,8 @@ define([], () => {
       if (input) {
         input.setAttribute('placeholder', placeholderText);
       }
-      if (attempt < maxAttempts) { setTimeout(tryFix, 300); }
     }
-    setTimeout(tryFix, 300);
+    setTimeout(tryFix, 600);
   };
 
   MainCountryPage.prototype.getDateExample = function(appDateFormat) {
