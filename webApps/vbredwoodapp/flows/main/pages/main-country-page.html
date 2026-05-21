@@ -14,6 +14,9 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
+  <!-- Suppress search slot so no white placeholder square appears in header -->
+  <div slot="search" style="display:none; width:0; height:0; overflow:hidden;"></div>
+
   <div slot="main" style="padding:0; background:#6c3f49;">
 
     <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
@@ -23,7 +26,7 @@
     <!-- Smart search — in main slot so chips persist naturally (no header-slot collapse) -->
     <div style="padding: 0 24px 16px;">
       <oj-sp-smart-search
-        oracle-button.display="off"
+        oracle-button.display="none"
         filter-criterion="{{ $variables.filterCriterion }}"
         search-config="[[ $variables.searchConfiguration.provider ]]"
         search-context="[[ $variables.searchContext ]]"
