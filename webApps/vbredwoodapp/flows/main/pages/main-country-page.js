@@ -112,26 +112,50 @@ define([], () => {
      Traverses both light DOM and shadow DOM since OJ SP components use shadow DOM internally. */
   MainCountryPage.prototype.fixOverviewPageSpacing = function() {
     var attempt = 0;
+
+    function collapseEl(el) {
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('height', '0', 'important');
+      el.style.setProperty('min-height', '0', 'important');
+      el.style.setProperty('padding', '0', 'important');
+      el.style.setProperty('margin', '0', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
+    }
+
+    function walkShadow(root) {
+      if (!root) { return; }
+      try {
+        var searchSlot = root.querySelector('slot[name="search"]');
+        if (searchSlot) {
+          collapseEl(searchSlot);
+          if (searchSlot.parentElement) { collapseEl(searchSlot.parentElement); }
+        }
+        root.querySelectorAll('*').forEach(function(el) {
+          try { if (el.shadowRoot) { walkShadow(el.shadowRoot); } } catch(e) {}
+        });
+      } catch(e) {}
+    }
+
     function tryFix() {
       attempt++;
       var overviewEl = document.getElementById('countryHome');
-      if (!overviewEl || !overviewEl.shadowRoot) {
+      if (!overviewEl) {
         if (attempt < 20) { setTimeout(tryFix, 300); }
         return;
       }
-      var sr = overviewEl.shadowRoot;
-      var searchSlot = sr.querySelector('slot[name="search"]');
-      if (searchSlot && searchSlot.parentElement) {
-        var wrapper = searchSlot.parentElement;
-        wrapper.style.setProperty('display', 'none', 'important');
-        wrapper.style.setProperty('height', '0', 'important');
-        wrapper.style.setProperty('min-height', '0', 'important');
-        wrapper.style.setProperty('padding', '0', 'important');
-        wrapper.style.setProperty('margin', '0', 'important');
-        wrapper.style.setProperty('overflow', 'hidden', 'important');
+      overviewEl.style.setProperty('--oj-sp-general-overview-page-search-height', '0px');
+      overviewEl.style.setProperty('--oj-sp-general-overview-page-search-min-height', '0px');
+      overviewEl.style.setProperty('--oj-private-sp-general-overview-page-search-height', '0px');
+      overviewEl.style.setProperty('--oj-private-sp-general-overview-page-search-min-height', '0px');
+      overviewEl.style.setProperty('--oj-private-sp-general-overview-page-search-padding-block', '0px');
+      if (overviewEl.shadowRoot) {
+        walkShadow(overviewEl.shadowRoot);
+      } else if (attempt < 20) {
+        setTimeout(tryFix, 300);
       }
     }
-    setTimeout(tryFix, 500);
+
+    setTimeout(tryFix, 300);
   };
 
   MainCountryPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {

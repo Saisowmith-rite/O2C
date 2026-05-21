@@ -647,6 +647,26 @@
     height: 0 !important;
     padding: 0 !important;
   }
+  oj-sp-general-overview-page::part(search),
+  oj-sp-general-overview-page::part(search-bar),
+  oj-sp-general-overview-page::part(search-container),
+  oj-sp-general-overview-page::part(search-region),
+  oj-sp-general-overview-page::part(page-search) {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  oj-sp-general-overview-page {
+    --oj-sp-general-overview-page-search-height:               0px;
+    --oj-sp-general-overview-page-search-min-height:           0px;
+    --oj-private-sp-general-overview-page-search-height:       0px;
+    --oj-private-sp-general-overview-page-search-min-height:   0px;
+    --oj-private-sp-general-overview-page-search-padding-block: 0px;
+    --oj-private-sp-general-overview-page-search-padding-top:  0px;
+  }
 
   /* Light selectors that may reach the rendered header region */
   oj-sp-general-overview-page .oj-sp-general-overview-page-header,
