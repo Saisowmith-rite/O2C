@@ -45,6 +45,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'error',
           displayMode: 'transient'
         });
+      } finally {
+        $page.functions.fixOverviewPageSpacing();
+        $page.functions.fixSmartSearchPlaceholder('Search Units...');
       }
     }
   }
