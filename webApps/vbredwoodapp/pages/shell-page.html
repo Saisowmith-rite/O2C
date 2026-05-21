@@ -548,13 +548,25 @@
     /* CONFIRMED from DevTools: exact variable controlling vertical header padding */
     --oj-sp-header-outer-padding-vertical:                                 4px;
   }
-  /* Hide resize handle arrow */
+  /* Hide resize/drag handle and any decorative graphic in header */
   oj-sp-general-overview-page [class*="resize"],
   oj-sp-general-overview-page [class*="drag"],
-  oj-sp-general-overview-page::part(resize-handle) {
+  oj-sp-general-overview-page [class*="handle"],
+  oj-sp-general-overview-page [class*="grip"],
+  oj-sp-general-overview-page [class*="graphic"],
+  oj-sp-general-overview-page [class*="image"],
+  oj-sp-general-overview-page [class*="illustration"],
+  oj-sp-general-overview-page [class*="parachute"],
+  oj-sp-general-overview-page [class*="hero"],
+  oj-sp-general-overview-page [class*="foreground"],
+  oj-sp-general-overview-page::part(resize-handle),
+  oj-sp-general-overview-page::part(drag-handle),
+  oj-sp-general-overview-page::part(graphic),
+  oj-sp-general-overview-page::part(hero-image) {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+    overflow: hidden !important;
   }
   /* Smart search in header — direct class override (light DOM, confirmed via DevTools) */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar {
