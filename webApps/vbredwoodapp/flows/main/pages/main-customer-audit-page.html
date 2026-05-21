@@ -22,16 +22,10 @@
 
     <!-- Smart search -->
     <div style="position:relative; padding:0 24px 16px;">
-      <!-- Maroon background — full content-area width -->
       <div style="position:absolute; top:0; bottom:0; width:100vw;
                   left:50%; transform:translateX(-50%);
                   background:#6c3f49; pointer-events:none; z-index:0;"></div>
-      <!-- White search bar background — full content-area width -->
-      <div style="position:absolute; top:6px; bottom:6px; width:100vw;
-                  left:50%; transform:translateX(-50%);
-                  background:#ffffff; border-radius:4px; pointer-events:none; z-index:1;"></div>
-      <!-- Actual search input -->
-      <div style="position:relative; z-index:2;">
+      <div style="position:relative; z-index:1;">
         <oj-sp-smart-search
           oracle-button.display="off"
           filter-criterion="{{ $variables.filterCriterion }}"

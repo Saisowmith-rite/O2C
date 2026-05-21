@@ -20,6 +20,21 @@ define([], () => {
       function walkShadow(root) {
         if (!root) { return; }
         try {
+          // Walk up from slot[name="main"] and remove all width/overflow constraints
+          var mainSlot = root.querySelector('slot[name="main"]');
+          if (mainSlot) {
+            var p = mainSlot.parentElement;
+            while (p && p !== root) {
+              p.style.setProperty('overflow', 'visible', 'important');
+              p.style.setProperty('max-width', 'none', 'important');
+              p.style.setProperty('width', '100%', 'important');
+              p.style.setProperty('padding-inline-start', '0px', 'important');
+              p.style.setProperty('padding-inline-end', '0px', 'important');
+              p.style.setProperty('padding-left', '0px', 'important');
+              p.style.setProperty('padding-right', '0px', 'important');
+              p = p.parentElement;
+            }
+          }
           root.querySelectorAll('.oj-sp-header-general-overview-with-search-padding-top').forEach(function(el) {
             el.style.setProperty('padding-top', '0', 'important');
             el.style.setProperty('height', '0', 'important');
