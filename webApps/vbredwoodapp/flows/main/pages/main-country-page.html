@@ -14,17 +14,6 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-  <!-- Search inside header slot — wrapped to constrain width -->
-  <div slot="search" class="rw-search-wrapper" style="max-width:500px; width:500px; flex:0 0 500px; flex-shrink:0; overflow:visible; align-self:center;">
-    <oj-sp-smart-search
-      oracle-button.display="off"
-      filter-criterion="{{ $variables.filterCriterion }}"
-      search-config="[[ $variables.searchConfiguration.provider ]]"
-      search-context="[[ $variables.searchContext ]]"
-      placeholder="Search Countries...">
-    </oj-sp-smart-search>
-  </div>
-
   <div slot="main" style="padding:0; background:#6c3f49;">
 
     <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
@@ -47,22 +36,19 @@
         </div>
       </oj-bind-if>
 
-      <!-- Active filter chips (custom display — replaces the built-in chip that renders outside the bar) -->
-      <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
-        <div style="display:flex; align-items:center; gap:8px; padding:10px 0 4px; flex-wrap:wrap;">
-          <span style="font-size:11px; color:var(--rw-slate); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Filter:</span>
-          <span style="display:inline-flex; align-items:center; gap:6px; background:#e8edf5; color:#1a3a5c; border:1px solid #b8cfe0; border-radius:12px; font-size:12px; font-weight:500; padding:3px 8px 3px 12px;">
-            <span class="oj-ux-ico-filter" style="font-size:11px; color:#4a7aaa;"></span>
-            Search filter active
-            <button title="Clear filter"
-                    on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]"
-                    style="display:inline-flex; align-items:center; justify-content:center; background:rgba(74,122,170,0.12); border:none; border-radius:50%; cursor:pointer; color:#4a7aaa; font-size:13px; font-weight:700; line-height:1; width:18px; height:18px; padding:0; font-family:inherit; margin-left:2px;">×</button>
-          </span>
-        </div>
-      </oj-bind-if>
+      <!-- Search bar — full width in content area so chip renders on white background -->
+      <div style="padding-top:16px;">
+        <oj-sp-smart-search
+          oracle-button.display="off"
+          filter-criterion="{{ $variables.filterCriterion }}"
+          search-config="[[ $variables.searchConfiguration.provider ]]"
+          search-context="[[ $variables.searchContext ]]"
+          placeholder="Search Countries...">
+        </oj-sp-smart-search>
+      </div>
 
       <!-- Countries Floating Card -->
-      <div class="page-floating-card" style="margin-top:0;">
+      <div class="page-floating-card">
         <div class="page-card-toolbar">
           <div class="page-card-toolbar-right">
             <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">

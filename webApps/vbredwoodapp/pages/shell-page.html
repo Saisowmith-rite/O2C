@@ -656,35 +656,29 @@
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar * {
     font-size: 12px !important;
   }
-  /* Smart search — width 500px.
-     overflow:visible allows filter-value chips/dropdown to render when active. */
+  /* Smart search — full width, overflow:visible for chip/dropdown. */
   oj-sp-general-overview-page oj-sp-smart-search {
-    max-width: 500px !important;
-    width: 500px !important;
+    max-width: 100% !important;
+    width: 100% !important;
     min-width: 0 !important;
-    flex: 0 0 500px !important;
-    flex-grow: 0 !important;
-    flex-shrink: 0 !important;
-    align-self: center !important;
+    flex: 1 1 auto !important;
     overflow: visible !important;
     box-sizing: border-box !important;
+    display: block !important;
   }
-  /* Also constrain internal bar wrappers */
+  /* Internal bar wrappers — full width */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-container,
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-search-row {
-    max-width: 500px !important;
-    width: 500px !important;
+    max-width: 100% !important;
+    width: 100% !important;
     box-sizing: border-box !important;
   }
-  /* Containing div that wraps the smart search in the slot */
+  /* Containing div that wraps the smart search */
   oj-sp-general-overview-page .rw-search-wrapper {
-    max-width: 500px !important;
-    width: 500px !important;
-    flex: 0 0 500px !important;
-    flex-shrink: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
     overflow: visible !important;
-    align-self: center !important;
   }
   /* Hide the Oracle AI "Ask Oracle" assistant button/label — broad selectors */
   oj-sp-general-overview-page oj-sp-smart-search [class*="oracle"],
