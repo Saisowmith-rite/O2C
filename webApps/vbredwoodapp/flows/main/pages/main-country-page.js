@@ -159,68 +159,6 @@ define([], () => {
     setTimeout(tryFix, 600);
   };
 
-  /* Keep smart-search filter chips visible after focus leaves.
-     Strategy: find oj-chip elements by traversing shadow DOM, then walk each
-     chip's ancestor chain and un-hide any element that JET hid on blur. */
-  MainCountryPage.prototype.keepSmartSearchChipsVisible = function() {
-
-    /* Recursively find all oj-chip elements across shadow DOM boundaries */
-    function _findAllChips(root, chips) {
-      try {
-        root.querySelectorAll('oj-chip').forEach(function(c) { chips.push(c); });
-        root.querySelectorAll('*').forEach(function(el) {
-          if (el.shadowRoot) { _findAllChips(el.shadowRoot, chips); }
-        });
-      } catch(e) {}
-    }
-
-    /* Walk up from a chip element, crossing shadow DOM host boundaries,
-       and force every hidden ancestor to become visible. Stop at ssEl. */
-    function _unhideChainUp(el, ssEl) {
-      var depth = 0;
-      while (el && el !== ssEl && depth < 15) {
-        var cs = window.getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility === 'hidden' || el.style.display === 'none') {
-          el.style.setProperty('display', 'inline-flex', 'important');
-          el.style.setProperty('visibility', 'visible', 'important');
-          el.style.setProperty('max-height', 'none', 'important');
-          el.style.setProperty('overflow', 'visible', 'important');
-        }
-        /* Cross shadow DOM boundary if needed */
-        var parent = el.parentElement;
-        if (!parent) {
-          var root = el.getRootNode();
-          parent = (root && root.host) ? root.host : null;
-        }
-        el = parent;
-        depth++;
-      }
-    }
-
-    function _forceChipsVisible(ssEl) {
-      var chips = [];
-      _findAllChips(ssEl, chips);
-      chips.forEach(function(chip) { _unhideChainUp(chip, ssEl); });
-    }
-
-    var attempt = 0;
-    function trySetup() {
-      attempt++;
-      var ssEl = document.querySelector('oj-sp-smart-search');
-      if (!ssEl) {
-        if (attempt < 20) { setTimeout(trySetup, 500); }
-        return;
-      }
-      /* On blur, wait for JET to finish hiding, then restore chip visibility */
-      ssEl.addEventListener('focusout', function() {
-        setTimeout(function() { _forceChipsVisible(ssEl); }, 150);
-      });
-      /* Also poll every 500ms as a safety net for any missed hide events */
-      setInterval(function() { _forceChipsVisible(ssEl); }, 500);
-    }
-    setTimeout(trySetup, 800);
-  };
-
   MainCountryPage.prototype.getDateExample = function(appDateFormat) {
     if (appDateFormat === 'dd/MM/yyyy')  return 'e.g. 31/12/2026';
     if (appDateFormat === 'yyyy-MM-dd')  return 'e.g. 2026-12-31';

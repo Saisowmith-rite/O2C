@@ -586,7 +586,7 @@
     height: 0 !important;
     overflow: hidden !important;
   }
-  /* Smart search bar — background colors only, no layout overrides */
+  /* Smart search — translucent bar on dark header background */
   oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar {
     background-color: rgba(255,255,255,0.10) !important;
     --oj-sp-smart-search-bar-bg-color:        rgba(255,255,255,0.10) !important;
@@ -594,97 +594,25 @@
     --oj-sp-smart-search-bar-border-opacity:  0.45 !important;
     overflow: visible !important;
   }
-  /* Force row layout on every container in the JET bar hierarchy */
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar,
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-container,
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-content {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    overflow: visible !important;
-  }
-  /* Chip/criterion row — shrink to content width so input sits beside it */
-  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"],
-  .rw-search-wrapper oj-sp-smart-search [class*="criterion-row"],
-  .rw-search-wrapper oj-sp-smart-search [class*="criteria-row"],
-  .rw-search-wrapper oj-sp-smart-search [class*="chips-row"],
-  .rw-search-wrapper oj-sp-smart-search [class*="chip-row"] {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    overflow: visible !important;
-  }
-  /* Search row (icon + input + clear button) — takes remaining width */
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-search-row,
-  .rw-search-wrapper oj-sp-smart-search [class*="search-row"],
-  .rw-search-wrapper oj-sp-smart-search [class*="input-row"] {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    align-items: center !important;
-    min-width: 60px !important;
-    overflow: visible !important;
-  }
-  .rw-search-wrapper oj-sp-smart-search .oj-sp-smart-search-bar-input-text-container {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }
   /* Active/focused state — white background, dark text */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar {
     overflow: visible !important;
     background-color: #ffffff !important;
     color: #333333 !important;
   }
-  /* Input element in active state */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar input {
     background: transparent !important;
     color: #333333 !important;
     caret-color: #333333 !important;
   }
-  /* All text inside active bar — dark on white */
   oj-sp-general-overview-page oj-sp-smart-search:focus-within .oj-sp-smart-search-bar * {
     color: #333333 !important;
     caret-color: #333333 !important;
   }
-  /* Smaller font throughout smart search (idle + active) */
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar,
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar * {
-    font-size: 12px !important;
-  }
-  /* Smart search — 500px in header slot, overflow:visible for chip/dropdown. */
-  oj-sp-general-overview-page oj-sp-smart-search {
-    max-width: 500px !important;
-    width: 500px !important;
-    min-width: 0 !important;
-    flex: 0 0 500px !important;
-    flex-grow: 0 !important;
-    flex-shrink: 0 !important;
-    align-self: center !important;
-    overflow: visible !important;
-    box-sizing: border-box !important;
-  }
-  /* Internal bar wrappers — constrain to 500px */
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-wrapper,
-  oj-sp-general-overview-page oj-sp-smart-search .oj-sp-smart-search-bar-container {
-    max-width: 500px !important;
-    width: 500px !important;
-    box-sizing: border-box !important;
-    overflow: visible !important;
-  }
-  /* Containing div that wraps the smart search in the slot */
-  oj-sp-general-overview-page .rw-search-wrapper {
-    max-width: 500px !important;
-    width: 500px !important;
-    flex: 0 0 500px !important;
-    flex-shrink: 0 !important;
-    overflow: visible !important;
-    align-self: center !important;
+  /* Country search — full width in its main-slot container */
+  oj-sp-smart-search.rw-country-search {
+    display: block !important;
+    width: 100% !important;
   }
   /* Hide the Oracle AI "Ask Oracle" assistant button/label — broad selectors */
   oj-sp-general-overview-page oj-sp-smart-search [class*="oracle"],
@@ -726,62 +654,11 @@
     height: 0 !important;
     padding: 0 !important;
   }
-  /* Idle state input — white text on translucent dark bar */
+  /* Idle input text — white on dark bar */
   oj-sp-general-overview-page .oj-sp-smart-search-bar-input-text-container input {
     background-color: transparent !important;
     color: #ffffff !important;
     caret-color: #ffffff !important;
-  }
-  /* Prevent JET from hiding chip rows when smart search loses focus */
-  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="filter-criterion"],
-  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="criterion-row"],
-  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="criteria-row"],
-  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="chip-row"],
-  .rw-search-wrapper oj-sp-smart-search:not(#__noop) [class*="chips-row"] {
-    display: inline-flex !important;
-    visibility: visible !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  /* Filter chips — idle state (dark bar): white text, no borders */
-  .rw-search-wrapper oj-sp-smart-search oj-chip,
-  .rw-search-wrapper oj-sp-smart-search [class*="oj-chip"],
-  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"],
-  .rw-search-wrapper oj-sp-smart-search [class*="filter-chip"],
-  .rw-search-wrapper oj-sp-smart-search [class*="smart-search-chip"] {
-    background: transparent !important;
-    color: #ffffff !important;
-    border: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    font-size: 12px !important;
-    padding: 0 4px 0 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-  }
-  .rw-search-wrapper oj-sp-smart-search oj-chip *,
-  .rw-search-wrapper oj-sp-smart-search [class*="oj-chip"] *,
-  .rw-search-wrapper oj-sp-smart-search [class*="filter-criterion"] * {
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    padding: 0 2px !important;
-    margin: 0 !important;
-  }
-  /* Filter chips — focused state (white bar): dark text */
-  .rw-search-wrapper oj-sp-smart-search:focus-within oj-chip,
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="oj-chip"],
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-criterion"],
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-chip"],
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="smart-search-chip"] {
-    color: #333333 !important;
-  }
-  .rw-search-wrapper oj-sp-smart-search:focus-within oj-chip *,
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="oj-chip"] *,
-  .rw-search-wrapper oj-sp-smart-search:focus-within [class*="filter-criterion"] * {
-    color: #333333 !important;
   }
 
   /* Light selectors that may reach the rendered header region */

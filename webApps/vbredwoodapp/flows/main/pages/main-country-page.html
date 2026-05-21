@@ -14,22 +14,23 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-  <!-- Search inside header slot -->
-  <div slot="search" class="rw-search-wrapper" style="max-width:500px; width:500px; flex:0 0 500px; flex-shrink:0; overflow:visible; align-self:center;">
-    <oj-sp-smart-search
-      oracle-button.display="off"
-      filter-criterion="{{ $variables.filterCriterion }}"
-      search-config="[[ $variables.searchConfiguration.provider ]]"
-      search-context="[[ $variables.searchContext ]]"
-      placeholder="Search Countries...">
-    </oj-sp-smart-search>
-  </div>
-
   <div slot="main" style="padding:0; background:#6c3f49;">
 
     <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
     <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;
                 width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
+
+    <!-- Smart search — in main slot so chips persist naturally (no header-slot collapse) -->
+    <div style="padding: 0 24px 16px;">
+      <oj-sp-smart-search
+        oracle-button.display="off"
+        filter-criterion="{{ $variables.filterCriterion }}"
+        search-config="[[ $variables.searchConfiguration.provider ]]"
+        search-context="[[ $variables.searchContext ]]"
+        placeholder="Search Countries..."
+        class="rw-country-search">
+      </oj-sp-smart-search>
+    </div>
 
     <!-- Color strip -->
     <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
