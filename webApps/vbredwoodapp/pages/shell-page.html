@@ -499,8 +499,11 @@
     /* CSS custom properties cascade into shadow DOM */
     --oj-core-bg-neutral-9:                                        #6c3f49;
     --oj-core-bg-neutral-100:                                      #6c3f49;
+    --oj-core-bg-neutral-0:                                        #6c3f49;
     --oj-panel-bg-color:                                           #6c3f49;
     --oj-sp-general-overview-page-bg-color:                        #6c3f49;
+    --oj-sp-general-overview-page-content-bg-color:                #6c3f49;
+    --oj-sp-general-overview-page-body-bg-color:                   #6c3f49;
     /* Remove shadow DOM content area horizontal padding */
     --oj-private-sp-panel-padding-start:                           0px;
     --oj-private-sp-panel-padding-end:                             0px;
@@ -513,14 +516,17 @@
   oj-sp-general-overview-page::part(panel) {
     overflow: visible; padding: 0 !important; padding-inline: 0 !important;
     padding-block: 0 !important; margin: 0 !important; resize: none;
+    background-color: #6c3f49 !important;
   }
   oj-sp-general-overview-page::part(content) {
     overflow: visible; padding: 0 !important; padding-inline: 0 !important;
     padding-block: 0 !important; margin: 0 !important; resize: none;
+    background-color: #6c3f49 !important;
   }
   oj-sp-general-overview-page::part(main) {
     overflow: visible; padding: 0 !important; padding-inline: 0 !important;
     padding-block: 0 !important; margin: 0 !important; resize: none;
+    background-color: #6c3f49 !important;
   }
   /* Compact header — match BidRite ~120px total height */
   oj-sp-general-overview-page::part(header),
