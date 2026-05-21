@@ -15,7 +15,7 @@
   <!-- Suppress announcement slot -->
   <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-  <div slot="main" style="padding:0; background:#6c3f49;">
+  <div slot="main" style="padding:0; background:#6c3f49; padding-bottom:0; margin-bottom:0;">
 
     <!-- Shadow-DOM gap filler -->
     <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
@@ -45,129 +45,131 @@
                   background-size:100% 100%; background-repeat:no-repeat;"></div>
     </div>
 
-    <div style="background:var(--rw-oyster); width:100vw; position:relative; left:50%; transform:translateX(-50%);">
-
-      <!-- Loading Spinner -->
-      <oj-bind-if test="[[ $variables.isFetching ]]">
-        <div style="display:flex; justify-content:center; padding:48px;">
-          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-        </div>
-      </oj-bind-if>
-
-      <div class="rw-page-toolbar">
-        <div style="flex:1;"></div>
-        <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-          <oj-button label="New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
-            <span slot="startIcon" class="oj-ux-ico-plus"></span>
-          </oj-button>
-        </oj-bind-if>
-      </div>
-
-      <!-- Rate Cards Floating Card -->
-      <div class="page-floating-card">
-        <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="rateCardsTable" aria-label="Volume Rate Cards Table"
-            data="[[ $variables.rateCardsDPV.instance ]]"
-            scroll-policy="loadMoreOnScroll"
-            scroll-policy-options='{"fetchSize": 15}'
-            columns='[
-              {"headerText": "RC Number",          "field": "rate_card_number", "width": "180px", "template": "rcNumberTemplate",  "frozenEdge": "start"},
-              {"headerText": "Client",             "field": "client_name",      "width": "180px", "template": "rcTooltipTemplate", "frozenEdge": "start"},
-              {"headerText": "Status",             "template": "rcStatusTemplate",                "width": "130px", "sortable": "disabled", "frozenEdge": "start"},
-              {"headerText": "Opportunity",        "field": "opportunity_name", "width": "200px", "template": "rcTooltipTemplate"},
-              {"headerText": "Rate Card Currency", "field": "currency_code",    "width": "150px"},
-              {"headerText": "Lines",              "field": "line_count",       "width": "100px"},
-              {"headerText": "Created By",         "template": "rcCreatedByTemplate",             "width": "200px"},
-              {"headerText": "Actions",            "template": "rcActionsTemplate",               "width": "240px", "sortable": "disabled"}
-            ]'
-            style="width:100%; height:calc(100vh - 275px);">
-
-            <template slot="rcNumberTemplate" data-oj-as="cell">
-              <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
-              </span>
-            </template>
-
-            <template slot="rcTooltipTemplate" data-oj-as="cell">
-              <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
-              </span>
-            </template>
-
-            <template slot="rcStatusTemplate" data-oj-as="cell">
-              <oj-bind-if test="[[ cell.row.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
-              <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
-              <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
-              <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
-              <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
-              <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
-            </template>
-
-            <template slot="rcCreatedByTemplate" data-oj-as="cell">
-              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;"
-                    :title="[[ cell.row.created_by ]]">
-                <oj-bind-text value="[[ cell.row.created_by ]]"></oj-bind-text>
-              </span>
-            </template>
-
-            <template slot="rcActionsTemplate" data-oj-as="cell">
-              <div style="display:flex; align-items:center; gap:4px;">
-                <oj-button label="View" chroming="borderless" display="icons" title="View"
-                           on-oj-action="[[ function(){ $page.variables.pendingViewRateCardId = cell.row.rate_card_id; $page.variables.actionCounter = ($page.variables.actionCounter||0)+1; } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-open"></span>
-                </oj-button>
-
-                <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Submit" chroming="borderless" display="icons" title="Submit for Approval"
-                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit rate card ' + (cell.row.rate_card_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
-                  </oj-button>
-                </oj-bind-if>
-
-                <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Approve L1" chroming="borderless" display="icons" title="Approve L1"
-                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve rate card ' + (cell.row.rate_card_number || '') + ' at L1?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-                  </oj-button>
-                </oj-bind-if>
-
-                <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Approve L2" chroming="borderless" display="icons" title="Approve L2"
-                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to rate card ' + (cell.row.rate_card_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-                  </oj-button>
-                </oj-bind-if>
-
-                <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
-                  <oj-button label="Reject" chroming="borderless" display="icons" title="Reject"
-                             on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.rate_card_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-                  </oj-button>
-                </oj-bind-if>
-
-                <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
-                  <oj-button label="Cancel" chroming="borderless" display="icons" title="Cancel Rate Card"
-                             on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
-                  </oj-button>
-                </oj-bind-if>
-
-                <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-                  <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Rate Card"
-                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Rate Card'; $page.variables.confirmDialogMessage = 'Copy rate card ' + (cell.row.rate_card_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
-                    <span slot="startIcon" class="oj-ux-ico-copy"></span>
-                  </oj-button>
-                </oj-bind-if>
-              </div>
-            </template>
-          </oj-table>
-        </div>
-      </div>
-
-    </div><!-- end oyster background -->
   </div>
 
 </oj-sp-general-overview-page>
+
+<!-- Toolbar and table at root level — preserves original width exactly -->
+<div style="background:var(--rw-oyster);">
+
+  <!-- Loading Spinner -->
+  <oj-bind-if test="[[ $variables.isFetching ]]">
+    <div style="display:flex; justify-content:center; padding:48px;">
+      <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+    </div>
+  </oj-bind-if>
+
+  <div class="rw-page-toolbar">
+    <div style="flex:1;"></div>
+    <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+      <oj-button label="New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </oj-bind-if>
+  </div>
+
+  <!-- Rate Cards Floating Card -->
+  <div class="page-floating-card">
+    <div class="tbl-wrap" style="overflow-x:auto;">
+      <oj-table id="rateCardsTable" aria-label="Volume Rate Cards Table"
+        data="[[ $variables.rateCardsDPV.instance ]]"
+        scroll-policy="loadMoreOnScroll"
+        scroll-policy-options='{"fetchSize": 15}'
+        columns='[
+          {"headerText": "RC Number",          "field": "rate_card_number", "width": "180px", "template": "rcNumberTemplate",  "frozenEdge": "start"},
+          {"headerText": "Client",             "field": "client_name",      "width": "180px", "template": "rcTooltipTemplate", "frozenEdge": "start"},
+          {"headerText": "Status",             "template": "rcStatusTemplate",                "width": "130px", "sortable": "disabled", "frozenEdge": "start"},
+          {"headerText": "Opportunity",        "field": "opportunity_name", "width": "200px", "template": "rcTooltipTemplate"},
+          {"headerText": "Rate Card Currency", "field": "currency_code",    "width": "150px"},
+          {"headerText": "Lines",              "field": "line_count",       "width": "100px"},
+          {"headerText": "Created By",         "template": "rcCreatedByTemplate",             "width": "200px"},
+          {"headerText": "Actions",            "template": "rcActionsTemplate",               "width": "240px", "sortable": "disabled"}
+        ]'
+        style="width:100%; height:calc(100vh - 275px);">
+
+        <template slot="rcNumberTemplate" data-oj-as="cell">
+          <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <template slot="rcTooltipTemplate" data-oj-as="cell">
+          <span :title="[[ cell.data ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <template slot="rcStatusTemplate" data-oj-as="cell">
+          <oj-bind-if test="[[ cell.row.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
+          <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
+        </template>
+
+        <template slot="rcCreatedByTemplate" data-oj-as="cell">
+          <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;"
+                :title="[[ cell.row.created_by ]]">
+            <oj-bind-text value="[[ cell.row.created_by ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <template slot="rcActionsTemplate" data-oj-as="cell">
+          <div style="display:flex; align-items:center; gap:4px;">
+            <oj-button label="View" chroming="borderless" display="icons" title="View"
+                       on-oj-action="[[ function(){ $page.variables.pendingViewRateCardId = cell.row.rate_card_id; $page.variables.actionCounter = ($page.variables.actionCounter||0)+1; } ]]">
+              <span slot="startIcon" class="oj-ux-ico-open"></span>
+            </oj-button>
+
+            <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
+              <oj-button label="Submit" chroming="borderless" display="icons" title="Submit for Approval"
+                         on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit rate card ' + (cell.row.rate_card_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
+              </oj-button>
+            </oj-bind-if>
+
+            <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
+              <oj-button label="Approve L1" chroming="borderless" display="icons" title="Approve L1"
+                         on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve rate card ' + (cell.row.rate_card_number || '') + ' at L1?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+              </oj-button>
+            </oj-bind-if>
+
+            <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
+              <oj-button label="Approve L2" chroming="borderless" display="icons" title="Approve L2"
+                         on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to rate card ' + (cell.row.rate_card_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+              </oj-button>
+            </oj-bind-if>
+
+            <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
+              <oj-button label="Reject" chroming="borderless" display="icons" title="Reject"
+                         on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.rate_card_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
+              </oj-button>
+            </oj-bind-if>
+
+            <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
+              <oj-button label="Cancel" chroming="borderless" display="icons" title="Cancel Rate Card"
+                         on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
+              </oj-button>
+            </oj-bind-if>
+
+            <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+              <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Rate Card"
+                         on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Rate Card'; $page.variables.confirmDialogMessage = 'Copy rate card ' + (cell.row.rate_card_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
+                <span slot="startIcon" class="oj-ux-ico-copy"></span>
+              </oj-button>
+            </oj-bind-if>
+          </div>
+        </template>
+      </oj-table>
+    </div>
+  </div>
+
+</div><!-- end oyster background -->
 
 <!-- Shared Simple Confirm Dialog -->
 <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
