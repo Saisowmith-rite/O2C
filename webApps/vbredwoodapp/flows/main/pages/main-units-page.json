@@ -321,8 +321,8 @@
       "oj-bind-text": {
         "path": "ojs/ojbindtext"
       },
-      "oj-sp-header-welcome-banner": {
-        "path": "oj-sp/header-welcome-banner/loader"
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
       },
       "oj-sp-smart-search": {
         "path": "oj-sp/smart-search/loader"
