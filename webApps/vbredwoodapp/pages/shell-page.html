@@ -637,61 +637,7 @@
     height: 0 !important;
     overflow: hidden !important;
   }
-  /* Country search — dark theme matching Users page */
-  oj-sp-smart-search.rw-country-search {
-    display: block !important;
-    width: 100% !important;
-    color: rgba(255,255,255,0.9) !important;
-    --oj-core-bg-neutral-9:              #6c3f49;
-    --oj-core-bg-neutral-100:            #6c3f49;
-    --oj-core-bg-neutral-0:              #6c3f49;
-    --oj-panel-bg-color:                 #6c3f49;
-    --oj-sp-smart-search-bar-bg-color:   #6c3f49;
-    --oj-core-text-color-primary:        rgba(255,255,255,0.9);
-    --oj-core-text-color-secondary:      rgba(255,255,255,0.6);
-    --oj-input-text-color:               rgba(255,255,255,0.9);
-    --oj-input-placeholder-color:        rgba(255,255,255,0.55);
-    --oj-text-field-value-color:         rgba(255,255,255,0.9);
-    --oj-text-field-placeholder-color:   rgba(255,255,255,0.55);
-    --oj-icon-color:                     rgba(255,255,255,0.75);
-  }
-  /* Full-width search bar */
-  oj-sp-smart-search.rw-country-search .oj-sp-smart-search-bar,
-  oj-sp-smart-search.rw-country-search [class*="search-bar"],
-  oj-sp-smart-search.rw-country-search [class*="smart-search-bar"] {
-    width: 100% !important;
-    max-width: none !important;
-    background-color: #6c3f49 !important;
-    border-color: rgba(255,255,255,0.2) !important;
-    color: rgba(255,255,255,0.9) !important;
-    overflow: visible !important;
-  }
-  /* White input text and placeholder via light-DOM selectors */
-  oj-sp-smart-search.rw-country-search input,
-  oj-sp-smart-search.rw-country-search [class*="search-input"],
-  oj-sp-smart-search.rw-country-search [class*="smart-search-input"],
-  oj-sp-smart-search.rw-country-search [class*="text-field"],
-  oj-sp-smart-search.rw-country-search [class*="oj-inputtext"] {
-    color: rgba(255,255,255,0.9) !important;
-    background: transparent !important;
-  }
-  oj-sp-smart-search.rw-country-search input::placeholder,
-  oj-sp-smart-search.rw-country-search [class*="search-input"]::placeholder {
-    color: rgba(255,255,255,0.55) !important;
-  }
-  /* Oracle logo white via ::part() and class selectors */
-  oj-sp-smart-search.rw-country-search::part(oracle-button),
-  oj-sp-smart-search.rw-country-search::part(oracle-icon),
-  oj-sp-smart-search.rw-country-search::part(oracle) {
-    filter: brightness(0) invert(1) !important;
-    opacity: 0.75 !important;
-  }
-  oj-sp-smart-search.rw-country-search [class*="oracle"],
-  oj-sp-smart-search.rw-country-search [class*="oracle-button"],
-  oj-sp-smart-search.rw-country-search [class*="oracle-icon"] {
-    filter: brightness(0) invert(1) !important;
-    opacity: 0.75 !important;
-  }
+  /* Country search — no longer needed (oj-sp-smart-search-page handles styling) */
   /* Units search — full width in its container */
   oj-sp-smart-search.rw-units-search {
     display: block !important;
