@@ -62,6 +62,57 @@ define([], () => {
       return data;
     }
 
+    fixSmartSearchPageBg() {
+      var MAROON = '#6c3f49';
+      var attempt = 0;
+
+      function applyBg(el) {
+        try {
+          el.style.setProperty('background-color', MAROON, 'important');
+          el.style.setProperty('background', MAROON, 'important');
+          el.style.setProperty('--oj-core-bg-neutral-9', MAROON);
+          el.style.setProperty('--oj-core-bg-neutral-100', MAROON);
+          el.style.setProperty('--oj-panel-bg-color', MAROON);
+          el.style.setProperty('--oj-sp-smart-search-page-bg-color', MAROON);
+          el.style.setProperty('--oj-sp-smart-search-page-header-bg-color', MAROON);
+        } catch(e) {}
+      }
+
+      function walkShadow(root) {
+        if (!root) { return; }
+        try {
+          root.querySelectorAll('*').forEach(function(el) {
+            var cls = typeof el.className === 'string' ? el.className : '';
+            if (cls.indexOf('oj-sp-smart-search-page') !== -1 ||
+                cls.indexOf('oj-color-invert') !== -1 ||
+                cls.indexOf('oj-sp-header') !== -1 ||
+                cls.indexOf('oj-sp-banner') !== -1 ||
+                cls.indexOf('oj-sp-hero') !== -1) {
+              applyBg(el);
+            }
+            if (el.shadowRoot) { walkShadow(el.shadowRoot); }
+          });
+        } catch(e) {}
+      }
+
+      function tryFix() {
+        attempt++;
+        var comp = document.querySelector('oj-sp-smart-search-page');
+        if (!comp) {
+          if (attempt < 20) { setTimeout(tryFix, 300); }
+          return;
+        }
+        applyBg(comp);
+        if (comp.shadowRoot) {
+          walkShadow(comp.shadowRoot);
+        } else if (attempt < 20) {
+          setTimeout(tryFix, 300);
+        }
+      }
+
+      setTimeout(tryFix, 400);
+    }
+
     formatDateTimeForDisplay(isoDateTimeStr, appDateFormat) {
       if (!isoDateTimeStr) return '';
       var d = new Date(isoDateTimeStr);
