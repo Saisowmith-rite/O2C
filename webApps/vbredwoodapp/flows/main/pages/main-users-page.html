@@ -1,104 +1,141 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-smart-search-page
+<oj-sp-general-overview-page
+  id="usersHome"
+  display-mode="mixed"
+  display-options.responsive-padding="off"
   page-title="Users"
   page-subtitle="Manage user accounts, roles and access"
-  display-mode="mixed">
+  primary-action.display="off"
+  announcement.display="off"
+  search.display="off"
+  draggable="off">
 
-  <oj-sp-smart-search
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    search-context="[[ $variables.searchContext ]]"
-    slot="search">
-  </oj-sp-smart-search>
+  <!-- Suppress announcement slot -->
+  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
 
-  <div class="rw-page-toolbar">
-    <div style="flex:1;"></div>
-    <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
-  </div>
+  <div slot="main" style="padding:0; margin:0; background:#6c3f49;">
 
-  <!-- Loading spinner -->
-  <oj-bind-if test="[[ $variables.isFetching ]]">
-    <div style="display:flex; justify-content:center; padding:48px;">
-      <oj-progress-circle size="md" value="-1"></oj-progress-circle>
-    </div>
-  </oj-bind-if>
+    <!-- Shadow-DOM gap filler -->
+    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
+                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
 
-  <!-- Users Floating Card -->
-  <oj-bind-if test="[[ !$variables.isFetching ]]">
-    <div class="page-floating-card">
-      <div class="tbl-wrap">
-        <oj-table data="[[ $variables.usersDPV.instance ]]"
-          columns='[{"headerText":"Full Name","field":"full_name","width":"18%"},{"headerText":"Email","field":"email","width":"23%"},{"headerText":"Role","template":"roleTemplate","width":"17%"},{"headerText":"Status","template":"statusTemplate","width":"12%"},{"headerText":"Created On","field":"created_on","width":"15%"},{"headerText":"Actions","template":"actionsTemplate","width":"15%"}]'
-          style="width:100%;">
-
-          <template slot="roleTemplate" data-oj-as="cell">
-            <oj-bind-if test="[[ cell.row.role === 'Admin' ]]"><span class="chip chip-inactive">Admin</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.role === 'PM' ]]"><span class="chip chip-pending1">PM</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.role === 'PMO' ]]"><span class="chip chip-pending2">PMO</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.role === 'Rate Card Approver' ]]"><span class="chip chip-approved">Rate Card Approver</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.role === 'Finance' ]]"><span class="chip chip-rejected">Finance</span></oj-bind-if>
-          </template>
-
-          <template slot="statusTemplate" data-oj-as="cell">
-            <oj-bind-if test="[[ cell.row.status === 'Active' ]]"><span class="chip chip-active">Active</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.status === 'Invited' ]]"><span class="chip chip-pending1">Invited</span></oj-bind-if>
-            <oj-bind-if test="[[ cell.row.status === 'Inactive' ]]"><span class="chip chip-draft">Inactive</span></oj-bind-if>
-          </template>
-
-          <template slot="actionsTemplate" data-oj-as="cell">
-            <div style="display:flex; gap:4px; align-items:center;">
-              <oj-button label="Edit" chroming="borderless" display="icons"
-                         on-oj-action="[[ function(){
-                           var uid = cell.row.user_id;
-                           var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
-                           if (!user) return;
-                           $page.variables.editingUserId = uid;
-                           $page.variables.editRecord = { full_name: user.full_name, email: user.email, role: user.role };
-                           var dlg = document.getElementById('editUserDialog');
-                           if (dlg) dlg.open();
-                         } ]]">
-                <span slot="startIcon" class="oj-ux-ico-edit"></span>
-              </oj-button>
-
-              <oj-bind-if test="[[ cell.row.status !== 'Invited' ]]">
-                <oj-button label="Toggle" chroming="borderless" display="icons" title="Toggle Status"
-                           on-oj-action="[[ function(){
-                             $page.variables.pendingToggleUserId = cell.row.user_id;
-                             $page.variables.pendingToggleUserStatus = cell.row.status;
-                             $page.variables.userToggleCounter = ($page.variables.userToggleCounter || 0) + 1;
-                           } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-redo"></span>
-                </oj-button>
-              </oj-bind-if>
-
-              <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
-                <oj-button label="Reset Password" chroming="borderless" display="icons" title="Reset Password"
-                           on-oj-action="[[ function(){
-                             $page.variables.pendingResetUserId = cell.row.user_id;
-                             $page.variables.resetCounter = ($page.variables.resetCounter || 0) + 1;
-                           } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-key"></span>
-                </oj-button>
-              </oj-bind-if>
-
-              <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
-                <oj-button label="Resend" chroming="borderless" display="icons"
-                           on-oj-action="[[ function(){
-                             $page.variables.pendingResendUserId = null;
-                             $page.variables.pendingResendUserId = cell.row.user_id;
-                           } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-redo"></span>
-                </oj-button>
-              </oj-bind-if>
-            </div>
-          </template>
-        </oj-table>
+    <!-- Smart search -->
+    <div style="position:relative; padding:0 24px 16px;">
+      <div style="position:absolute; top:0; bottom:0; width:100vw;
+                  left:50%; transform:translateX(-50%);
+                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
+      <div style="position:relative; z-index:1;">
+        <oj-sp-smart-search
+          oracle-button.display="off"
+          filter-criterion="{{ $variables.filterCriterion }}"
+          search-config="[[ $variables.searchConfiguration.provider ]]"
+          search-context="[[ $variables.searchContext ]]"
+          placeholder="Search Users..."
+          class="rw-users-search">
+        </oj-sp-smart-search>
       </div>
     </div>
-  </oj-bind-if>
 
-</oj-sp-smart-search-page>
+    <!-- Color strip -->
+    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
+      <div style="height:12px;
+                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
+                  background-size:100% 100%; background-repeat:no-repeat;"></div>
+    </div>
+
+    <div style="background:var(--rw-oyster);">
+
+      <div class="rw-page-toolbar">
+        <div style="flex:1;"></div>
+        <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
+      </div>
+
+      <!-- Loading spinner -->
+      <oj-bind-if test="[[ $variables.isFetching ]]">
+        <div style="display:flex; justify-content:center; padding:48px;">
+          <oj-progress-circle size="md" value="-1"></oj-progress-circle>
+        </div>
+      </oj-bind-if>
+
+      <!-- Users Floating Card -->
+      <oj-bind-if test="[[ !$variables.isFetching ]]">
+        <div class="page-floating-card">
+          <div class="tbl-wrap">
+            <oj-table data="[[ $variables.usersDPV.instance ]]"
+              columns='[{"headerText":"Full Name","field":"full_name","width":"18%"},{"headerText":"Email","field":"email","width":"23%"},{"headerText":"Role","template":"roleTemplate","width":"17%"},{"headerText":"Status","template":"statusTemplate","width":"12%"},{"headerText":"Created On","field":"created_on","width":"15%"},{"headerText":"Actions","template":"actionsTemplate","width":"15%"}]'
+              style="width:100%;">
+
+              <template slot="roleTemplate" data-oj-as="cell">
+                <oj-bind-if test="[[ cell.row.role === 'Admin' ]]"><span class="chip chip-inactive">Admin</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.role === 'PM' ]]"><span class="chip chip-pending1">PM</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.role === 'PMO' ]]"><span class="chip chip-pending2">PMO</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.role === 'Rate Card Approver' ]]"><span class="chip chip-approved">Rate Card Approver</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.role === 'Finance' ]]"><span class="chip chip-rejected">Finance</span></oj-bind-if>
+              </template>
+
+              <template slot="statusTemplate" data-oj-as="cell">
+                <oj-bind-if test="[[ cell.row.status === 'Active' ]]"><span class="chip chip-active">Active</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.status === 'Invited' ]]"><span class="chip chip-pending1">Invited</span></oj-bind-if>
+                <oj-bind-if test="[[ cell.row.status === 'Inactive' ]]"><span class="chip chip-draft">Inactive</span></oj-bind-if>
+              </template>
+
+              <template slot="actionsTemplate" data-oj-as="cell">
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <oj-button label="Edit" chroming="borderless" display="icons"
+                             on-oj-action="[[ function(){
+                               var uid = cell.row.user_id;
+                               var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
+                               if (!user) return;
+                               $page.variables.editingUserId = uid;
+                               $page.variables.editRecord = { full_name: user.full_name, email: user.email, role: user.role };
+                               var dlg = document.getElementById('editUserDialog');
+                               if (dlg) dlg.open();
+                             } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                  </oj-button>
+
+                  <oj-bind-if test="[[ cell.row.status !== 'Invited' ]]">
+                    <oj-button label="Toggle" chroming="borderless" display="icons" title="Toggle Status"
+                               on-oj-action="[[ function(){
+                                 $page.variables.pendingToggleUserId = cell.row.user_id;
+                                 $page.variables.pendingToggleUserStatus = cell.row.status;
+                                 $page.variables.userToggleCounter = ($page.variables.userToggleCounter || 0) + 1;
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-redo"></span>
+                    </oj-button>
+                  </oj-bind-if>
+
+                  <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
+                    <oj-button label="Reset Password" chroming="borderless" display="icons" title="Reset Password"
+                               on-oj-action="[[ function(){
+                                 $page.variables.pendingResetUserId = cell.row.user_id;
+                                 $page.variables.resetCounter = ($page.variables.resetCounter || 0) + 1;
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-key"></span>
+                    </oj-button>
+                  </oj-bind-if>
+
+                  <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
+                    <oj-button label="Resend" chroming="borderless" display="icons"
+                               on-oj-action="[[ function(){
+                                 $page.variables.pendingResendUserId = null;
+                                 $page.variables.pendingResendUserId = cell.row.user_id;
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-redo"></span>
+                    </oj-button>
+                  </oj-bind-if>
+                </div>
+              </template>
+            </oj-table>
+          </div>
+        </div>
+      </oj-bind-if>
+
+    </div>
+  </div>
+
+</oj-sp-general-overview-page>
 
 <!-- INVITE USER DIALOG -->
 <oj-dialog id="inviteUserDialog" dialog-title="Invite New User" style="min-width:500px;" cancel-behavior="icon">

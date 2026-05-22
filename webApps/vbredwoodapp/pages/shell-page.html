@@ -652,6 +652,7 @@
   }
   /* Audit page — suppress outer horizontal scroll caused by 100vw elements */
   #auditHome { overflow-x: hidden !important; }
+  #usersHome { overflow-x: hidden !important; }
 /* Audit tbl-wrap — hide scrollbar track (scroll still works via trackpad/swipe) */
   #auditTblWrap::-webkit-scrollbar { height: 0 !important; display: none !important; }
   #auditTblWrap { scrollbar-width: none !important; -ms-overflow-style: none !important; }
@@ -689,6 +690,25 @@
   oj-sp-smart-search.rw-volume-search [class*="suggestion-"],
   oj-sp-smart-search.rw-volume-search [class*="search-attributes"],
   oj-sp-smart-search.rw-volume-search [class*="filter-label"] {
+    display: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+  /* Users search — full width in its container */
+  oj-sp-smart-search.rw-users-search {
+    display: block !important;
+    width: 100% !important;
+  }
+  oj-sp-smart-search.rw-users-search .oj-sp-smart-search-bar {
+    background-color: #ffffff !important;
+    --oj-sp-smart-search-bar-bg-color: #ffffff !important;
+    overflow: visible !important;
+  }
+  oj-sp-smart-search.rw-users-search .oj-sp-smart-search-suggestions-container,
+  oj-sp-smart-search.rw-users-search [class*="suggestions"],
+  oj-sp-smart-search.rw-users-search [class*="suggestion-"],
+  oj-sp-smart-search.rw-users-search [class*="search-attributes"],
+  oj-sp-smart-search.rw-users-search [class*="filter-label"] {
     display: none !important;
     height: 0 !important;
     overflow: hidden !important;
