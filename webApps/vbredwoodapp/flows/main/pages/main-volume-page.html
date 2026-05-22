@@ -1,69 +1,38 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-general-overview-page
+<oj-sp-smart-search-page
   id="volumeHome"
-  display-mode="mixed"
-  display-options.responsive-padding="off"
   page-title="Volume Rate Cards"
   page-subtitle="Manage rate card configurations and approvals"
-  primary-action.display="off"
-  announcement.display="off"
-  search.display="off"
-  draggable="off"
->
+  display-mode="mixed">
 
-  <!-- Suppress announcement slot -->
-  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-context="[[ $variables.searchContext ]]"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    slot="search">
+  </oj-sp-smart-search>
 
-  <div slot="main" style="padding:0; margin:0; background:#6c3f49;">
+  <div style="padding:0 24px 36px;">
 
-    <!-- Shadow-DOM gap filler -->
-    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
-                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
-
-    <!-- Smart search -->
-    <div style="position:relative; padding:0 24px 16px;">
-      <div style="position:absolute; top:0; bottom:0; width:100vw;
-                  left:50%; transform:translateX(-50%);
-                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
-      <div style="position:relative; z-index:1;">
-        <oj-sp-smart-search
-          oracle-button.display="off"
-          filter-criterion="{{ $variables.filterCriterion }}"
-          search-config="[[ $variables.searchConfiguration.provider ]]"
-          search-context="[[ $variables.searchContext ]]"
-          placeholder="Search Rate Cards..."
-          class="rw-volume-search">
-        </oj-sp-smart-search>
-      </div>
-    </div>
-
-    <!-- Color strip -->
-    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
-      <div style="height:12px;
-                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
-                  background-size:100% 100%; background-repeat:no-repeat;"></div>
-    </div>
-
-    <div style="background:var(--rw-oyster);">
-
-      <!-- Loading Spinner -->
-      <oj-bind-if test="[[ $variables.isFetching ]]">
-        <div style="display:flex; justify-content:center; padding:48px;">
-          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-        </div>
+    <div class="rw-page-toolbar">
+      <div style="flex:1;"></div>
+      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+        <oj-button label="New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
+          <span slot="startIcon" class="oj-ux-ico-plus"></span>
+        </oj-button>
       </oj-bind-if>
+    </div>
 
-      <div class="rw-page-toolbar">
-        <div style="flex:1;"></div>
-        <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-          <oj-button label="New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
-            <span slot="startIcon" class="oj-ux-ico-plus"></span>
-          </oj-button>
-        </oj-bind-if>
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
       </div>
+    </oj-bind-if>
 
-      <!-- Rate Cards Floating Card -->
+    <!-- Rate Cards Floating Card -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div class="page-floating-card">
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="rateCardsTable" aria-label="Volume Rate Cards Table"
@@ -163,11 +132,11 @@
           </oj-table>
         </div>
       </div>
+    </oj-bind-if>
 
-    </div><!-- end oyster background -->
   </div>
 
-</oj-sp-general-overview-page>
+</oj-sp-smart-search-page>
 
 <!-- Shared Simple Confirm Dialog -->
 <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
