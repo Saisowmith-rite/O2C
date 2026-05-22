@@ -1,112 +1,124 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Revenue Calculations"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
-<div class="rw-page-toolbar">
-  <div style="flex:1;"></div>
-  <oj-button label="New Calculation" chroming="callToAction" on-oj-action="[[$listeners.openNewCalcDialog]]">
-    <span slot="startIcon" class="oj-ux-ico-plus"></span>
-  </oj-button>
-</div>
+<oj-sp-smart-search-page
+  id="revenueCalcHome"
+  page-title="Revenue Calculations"
+  page-subtitle="Manage and track revenue calculation records"
+  display-mode="mixed">
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-  </div>
-</oj-bind-if>
+  <div style="padding:0 24px 36px;">
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <div class="oc-filter-item" style="width:200px;">
-    <label class="form-label">Customer</label>
-    <oj-select-single data="[[ $variables.customerOptionsADP ]]"
-                      value="{{ $variables.filterCustomer }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:120px;">
-    <label class="form-label">Currency</label>
-    <oj-select-single data="[[ $variables.currencyOptionsADP ]]"
-                      value="{{ $variables.filterCurrency }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="width:160px;">
-    <label class="form-label">Status</label>
-    <oj-select-single data="[[ $variables.statusOptionsADP ]]"
-                      value="{{ $variables.filterStatus }}"
-                      item-text="label" placeholder="All"></oj-select-single>
-  </div>
-  <div class="oc-filter-item" style="align-self:flex-end;">
-    <oj-button label="Clear" chroming="outlined"
-               on-oj-action="[[ function(){
-                 $variables.filterCustomer = null;
-                 $variables.filterCurrency = null;
-                 $variables.filterStatus   = null;
-               } ]]">
-      <span slot="startIcon" class="oj-ux-ico-close"></span>
-    </oj-button>
-  </div>
-</div>
+    <div class="rw-page-toolbar">
+      <div style="flex:1;"></div>
+      <oj-button label="New Calculation" chroming="callToAction" on-oj-action="[[$listeners.openNewCalcDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
 
-<!-- Calculations Floating Card -->
-<div class="page-floating-card">
-  <div class="tbl-wrap" style="overflow-x:auto;">
-    <oj-table
-      id="calcsTable"
-      aria-label="Revenue Calculations Table"
-      data="[[ $variables.calcsADP ]]"
-      columns='[{"headerText":"Calc Number","field":"calc_number","width":"180px"},{"headerText":"Customer","field":"customer_name","width":"220px"},{"headerText":"Project","template":"projectTemplate","width":"220px"},{"headerText":"Period","template":"periodTemplate","width":"200px"},{"headerText":"Currency","field":"currency_code","width":"120px"},{"headerText":"Calc Revenue","field":"total_calc_revenue","width":"170px"},{"headerText":"Final Billing","field":"total_final_billing","width":"170px"},{"headerText":"Status","template":"statusTemplate","width":"150px","sortable":"disabled"},{"headerText":"Actions","template":"actionsTemplate","width":"280px","sortable":"disabled"}]'
-      style="width:100%; min-width:1770px; height:500px;">
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
 
-      <template slot="projectTemplate" data-oj-as="cell">
-        <oj-bind-text value="[[ cell.row.project_number + ' ' + cell.row.project_name ]]"></oj-bind-text>
-      </template>
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
 
-      <template slot="periodTemplate" data-oj-as="cell">
-        <oj-bind-text value="[[ (cell.row.period_from || '') + ' – ' + (cell.row.period_to || '') ]]"></oj-bind-text>
-      </template>
-
-      <template slot="statusTemplate" data-oj-as="cell">
-        <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
-          <span class="chip chip-draft">Draft</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
-          <span class="chip chip-pending1">Pending L1</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
-          <span class="chip chip-pending2">Pending L2</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'Posted' ]]">
-          <span class="chip chip-approved">Posted</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
-          <span class="chip chip-rejected">Rejected</span>
-        </oj-bind-if>
-      </template>
-
-      <template slot="actionsTemplate" data-oj-as="cell">
-        <oj-button label="View" chroming="callToAction"
-                   on-oj-action="[[ function(){ $page.variables.pendingViewCalcId = null; $page.variables.pendingViewCalcId = cell.row.calc_id } ]]">
-          <span slot="startIcon" class="oj-ux-ico-open"></span>
-        </oj-button>
-        <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
-          <oj-button label="Submit" chroming="callToAction" style="margin-left:8px;"
-                     on-oj-action="[[ function(){ $page.variables.pendingSubmitCalcId = null; $page.variables.pendingSubmitCalcId = cell.row.calc_id } ]]">
-            <span slot="startIcon" class="oj-ux-ico-send"></span>
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="oc-filter-item" style="width:200px;">
+          <label class="form-label">Customer</label>
+          <oj-select-single data="[[ $variables.customerOptionsADP ]]"
+                            value="{{ $variables.filterCustomer }}"
+                            item-text="label" placeholder="All"></oj-select-single>
+        </div>
+        <div class="oc-filter-item" style="width:120px;">
+          <label class="form-label">Currency</label>
+          <oj-select-single data="[[ $variables.currencyOptionsADP ]]"
+                            value="{{ $variables.filterCurrency }}"
+                            item-text="label" placeholder="All"></oj-select-single>
+        </div>
+        <div class="oc-filter-item" style="width:160px;">
+          <label class="form-label">Status</label>
+          <oj-select-single data="[[ $variables.statusOptionsADP ]]"
+                            value="{{ $variables.filterStatus }}"
+                            item-text="label" placeholder="All"></oj-select-single>
+        </div>
+        <div class="oc-filter-item" style="align-self:flex-end;">
+          <oj-button label="Clear" chroming="outlined"
+                     on-oj-action="[[ function(){
+                       $variables.filterCustomer = null;
+                       $variables.filterCurrency = null;
+                       $variables.filterStatus   = null;
+                     } ]]">
+            <span slot="startIcon" class="oj-ux-ico-close"></span>
           </oj-button>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2' ]]">
-          <oj-button label="Approve" chroming="callToAction" style="margin-left:8px;"
-                     on-oj-action="[[ function(){ $page.variables.pendingApproveCalcId = null; $page.variables.pendingApproveCalcId = cell.row.calc_id + '|' + cell.row.status } ]]">
-            <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-button>
-        </oj-bind-if>
-      </template>
-    </oj-table>
+        </div>
+      </div>
+
+      <!-- Calculations Floating Card -->
+      <div class="page-floating-card">
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="calcsTable"
+            aria-label="Revenue Calculations Table"
+            data="[[ $variables.calcsADP ]]"
+            columns='[{"headerText":"Calc Number","field":"calc_number","width":"180px"},{"headerText":"Customer","field":"customer_name","width":"220px"},{"headerText":"Project","template":"projectTemplate","width":"220px"},{"headerText":"Period","template":"periodTemplate","width":"200px"},{"headerText":"Currency","field":"currency_code","width":"120px"},{"headerText":"Calc Revenue","field":"total_calc_revenue","width":"170px"},{"headerText":"Final Billing","field":"total_final_billing","width":"170px"},{"headerText":"Status","template":"statusTemplate","width":"150px","sortable":"disabled"},{"headerText":"Actions","template":"actionsTemplate","width":"280px","sortable":"disabled"}]'
+            style="width:100%; min-width:1770px; height:500px;">
+
+            <template slot="projectTemplate" data-oj-as="cell">
+              <oj-bind-text value="[[ cell.row.project_number + ' ' + cell.row.project_name ]]"></oj-bind-text>
+            </template>
+
+            <template slot="periodTemplate" data-oj-as="cell">
+              <oj-bind-text value="[[ (cell.row.period_from || '') + ' – ' + (cell.row.period_to || '') ]]"></oj-bind-text>
+            </template>
+
+            <template slot="statusTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
+                <span class="chip chip-draft">Draft</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
+                <span class="chip chip-pending1">Pending L1</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
+                <span class="chip chip-pending2">Pending L2</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Posted' ]]">
+                <span class="chip chip-approved">Posted</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
+                <span class="chip chip-rejected">Rejected</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="actionsTemplate" data-oj-as="cell">
+              <oj-button label="View" chroming="callToAction"
+                         on-oj-action="[[ function(){ $page.variables.pendingViewCalcId = null; $page.variables.pendingViewCalcId = cell.row.calc_id } ]]">
+                <span slot="startIcon" class="oj-ux-ico-open"></span>
+              </oj-button>
+              <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
+                <oj-button label="Submit" chroming="callToAction" style="margin-left:8px;"
+                           on-oj-action="[[ function(){ $page.variables.pendingSubmitCalcId = null; $page.variables.pendingSubmitCalcId = cell.row.calc_id } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-send"></span>
+                </oj-button>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2' ]]">
+                <oj-button label="Approve" chroming="callToAction" style="margin-left:8px;"
+                           on-oj-action="[[ function(){ $page.variables.pendingApproveCalcId = null; $page.variables.pendingApproveCalcId = cell.row.calc_id + '|' + cell.row.status } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-check"></span>
+                </oj-button>
+              </oj-bind-if>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
   </div>
-</div>
+
+</oj-sp-smart-search-page>
 
 <!-- New Calculation Dialog -->
 <oj-dialog id="newCalcDialog"
