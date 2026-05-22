@@ -1,71 +1,80 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="[[ 'Approval History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
-<div class="rw-page-toolbar">
-  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-  <div style="flex:1;"></div>
-</div>
+<oj-sp-smart-search-page
+  id="approvalHistoryHome"
+  :page-title="[[ 'Approval History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
+  page-subtitle="Rate card approval audit trail"
+  display-mode="mixed">
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Approvals Floating Card -->
+    <div class="page-floating-card mt-4">
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="approvalHistoryTable" aria-label="Approval History"
+          data="[[ $variables.approvalsADP ]]"
+          columns='[
+            {"headerText": "Action",       "field": "action",       "template": "actionTpl",      "width": "120px"},
+            {"headerText": "From Status",  "field": "prev_status",  "template": "prevStatusTpl",  "width": "130px"},
+            {"headerText": "To Status",    "field": "new_status",   "template": "newStatusTpl",   "width": "130px"},
+            {"headerText": "Performed By", "field": "performed_by", "template": "performedByTpl", "width": "240px"},
+            {"headerText": "Date",         "template": "approvalDateTemplate",     "width": "200px", "sortable": "disabled"},
+            {"headerText": "Comments",     "template": "approvalCommentsTemplate", "width": "400px", "sortable": "disabled"}
+          ]'
+          style="width:100%;">
+
+          <template slot="actionTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.action || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.action || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="prevStatusTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.prev_status || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.prev_status || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="newStatusTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.new_status || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.new_status || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="performedByTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.performed_by || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.performed_by || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="approvalDateTemplate" data-oj-as="cell">
+            <div :title="[[ cell.row.performed_on ? ($page.functions.formatDateForDisplay(cell.row.performed_on.substring(0,10), $application.variables.appDateFormat) + '  ' + new Date(cell.row.performed_on).toLocaleTimeString()) : '' ]]">
+              <oj-bind-text value="[[ cell.row.performed_on ? ($page.functions.formatDateForDisplay(cell.row.performed_on.substring(0,10), $application.variables.appDateFormat) + '  ' + new Date(cell.row.performed_on).toLocaleTimeString()) : '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="approvalCommentsTemplate" data-oj-as="cell">
+            <div :title="[[ cell.row.comments || '' ]]" style="white-space:normal; word-break:break-word; line-height:1.4; padding:4px 0;">
+              <oj-bind-text value="[[ cell.row.comments || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
   </div>
-</oj-bind-if>
 
-<!-- Approvals Floating Card -->
-<div class="page-floating-card mt-4">
-  <div class="tbl-wrap" style="overflow-x:auto;">
-    <oj-table id="approvalHistoryTable" aria-label="Approval History"
-      data="[[ $variables.approvalsADP ]]"
-      columns='[
-        {"headerText": "Action",       "field": "action",       "template": "actionTpl",      "width": "120px"},
-        {"headerText": "From Status",  "field": "prev_status",  "template": "prevStatusTpl",  "width": "130px"},
-        {"headerText": "To Status",    "field": "new_status",   "template": "newStatusTpl",   "width": "130px"},
-        {"headerText": "Performed By", "field": "performed_by", "template": "performedByTpl", "width": "240px"},
-        {"headerText": "Date",         "template": "approvalDateTemplate",     "width": "200px", "sortable": "disabled"},
-        {"headerText": "Comments",     "template": "approvalCommentsTemplate", "width": "400px", "sortable": "disabled"}
-      ]'
-      style="width:100%;">
-
-      <template slot="actionTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.action || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.action || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="prevStatusTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.prev_status || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.prev_status || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="newStatusTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.new_status || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.new_status || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="performedByTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.performed_by || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.performed_by || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="approvalDateTemplate" data-oj-as="cell">
-        <div :title="[[ cell.row.performed_on ? ($page.functions.formatDateForDisplay(cell.row.performed_on.substring(0,10), $application.variables.appDateFormat) + '  ' + new Date(cell.row.performed_on).toLocaleTimeString()) : '' ]]">
-          <oj-bind-text value="[[ cell.row.performed_on ? ($page.functions.formatDateForDisplay(cell.row.performed_on.substring(0,10), $application.variables.appDateFormat) + '  ' + new Date(cell.row.performed_on).toLocaleTimeString()) : '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="approvalCommentsTemplate" data-oj-as="cell">
-        <div :title="[[ cell.row.comments || '' ]]" style="white-space:normal; word-break:break-word; line-height:1.4; padding:4px 0;">
-          <oj-bind-text value="[[ cell.row.comments || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-    </oj-table>
-  </div>
-</div>
+</oj-sp-smart-search-page>
