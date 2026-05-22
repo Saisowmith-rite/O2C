@@ -496,6 +496,29 @@
   oj-sp-smart-search-page {
     display: block;
     margin: -20px -24px 0;
+    --oj-core-bg-neutral-9:   #6c3f49;
+    --oj-core-bg-neutral-100: #6c3f49;
+    --oj-core-bg-neutral-0:   #6c3f49;
+    --oj-panel-bg-color:      #6c3f49;
+    background-color: #6c3f49;
+  }
+  /* Hide the default Oracle JET header illustration/parachute on the Users smart-search page */
+  oj-sp-smart-search-page [class*="illustration"],
+  oj-sp-smart-search-page [class*="parachute"],
+  oj-sp-smart-search-page [class*="hero-image"],
+  oj-sp-smart-search-page [class*="foreground-image"],
+  oj-sp-smart-search-page [class*="background-image"] {
+    display: none !important;
+  }
+  /* Force header/search area background to #6c3f49 */
+  oj-sp-smart-search-page [class*="header-content"],
+  oj-sp-smart-search-page [class*="header-left"],
+  oj-sp-smart-search-page [class*="header-right"],
+  oj-sp-smart-search-page [class*="search-container"],
+  oj-sp-smart-search-page [class*="page-header"],
+  oj-sp-smart-search-page [class*="smart-search-page-header"] {
+    background-color: #6c3f49 !important;
+    background: #6c3f49 !important;
   }
   oj-sp-general-overview-page {
     display: block;
