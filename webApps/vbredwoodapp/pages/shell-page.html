@@ -925,12 +925,12 @@
               </div>
               <div class="rw-nav-sub-group">
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
                      on-click="[[ function(){ $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
                   Items
                 </div>
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
                      on-click="[[ function(){ $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
                   Units
                 </div>
