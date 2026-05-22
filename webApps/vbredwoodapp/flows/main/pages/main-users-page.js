@@ -62,42 +62,6 @@ define([], () => {
       return data;
     }
 
-    fixUsersPageStrip() {
-      var STRIP_URL = 'https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp';
-      var attempt = 0;
-
-      function walkShadow(root) {
-        if (!root) { return; }
-        try {
-          root.querySelectorAll('.oj-sp-header-general-overview-header-strip').forEach(function(el) {
-            el.style.setProperty('background-image', 'url(' + STRIP_URL + ')', 'important');
-            el.style.setProperty('background-size', '100% 100%', 'important');
-            el.style.setProperty('background-repeat', 'no-repeat', 'important');
-            el.style.setProperty('background-position', 'left top', 'important');
-          });
-          root.querySelectorAll('*').forEach(function(el) {
-            if (el.shadowRoot) { walkShadow(el.shadowRoot); }
-          });
-        } catch(e) {}
-      }
-
-      function tryFix() {
-        attempt++;
-        var comp = document.querySelector('oj-sp-smart-search-page');
-        if (!comp) {
-          if (attempt < 20) { setTimeout(tryFix, 300); }
-          return;
-        }
-        if (comp.shadowRoot) {
-          walkShadow(comp.shadowRoot);
-        } else if (attempt < 20) {
-          setTimeout(tryFix, 300);
-        }
-      }
-
-      setTimeout(tryFix, 400);
-    }
-
     formatDateTimeForDisplay(isoDateTimeStr, appDateFormat) {
       if (!isoDateTimeStr) return '';
       var d = new Date(isoDateTimeStr);
