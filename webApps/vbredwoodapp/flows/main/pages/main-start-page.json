@@ -41,8 +41,8 @@
       "chains": [
         {
           "parameters": {
-            "page": "main-users-page",
-            "nav": "users"
+            "page": "main-users",
+            "nav": "main-users"
           },
           "chain": "goToPageChain"
         }
