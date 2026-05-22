@@ -897,47 +897,47 @@
           </div>
           <div class="rw-nav-sub-group">
             <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'customer' ? 'active' : '' ]]"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'customer' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'customer'; $listeners.configCategoryChanged({detail:{value:'customer'}}); } ]]">
               Customer
             </div>
             <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'country' ? 'active' : '' ]]"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'country' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'country'; $listeners.configCategoryChanged({detail:{value:'country'}}); } ]]">
               Country
             </div>
             <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'currency' ? 'active' : '' ]]"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'currency' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'currency'; $listeners.configCategoryChanged({detail:{value:'currency'}}); } ]]">
               Currency
             </div>
             <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'conversionFactor' ? 'active' : '' ]]"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'conversionFactor' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
               Conversion Factor
             </div>
             <div class="rw-nav-group" id="navGroupCatalogue">
               <div class="rw-nav-sub-item"
-                   :class="[[ $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
                    on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
                 Catalogue
                 <span class="rw-nav-arrow"></span>
               </div>
               <div class="rw-nav-sub-group">
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
                      on-click="[[ function(){ $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
                   Items
                 </div>
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
                      on-click="[[ function(){ $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
                   Units
                 </div>
               </div>
             </div>
             <div class="rw-nav-sub-item"
-                 :class="[[ $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
               Date Format
             </div>
@@ -954,7 +954,9 @@
           <span class="rw-nav-arrow"></span>
         </div>
         <div class="rw-nav-sub-group">
-          <div class="rw-nav-sub-item" on-click="[[$listeners.navVolume]]">
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
+               on-click="[[$listeners.navVolume]]">
             Volume Rate Cards
           </div>
         </div>
