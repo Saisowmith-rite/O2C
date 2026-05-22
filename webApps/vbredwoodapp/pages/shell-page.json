@@ -40,6 +40,10 @@
       "type": "any",
       "defaultValue": "items"
     },
+    "customerSubPage": {
+      "type": "any",
+      "defaultValue": "groups"
+    },
     "selectedNavItem": {
       "type": "string",
       "defaultValue": "home"
@@ -93,6 +97,9 @@
     },
     "catalogueSubChanged": {
       "chains": [{ "chain": "catalogueSubChangedChain" }]
+    },
+    "customerSubChanged": {
+      "chains": [{ "chain": "customerSubChangedChain" }]
     },
     "navHome": {
       "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "navigateToPageChain" }]

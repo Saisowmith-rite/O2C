@@ -13,7 +13,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       context.$application.variables.activeNav = 'configuration';
 
-      if (cat === 'catalogue') {
+      if (cat === 'customer') {
+        var sub = $page.variables.customerSubPage || 'groups';
+        $page.variables.customerSubPage = sub;
+        var subPage = sub === 'customers' ? 'main-customer-list' : 'main-customer-groups';
+        await Actions.navigateToFlow(context, { flow: 'main', page: subPage });
+      } else if (cat === 'catalogue') {
         // Default to Items when Catalogue is first selected
         var sub = $page.variables.catalogueSubPage || 'items';
         $page.variables.catalogueSubPage = sub;
@@ -21,13 +26,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.navigateToFlow(context, { flow: 'main', page: subPage });
       } else {
         var pageMap = {
-          customer:         'main-customer',
           country:          'main-country',
           currency:         'main-currency',
           conversionFactor: 'main-conversion-factor',
           dateFormat:       'main-date-format'
         };
-        await Actions.navigateToFlow(context, { flow: 'main', page: pageMap[cat] || 'main-customer' });
+        await Actions.navigateToFlow(context, { flow: 'main', page: pageMap[cat] || 'main-customer-groups' });
       }
     }
   }

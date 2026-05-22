@@ -1,0 +1,133 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="customerListHome"
+  page-title="Customers"
+  page-subtitle="Manage customer accounts and assignments"
+  display-mode="mixed">
+
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterionCustomers }}"
+    search-context="[[ $variables.searchContextCustomers ]]"
+    search-config="[[ $variables.searchConfigurationCustomers.provider ]]"
+    slot="search">
+  </oj-sp-smart-search>
+
+  <div style="padding:0 24px 36px;">
+
+    <div class="rw-page-toolbar">
+      <div style="flex:1;"></div>
+      <button class="btn btn-outline btn-sm" on-click="[[$listeners.navCustomerAudit]]">
+        <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
+        Audit
+      </button>
+      <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Customers Floating Card -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="page-floating-card">
+        <div class="tbl-wrap">
+          <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersDPV.instance ]]"
+            columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
+            style="width:100%;">
+            <template slot="custEffDateTemplate" data-oj-as="cell">
+              <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="statusToggleTemplate" data-oj-as="cell">
+              <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                    on-click="[[ function(){ $page.variables.pendingToggleCustomerId = cell.row.customer_id; $page.variables.pendingToggleStatus = cell.row.status; $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1; } ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="customerActionsTemplate" data-oj-as="cell">
+              <oj-button label="Edit" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){
+                           var cid = cell.row.customer_id;
+                           var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
+                           if (!row) return;
+                           $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
+                           $page.variables.editingCustomerId = cid;
+                           $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, effective_date:row.effective_date||null };
+                           document.getElementById('addCustomerDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              </oj-button>
+              <oj-button label="Delete" chroming="borderless" display="icons"
+                         on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
+                <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Delete Customer Confirm Dialog -->
+<oj-dialog id="confirmDeleteCustomerDialog" dialog-title="Delete Customer" cancel-behavior="icon" style="min-width:400px;"
+           on-oj-open="[[ function(){ $page.variables.deleteCustomerError = ''; } ]]">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete customer "<oj-bind-text value="[[ $variables.pendingDeleteCustomerName ]]"></oj-bind-text>"?</p>
+    <oj-bind-if test="[[ $variables.deleteCustomerError ]]">
+      <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:13px;">
+        <oj-bind-text value="[[ $variables.deleteCustomerError ]]"></oj-bind-text>
+      </div>
+    </oj-bind-if>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.deleteCustomerError = ''; document.getElementById('confirmDeleteCustomerDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="danger"
+               on-oj-action="[[ async function(){
+                 var cid = $page.variables.pendingDeleteCustomerId;
+                 try {
+                   await $page.functions.deleteCustomer(cid);
+                   $page.variables.deleteCustomerError = '';
+                   document.getElementById('confirmDeleteCustomerDialog').close();
+                   await $page.functions.refreshCustomers($page);
+                   $page.functions.notify($page, 'confirmation', 'Success', 'Customer deleted.');
+                 } catch(e) {
+                   $page.variables.deleteCustomerError = e.message;
+                   $page.functions.notify($page, 'error', 'Error', e.message);
+                 }
+               } ]]">
+    </oj-button>
+  </div>
+</oj-dialog>
+
+<!-- Customer Dialog (Add / Edit) -->
+<oj-dialog id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
+           cancel-behavior="icon" style="min-width:400px;">
+  <div slot="body">
+    <oj-form-layout max-columns="1" label-edge="top">
+      <oj-select-single label-hint="Group *" data="[[ $variables.customerGroupsLovADP ]]"
+                        value="{{ $variables.newCustomerRecord.group_id }}"
+                        item-text="group_name" required placeholder="Select a group"></oj-select-single>
+      <oj-input-text label-hint="Customer Name *" value="{{ $variables.newCustomerRecord.customer_name }}"
+                     required placeholder="e.g. Tata Motors"></oj-input-text>
+      <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
+                     value="{{ $variables.newCustomerRecord.effective_date }}"
+                     converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                     converter-hint="none" user-assistance-density="compact"
+                     placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCustomerDialog]]"></oj-button>
+    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveCustomer]]"></oj-button>
+  </div>
+</oj-dialog>

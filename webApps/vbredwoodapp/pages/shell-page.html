@@ -896,10 +896,25 @@
             <span class="rw-nav-arrow"></span>
           </div>
           <div class="rw-nav-sub-group">
-            <div class="rw-nav-sub-item"
-                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'customer' ? 'active' : '' ]]"
-                 on-click="[[ function(){ $variables.configCategory = 'customer'; $listeners.configCategoryChanged({detail:{value:'customer'}}); } ]]">
-              Customer
+            <div class="rw-nav-group" id="navGroupCustomer">
+              <div class="rw-nav-sub-item"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'customer' ? 'active' : '' ]]"
+                   on-click="[[ function(){ document.getElementById('navGroupCustomer').classList.toggle('expanded'); $variables.configCategory = 'customer'; } ]]">
+                Customer
+                <span class="rw-nav-arrow"></span>
+              </div>
+              <div class="rw-nav-sub-group">
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'customer' && $variables.customerSubPage === 'groups' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'customer'; $variables.customerSubPage = 'groups'; $listeners.customerSubChanged({detail:{value:'groups'}}); } ]]">
+                  Groups
+                </div>
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'customer' && $variables.customerSubPage === 'customers' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'customer'; $variables.customerSubPage = 'customers'; $listeners.customerSubChanged({detail:{value:'customers'}}); } ]]">
+                  Customers
+                </div>
+              </div>
             </div>
             <div class="rw-nav-sub-item"
                  :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'country' ? 'active' : '' ]]"

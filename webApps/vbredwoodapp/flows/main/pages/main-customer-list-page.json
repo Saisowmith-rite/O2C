@@ -1,0 +1,285 @@
+{
+  "description": "Customer List page — list and manage individual customers",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCustomers": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildCustomerSmartFilterOptionsChain"
+          }
+        ]
+      }
+    },
+    "allCustomerGroups": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "customerGroupsLovADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "customerGroupType",
+        "keyAttributes": "group_id",
+        "data": []
+      }
+    },
+    "customersADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "customerType",
+        "keyAttributes": "customer_id",
+        "data": []
+      }
+    },
+    "groupsMap": {
+      "type": "object",
+      "defaultValue": {}
+    },
+    "filterCriterionCustomers": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "groupOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active", "label": "Active" },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
+    },
+    "effectiveDateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "customerNamesOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value"
+      }
+    },
+    "searchConfigurationCustomers": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/customerSearchConfig.json' ]]"
+      }
+    },
+    "searchContextCustomers": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "CustomerNameFilter": {
+              "label": "Customer Name",
+              "options": {
+                "optionsData": "[[ $page.variables.customerNamesOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "GroupFilter": {
+              "label": "Group",
+              "options": {
+                "optionsData": "[[ $page.variables.groupOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "EffectiveDateFilter": {
+              "label": "Effective Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES_CUSTOMERS": {
+      "type": "any",
+      "defaultValue": ["customer_name"],
+      "input": "none"
+    },
+    "customersDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.customersADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterionCustomers ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getCustomersSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES_CUSTOMERS) ]]"
+          }
+        }
+      ]
+    },
+    "newCustomerRecord": {
+      "type": "object",
+      "defaultValue": {
+        "group_id": null,
+        "customer_name": "",
+        "effective_date": null
+      }
+    },
+    "editingCustomerId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingDeleteCustomerId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteCustomerName": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "deleteCustomerError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "auditOldRecord": {
+      "type": "object",
+      "defaultValue": {
+        "entity_type": "",
+        "entity_id": null,
+        "entity_name": "",
+        "old_value": ""
+      }
+    },
+    "pendingToggleCustomerId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "customerId": "{{ $page.variables.pendingToggleCustomerId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleCustomerStatusChain"
+          }
+        ]
+      }
+    },
+    "notifyPayload": {
+      "type": "object",
+      "defaultValue": {},
+      "input": "none"
+    },
+    "notifyTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "firePageNotificationChain"
+          }
+        ]
+      }
+    }
+  },
+  "types": {
+    "customerGroupType": {
+      "group_id": "number",
+      "group_name": "string",
+      "status": "string"
+    },
+    "customerType": {
+      "customer_id": "number",
+      "group_id": "number",
+      "customer_name": "string",
+      "group_name": "string",
+      "status": "string",
+      "effective_date": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadPageDataChain" }
+      ]
+    },
+    "openAddCustomerDialog": {
+      "chains": [
+        { "chain": "openAddCustomerDialogChain" }
+      ]
+    },
+    "closeAddCustomerDialog": {
+      "chains": [
+        { "chain": "closeAddCustomerDialogChain" }
+      ]
+    },
+    "saveCustomer": {
+      "chains": [
+        { "chain": "saveCustomerChain" }
+      ]
+    },
+    "navCustomerAudit": {
+      "chains": [
+        { "chain": "navCustomerAuditChain" }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
+      "oj-progress-circle": { "path": "ojs/ojprogresscircle" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search": { "path": "oj-sp/smart-search/loader" }
+    }
+  }
+}
