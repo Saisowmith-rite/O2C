@@ -1,69 +1,35 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-general-overview-page
+<oj-sp-smart-search-page
   id="currencyHome"
-  display-mode="mixed"
-  display-options.responsive-padding="off"
   page-title="Currencies"
   page-subtitle="Manage currency codes and configurations"
-  primary-action.display="off"
-  announcement.display="off"
-  search.display="off"
-  draggable="off"
->
+  display-mode="mixed">
 
-  <!-- Suppress announcement slot -->
-  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-context="[[ $variables.searchContext ]]"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    slot="search">
+  </oj-sp-smart-search>
 
-  <div slot="main" style="padding:0; background:#6c3f49;">
+  <div style="padding:0 24px 36px;">
 
-    <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
-    <div style="height:50px; margin-top:-50px; margin-bottom:-15px; background:#6c3f49; pointer-events:none;
-                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
+    <div class="rw-page-toolbar">
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Currency" chroming="callToAction" on-oj-action="[[$listeners.openAddCurrencyDialog]]"></oj-button>
+    </div>
 
-    <!-- Smart search: background extends full-width to cover corner white boxes,
-         content stays at content-column width -->
-    <div style="position:relative; padding:0 24px 16px;">
-      <div style="position:absolute; top:0; bottom:0; width:100vw;
-                  left:50%; transform:translateX(-50%);
-                  background:#6c3f49; pointer-events:none; z-index:0;"></div>
-      <div style="position:relative; z-index:1;">
-        <oj-sp-smart-search
-          oracle-button.display="off"
-          filter-criterion="{{ $variables.filterCriterion }}"
-          search-config="[[ $variables.searchConfiguration.provider ]]"
-          search-context="[[ $variables.searchContext ]]"
-          placeholder="Search Currencies..."
-          class="rw-currency-search">
-        </oj-sp-smart-search>
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
       </div>
-    </div>
+    </oj-bind-if>
 
-    <!-- Color strip -->
-    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
-      <div style="height:12px;
-                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
-                  background-size:100% 100%; background-repeat:no-repeat;"></div>
-    </div>
-
-    <div style="background:var(--rw-oyster); padding:0 24px 36px;">
-
-      <!-- Loading Spinner -->
-      <oj-bind-if test="[[ $variables.isFetching ]]">
-        <div style="display:flex; justify-content:center; padding:48px;">
-          <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-        </div>
-      </oj-bind-if>
-
-      <!-- Currencies Floating Card -->
-      <div class="page-floating-card" style="margin-top:0;">
-        <div class="page-card-toolbar">
-          <div class="page-card-toolbar-right">
-            <oj-button label="Add Currency" chroming="callToAction" on-oj-action="[[$listeners.openAddCurrencyDialog]]">
-              <span slot="startIcon" class="oj-ux-ico-plus"></span>
-            </oj-button>
-          </div>
-        </div>
+    <!-- Currencies Floating Card -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="page-floating-card">
         <div class="tbl-wrap">
           <oj-table id="currenciesTable" aria-label="Currencies Table" data="[[ $variables.currenciesDPV.instance ]]"
             columns='[{"headerText":"Country","field":"country_name","width":"30%"},{"headerText":"Currency Code","field":"currency_code","width":"20%"},{"headerText":"Status","template":"statusToggleTemplate","width":"18%"},{"headerText":"Actions","template":"currencyActionsTemplate","width":"32%","sortable":"disabled"}]'
@@ -94,11 +60,11 @@
           </oj-table>
         </div>
       </div>
+    </oj-bind-if>
 
-    </div><!-- end inner padded content -->
   </div>
 
-</oj-sp-general-overview-page>
+</oj-sp-smart-search-page>
 
 <!-- Delete Currency Confirm Dialog -->
 <oj-dialog id="confirmDeleteCurrencyDialog" dialog-title="Delete Currency" cancel-behavior="icon" style="min-width:400px;">
