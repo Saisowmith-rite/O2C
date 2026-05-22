@@ -1,70 +1,81 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="Date Format"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
+<oj-sp-smart-search-page
+  id="dateFormatHome"
+  page-title="Date Format"
+  page-subtitle="Configure the application-wide date display format"
+  display-mode="mixed">
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  <div style="padding:0 24px 36px;">
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- Info Banner -->
+      <div class="info-banner" style="margin-top:14px;">
+        Select a date format and click <strong>Set Active</strong>. The format will apply to all date fields immediately.
+        Currently active: <strong><oj-bind-text value="[[ $application.variables.appDateDisplay ]]"></oj-bind-text></strong>
+      </div>
+
+      <!-- Date Formats Floating Card -->
+      <div class="page-floating-card">
+        <div class="tbl-wrap">
+          <oj-table id="dateFormatsTable" aria-label="Date Format Options"
+            data="[[ $variables.dateFormatsADP ]]"
+            columns='[
+              {"headerText": "S.No",    "template": "snoTemplate",    "width": "10%", "sortable": "disabled"},
+              {"headerText": "Format",  "field": "format_display",    "width": "19%"},
+              {"headerText": "Example", "template": "exampleTemplate","width": "35%", "sortable": "disabled"},
+              {"headerText": "Status",  "template": "statusTemplate", "width": "17%", "sortable": "disabled"},
+              {"headerText": "Action",  "template": "actionTemplate", "width": "19%", "sortable": "disabled"}
+            ]'
+            style="width:100%;">
+
+            <template slot="snoTemplate" data-oj-as="cell">
+              <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
+            </template>
+
+            <template slot="exampleTemplate" data-oj-as="cell">
+              <span style="color:var(--rw-slate); font-size:13px;">
+                <oj-bind-text value="[[ cell.row.format_label ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="statusTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.is_active === 'Y' ]]">
+                <span class="chip chip-active">Active</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
+                <span class="chip chip-draft">Inactive</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="actionTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
+                <oj-button chroming="callToAction"
+                           on-oj-action="[[ function(){ $page.variables.pendingFormatId = cell.row.format_id; $page.variables.pendingFormatDisplay = cell.row.format_display; document.getElementById('confirmSetActiveDialog').open(); } ]]">
+                  Set Active
+                </oj-button>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.is_active === 'Y' ]]">
+                <span style="color:var(--rw-slate); font-size:13px; font-style:italic;">Current</span>
+              </oj-bind-if>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
   </div>
-</oj-bind-if>
 
-<!-- Info Banner -->
-<div class="info-banner" style="margin-top:14px;">
-  Select a date format and click <strong>Set Active</strong>. The format will apply to all date fields immediately.
-  Currently active: <strong><oj-bind-text value="[[ $application.variables.appDateDisplay ]]"></oj-bind-text></strong>
-</div>
-
-<!-- Date Formats Floating Card -->
-<div class="page-floating-card">
-  <div class="tbl-wrap">
-    <oj-table id="dateFormatsTable" aria-label="Date Format Options"
-      data="[[ $variables.dateFormatsADP ]]"
-      columns='[
-        {"headerText": "S.No",    "template": "snoTemplate",    "width": "10%", "sortable": "disabled"},
-        {"headerText": "Format",  "field": "format_display",    "width": "19%"},
-        {"headerText": "Example", "template": "exampleTemplate","width": "35%", "sortable": "disabled"},
-        {"headerText": "Status",  "template": "statusTemplate", "width": "17%", "sortable": "disabled"},
-        {"headerText": "Action",  "template": "actionTemplate", "width": "19%", "sortable": "disabled"}
-      ]'
-      style="width:100%;">
-
-      <template slot="snoTemplate" data-oj-as="cell">
-        <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
-      </template>
-
-      <template slot="exampleTemplate" data-oj-as="cell">
-        <span style="color:var(--rw-slate); font-size:13px;">
-          <oj-bind-text value="[[ cell.row.format_label ]]"></oj-bind-text>
-        </span>
-      </template>
-
-      <template slot="statusTemplate" data-oj-as="cell">
-        <oj-bind-if test="[[ cell.row.is_active === 'Y' ]]">
-          <span class="chip chip-active">Active</span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
-          <span class="chip chip-draft">Inactive</span>
-        </oj-bind-if>
-      </template>
-
-      <template slot="actionTemplate" data-oj-as="cell">
-        <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
-          <oj-button chroming="callToAction"
-                     on-oj-action="[[ function(){ $page.variables.pendingFormatId = cell.row.format_id; $page.variables.pendingFormatDisplay = cell.row.format_display; document.getElementById('confirmSetActiveDialog').open(); } ]]">
-            Set Active
-          </oj-button>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.is_active === 'Y' ]]">
-          <span style="color:var(--rw-slate); font-size:13px; font-style:italic;">Current</span>
-        </oj-bind-if>
-      </template>
-    </oj-table>
-  </div>
-</div>
+</oj-sp-smart-search-page>
 
 <!-- Confirm Set Active Dialog -->
 <oj-dialog id="confirmSetActiveDialog" dialog-title="Set Date Format" cancel-behavior="icon" style="min-width:420px;">
