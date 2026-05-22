@@ -62,49 +62,6 @@ define([], () => {
       return data;
     }
 
-    fixSmartSearchPageBg() {
-      var MAROON = '#6c3f49';
-      var STYLE_ID = 'rw-users-bg-fix';
-      var attempt = 0;
-      var CSS_TEXT = [
-        '.oj-color-invert, .oj-sp-color-invert-bg, .oj-color-invert.oj-sp-color-invert-bg {',
-        '  background-color: ' + MAROON + ' !important;',
-        '  background: ' + MAROON + ' !important;',
-        '}'
-      ].join('\n');
-
-      function injectStyle(shadowRoot) {
-        if (!shadowRoot) { return; }
-        try {
-          if (shadowRoot.querySelector('#' + STYLE_ID)) { return; }
-          var style = document.createElement('style');
-          style.id = STYLE_ID;
-          style.textContent = CSS_TEXT;
-          shadowRoot.appendChild(style);
-          shadowRoot.querySelectorAll('*').forEach(function(el) {
-            if (el.shadowRoot) { injectStyle(el.shadowRoot); }
-          });
-        } catch(e) {}
-      }
-
-      function tryFix() {
-        attempt++;
-        var comp = document.querySelector('oj-sp-smart-search-page');
-        if (!comp) {
-          if (attempt < 20) { setTimeout(tryFix, 300); }
-          return;
-        }
-        comp.style.setProperty('background-color', MAROON, 'important');
-        if (comp.shadowRoot) {
-          injectStyle(comp.shadowRoot);
-        } else if (attempt < 20) {
-          setTimeout(tryFix, 300);
-        }
-      }
-
-      setTimeout(tryFix, 400);
-    }
-
     formatDateTimeForDisplay(isoDateTimeStr, appDateFormat) {
       if (!isoDateTimeStr) return '';
       var d = new Date(isoDateTimeStr);
