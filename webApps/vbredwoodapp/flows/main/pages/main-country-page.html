@@ -1,7 +1,6 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
-  id="countryHome"
   page-title="Countries"
   page-subtitle="Manage countries and regional configurations"
   display-mode="mixed">
@@ -13,13 +12,11 @@
     slot="search">
   </oj-sp-smart-search>
 
-  <div style="padding:0 24px 36px;">
+  <div style="padding:14px 24px 36px;">
 
     <div class="rw-page-toolbar">
       <div style="flex:1;"></div>
-      <oj-button label="Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]">
-        <span slot="startIcon" class="oj-ux-ico-plus"></span>
-      </oj-button>
+      <oj-button label="+ Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]"></oj-button>
     </div>
 
     <!-- Loading Spinner -->
