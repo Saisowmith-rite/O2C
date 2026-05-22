@@ -7,6 +7,7 @@
   "configuration": {},
   "imports": {
     "css": [
+      "/resources/css/redwood-overrides.css",
       "https://static.oracle.com/cdn/fnd/gallery/2507.0.3/images/iconfont/ojuxIconFont.min.css"
     ]
   },
