@@ -14,148 +14,157 @@
   }
 </style>
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="[[ 'Rate Card Snapshot' + ($variables.versionNo ? ' — v' + $variables.versionNo : '') + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
-<div class="rw-page-toolbar">
-  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-  <div style="flex:1;"></div>
-</div>
+<oj-sp-smart-search-page
+  id="versionViewHome"
+  :page-title="[[ 'Rate Card Snapshot' + ($variables.versionNo ? ' — v' + $variables.versionNo : '') + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
+  page-subtitle="Read-only archived version"
+  display-mode="mixed">
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
-  </div>
-</oj-bind-if>
+  <div style="padding:20px 24px 36px;">
 
-<oj-bind-if test="[[ !$variables.isFetching ]]">
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
 
-  <!-- Snapshot Meta Bar -->
-  <div class="detail-section">
-    <div class="ov-field-row">
-      <div class="ov-field">
-        <div class="ov-field-label">Status at Snapshot</div>
-        <div class="ov-field-value">
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
-            <span class="chip chip-approved">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
-            <span class="chip chip-draft">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
-            <span class="chip chip-pending1">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
-            <span class="chip chip-pending2">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
-            <span class="chip chip-rejected">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
-            <span class="chip chip-cancelled">
-              <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- Snapshot Meta Bar -->
+      <div class="detail-section">
+        <div class="ov-field-row">
+          <div class="ov-field">
+            <div class="ov-field-label">Status at Snapshot</div>
+            <div class="ov-field-value">
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
+                <span class="chip chip-approved">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
+                <span class="chip chip-draft">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
+                <span class="chip chip-pending1">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
+                <span class="chip chip-pending2">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
+                <span class="chip chip-rejected">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
+                <span class="chip chip-cancelled">
+                  <oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+            </div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Archived By</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.archivedBy || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Archived On</div>
+            <div class="ov-field-value">
+              <oj-bind-text value="[[ $variables.archivedOn ? $page.functions.formatDateTimeForDisplay($variables.archivedOn, $application.variables.appDateFormat) : '—' ]]"></oj-bind-text>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Archived By</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $variables.archivedBy || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Archived On</div>
-        <div class="ov-field-value">
-          <oj-bind-text value="[[ $variables.archivedOn ? $page.functions.formatDateTimeForDisplay($variables.archivedOn, $application.variables.appDateFormat) : '—' ]]"></oj-bind-text>
+
+      <!-- Header Section -->
+      <div class="detail-section">
+        <h2 class="ov-section-title">Rate Card Header</h2>
+        <div class="ov-field-row">
+          <div class="ov-field">
+            <div class="ov-field-label">Client</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.clientName || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Opportunity</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.opportunityName || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Currency</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.currencyCode || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Contract Number</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.contractNumber || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Effective Start</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveStartDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Effective End</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveEndDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
+          </div>
         </div>
       </div>
-    </div>
+
+      <!-- Lines Section -->
+      <div class="page-floating-card">
+        <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+          <h2 class="ov-section-title" style="border-bottom:none; margin:0; padding:0;">Lines</h2>
+        </div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="snapshotLinesTable"
+            aria-label="Rate Card Lines Snapshot"
+            data="[[ $variables.linesADP ]]"
+            columns='[{"headerText":"Item","field":"itemName","width":"240px"},{"headerText":"Unit","field":"unitName","width":"180px"},{"headerText":"Rate Type","field":"rateType","width":"180px"},{"headerText":"Rate","template":"rateTemplate","width":"160px","sortable":"disabled"},{"headerText":"MBG","field":"mbgApplicable","width":"110px"},{"headerText":"Deadband","field":"deadbandApplicable","width":"140px"},{"headerText":"Actions","template":"actionsTemplate","width":"140px","sortable":"disabled"}]'
+            style="width:100%; min-width:1250px; height:500px;">
+
+            <template slot="rateTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.rateType === 'Flat' ]]">
+                <oj-bind-text value="[[ cell.row.rate != null ? cell.row.rate : '—' ]]"></oj-bind-text>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.rateType === 'Fixed Amount' ]]">
+                <oj-bind-text value="[[ cell.row.fixedAmount != null ? cell.row.fixedAmount : '—' ]]"></oj-bind-text>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.rateType === 'Slab Incremental' || cell.row.rateType === 'Slab Bulk' ]]">
+                <span style="color:var(--rw-slate);">
+                  <oj-bind-text value="[[ (cell.row.slabCount || 0) + ' slab(s)' ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="actionsTemplate" data-oj-as="cell">
+              <oj-button chroming="callToAction"
+                         on-oj-action="[[ function(){
+                           $page.variables.pendingViewLineNo = null;
+                           $page.variables.pendingViewLineNo = cell.row.lineNo;
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-open"></span>
+                View
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
   </div>
 
-  <!-- Header Section -->
-  <div class="detail-section">
-    <h2 class="ov-section-title">Rate Card Header</h2>
-    <div class="ov-field-row">
-      <div class="ov-field">
-        <div class="ov-field-label">Client</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.clientName || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Opportunity</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.opportunityName || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Currency</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.currencyCode || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Contract Number</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.contractNumber || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Effective Start</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveStartDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
-      </div>
-      <div class="ov-field">
-        <div class="ov-field-label">Effective End</div>
-        <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveEndDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Lines Section -->
-  <div class="page-floating-card">
-    <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
-      <h2 class="ov-section-title" style="border-bottom:none; margin:0; padding:0;">Lines</h2>
-    </div>
-    <div class="tbl-wrap" style="overflow-x:auto;">
-      <oj-table
-        id="snapshotLinesTable"
-        aria-label="Rate Card Lines Snapshot"
-        data="[[ $variables.linesADP ]]"
-        columns='[{"headerText":"Item","field":"itemName","width":"240px"},{"headerText":"Unit","field":"unitName","width":"180px"},{"headerText":"Rate Type","field":"rateType","width":"180px"},{"headerText":"Rate","template":"rateTemplate","width":"160px","sortable":"disabled"},{"headerText":"MBG","field":"mbgApplicable","width":"110px"},{"headerText":"Deadband","field":"deadbandApplicable","width":"140px"},{"headerText":"Actions","template":"actionsTemplate","width":"140px","sortable":"disabled"}]'
-        style="width:100%; min-width:1250px; height:500px;">
-
-        <template slot="rateTemplate" data-oj-as="cell">
-          <oj-bind-if test="[[ cell.row.rateType === 'Flat' ]]">
-            <oj-bind-text value="[[ cell.row.rate != null ? cell.row.rate : '—' ]]"></oj-bind-text>
-          </oj-bind-if>
-          <oj-bind-if test="[[ cell.row.rateType === 'Fixed Amount' ]]">
-            <oj-bind-text value="[[ cell.row.fixedAmount != null ? cell.row.fixedAmount : '—' ]]"></oj-bind-text>
-          </oj-bind-if>
-          <oj-bind-if test="[[ cell.row.rateType === 'Slab Incremental' || cell.row.rateType === 'Slab Bulk' ]]">
-            <span style="color:var(--rw-slate);">
-              <oj-bind-text value="[[ (cell.row.slabCount || 0) + ' slab(s)' ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-        </template>
-
-        <template slot="actionsTemplate" data-oj-as="cell">
-          <oj-button chroming="callToAction"
-                     on-oj-action="[[ function(){
-                       $page.variables.pendingViewLineNo = null;
-                       $page.variables.pendingViewLineNo = cell.row.lineNo;
-                     } ]]">
-            <span slot="startIcon" class="oj-ux-ico-open"></span>
-            View
-          </oj-button>
-        </template>
-      </oj-table>
-    </div>
-  </div>
-
-</oj-bind-if>
+</oj-sp-smart-search-page>
 
 <!-- LINE VIEW DIALOG (read-only line + slabs + tiers) -->
 <oj-dialog id="lineViewDialog"
