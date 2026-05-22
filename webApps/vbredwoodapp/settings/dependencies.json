@@ -5,8 +5,7 @@
       "components": {
         "messages-banner": "2604.0.4",
         "messages-toast": "2604.0.4",
-        "smart-search": "2604.0.4",
-        "smart-search-page": "2604.0.4"
+        "smart-search": "2604.0.4"
       }
     }
   }
