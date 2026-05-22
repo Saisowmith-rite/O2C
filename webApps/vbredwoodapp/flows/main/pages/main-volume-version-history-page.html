@@ -1,126 +1,135 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<!-- Page Header -->
-<oj-sp-header-welcome-banner page-title="[[ 'Version History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
-  illustration-foreground="[[ $application.path + 'resources/images/banner-illustration.svg' ]]">
-</oj-sp-header-welcome-banner>
-<div class="rw-page-toolbar">
-  <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-  <div style="flex:1;"></div>
-</div>
+<oj-sp-smart-search-page
+  id="versionHistoryHome"
+  :page-title="[[ 'Version History' + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
+  page-subtitle="Rate card version snapshots"
+  display-mode="mixed">
 
-<!-- Loading Spinner -->
-<oj-bind-if test="[[ $variables.isFetching ]]">
-  <div style="display:flex; justify-content:center; padding:48px;">
-    <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Version History Floating Card -->
+    <div class="page-floating-card">
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table
+          id="versionHistoryTable"
+          aria-label="Rate Card Version History"
+          data="[[ $variables.historyADP ]]"
+          columns='[
+            {"headerText": "Version",     "field": "version_no",       "template": "versionTpl",       "width": "110px"},
+            {"headerText": "Status",      "template": "statusTemplate", "width": "140px", "sortable": "disabled"},
+            {"headerText": "Client",      "field": "client_name",      "template": "clientTpl",        "width": "220px"},
+            {"headerText": "Opportunity", "field": "opportunity_name", "template": "opportunityTpl",   "width": "240px"},
+            {"headerText": "Currency",    "field": "currency_code",    "template": "currencyTpl",      "width": "120px"},
+            {"headerText": "Lines",       "field": "line_count",       "template": "linesTpl",         "width": "100px"},
+            {"headerText": "Archived By", "field": "created_by",       "template": "archivedByTpl",    "width": "260px"},
+            {"headerText": "Archived On", "template": "dateTemplate",  "width": "220px", "sortable": "disabled"},
+            {"headerText": "Snapshot",    "template": "snapshotTemplate", "width": "150px", "sortable": "disabled"}
+          ]'
+          style="width:100%; min-width:1560px; height:500px;">
+
+          <template slot="versionTpl" data-oj-as="cell">
+            <div :title="[[ String(cell.row.version_no || '') ]]">
+              <oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="statusTemplate" data-oj-as="cell">
+            <oj-bind-if test="[[ cell.row.status === 'Approved' ]]">
+              <span class="chip chip-approved" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
+              <span class="chip chip-draft" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
+              <span class="chip chip-pending1" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
+              <span class="chip chip-pending2" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
+              <span class="chip chip-rejected" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]">
+              <span class="chip chip-cancelled" :title="[[ cell.row.status ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </oj-bind-if>
+          </template>
+
+          <template slot="clientTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.client_name || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.client_name || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="opportunityTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.opportunity_name || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.opportunity_name || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="currencyTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.currency_code || '' ]]">
+              <oj-bind-text value="[[ cell.row.currency_code || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="linesTpl" data-oj-as="cell">
+            <div :title="[[ String(cell.row.line_count || 0) ]]">
+              <oj-bind-text value="[[ cell.row.line_count ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="archivedByTpl" data-oj-as="cell">
+            <div :title="[[ cell.row.created_by || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <oj-bind-text value="[[ cell.row.created_by || '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="dateTemplate" data-oj-as="cell">
+            <div :title="[[ cell.row.created_on ? $page.functions.formatDateTimeForDisplay(cell.row.created_on, $application.variables.appDateFormat) : '' ]]">
+              <oj-bind-text value="[[ cell.row.created_on ? $page.functions.formatDateTimeForDisplay(cell.row.created_on, $application.variables.appDateFormat) : '' ]]"></oj-bind-text>
+            </div>
+          </template>
+
+          <template slot="snapshotTemplate" data-oj-as="cell">
+            <oj-button chroming="callToAction"
+                       on-oj-action="[[ function(){
+                         $page.variables.pendingViewHistoryId = null;
+                         $page.variables.pendingViewHistoryId = cell.row.history_id;
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-open"></span>
+              View
+            </oj-button>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
   </div>
-</oj-bind-if>
 
-<!-- Version History Floating Card -->
-<div class="page-floating-card">
-  <div class="tbl-wrap" style="overflow-x:auto;">
-    <oj-table
-      id="versionHistoryTable"
-      aria-label="Rate Card Version History"
-      data="[[ $variables.historyADP ]]"
-      columns='[
-        {"headerText": "Version",     "field": "version_no",       "template": "versionTpl",       "width": "110px"},
-        {"headerText": "Status",      "template": "statusTemplate", "width": "140px", "sortable": "disabled"},
-        {"headerText": "Client",      "field": "client_name",      "template": "clientTpl",        "width": "220px"},
-        {"headerText": "Opportunity", "field": "opportunity_name", "template": "opportunityTpl",   "width": "240px"},
-        {"headerText": "Currency",    "field": "currency_code",    "template": "currencyTpl",      "width": "120px"},
-        {"headerText": "Lines",       "field": "line_count",       "template": "linesTpl",         "width": "100px"},
-        {"headerText": "Archived By", "field": "created_by",       "template": "archivedByTpl",    "width": "260px"},
-        {"headerText": "Archived On", "template": "dateTemplate",  "width": "220px", "sortable": "disabled"},
-        {"headerText": "Snapshot",    "template": "snapshotTemplate", "width": "150px", "sortable": "disabled"}
-      ]'
-      style="width:100%; min-width:1560px; height:500px;">
-
-      <template slot="versionTpl" data-oj-as="cell">
-        <div :title="[[ String(cell.row.version_no || '') ]]">
-          <oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="statusTemplate" data-oj-as="cell">
-        <oj-bind-if test="[[ cell.row.status === 'Approved' ]]">
-          <span class="chip chip-approved" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'Draft' ]]">
-          <span class="chip chip-draft" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]">
-          <span class="chip chip-pending1" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]">
-          <span class="chip chip-pending2" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]">
-          <span class="chip chip-rejected" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-        <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]">
-          <span class="chip chip-cancelled" :title="[[ cell.row.status ]]">
-            <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
-          </span>
-        </oj-bind-if>
-      </template>
-
-      <template slot="clientTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.client_name || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.client_name || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="opportunityTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.opportunity_name || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.opportunity_name || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="currencyTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.currency_code || '' ]]">
-          <oj-bind-text value="[[ cell.row.currency_code || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="linesTpl" data-oj-as="cell">
-        <div :title="[[ String(cell.row.line_count || 0) ]]">
-          <oj-bind-text value="[[ cell.row.line_count ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="archivedByTpl" data-oj-as="cell">
-        <div :title="[[ cell.row.created_by || '' ]]" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-          <oj-bind-text value="[[ cell.row.created_by || '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="dateTemplate" data-oj-as="cell">
-        <div :title="[[ cell.row.created_on ? $page.functions.formatDateTimeForDisplay(cell.row.created_on, $application.variables.appDateFormat) : '' ]]">
-          <oj-bind-text value="[[ cell.row.created_on ? $page.functions.formatDateTimeForDisplay(cell.row.created_on, $application.variables.appDateFormat) : '' ]]"></oj-bind-text>
-        </div>
-      </template>
-
-      <template slot="snapshotTemplate" data-oj-as="cell">
-        <oj-button chroming="callToAction"
-                   on-oj-action="[[ function(){
-                     $page.variables.pendingViewHistoryId = null;
-                     $page.variables.pendingViewHistoryId = cell.row.history_id;
-                   } ]]">
-          <span slot="startIcon" class="oj-ux-ico-open"></span>
-          View
-        </oj-button>
-      </template>
-    </oj-table>
-  </div>
-</div>
+</oj-sp-smart-search-page>
