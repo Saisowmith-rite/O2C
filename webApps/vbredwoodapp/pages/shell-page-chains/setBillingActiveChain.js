@@ -5,8 +5,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   class setBillingActiveChain extends ActionChain {
     async run(context) {
-      const { $page } = context;
-      context.$application.variables.activeNav = 'billing';
+      // Accordion toggle only — activeNav is set by navigateToPageChain on actual navigation
     }
   }
 
