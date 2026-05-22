@@ -18,9 +18,7 @@
     <div class="rw-page-toolbar">
       <div style="flex:1;"></div>
       <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-        <oj-button label="New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]">
-          <span slot="startIcon" class="oj-ux-ico-plus"></span>
-        </oj-button>
+        <oj-button label="+ New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]"></oj-button>
       </oj-bind-if>
     </div>
 
