@@ -1,33 +1,12 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-general-overview-page
+<oj-sp-smart-search-page
   id="o2cHome"
-  display-mode="mixed"
-  display-options.responsive-padding="off"
   :page-title="[[ 'Good day, ' + ($application.variables.userName || 'User') ]]"
   page-subtitle="Opportunity to Cash — Platform Overview"
-  primary-action.display="off"
-  announcement.display="off"
-  draggable="off"
->
+  display-mode="mixed">
 
-  <!-- Suppress announcement slot space -->
-  <div slot="announcement" style="display:none; height:0; overflow:hidden;"></div>
-
-  <div slot="main" style="padding:0; background:#6c3f49;">
-
-    <!-- Shadow-DOM gap filler: full viewport width, extends upward to cover the white band -->
-    <div style="height:50px; margin-top:-50px; background:#6c3f49; pointer-events:none;
-                width:100vw; position:relative; left:50%; transform:translateX(-50%);"></div>
-
-    <!-- Color strip — viewport-width, guaranteed edge-to-edge -->
-    <div style="width:100vw; position:relative; left:50%; transform:translateX(-50%);">
-      <div style="height:12px;
-                  background-image:url('https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp');
-                  background-size:100% 100%; background-repeat:no-repeat;"></div>
-    </div>
-
-    <div style="background:var(--rw-oyster); padding:16px 24px 36px;">
+  <div style="padding:20px 24px 36px;">
 
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
@@ -123,6 +102,6 @@
       &copy; 2026 Oracle. Powered by Oracle Visual Builder &amp; ORDS.
     </div>
 
-    </div><!-- end inner padded content -->
   </div>
-</oj-sp-general-overview-page>
+
+</oj-sp-smart-search-page>

@@ -52,8 +52,8 @@
   "chains": {},
   "imports": {
     "components": {
-      "oj-sp-general-overview-page": {
-        "path": "oj-sp/general-overview-page/loader"
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
       },
       "oj-bind-if": {
         "path": "ojs/ojbindif"
