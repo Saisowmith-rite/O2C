@@ -64,33 +64,25 @@ define([], () => {
 
     fixSmartSearchPageBg() {
       var MAROON = '#6c3f49';
+      var STYLE_ID = 'rw-users-bg-fix';
       var attempt = 0;
+      var CSS_TEXT = [
+        '.oj-color-invert, .oj-sp-color-invert-bg, .oj-color-invert.oj-sp-color-invert-bg {',
+        '  background-color: ' + MAROON + ' !important;',
+        '  background: ' + MAROON + ' !important;',
+        '}'
+      ].join('\n');
 
-      function applyBg(el) {
+      function injectStyle(shadowRoot) {
+        if (!shadowRoot) { return; }
         try {
-          el.style.setProperty('background-color', MAROON, 'important');
-          el.style.setProperty('background', MAROON, 'important');
-          el.style.setProperty('--oj-core-bg-neutral-9', MAROON);
-          el.style.setProperty('--oj-core-bg-neutral-100', MAROON);
-          el.style.setProperty('--oj-panel-bg-color', MAROON);
-          el.style.setProperty('--oj-sp-smart-search-page-bg-color', MAROON);
-          el.style.setProperty('--oj-sp-smart-search-page-header-bg-color', MAROON);
-        } catch(e) {}
-      }
-
-      function walkShadow(root) {
-        if (!root) { return; }
-        try {
-          root.querySelectorAll('*').forEach(function(el) {
-            var cls = typeof el.className === 'string' ? el.className : '';
-            if (cls.indexOf('oj-sp-smart-search-page') !== -1 ||
-                cls.indexOf('oj-color-invert') !== -1 ||
-                cls.indexOf('oj-sp-header') !== -1 ||
-                cls.indexOf('oj-sp-banner') !== -1 ||
-                cls.indexOf('oj-sp-hero') !== -1) {
-              applyBg(el);
-            }
-            if (el.shadowRoot) { walkShadow(el.shadowRoot); }
+          if (shadowRoot.querySelector('#' + STYLE_ID)) { return; }
+          var style = document.createElement('style');
+          style.id = STYLE_ID;
+          style.textContent = CSS_TEXT;
+          shadowRoot.appendChild(style);
+          shadowRoot.querySelectorAll('*').forEach(function(el) {
+            if (el.shadowRoot) { injectStyle(el.shadowRoot); }
           });
         } catch(e) {}
       }
@@ -102,9 +94,9 @@ define([], () => {
           if (attempt < 20) { setTimeout(tryFix, 300); }
           return;
         }
-        applyBg(comp);
+        comp.style.setProperty('background-color', MAROON, 'important');
         if (comp.shadowRoot) {
-          walkShadow(comp.shadowRoot);
+          injectStyle(comp.shadowRoot);
         } else if (attempt < 20) {
           setTimeout(tryFix, 300);
         }
