@@ -1,5 +1,19 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
+<oj-sp-smart-search-page page-title="Species Search" display-mode="mixed"
+  page-subtitle="Manage Scientific Name, Common Name & Conservation Status" >
+
+
+  <oj-sp-smart-search 
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-context="[[ $variables.searchContext ]]" 
+    search-config="[[ $variables.searchConfiguration.provider ]]" slot="search">
+  </oj-sp-smart-search>
+
+
+
+
+</oj-sp-smart-search-page>
 <oj-sp-general-overview-page
   id="usersHome"
   display-mode="mixed"

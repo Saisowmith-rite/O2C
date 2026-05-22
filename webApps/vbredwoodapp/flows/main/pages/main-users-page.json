@@ -406,6 +406,9 @@
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
       },
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      },
       "oj-table": {
         "path": "ojs/ojtable"
       },
@@ -424,6 +427,7 @@
       "oj-sp-smart-search": {
         "path": "oj-sp/smart-search/loader"
       }
+
     }
   }
 }
