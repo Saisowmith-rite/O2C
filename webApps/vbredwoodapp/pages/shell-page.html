@@ -956,13 +956,18 @@
 
       <div class="rw-nav-group" id="navGroupBilling">
         <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
+             :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
           <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
           Billing
           <span class="rw-nav-arrow"></span>
         </div>
         <div class="rw-nav-sub-group">
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
+               on-click="[[$listeners.navRateCards]]">
+            Rate Cards
+          </div>
           <div class="rw-nav-sub-item"
                :class="[[ $application.variables.activeNav === 'billing' ? 'active' : '' ]]"
                on-click="[[$listeners.navVolume]]">

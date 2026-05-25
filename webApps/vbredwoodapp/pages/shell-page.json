@@ -107,6 +107,9 @@
     "navBillingClick": {
       "chains": [{ "chain": "setBillingActiveChain" }]
     },
+    "navRateCards": {
+      "chains": [{ "chain": "navRateCardsChain" }]
+    },
     "navVolume": {
       "chains": [{ "parameters": { "page": "main-volume", "nav": "billing" }, "chain": "navigateToPageChain" }]
     },
