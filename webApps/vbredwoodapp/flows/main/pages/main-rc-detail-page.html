@@ -170,6 +170,61 @@
           placeholder="[[ $application.variables.appDateDisplay ]]">
         </oj-input-date>
       </oj-form-layout>
+
+      <!-- Labor / T&M: UOM -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
+        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
+          <oj-select-single
+            label-hint="UOM *"
+            data="[[ $variables.uomValuesADP ]]"
+            value="{{ $variables.headerRecord.uom }}"
+            item-text="label"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select UOM">
+          </oj-select-single>
+        </oj-form-layout>
+      </oj-bind-if>
+
+      <!-- Capacity / Milestone: Estimated Revenue -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
+          <oj-input-number
+            label-hint="Estimated Revenue *"
+            value="{{ $variables.headerRecord.estimatedRevenue }}"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="0.00"
+            step="0.01"
+            min="0">
+          </oj-input-number>
+        </oj-form-layout>
+      </oj-bind-if>
+
+      <!-- Milestone: Contract Start / End Dates -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
+          <oj-input-date
+            label-hint="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+            value="{{ $variables.headerRecord.contractStartDate }}"
+            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+            converter-hint="none"
+            user-assistance-density="compact"
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="[[ $application.variables.appDateDisplay ]]">
+          </oj-input-date>
+          <oj-input-date
+            label-hint="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"
+            value="{{ $variables.headerRecord.contractEndDate }}"
+            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+            converter-hint="none"
+            user-assistance-density="compact"
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="[[ $application.variables.appDateDisplay ]]">
+          </oj-input-date>
+        </oj-form-layout>
+      </oj-bind-if>
+
     </div>
 
     <!-- Rate Card Lines — only show after a Revenue Model is chosen -->
@@ -285,17 +340,44 @@
         </div>
       </oj-bind-if>
 
-      <!-- ═══════════ OTHER models: coming soon ═══════════ -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel && $variables.headerRecord.revenueModel !== 'Volume' ]]">
+      <!-- ═══════════ LABOR / T&M: Role Information ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
         <div class="page-floating-card">
+          <div class="page-card-toolbar">
+            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Role Information</span>
+          </div>
           <div style="padding:32px 24px; text-align:center;">
             <span class="oj-ux-ico-clock" style="font-size:36px; color:var(--rw-slate);"></span>
-            <div style="margin-top:12px; font-size:15px; font-weight:600; color:var(--rw-coal);">
-              Rate Card Lines — <oj-bind-text value="[[ $variables.headerRecord.revenueModel ]]"></oj-bind-text> model
-            </div>
-            <div style="margin-top:6px; font-size:13px; color:var(--rw-slate);">
-              Line configuration for this revenue model is coming soon.
-            </div>
+            <div style="margin-top:12px; font-size:15px; font-weight:600; color:var(--rw-coal);">Role Information — Labor / T&amp;M</div>
+            <div style="margin-top:6px; font-size:13px; color:var(--rw-slate);">Role-based line configuration is coming soon.</div>
+          </div>
+        </div>
+      </oj-bind-if>
+
+      <!-- ═══════════ CAPACITY: Lines + Milestones ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' ]]">
+        <div class="page-floating-card">
+          <div class="page-card-toolbar">
+            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines &amp; Milestones</span>
+          </div>
+          <div style="padding:32px 24px; text-align:center;">
+            <span class="oj-ux-ico-clock" style="font-size:36px; color:var(--rw-slate);"></span>
+            <div style="margin-top:12px; font-size:15px; font-weight:600; color:var(--rw-coal);">Lines &amp; Milestones — Capacity</div>
+            <div style="margin-top:6px; font-size:13px; color:var(--rw-slate);">Capacity line and milestone configuration is coming soon.</div>
+          </div>
+        </div>
+      </oj-bind-if>
+
+      <!-- ═══════════ MILESTONE: Milestones ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <div class="page-floating-card">
+          <div class="page-card-toolbar">
+            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
+          </div>
+          <div style="padding:32px 24px; text-align:center;">
+            <span class="oj-ux-ico-clock" style="font-size:36px; color:var(--rw-slate);"></span>
+            <div style="margin-top:12px; font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones — Milestone model</div>
+            <div style="margin-top:6px; font-size:13px; color:var(--rw-slate);">Milestone configuration is coming soon.</div>
           </div>
         </div>
       </oj-bind-if>

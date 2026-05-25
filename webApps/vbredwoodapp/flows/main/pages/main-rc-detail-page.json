@@ -62,7 +62,11 @@
         "versionNo": 1,
         "effectiveStartDate": null,
         "effectiveEndDate": null,
-        "createdBy": ""
+        "createdBy": "",
+        "uom": null,
+        "estimatedRevenue": null,
+        "contractStartDate": null,
+        "contractEndDate": null
       }
     },
     "revenueModelsADP": {
@@ -244,6 +248,21 @@
         "data": [
           { "value": "Baseline Volume", "label": "Baseline Volume" },
           { "value": "Deadband Volume", "label": "Deadband Volume" }
+        ]
+      }
+    },
+    "uomValuesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Hourly",      "label": "Hourly" },
+          { "value": "Daily",       "label": "Daily" },
+          { "value": "Weekly",      "label": "Weekly" },
+          { "value": "Fortnightly", "label": "Fortnightly" },
+          { "value": "Monthly",     "label": "Monthly" },
+          { "value": "Yearly",      "label": "Yearly" }
         ]
       }
     },
