@@ -19,6 +19,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         itemName: '',
         unitId: null,
         unitName: '',
+        country: null,
         rateType: defaultRateType,
         rate: null,
         fixedAmount: null,

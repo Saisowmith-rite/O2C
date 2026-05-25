@@ -41,6 +41,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           itemName:           line.itemName,
           unitId:             line.unitId,
           unitName:           line.unitName,
+          country:            line.country || null,
           rateType:           line.rateType,
           rate:               toNum(line.rate),
           fixedAmount:        toNum(line.fixedAmount),
@@ -108,6 +109,22 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       if (fmt === 'yyyy-MM-dd')   return year + '-' + month + '-' + day;
       if (fmt === 'dd-MMM-yyyy')  return day + '-' + months[d.getMonth()] + '-' + year;
       return month + '/' + day + '/' + year;
+    }
+
+    calcRatePerHour(rate, unitId, unitsData) {
+      if (rate === null || rate === undefined || !unitId || !unitsData) return null;
+      var unit = null;
+      for (var i = 0; i < unitsData.length; i++) {
+        if (unitsData[i].unit_id === unitId) { unit = unitsData[i]; break; }
+      }
+      if (!unit) return null;
+      var name = (unit.unit_name || '').toLowerCase();
+      var r = Number(rate);
+      if (name === 'hourly')    return parseFloat(r.toFixed(2));
+      if (name === 'daily')     return parseFloat((r / 8).toFixed(2));
+      if (name === 'weekly')    return parseFloat((r / 40).toFixed(2));
+      if (name === 'monthly')   return parseFloat((r / 160).toFixed(2));
+      return null;
     }
 
     resolveItemName(itemsData, itemId) {

@@ -360,13 +360,14 @@
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "#",           "field": "lineNo",               "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Role",        "field": "itemName",  "template": "ltmRoleTemplate",      "width": "160px"},
-                {"headerText": "Rate Type",   "field": "rateType",  "template": "ltmRateTypeTemplate",  "width": "120px"},
-                {"headerText": "Bill Rate",   "template": "ltmBillRateTemplate",                        "width": "120px"},
-                {"headerText": "Start Date",  "field": "effectiveStartDate", "template": "ltmStartDateTemplate", "width": "120px"},
-                {"headerText": "End Date",    "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",   "width": "120px"},
-                {"headerText": "Actions",     "template": "ltmActionsTemplate", "width": "160px", "sortable": "disabled"}
+                {"headerText": "#",             "field": "lineNo",               "width": "45px",  "sortable": "disabled"},
+                {"headerText": "Client Role",   "field": "itemName",  "template": "ltmRoleTemplate",      "width": "160px"},
+                {"headerText": "Country",       "field": "country",   "template": "ltmCountryTemplate",   "width": "110px"},
+                {"headerText": "UOM",           "field": "unitName",  "template": "ltmUomTemplate",       "width": "90px"},
+                {"headerText": "Bill Rate",     "template": "ltmBillRateTemplate",                        "width": "110px"},
+                {"headerText": "Start Date",    "field": "effectiveStartDate", "template": "ltmStartDateTemplate", "width": "110px"},
+                {"headerText": "End Date",      "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",   "width": "110px"},
+                {"headerText": "Actions",       "template": "ltmActionsTemplate", "width": "140px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -376,9 +377,15 @@
                 </span>
               </template>
 
-              <template slot="ltmRateTypeTemplate" data-oj-as="cell">
-                <span :title="[[ cell.row.rateType || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ cell.row.rateType || '' ]]"></oj-bind-text>
+              <template slot="ltmCountryTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.country || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.country || '' ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="ltmUomTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.unitName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.unitName || '' ]]"></oj-bind-text>
                 </span>
               </template>
 
@@ -660,7 +667,7 @@
     <oj-form-layout max-columns="2" label-edge="top">
       <!-- Item / Role / Description — label changes per model -->
       <oj-select-single
-        label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Role *' : ($variables.headerRecord.revenueModel === 'Milestone' ? 'Description *' : 'Item *') ]]"
+        label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Client Role *' : ($variables.headerRecord.revenueModel === 'Milestone' ? 'Description *' : 'Item *') ]]"
         data="[[ $variables.itemsADP ]]"
         value="{{ $variables.currentLine.itemId }}"
         item-text="item_name"
@@ -668,19 +675,31 @@
         readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
         placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : ($variables.headerRecord.revenueModel === 'Milestone' ? 'Enter description' : 'Select an item') ]]">
       </oj-select-single>
-      <!-- Unit: hidden for Milestone -->
+      <!-- Country: Labor/T&M only — appears as col 2 alongside Client Role -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
+        <oj-select-single
+          label-hint="Country *"
+          data="[[ $variables.countriesADP ]]"
+          value="{{ $variables.currentLine.country }}"
+          item-text="label"
+          required
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="Select a country">
+        </oj-select-single>
+      </oj-bind-if>
+      <!-- Unit (Volume / Capacity) or UOM (Labor/T&M): hidden for Milestone -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' ]]">
         <oj-select-single
-          label-hint="Unit *"
+          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM *' : 'Unit *' ]]"
           data="[[ $variables.unitsADP ]]"
           value="{{ $variables.currentLine.unitId }}"
           item-text="unit_name"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select a unit">
+          placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select UOM' : 'Select a unit' ]]">
         </oj-select-single>
       </oj-bind-if>
-      <!-- Rate Type: Volume=all 4 types, L/T&M+Capacity=Flat+Fixed only, Milestone=hidden -->
+      <!-- Rate Type: Volume=all 4 types, Capacity=Flat+Fixed only, L/T&M+Milestone=hidden -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
         <oj-select-single
           label-hint="Rate Type *"
@@ -692,7 +711,7 @@
           placeholder="Select rate type">
         </oj-select-single>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' ]]">
         <oj-select-single
           label-hint="Rate Type *"
           data="[[ $variables.rateTypesSimpleADP ]]"
@@ -750,7 +769,7 @@
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label-hint="Rate *"
+          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate *' : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -758,6 +777,16 @@
           step="0.01"
           min="0">
         </oj-input-number>
+        <!-- Rate Per Hour auto-calculated: Labor/T&M only -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
+          <oj-input-number
+            label-hint="Rate Per Hour (auto-calculated)"
+            value="[[ $page.functions.calcRatePerHour($variables.currentLine.rate, $variables.currentLine.unitId, $variables.unitsADP.data) ]]"
+            readonly="true"
+            placeholder="—"
+            step="0.01">
+          </oj-input-number>
+        </oj-bind-if>
       </oj-form-layout>
     </oj-bind-if>
 

@@ -30,8 +30,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (revenueModel === 'Milestone') { cl.rateType = 'Fixed Amount'; }
 
       if (!cl.itemId) { fail('Item is required.'); return; }
-      if (revenueModel !== 'Milestone' && !cl.unitId) { fail('Unit is required.'); return; }
-      if (revenueModel !== 'Milestone' && !cl.rateType) { fail('Rate Type is required.'); return; }
+      if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
+      if (revenueModel !== 'Milestone' && !cl.unitId) { fail('UOM / Unit is required.'); return; }
+      if (revenueModel !== 'Milestone' && revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
 
       if (cl.effectiveStartDate && cl.effectiveEndDate) {
         if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
@@ -125,14 +126,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (editNo0 && ex.lineNo === editNo0) continue;
         var sameKey = revenueModel === 'Milestone'
           ? String(ex.itemId) === String(cl.itemId)
-          : String(ex.itemId) === String(cl.itemId) && String(ex.unitId) === String(cl.unitId);
+          : revenueModel === 'Labor / T&M'
+            ? String(ex.itemId) === String(cl.itemId) && String(ex.country || '') === String(cl.country || '') && String(ex.unitId) === String(cl.unitId)
+            : String(ex.itemId) === String(cl.itemId) && String(ex.unitId) === String(cl.unitId);
         if (!sameKey) continue;
         var exStart = ex.effectiveStartDate ? new Date(ex.effectiveStartDate) : new Date('1900-01-01');
         var exEnd   = ex.effectiveEndDate   ? new Date(ex.effectiveEndDate)   : new Date('9999-12-31');
         if (newStart <= exEnd && exStart <= newEnd) {
           fail(revenueModel === 'Milestone'
             ? 'Same milestone already exists for an overlapping period.'
-            : 'Same Item-Unit combination already exists for an overlapping period.');
+            : revenueModel === 'Labor / T&M'
+              ? 'Same Role-Country-UOM combination already exists for an overlapping period.'
+              : 'Same Item-Unit combination already exists for an overlapping period.');
           return;
         }
       }
