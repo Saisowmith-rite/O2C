@@ -50,7 +50,7 @@
     "headerRecord": {
       "type": "object",
       "defaultValue": {
-        "revenueModel": null,
+        "revenueModel": "Volume",
         "clientId": null,
         "clientName": "",
         "opportunityName": "",

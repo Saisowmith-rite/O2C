@@ -29,7 +29,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var rc = response.body;
 
           $page.variables.headerRecord = {
-            revenueModel:       rc.revenueModel || null,
+            revenueModel:       rc.revenueModel || 'Volume',
             clientId:           rc.clientId,
             clientName:         rc.clientName,
             opportunityName:    rc.opportunityName || '',

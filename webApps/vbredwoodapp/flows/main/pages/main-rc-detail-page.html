@@ -172,8 +172,7 @@
       </oj-form-layout>
     </div>
 
-    <!-- Rate Card Lines — only show after a Revenue Model is chosen -->
-    <oj-bind-if test="[[ $variables.headerRecord.revenueModel ]]">
+    <!-- Rate Card Lines -->
 
       <!-- ═══════════ VOLUME lines ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
@@ -299,8 +298,6 @@
           </div>
         </div>
       </oj-bind-if>
-
-    </oj-bind-if>
 
     <!-- Approval History Link -->
     <oj-bind-if test="[[ $variables.isEditMode ]]">
