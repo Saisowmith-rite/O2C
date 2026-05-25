@@ -16,6 +16,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       await new Promise(function(resolve) { setTimeout(resolve, 0); });
 
       var cl = $page.variables.currentLine;
+      var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
 
       $page.variables.lineDialogError       = '';
       $page.variables.lineSlabError         = '';
@@ -26,9 +27,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.lineDialogError = msg;
       }
 
+      if (revenueModel === 'Milestone') { cl.rateType = 'Fixed Amount'; }
+
       if (!cl.itemId) { fail('Item is required.'); return; }
-      if (!cl.unitId) { fail('Unit is required.'); return; }
-      if (!cl.rateType) { fail('Rate Type is required.'); return; }
+      if (revenueModel !== 'Milestone' && !cl.unitId) { fail('Unit is required.'); return; }
+      if (revenueModel !== 'Milestone' && !cl.rateType) { fail('Rate Type is required.'); return; }
 
       if (cl.effectiveStartDate && cl.effectiveEndDate) {
         if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
@@ -52,20 +55,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      if (cl.rateType === 'Flat' && (cl.rate === null || cl.rate === undefined)) {
+      if (revenueModel !== 'Milestone' && cl.rateType === 'Flat' && (cl.rate === null || cl.rate === undefined)) {
         fail('Rate is required for Flat rate type.');
         return;
       }
-      if (cl.rateType === 'Fixed Amount' && (cl.fixedAmount === null || cl.fixedAmount === undefined)) {
-        fail('Fixed Amount is required.');
+      if ((revenueModel === 'Milestone' || cl.rateType === 'Fixed Amount') && (cl.fixedAmount === null || cl.fixedAmount === undefined)) {
+        fail(revenueModel === 'Milestone' ? 'Amount is required.' : 'Fixed Amount is required.');
         return;
       }
-      if ((cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk') && (!$page.variables.currentSlabs || $page.variables.currentSlabs.length === 0)) {
+      if (revenueModel === 'Volume' && (cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk') && (!$page.variables.currentSlabs || $page.variables.currentSlabs.length === 0)) {
         fail('At least one slab is required for slab rate types.');
         return;
       }
 
-      if (cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk') {
+      if (revenueModel === 'Volume' && (cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk')) {
         var slabsToCheck = ($page.variables.currentSlabs || []).slice();
         slabsToCheck.sort(function(a, b) {
           var af = (a.volumeFrom !== null && a.volumeFrom !== undefined && a.volumeFrom !== '') ? Number(a.volumeFrom) : Infinity;
@@ -92,12 +95,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      if (cl.mbgApplicable === 'Yes' && (!cl.mbgAmount || cl.mbgAmount <= 0)) {
+      if ((revenueModel === 'Volume' || revenueModel === 'Capacity') && cl.mbgApplicable === 'Yes' && (!cl.mbgAmount || cl.mbgAmount <= 0)) {
         fail('MBG Amount must be greater than 0.');
         return;
       }
 
-      if (cl.deadbandApplicable === 'Yes') {
+      if (revenueModel === 'Volume' && cl.deadbandApplicable === 'Yes') {
         if (!cl.deadbandType) { fail('Deadband Type is required.'); return; }
         if (!cl.baselineVolume || cl.baselineVolume <= 0) { fail('Baseline Volume must be greater than 0.'); return; }
         if (!cl.upsidePct || cl.upsidePct <= 0) { fail('Upside % must be greater than 0.'); return; }
@@ -120,19 +123,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       for (var li = 0; li < existingLines.length; li++) {
         var ex = existingLines[li];
         if (editNo0 && ex.lineNo === editNo0) continue;
-        if (String(ex.itemId) !== String(cl.itemId) || String(ex.unitId) !== String(cl.unitId)) continue;
+        var sameKey = revenueModel === 'Milestone'
+          ? String(ex.itemId) === String(cl.itemId)
+          : String(ex.itemId) === String(cl.itemId) && String(ex.unitId) === String(cl.unitId);
+        if (!sameKey) continue;
         var exStart = ex.effectiveStartDate ? new Date(ex.effectiveStartDate) : new Date('1900-01-01');
         var exEnd   = ex.effectiveEndDate   ? new Date(ex.effectiveEndDate)   : new Date('9999-12-31');
         if (newStart <= exEnd && exStart <= newEnd) {
-          fail('Same Item-Unit combination already exists for an overlapping period.');
+          fail(revenueModel === 'Milestone'
+            ? 'Same milestone already exists for an overlapping period.'
+            : 'Same Item-Unit combination already exists for an overlapping period.');
           return;
         }
       }
 
       var itemsData = $page.variables.itemsADP.data || [];
-      var unitsData = $page.variables.unitsADP.data || [];
       cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);
-      cl.unitName = $page.functions.resolveUnitName(unitsData, cl.unitId);
+      if (revenueModel !== 'Milestone') {
+        var unitsData = $page.variables.unitsADP.data || [];
+        cl.unitName = $page.functions.resolveUnitName(unitsData, cl.unitId);
+      }
 
       var liveSlabs = $page.variables.currentSlabs || [];
       var liveTiers = $page.variables.currentTiers || [];
@@ -145,7 +155,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lineObj = JSON.parse(JSON.stringify(cl));
 
-      var isSlabType = lineObj.rateType === 'Slab Incremental' || lineObj.rateType === 'Slab Bulk';
+      var isSlabType = revenueModel === 'Volume' && (lineObj.rateType === 'Slab Incremental' || lineObj.rateType === 'Slab Bulk');
       if (isSlabType) {
         lineObj.deadbandApplicable = 'No';
         lineObj.deadbandType       = null;

@@ -222,6 +222,17 @@
         ]
       }
     },
+    "rateTypesSimpleADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Flat", "label": "Flat" },
+          { "value": "Fixed Amount", "label": "Fixed Amount" }
+        ]
+      }
+    },
     "deadbandTypesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

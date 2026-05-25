@@ -9,6 +9,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       var nextLineNo = ($page.variables.linesArray || []).length + 1;
+      var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
+      var defaultRateType = revenueModel === 'Milestone' ? 'Fixed Amount' : 'Flat';
 
       $page.variables.editingLineNo = null;
       $page.variables.currentLine = {
@@ -17,7 +19,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         itemName: '',
         unitId: null,
         unitName: '',
-        rateType: 'Flat',
+        rateType: defaultRateType,
         rate: null,
         fixedAmount: null,
         mbgApplicable: 'No',
