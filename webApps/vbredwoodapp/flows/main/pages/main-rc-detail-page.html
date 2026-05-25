@@ -382,32 +382,32 @@
         </div>
       </oj-bind-if>
 
-      <!-- Approval History Link -->
-      <oj-bind-if test="[[ $variables.isEditMode ]]">
-        <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
-          <div>
-            <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Approval History</div>
-            <div style="font-size:13px; color:var(--rw-slate);">View the full approval audit trail for this rate card.</div>
-          </div>
-          <oj-button label="View Approval History" chroming="callToAction" on-oj-action="[[$listeners.openApprovalHistory]]">
-            <span slot="startIcon" class="oj-ux-ico-check"></span>
-          </oj-button>
-        </div>
-      </oj-bind-if>
+    </oj-bind-if>
 
-      <!-- Version History Link -->
-      <oj-bind-if test="[[ $variables.isEditMode ]]">
-        <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
-          <div>
-            <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Version History</div>
-            <div style="font-size:13px; color:var(--rw-slate);">View prior snapshots captured when this rate card was edited and re-submitted.</div>
-          </div>
-          <oj-button label="View Version History" chroming="callToAction" on-oj-action="[[$listeners.openVersionHistory]]">
-            <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
-          </oj-button>
+    <!-- Approval History Link -->
+    <oj-bind-if test="[[ $variables.isEditMode ]]">
+      <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Approval History</div>
+          <div style="font-size:13px; color:var(--rw-slate);">View the full approval audit trail for this rate card.</div>
         </div>
-      </oj-bind-if>
+        <oj-button label="View Approval History" chroming="callToAction" on-oj-action="[[$listeners.openApprovalHistory]]">
+          <span slot="startIcon" class="oj-ux-ico-check"></span>
+        </oj-button>
+      </div>
+    </oj-bind-if>
 
+    <!-- Version History Link -->
+    <oj-bind-if test="[[ $variables.isEditMode ]]">
+      <div class="detail-section" style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Version History</div>
+          <div style="font-size:13px; color:var(--rw-slate);">View prior snapshots captured when this rate card was edited and re-submitted.</div>
+        </div>
+        <oj-button label="View Version History" chroming="callToAction" on-oj-action="[[$listeners.openVersionHistory]]">
+          <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
+        </oj-button>
+      </div>
     </oj-bind-if>
 
   </div>
