@@ -160,6 +160,8 @@
         "unitId": null,
         "unitName": "",
         "country": null,
+        "signOffDefinition": "",
+        "impact": "",
         "rateType": "Flat",
         "rate": null,
         "fixedAmount": null,

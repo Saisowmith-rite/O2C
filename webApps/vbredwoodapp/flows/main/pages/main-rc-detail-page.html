@@ -439,108 +439,8 @@
         </div>
       </oj-bind-if>
 
-      <!-- ═══════════ CAPACITY: Lines + Milestones ═══════════ -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' ]]">
-        <div class="page-floating-card">
-          <div class="page-card-toolbar">
-            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines &amp; Milestones</span>
-            <div style="flex:1;"></div>
-            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="Add Line" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
-                <span slot="startIcon" class="oj-ux-ico-plus"></span>
-              </oj-button>
-            </oj-bind-if>
-          </div>
-          <div class="tbl-wrap" style="overflow-x:auto;">
-            <oj-table
-              id="linesTableCapacity"
-              aria-label="Capacity Lines Table"
-              data="[[ $variables.linesADP ]]"
-              scroll-policy="loadMoreOnScroll"
-              scroll-policy-options='{"fetchSize": 15}'
-              columns='[
-                {"headerText": "#",            "field": "lineNo",                   "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Item",         "field": "itemName",   "template": "capItemTemplate",      "width": "150px"},
-                {"headerText": "Unit",         "field": "unitName",   "template": "capUnitTemplate",      "width": "110px"},
-                {"headerText": "Rate Type",    "field": "rateType",   "template": "capRateTypeTemplate",  "width": "120px"},
-                {"headerText": "Rate/Amount",  "template": "capRateTemplate",                             "width": "120px"},
-                {"headerText": "MBG",          "field": "mbgApplicable",            "width": "70px"},
-                {"headerText": "Start Date",   "field": "effectiveStartDate", "template": "capStartDateTemplate", "width": "120px"},
-                {"headerText": "End Date",     "field": "effectiveEndDate",   "template": "capEndDateTemplate",   "width": "120px"},
-                {"headerText": "Actions",      "template": "capActionsTemplate", "width": "160px", "sortable": "disabled"}
-              ]'
-              style="width:100%; height:calc(100vh - 455px);">
-
-              <template slot="capItemTemplate" data-oj-as="cell">
-                <span :title="[[ cell.row.itemName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ cell.row.itemName || '' ]]"></oj-bind-text>
-                </span>
-              </template>
-
-              <template slot="capUnitTemplate" data-oj-as="cell">
-                <span :title="[[ cell.row.unitName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ cell.row.unitName || '' ]]"></oj-bind-text>
-                </span>
-              </template>
-
-              <template slot="capRateTypeTemplate" data-oj-as="cell">
-                <span :title="[[ cell.row.rateType || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ cell.row.rateType || '' ]]"></oj-bind-text>
-                </span>
-              </template>
-
-              <template slot="capRateTemplate" data-oj-as="cell">
-                <oj-bind-if test="[[ cell.row.rateType === 'Fixed Amount' ]]">
-                  <oj-bind-text value="[[ cell.row.fixedAmount ]]"></oj-bind-text>
-                </oj-bind-if>
-                <oj-bind-if test="[[ cell.row.rateType !== 'Fixed Amount' ]]">
-                  <oj-bind-text value="[[ cell.row.rate ]]"></oj-bind-text>
-                </oj-bind-if>
-              </template>
-
-              <template slot="capStartDateTemplate" data-oj-as="cell">
-                <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveStartDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
-                </span>
-              </template>
-
-              <template slot="capEndDateTemplate" data-oj-as="cell">
-                <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveEndDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
-                </span>
-              </template>
-
-              <template slot="capActionsTemplate" data-oj-as="cell">
-                <div style="display:flex; align-items:center; gap:4px;">
-                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="View" chroming="borderless" display="icons" title="View"
-                               on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-view"></span>
-                    </oj-button>
-                  </oj-bind-if>
-                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
-                               on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-edit"></span>
-                    </oj-button>
-                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
-                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
-                    </oj-button>
-                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Row"
-                               on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-copy"></span>
-                    </oj-button>
-                  </oj-bind-if>
-                </div>
-              </template>
-            </oj-table>
-          </div>
-        </div>
-      </oj-bind-if>
-
-      <!-- ═══════════ MILESTONE: Milestones ═══════════ -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+      <!-- ═══════════ CAPACITY + MILESTONE: shared Milestones table ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
         <div class="page-floating-card">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
@@ -559,34 +459,34 @@
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "#",             "field": "lineNo",                   "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Description",   "field": "itemName",  "template": "msDescTemplate",    "width": "220px"},
-                {"headerText": "Amount",        "template": "msAmountTemplate",                        "width": "130px"},
-                {"headerText": "Start Date",    "field": "effectiveStartDate", "template": "msStartDateTemplate", "width": "130px"},
-                {"headerText": "Due Date",      "field": "effectiveEndDate",   "template": "msDueDateTemplate",   "width": "130px"},
-                {"headerText": "Actions",       "template": "msActionsTemplate", "width": "160px", "sortable": "disabled"}
+                {"headerText": "#",                   "field": "lineNo",                 "width": "45px",  "sortable": "disabled"},
+                {"headerText": "Milestone Name",       "field": "itemName", "template": "msNameTemplate",       "width": "220px"},
+                {"headerText": "Target Date",          "field": "effectiveEndDate", "template": "msTargetDateTemplate", "width": "130px"},
+                {"headerText": "Value",                "template": "msValueTemplate",                          "width": "120px"},
+                {"headerText": "Sign Off Definition",  "field": "signOffDefinition", "template": "msSignOffTemplate", "width": "200px"},
+                {"headerText": "Actions",              "template": "msActionsTemplate", "width": "140px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
-              <template slot="msDescTemplate" data-oj-as="cell">
+              <template slot="msNameTemplate" data-oj-as="cell">
                 <span :title="[[ cell.row.itemName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                   <oj-bind-text value="[[ cell.row.itemName || '' ]]"></oj-bind-text>
                 </span>
               </template>
 
-              <template slot="msAmountTemplate" data-oj-as="cell">
-                <oj-bind-text value="[[ cell.row.fixedAmount ]]"></oj-bind-text>
-              </template>
-
-              <template slot="msStartDateTemplate" data-oj-as="cell">
+              <template slot="msTargetDateTemplate" data-oj-as="cell">
                 <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveStartDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
+                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveEndDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
                 </span>
               </template>
 
-              <template slot="msDueDateTemplate" data-oj-as="cell">
-                <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveEndDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
+              <template slot="msValueTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.fixedAmount ]]"></oj-bind-text>
+              </template>
+
+              <template slot="msSignOffTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.signOffDefinition || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.signOffDefinition || '' ]]"></oj-bind-text>
                 </span>
               </template>
 
@@ -653,7 +553,7 @@
 
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
-           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Role' : (rm === 'Milestone' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
+           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Role' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
            cancel-behavior="icon" style="min-width:990px;">
   <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px;">
 
@@ -664,31 +564,32 @@
       </div>
     </oj-bind-if>
 
-    <oj-form-layout max-columns="2" label-edge="top">
-      <!-- Item / Role / Description — label changes per model -->
-      <oj-select-single
-        label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Client Role *' : ($variables.headerRecord.revenueModel === 'Milestone' ? 'Description *' : 'Item *') ]]"
-        data="[[ $variables.itemsADP ]]"
-        value="{{ $variables.currentLine.itemId }}"
-        item-text="item_name"
-        required
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : ($variables.headerRecord.revenueModel === 'Milestone' ? 'Enter description' : 'Select an item') ]]">
-      </oj-select-single>
-      <!-- Country: Labor/T&M only — appears as col 2 alongside Client Role -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
+    <!-- Volume / Labor T&M fields -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
+      <oj-form-layout max-columns="2" label-edge="top">
+        <!-- Item / Client Role -->
         <oj-select-single
-          label-hint="Country *"
-          data="[[ $variables.countriesADP ]]"
-          value="{{ $variables.currentLine.country }}"
-          item-text="label"
+          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Client Role *' : 'Item *' ]]"
+          data="[[ $variables.itemsADP ]]"
+          value="{{ $variables.currentLine.itemId }}"
+          item-text="item_name"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select a country">
+          placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]">
         </oj-select-single>
-      </oj-bind-if>
-      <!-- Unit (Volume / Capacity) or UOM (Labor/T&M): hidden for Milestone -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' ]]">
+        <!-- Country: Labor/T&M only -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
+          <oj-select-single
+            label-hint="Country *"
+            data="[[ $variables.countriesADP ]]"
+            value="{{ $variables.currentLine.country }}"
+            item-text="label"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select a country">
+          </oj-select-single>
+        </oj-bind-if>
+        <!-- Unit (Volume) or UOM (Labor/T&M) -->
         <oj-select-single
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM *' : 'Unit *' ]]"
           data="[[ $variables.unitsADP ]]"
@@ -698,44 +599,49 @@
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select UOM' : 'Select a unit' ]]">
         </oj-select-single>
-      </oj-bind-if>
-      <!-- Rate Type: Volume=all 4 types, Capacity=Flat+Fixed only, L/T&M+Milestone=hidden -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
-        <oj-select-single
-          label-hint="Rate Type *"
-          data="[[ $variables.rateTypesADP ]]"
-          value="{{ $variables.currentLine.rateType }}"
-          item-text="label"
+        <!-- Rate Type: Volume=all 4 types, L/T&M=hidden -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+          <oj-select-single
+            label-hint="Rate Type *"
+            data="[[ $variables.rateTypesADP ]]"
+            value="{{ $variables.currentLine.rateType }}"
+            item-text="label"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select rate type">
+          </oj-select-single>
+        </oj-bind-if>
+      </oj-form-layout>
+    </oj-bind-if>
+
+    <!-- Milestone / Capacity: free-text Milestone Name (full width) -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-text
+          label-hint="Milestone Name *"
+          value="{{ $variables.currentLine.itemName }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select rate type">
-        </oj-select-single>
-      </oj-bind-if>
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' ]]">
-        <oj-select-single
-          label-hint="Rate Type *"
-          data="[[ $variables.rateTypesSimpleADP ]]"
-          value="{{ $variables.currentLine.rateType }}"
-          item-text="label"
-          required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select rate type">
-        </oj-select-single>
-      </oj-bind-if>
-    </oj-form-layout>
+          placeholder="e.g. Phase 1">
+        </oj-input-text>
+      </oj-form-layout>
+    </oj-bind-if>
 
     <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      <!-- Start Date: hidden for Milestone and Capacity (only Target Date needed) -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
+        <oj-input-date
+          label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+          value="{{ $variables.currentLine.effectiveStartDate }}"
+          converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+          converter-hint="none"
+          user-assistance-density="compact"
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="[[ $application.variables.appDateDisplay ]]">
+        </oj-input-date>
+      </oj-bind-if>
       <oj-input-date
-        label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-        value="{{ $variables.currentLine.effectiveStartDate }}"
-        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-        converter-hint="none"
-        user-assistance-density="compact"
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-        placeholder="[[ $application.variables.appDateDisplay ]]">
-      </oj-input-date>
-      <oj-input-date
-        label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' ? 'Due Date' : 'Effective End Date') + ' (' + $application.variables.appDateDisplay + ')' ]]"
+        label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date *' : ($variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Effective End Date *' : 'Effective End Date')) + ' (' + $application.variables.appDateDisplay + ')' ]]"
         value="{{ $variables.currentLine.effectiveEndDate }}"
         converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
         converter-hint="none"
@@ -765,8 +671,8 @@
       </div>
     </oj-bind-if>
 
-    <!-- Rate: Flat only (not for Milestone) -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' ]]">
+    <!-- Rate: Flat only (Volume / L/T&M only) -->
+    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate *' : 'Rate *' ]]"
@@ -790,11 +696,11 @@
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Fixed Amount / Amount (always shown for Milestone) -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+    <!-- Fixed Amount / Value (always shown for Milestone and Capacity) -->
+    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' || $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label-hint="[[ $variables.headerRecord.revenueModel === 'Milestone' ? 'Amount *' : 'Fixed Amount *' ]]"
+          label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity') ? 'Value *' : 'Fixed Amount *' ]]"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -802,6 +708,24 @@
           step="0.01"
           min="0">
         </oj-input-number>
+      </oj-form-layout>
+    </oj-bind-if>
+
+    <!-- Sign Off + Impact: Milestone / Capacity only -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+      <oj-form-layout max-columns="1" label-edge="top" class="oj-sm-margin-2x-top">
+        <oj-input-text
+          label-hint="Sign Off Definition"
+          value="{{ $variables.currentLine.signOffDefinition }}"
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="e.g. Signed acceptance certificate from client">
+        </oj-input-text>
+        <oj-input-text
+          label-hint="Impact"
+          value="{{ $variables.currentLine.impact }}"
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="e.g. Revenue recognition unlocked for this phase">
+        </oj-input-text>
       </oj-form-layout>
     </oj-bind-if>
 
@@ -850,8 +774,8 @@
       </div>
     </oj-bind-if>
 
-    <!-- MBG Section: Volume and Capacity only -->
-    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+    <!-- MBG Section: Volume only -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
       <div style="margin-top:20px;">
         <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
         <oj-form-layout max-columns="2" label-edge="top">
@@ -971,7 +895,7 @@
     </oj-button>
     <oj-bind-if test="[[ $variables.canEdit && (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') ]]">
       <oj-button
-        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Role' : (rm === 'Milestone' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
+        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Role' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
         chroming="callToAction"
         on-oj-action="[[$listeners.saveLine]]">
       </oj-button>

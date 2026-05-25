@@ -42,6 +42,8 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           unitId:             line.unitId,
           unitName:           line.unitName,
           country:            line.country || null,
+          signOffDefinition:  line.signOffDefinition || '',
+          impact:             line.impact || '',
           rateType:           line.rateType,
           rate:               toNum(line.rate),
           fixedAmount:        toNum(line.fixedAmount),

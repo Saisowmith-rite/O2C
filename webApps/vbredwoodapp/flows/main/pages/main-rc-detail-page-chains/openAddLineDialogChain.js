@@ -10,7 +10,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var nextLineNo = ($page.variables.linesArray || []).length + 1;
       var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
-      var defaultRateType = revenueModel === 'Milestone' ? 'Fixed Amount' : 'Flat';
+      var defaultRateType = (revenueModel === 'Milestone' || revenueModel === 'Capacity') ? 'Fixed Amount' : 'Flat';
 
       $page.variables.editingLineNo = null;
       $page.variables.currentLine = {
@@ -20,6 +20,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         unitId: null,
         unitName: '',
         country: null,
+        signOffDefinition: '',
+        impact: '',
         rateType: defaultRateType,
         rate: null,
         fixedAmount: null,

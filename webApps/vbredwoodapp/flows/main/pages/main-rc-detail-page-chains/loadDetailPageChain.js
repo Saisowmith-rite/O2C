@@ -59,6 +59,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               unitId:             ln.unitId,
               unitName:           ln.unitName,
               country:            ln.country || null,
+              signOffDefinition:  ln.signOffDefinition || '',
+              impact:             ln.impact || '',
               rateType:           ln.rateType,
               rate:               ln.rate,
               fixedAmount:        ln.fixedAmount,

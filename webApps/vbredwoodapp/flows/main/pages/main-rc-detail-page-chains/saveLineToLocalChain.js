@@ -27,14 +27,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.lineDialogError = msg;
       }
 
-      if (revenueModel === 'Milestone') { cl.rateType = 'Fixed Amount'; }
+      var isMilestoneModel = revenueModel === 'Milestone' || revenueModel === 'Capacity';
+      if (isMilestoneModel) { cl.rateType = 'Fixed Amount'; }
 
-      if (!cl.itemId) { fail('Item is required.'); return; }
-      if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
-      if (revenueModel !== 'Milestone' && !cl.unitId) { fail('UOM / Unit is required.'); return; }
-      if (revenueModel !== 'Milestone' && revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
+      if (isMilestoneModel) {
+        if (!cl.itemName || cl.itemName.trim() === '') { fail('Milestone Name is required.'); return; }
+        if (!cl.effectiveEndDate) { fail('Target Date is required.'); return; }
+        if (cl.fixedAmount === null || cl.fixedAmount === undefined) { fail('Value is required.'); return; }
+      } else {
+        if (!cl.itemId) { fail('Item is required.'); return; }
+        if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
+        if (!cl.unitId) { fail('UOM / Unit is required.'); return; }
+        if (revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
+      }
 
-      if (cl.effectiveStartDate && cl.effectiveEndDate) {
+      if (!isMilestoneModel && cl.effectiveStartDate && cl.effectiveEndDate) {
         if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
           $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' }];
           fail('Line End Date must be after Start Date.');
@@ -42,29 +49,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      var hdr = $page.variables.headerRecord;
-      if (hdr && hdr.effectiveStartDate && hdr.effectiveEndDate) {
-        if (cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
-          $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + hdr.effectiveStartDate + ').' }];
-          fail('Line Start Date cannot be before the Rate Card Effective Start Date (' + hdr.effectiveStartDate + ').');
-          return;
-        }
-        if (cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + hdr.effectiveEndDate + ').' }];
-          fail('Line End Date cannot be after the Rate Card Effective End Date (' + hdr.effectiveEndDate + ').');
-          return;
+      if (!isMilestoneModel) {
+        var hdr = $page.variables.headerRecord;
+        if (hdr && hdr.effectiveStartDate && hdr.effectiveEndDate) {
+          if (cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
+            $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + hdr.effectiveStartDate + ').' }];
+            fail('Line Start Date cannot be before the Rate Card Effective Start Date (' + hdr.effectiveStartDate + ').');
+            return;
+          }
+          if (cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
+            $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + hdr.effectiveEndDate + ').' }];
+            fail('Line End Date cannot be after the Rate Card Effective End Date (' + hdr.effectiveEndDate + ').');
+            return;
+          }
         }
       }
 
-      if (revenueModel !== 'Milestone' && cl.rateType === 'Flat' && (cl.rate === null || cl.rate === undefined)) {
+      if (!isMilestoneModel && cl.rateType === 'Flat' && (cl.rate === null || cl.rate === undefined)) {
         fail('Rate is required for Flat rate type.');
         return;
       }
-      if ((revenueModel === 'Milestone' || cl.rateType === 'Fixed Amount') && (cl.fixedAmount === null || cl.fixedAmount === undefined)) {
-        fail(revenueModel === 'Milestone' ? 'Amount is required.' : 'Fixed Amount is required.');
+      if (!isMilestoneModel && cl.rateType === 'Fixed Amount' && (cl.fixedAmount === null || cl.fixedAmount === undefined)) {
+        fail('Fixed Amount is required.');
         return;
       }
-      if (revenueModel === 'Volume' && (cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk') && (!$page.variables.currentSlabs || $page.variables.currentSlabs.length === 0)) {
+      if (!isMilestoneModel && revenueModel === 'Volume' && (cl.rateType === 'Slab Incremental' || cl.rateType === 'Slab Bulk') && (!$page.variables.currentSlabs || $page.variables.currentSlabs.length === 0)) {
         fail('At least one slab is required for slab rate types.');
         return;
       }
@@ -96,7 +105,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      if ((revenueModel === 'Volume' || revenueModel === 'Capacity') && cl.mbgApplicable === 'Yes' && (!cl.mbgAmount || cl.mbgAmount <= 0)) {
+      if (!isMilestoneModel && revenueModel === 'Volume' && cl.mbgApplicable === 'Yes' && (!cl.mbgAmount || cl.mbgAmount <= 0)) {
         fail('MBG Amount must be greater than 0.');
         return;
       }
@@ -124,8 +133,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       for (var li = 0; li < existingLines.length; li++) {
         var ex = existingLines[li];
         if (editNo0 && ex.lineNo === editNo0) continue;
-        var sameKey = revenueModel === 'Milestone'
-          ? String(ex.itemId) === String(cl.itemId)
+        var sameKey = isMilestoneModel
+          ? (ex.itemName || '').toLowerCase() === (cl.itemName || '').toLowerCase()
           : revenueModel === 'Labor / T&M'
             ? String(ex.itemId) === String(cl.itemId) && String(ex.country || '') === String(cl.country || '') && String(ex.unitId) === String(cl.unitId)
             : String(ex.itemId) === String(cl.itemId) && String(ex.unitId) === String(cl.unitId);
@@ -133,8 +142,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var exStart = ex.effectiveStartDate ? new Date(ex.effectiveStartDate) : new Date('1900-01-01');
         var exEnd   = ex.effectiveEndDate   ? new Date(ex.effectiveEndDate)   : new Date('9999-12-31');
         if (newStart <= exEnd && exStart <= newEnd) {
-          fail(revenueModel === 'Milestone'
-            ? 'Same milestone already exists for an overlapping period.'
+          fail(isMilestoneModel
+            ? 'A milestone with this name already exists for an overlapping period.'
             : revenueModel === 'Labor / T&M'
               ? 'Same Role-Country-UOM combination already exists for an overlapping period.'
               : 'Same Item-Unit combination already exists for an overlapping period.');
@@ -142,9 +151,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      var itemsData = $page.variables.itemsADP.data || [];
-      cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);
-      if (revenueModel !== 'Milestone') {
+      if (!isMilestoneModel) {
+        var itemsData = $page.variables.itemsADP.data || [];
+        cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);
         var unitsData = $page.variables.unitsADP.data || [];
         cl.unitName = $page.functions.resolveUnitName(unitsData, cl.unitId);
       }
@@ -160,7 +169,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lineObj = JSON.parse(JSON.stringify(cl));
 
-      var isSlabType = revenueModel === 'Volume' && (lineObj.rateType === 'Slab Incremental' || lineObj.rateType === 'Slab Bulk');
+      var isSlabType = !isMilestoneModel && revenueModel === 'Volume' && (lineObj.rateType === 'Slab Incremental' || lineObj.rateType === 'Slab Bulk');
       if (isSlabType) {
         lineObj.deadbandApplicable = 'No';
         lineObj.deadbandType       = null;
