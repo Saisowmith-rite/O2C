@@ -12,7 +12,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         var response = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/listAllRateCards'
+          endpoint: 'oc_ratecard/listRateCards'
         });
 
         if (!response.ok) {
