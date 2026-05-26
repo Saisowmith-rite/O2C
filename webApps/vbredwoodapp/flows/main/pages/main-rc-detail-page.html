@@ -376,7 +376,7 @@
             </oj-button>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
               <oj-button label="Add Labor Rate" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
-                <span slot="startIcon" class="oj-ux-ico-plus"></span>
+                <span class="oj-ux-ico-plus" slot="startIcon"></span>
               </oj-button>
             </oj-bind-if>
           </div>
