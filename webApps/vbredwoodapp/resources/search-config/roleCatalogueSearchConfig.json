@@ -1,6 +1,16 @@
 {
   "description": "Role Catalogue smart search configuration",
   "filters": {
+    "RoleNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Role Name",
+      "options": {
+        "field": "role_name",
+        "optionsData": "[[ $search.filters.RoleNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RoleNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
     "ClientFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Client",

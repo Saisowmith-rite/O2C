@@ -29,14 +29,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allRoles      = items;
         $page.variables.rolesADP.data = items;
 
+        var seenRoleNames  = {};
         var seenClients    = {};
         var seenBandGrades = {};
         var seenCountries  = {};
+        var roleNames  = [];
         var clients    = [];
         var bandGrades = [];
         var countries  = [];
 
         for (var i = 0; i < items.length; i++) {
+          var rn = items[i].role_name;
+          if (rn && !seenRoleNames[rn])  { seenRoleNames[rn] = true;  roleNames.push({ value: rn, label: rn }); }
           var cn = items[i].client_name;
           if (cn && !seenClients[cn])    { seenClients[cn] = true;    clients.push({ value: cn, label: cn }); }
           var bg = items[i].band_grade;
@@ -45,10 +49,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (co && !seenCountries[co])  { seenCountries[co] = true;  countries.push({ value: co, label: co }); }
         }
 
+        roleNames.sort(function(a, b)  { return a.label.localeCompare(b.label); });
         clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
         bandGrades.sort(function(a, b) { return a.label.localeCompare(b.label); });
         countries.sort(function(a, b)  { return a.label.localeCompare(b.label); });
 
+        $page.variables.roleNameOptionsADP.data  = roleNames;
         $page.variables.clientOptionsADP.data    = clients;
         $page.variables.bandGradeOptionsADP.data = bandGrades;
         $page.variables.countryOptionsADP.data   = countries;

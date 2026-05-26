@@ -57,6 +57,13 @@
       "defaultValue": {
         "$search": {
           "filters": {
+            "RoleNameFilter": {
+              "label": "Role Name",
+              "options": {
+                "optionsData": "[[ $page.variables.roleNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
             "ClientFilter": {
               "label": "Client",
               "options": {
@@ -105,6 +112,14 @@
           }
         }
       ]
+    },
+    "roleNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": []
+      }
     },
     "clientOptionsADP": {
       "type": "vb/ArrayDataProvider2",
