@@ -21,12 +21,12 @@
     <div style="margin-top:18px;">
       <oj-tab-bar selection="{{ $variables.activeTab }}" display="all" edge="top" style="width:100%;">
         <ul>
-          <li id="flat-discount"><a href="#">Flat Discount</a></li>
-          <li id="volume-discount"><a href="#">Volume Discount</a></li>
-          <li id="capped-hours"><a href="#">Capped Hours</a></li>
-          <li id="cola"><a href="#">COLA</a></li>
-          <li id="billing-cap"><a href="#">Billing Cap</a></li>
-          <li id="overtime"><a href="#">Overtime &amp; Shift</a></li>
+          <li id="flat-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Flat Discount</a></li>
+          <li id="volume-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Volume Discount</a></li>
+          <li id="capped-hours"><a href="#" style="padding-left:10px;padding-right:10px;">Capped Hours</a></li>
+          <li id="cola"><a href="#" style="padding-left:10px;padding-right:10px;">COLA</a></li>
+          <li id="billing-cap"><a href="#" style="padding-left:10px;padding-right:10px;">Billing Cap</a></li>
+          <li id="overtime"><a href="#" style="padding-left:10px;padding-right:10px;">Overtime &amp; Shift</a></li>
         </ul>
       </oj-tab-bar>
     </div>
@@ -139,7 +139,7 @@
       <oj-bind-if test="[[ $variables.activeTab === 'capped-hours' ]]">
         <div>
           <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
-            Cap applies per <strong><oj-bind-text value="[[ $variables.uom || 'Period' ]]"></oj-bind-text></strong> period based on the RC's UOM setting.
+            Cap applies per <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong> based on the RC's UOM setting.
           </div>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
