@@ -329,6 +329,61 @@
         }
       }
     },
+    "/oc/ratecards/{id}/additional-info": {
+      "get": {
+        "operationId": "getAdditionalInfo",
+        "summary": "Get additional info (discounts, caps, COLA, billing, overtime) for a rate card",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Additional info fields",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdditionalInfoDetail" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveAdditionalInfo",
+        "summary": "Save additional info (discounts, caps, COLA, billing, overtime) for a rate card",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdditionalInfoPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Save result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rateCardId": { "type": "integer" },
+                    "saved":      { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Rate card not found or Cancelled" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
     "/oc/ratecards/create": {
       "post": {
         "operationId": "createRateCard",
@@ -407,15 +462,22 @@
         "type": "object",
         "required": ["clientId", "clientName", "currencyCode", "createdBy"],
         "properties": {
-          "clientId":        { "type": "integer" },
-          "clientName":      { "type": "string", "maxLength": 200 },
-          "opportunityName": { "type": "string", "maxLength": 200 },
-          "opportunityId":   { "type": "string", "maxLength": 100 },
-          "currencyCode":    { "type": "string", "maxLength": 10 },
-          "contractNumber":  { "type": "string", "maxLength": 50 },
-          "status":          { "type": "string", "default": "Draft" },
-          "versionNo":       { "type": "integer", "default": 1 },
-          "createdBy":       { "type": "string", "maxLength": 100 },
+          "clientId":          { "type": "integer" },
+          "clientName":        { "type": "string", "maxLength": 200 },
+          "opportunityName":   { "type": "string", "maxLength": 200 },
+          "opportunityId":     { "type": "string", "maxLength": 100 },
+          "currencyCode":      { "type": "string", "maxLength": 10 },
+          "contractNumber":    { "type": "string", "maxLength": 50 },
+          "revenueModel":      { "type": "string", "enum": ["Volume", "Labor / T&M", "Capacity", "Milestone"], "default": "Volume" },
+          "effectiveStartDate":{ "type": "string", "format": "date" },
+          "effectiveEndDate":  { "type": "string", "format": "date" },
+          "uom":               { "type": "string", "maxLength": 30 },
+          "estimatedRevenue":  { "type": "number" },
+          "contractStartDate": { "type": "string", "format": "date" },
+          "contractEndDate":   { "type": "string", "format": "date" },
+          "status":            { "type": "string", "default": "Draft" },
+          "versionNo":         { "type": "integer", "default": 1 },
+          "createdBy":         { "type": "string", "maxLength": 100 },
           "lines": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/RateCardLinePayload" }
@@ -432,6 +494,9 @@
           "itemName":           { "type": "string" },
           "unitId":             { "type": "integer" },
           "unitName":           { "type": "string" },
+          "country":            { "type": "string", "maxLength": 50 },
+          "signOffDefinition":  { "type": "string", "maxLength": 2000 },
+          "impact":             { "type": "string", "maxLength": 2000 },
           "rateType":           { "type": "string", "enum": ["Flat", "Slab Incremental", "Slab Bulk", "Fixed Amount"] },
           "rate":               { "type": "number" },
           "fixedAmount":        { "type": "number" },
@@ -486,18 +551,25 @@
       "RateCardDetail": {
         "type": "object",
         "properties": {
-          "rateCardId":       { "type": "integer" },
-          "rateCardNumber":   { "type": "string" },
-          "clientId":         { "type": "integer" },
-          "clientName":       { "type": "string" },
-          "opportunityName":  { "type": "string" },
-          "opportunityId":    { "type": "string" },
-          "currencyCode":     { "type": "string" },
-          "contractNumber":   { "type": "string" },
-          "status":           { "type": "string" },
-          "versionNo":        { "type": "integer" },
-          "createdBy":        { "type": "string" },
-          "createdOn":        { "type": "string", "format": "date-time" },
+          "rateCardId":        { "type": "integer" },
+          "rateCardNumber":    { "type": "string" },
+          "clientId":          { "type": "integer" },
+          "clientName":        { "type": "string" },
+          "opportunityName":   { "type": "string" },
+          "opportunityId":     { "type": "string" },
+          "currencyCode":      { "type": "string" },
+          "contractNumber":    { "type": "string" },
+          "status":            { "type": "string" },
+          "revenueModel":      { "type": "string" },
+          "versionNo":         { "type": "integer" },
+          "effectiveStartDate":{ "type": "string", "format": "date" },
+          "effectiveEndDate":  { "type": "string", "format": "date" },
+          "uom":               { "type": "string" },
+          "estimatedRevenue":  { "type": "number" },
+          "contractStartDate": { "type": "string", "format": "date" },
+          "contractEndDate":   { "type": "string", "format": "date" },
+          "createdBy":         { "type": "string" },
+          "createdOn":         { "type": "string", "format": "date-time" },
           "lines": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/RateCardLineDetail" }
@@ -514,6 +586,9 @@
           "itemName":           { "type": "string" },
           "unitId":             { "type": "integer" },
           "unitName":           { "type": "string" },
+          "country":            { "type": "string" },
+          "signOffDefinition":  { "type": "string" },
+          "impact":             { "type": "string" },
           "rateType":           { "type": "string" },
           "rate":               { "type": "number" },
           "fixedAmount":        { "type": "number" },
@@ -625,6 +700,51 @@
           "count":   { "type": "integer" }
         }
       },
+      "AdditionalInfoDetail": {
+        "type": "object",
+        "properties": {
+          "rateCardId":           { "type": "integer" },
+          "flatDiscountOnsite":   { "type": "number" },
+          "flatDiscountOffshore": { "type": "number" },
+          "volDiscountType":      { "type": "string" },
+          "volFlatDiscount":      { "type": "number" },
+          "volSlabEntries":       { "type": "array", "items": { "type": "object" } },
+          "cappedHoursOnsite":    { "type": "number" },
+          "cappedHoursOffshore":  { "type": "number" },
+          "colaEntries":          { "type": "array", "items": { "type": "object" } },
+          "billingCapPeriod":     { "type": "string" },
+          "billingCapDayAmt":     { "type": "number" },
+          "billingCapWeekAmt":    { "type": "number" },
+          "billingCapFortnightAmt": { "type": "number" },
+          "billingCapMonthAmt":   { "type": "number" },
+          "billingCapYearAmt":    { "type": "number" },
+          "overtimeApplicable":   { "type": "string" },
+          "shiftApplicable":      { "type": "string" }
+        }
+      },
+
+      "AdditionalInfoPayload": {
+        "type": "object",
+        "properties": {
+          "flatDiscountOnsite":   { "type": "number" },
+          "flatDiscountOffshore": { "type": "number" },
+          "volDiscountType":      { "type": "string" },
+          "volFlatDiscount":      { "type": "number" },
+          "volSlabEntries":       { "type": "array", "items": { "type": "object" } },
+          "cappedHoursOnsite":    { "type": "number" },
+          "cappedHoursOffshore":  { "type": "number" },
+          "colaEntries":          { "type": "array", "items": { "type": "object" } },
+          "billingCapPeriod":     { "type": "string" },
+          "billingCapDayAmt":     { "type": "number" },
+          "billingCapWeekAmt":    { "type": "number" },
+          "billingCapFortnightAmt": { "type": "number" },
+          "billingCapMonthAmt":   { "type": "number" },
+          "billingCapYearAmt":    { "type": "number" },
+          "overtimeApplicable":   { "type": "string" },
+          "shiftApplicable":      { "type": "string" }
+        }
+      },
+
       "PostOcRatecardsCreateRequest": {
         "type": "object",
         "properties": {

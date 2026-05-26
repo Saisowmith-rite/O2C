@@ -140,6 +140,13 @@
     }
   },
   "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadAdditionalInfoChain"
+        }
+      ]
+    },
     "goBack": {
       "chains": [
         {

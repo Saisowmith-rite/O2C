@@ -41,6 +41,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             versionNo:          rc.versionNo,
             effectiveStartDate: rc.effectiveStartDate || null,
             effectiveEndDate:   rc.effectiveEndDate || null,
+            uom:                rc.uom || null,
+            estimatedRevenue:   rc.estimatedRevenue !== undefined ? rc.estimatedRevenue : null,
+            contractStartDate:  rc.contractStartDate || null,
+            contractEndDate:    rc.contractEndDate || null,
             createdBy:          rc.createdBy || ''
           };
 
@@ -55,9 +59,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             displayLines.push({
               lineNo:             ln.lineNo,
               itemId:             ln.itemId,
-              itemName:           ln.itemName,
+              itemName:           ln.itemName || '',
               unitId:             ln.unitId,
-              unitName:           ln.unitName,
+              unitName:           ln.unitName || '',
               country:            ln.country || null,
               signOffDefinition:  ln.signOffDefinition || '',
               impact:             ln.impact || '',

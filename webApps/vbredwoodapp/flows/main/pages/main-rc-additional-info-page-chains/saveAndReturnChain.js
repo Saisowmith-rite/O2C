@@ -8,18 +8,65 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Saved',
-        message: 'Additional information saved.',
-        type: 'confirmation',
-        displayMode: 'transient'
-      });
+      var rcId = $page.variables.rateCardId;
+
+      if (!rcId) {
+        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
+        return;
+      }
+
+      var volSlabs = $page.variables.volSlabEntries || [];
+      var colaRows = $page.variables.colaEntries   || [];
+
+      var payload = {
+        flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
+        flatDiscountOffshore:   $page.variables.flatDiscountOffshore,
+        volDiscountType:        $page.variables.volDiscountType   || 'Flat Rate',
+        volFlatDiscount:        $page.variables.volFlatDiscount,
+        volSlabEntries:         volSlabs,
+        cappedHoursOnsite:      $page.variables.cappedHoursOnsite,
+        cappedHoursOffshore:    $page.variables.cappedHoursOffshore,
+        colaEntries:            colaRows,
+        billingCapPeriod:       $page.variables.billingCapPeriod  || 'Month',
+        billingCapDayAmt:       $page.variables.billingCapDayAmt,
+        billingCapWeekAmt:      $page.variables.billingCapWeekAmt,
+        billingCapFortnightAmt: $page.variables.billingCapFortnightAmt,
+        billingCapMonthAmt:     $page.variables.billingCapMonthAmt,
+        billingCapYearAmt:      $page.variables.billingCapYearAmt,
+        overtimeApplicable:     $page.variables.overtimeApplicable || 'No',
+        shiftApplicable:        $page.variables.shiftApplicable    || 'No'
+      };
+
+      try {
+        var response = await Actions.callRest(context, {
+          endpoint: 'oc_ratecard/saveAdditionalInfo',
+          uriParams: { id: rcId },
+          body: payload
+        });
+
+        if (!response.ok) {
+          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+        }
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Saved',
+          message: 'Additional information saved successfully.',
+          type: 'confirmation',
+          displayMode: 'transient'
+        });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error',
+          message: err.message || 'Failed to save additional information.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        return;
+      }
 
       await Actions.navigateToPage(context, {
         page: 'main-rc-detail',
-        params: {
-          rateCardId: $page.variables.rateCardId
-        }
+        params: { rateCardId: rcId }
       });
     }
   }
