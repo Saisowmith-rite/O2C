@@ -39,11 +39,6 @@
           <span slot="startIcon" class="oj-ux-ico-save"></span>
         </oj-button>
       </oj-bind-if>
-      <!-- Additional Info -->
-      <oj-button label="Additional Info" chroming="outlined"
-                 on-oj-action="[[ function(){ document.getElementById('additionalInfoDialog').open(); } ]]">
-        <span slot="startIcon" class="oj-ux-ico-information-s"></span>
-      </oj-button>
       <!-- Submit for Approval -->
       <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
         <oj-button label="Submit for Approval" chroming="callToAction"
