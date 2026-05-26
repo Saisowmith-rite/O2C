@@ -369,13 +369,13 @@
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Labor Rates</span>
             <div style="flex:1;"></div>
             <oj-button label="Role Catalogue" chroming="outlined" on-oj-action="[[$listeners.openRoleCatalogue]]">
-              <span slot="startIcon" class="oj-ux-ico-user-group"></span>
+              <span slot="startIcon" class="oj-ux-ico-user"></span>
             </oj-button>
             <oj-button label="UOM Billable Hours" chroming="outlined" on-oj-action="[[$listeners.openUomBillable]]">
-              <span slot="startIcon" class="oj-ux-ico-clock"></span>
+              <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
             </oj-button>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="+ Add Labor Rate" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+              <oj-button label="Add Labor Rate" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
