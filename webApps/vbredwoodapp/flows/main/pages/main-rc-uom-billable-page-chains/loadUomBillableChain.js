@@ -12,7 +12,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         var rcId = $page.variables.rateCardId;
-        if (!rcId) return;
+        if (!rcId) {
+          try {
+            var draftStr = sessionStorage.getItem('rcDetailDraft');
+            if (draftStr) {
+              var draft = JSON.parse(draftStr);
+              if (draft.uomBillableEntries && draft.uomBillableEntries.length > 0) {
+                $page.variables.uomBillableEntries = draft.uomBillableEntries;
+              }
+            }
+          } catch (e) { /* no-op */ }
+          return;
+        }
 
         var response = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/getUomBillableHours',
