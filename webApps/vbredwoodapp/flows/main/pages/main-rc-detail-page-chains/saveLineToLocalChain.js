@@ -167,6 +167,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);
         var unitsData = $page.variables.unitsADP.data || [];
         cl.unitName = $page.functions.resolveUnitName(unitsData, cl.unitId);
+        if (revenueModel === 'Labor / T&M' && !cl.unitName) {
+          cl.unitName = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
+        }
       }
 
       var liveSlabs = $page.variables.currentSlabs || [];
