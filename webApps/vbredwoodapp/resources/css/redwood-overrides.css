@@ -20,7 +20,7 @@ oj-sp-header-general-overview .oj-sp-header-general-overview-header-strip {
     background-image: var(--oj-sp-theme-page-header-strip, url(https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp));
 	}
 
-    .rw-main [class*="oj-ux-ico"], .rw-main [class*="oj-ux-ico"]::before {
+    /* .rw-main [class*="oj-ux-ico"], .rw-main [class*="oj-ux-ico"]::before {
             color: white;
-    }
+    } */
  }
