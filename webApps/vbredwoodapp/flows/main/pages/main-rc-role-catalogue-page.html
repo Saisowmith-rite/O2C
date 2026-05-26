@@ -114,6 +114,7 @@
           </label>
           <oj-input-text value="{{ $variables.newRoleName }}"
                          label-hint="Role Name"
+                         label-edge="none"
                          placeholder="e.g. Scrum Master"
                          required>
           </oj-input-text>
@@ -125,6 +126,7 @@
           </label>
           <oj-input-text value="{{ $variables.newRoleClientName }}"
                          label-hint="Client"
+                         label-edge="none"
                          readonly="[[ !!$variables.clientId ]]"
                          placeholder="Client name">
           </oj-input-text>
@@ -137,6 +139,7 @@
           <oj-select-single data="[[ $variables.bandGradeADP ]]"
                             value="{{ $variables.newRoleBand }}"
                             label-hint="Band / Grade"
+                            label-edge="none"
                             item-text="label"
                             placeholder="Select band">
           </oj-select-single>
@@ -149,6 +152,7 @@
           <oj-select-single data="[[ $variables.countryADP ]]"
                             value="{{ $variables.newRoleCountry }}"
                             label-hint="Country"
+                            label-edge="none"
                             item-text="label"
                             required
                             placeholder="Select country">
@@ -161,6 +165,7 @@
           </label>
           <oj-input-text value="{{ $variables.newRoleSkillTags }}"
                          label-hint="Skill Tags"
+                         label-edge="none"
                          placeholder="e.g. PMP, Agile">
           </oj-input-text>
         </div>
@@ -172,6 +177,7 @@
           <oj-select-single data="[[ $variables.statusADP ]]"
                             value="{{ $variables.newRoleStatus }}"
                             label-hint="Status"
+                            label-edge="none"
                             item-text="label"
                             placeholder="Select status">
           </oj-select-single>
