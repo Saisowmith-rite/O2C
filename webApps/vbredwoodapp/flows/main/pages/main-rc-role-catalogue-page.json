@@ -57,6 +57,16 @@
       "defaultValue": "",
       "input": "none"
     },
+    "newRoleClientId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "newRoleClientName": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "newRoleBand": {
       "type": "string",
       "defaultValue": "",
@@ -72,10 +82,57 @@
       "defaultValue": "",
       "input": "none"
     },
+    "newRoleStatus": {
+      "type": "string",
+      "defaultValue": "Active",
+      "input": "none"
+    },
     "dialogError": {
       "type": "string",
       "defaultValue": "",
       "input": "none"
+    },
+    "bandGradeADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Junior",    "label": "Junior" },
+          { "value": "Senior",    "label": "Senior" },
+          { "value": "Lead",      "label": "Lead" },
+          { "value": "Principal", "label": "Principal" },
+          { "value": "Manager",   "label": "Manager" },
+          { "value": "Director",  "label": "Director" }
+        ]
+      }
+    },
+    "countryADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "India",       "label": "India" },
+          { "value": "USA",         "label": "USA" },
+          { "value": "UK",          "label": "UK" },
+          { "value": "Australia",   "label": "Australia" },
+          { "value": "Singapore",   "label": "Singapore" },
+          { "value": "Germany",     "label": "Germany" },
+          { "value": "Canada",      "label": "Canada" }
+        ]
+      }
+    },
+    "statusADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Active",   "label": "Active" },
+          { "value": "Inactive", "label": "Inactive" }
+        ]
+      }
     }
   },
   "types": {
@@ -88,6 +145,10 @@
       "country": "string",
       "skill_tags": "string",
       "status": "string"
+    },
+    "lovLabelType": {
+      "value": "string",
+      "label": "string"
     }
   },
   "eventListeners": {
@@ -120,6 +181,9 @@
       },
       "oj-input-text": {
         "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
       },
       "oj-table": {
         "path": "ojs/ojtable"

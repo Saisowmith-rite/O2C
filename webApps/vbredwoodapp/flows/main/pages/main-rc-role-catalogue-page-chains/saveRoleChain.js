@@ -12,17 +12,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.dialogError = 'Role Name is required.';
         return;
       }
+      if (!($page.variables.newRoleCountry || '').trim()) {
+        $page.variables.dialogError = 'Country is required.';
+        return;
+      }
 
       $page.variables.dialogError = '';
 
       try {
         var payload = {
-          role_name:  $page.variables.newRoleName.trim(),
-          client_id:  $page.variables.clientId,
-          band_grade: $page.variables.newRoleBand  || '',
-          country:    $page.variables.newRoleCountry || '',
-          skill_tags: $page.variables.newRoleSkillTags || '',
-          status:     'Active'
+          role_name:   $page.variables.newRoleName.trim(),
+          client_id:   $page.variables.newRoleClientId || $page.variables.clientId,
+          client_name: $page.variables.newRoleClientName || '',
+          band_grade:  $page.variables.newRoleBand  || '',
+          country:     $page.variables.newRoleCountry,
+          skill_tags:  $page.variables.newRoleSkillTags || '',
+          status:      $page.variables.newRoleStatus || 'Active'
         };
 
         var response = await Actions.callRest(context, {

@@ -14,11 +14,14 @@
       <div style="flex:1;"></div>
       <oj-button label="+ Add Role" chroming="callToAction"
                  on-oj-action="[[ function(){
-                   $page.variables.newRoleName = '';
-                   $page.variables.newRoleBand = '';
-                   $page.variables.newRoleCountry = '';
-                   $page.variables.newRoleSkillTags = '';
-                   $page.variables.dialogError = '';
+                   $page.variables.newRoleName       = '';
+                   $page.variables.newRoleClientId   = $page.variables.clientId;
+                   $page.variables.newRoleClientName = $page.variables.clientName || '';
+                   $page.variables.newRoleBand        = '';
+                   $page.variables.newRoleCountry     = '';
+                   $page.variables.newRoleSkillTags   = '';
+                   $page.variables.newRoleStatus      = 'Active';
+                   $page.variables.dialogError        = '';
                    document.getElementById('addRoleDialog').open();
                  } ]]">
       </oj-button>
@@ -101,14 +104,80 @@
   </div>
 
   <!-- Add Role Dialog -->
-  <oj-dialog id="addRoleDialog" dialog-title="Add Role" cancel-behavior="icon" style="min-width:480px;">
-    <div slot="body" style="padding:8px 16px;">
-      <oj-form-layout max-columns="1" label-edge="top">
-        <oj-input-text label-hint="Role Name *" value="{{ $variables.newRoleName }}" placeholder="e.g. Project Manager" required></oj-input-text>
-        <oj-input-text label-hint="Band / Grade" value="{{ $variables.newRoleBand }}" placeholder="e.g. Senior / L5"></oj-input-text>
-        <oj-input-text label-hint="Country" value="{{ $variables.newRoleCountry }}" placeholder="e.g. India"></oj-input-text>
-        <oj-input-text label-hint="Skill Tags" value="{{ $variables.newRoleSkillTags }}" placeholder="e.g. Java, Cloud, DevOps"></oj-input-text>
-      </oj-form-layout>
+  <oj-dialog id="addRoleDialog" dialog-title="Add Role to Catalogue" cancel-behavior="icon" style="min-width:600px; max-width:700px;">
+    <div slot="body" style="padding:12px 20px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Role Name <span style="color:#C74634;">*</span>
+          </label>
+          <oj-input-text value="{{ $variables.newRoleName }}"
+                         label-hint="Role Name"
+                         placeholder="e.g. Scrum Master"
+                         required>
+          </oj-input-text>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Client <span style="color:#C74634;">*</span>
+          </label>
+          <oj-input-text value="{{ $variables.newRoleClientName }}"
+                         label-hint="Client"
+                         readonly="[[ !!$variables.clientId ]]"
+                         placeholder="Client name">
+          </oj-input-text>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Band / Grade
+          </label>
+          <oj-select-single data="[[ $variables.bandGradeADP ]]"
+                            value="{{ $variables.newRoleBand }}"
+                            label-hint="Band / Grade"
+                            item-text="label"
+                            placeholder="Select band">
+          </oj-select-single>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Country <span style="color:#C74634;">*</span>
+          </label>
+          <oj-select-single data="[[ $variables.countryADP ]]"
+                            value="{{ $variables.newRoleCountry }}"
+                            label-hint="Country"
+                            item-text="label"
+                            required
+                            placeholder="Select country">
+          </oj-select-single>
+        </div>
+
+        <div style="grid-column:1 / -1;">
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Skill Tags <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">(comma separated)</span>
+          </label>
+          <oj-input-text value="{{ $variables.newRoleSkillTags }}"
+                         label-hint="Skill Tags"
+                         placeholder="e.g. PMP, Agile">
+          </oj-input-text>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Status
+          </label>
+          <oj-select-single data="[[ $variables.statusADP ]]"
+                            value="{{ $variables.newRoleStatus }}"
+                            label-hint="Status"
+                            item-text="label"
+                            placeholder="Select status">
+          </oj-select-single>
+        </div>
+
+      </div>
       <oj-bind-if test="[[ $variables.dialogError ]]">
         <div style="color:#C74634; font-size:12px; margin-top:8px;">
           <oj-bind-text value="[[ $variables.dialogError ]]"></oj-bind-text>
