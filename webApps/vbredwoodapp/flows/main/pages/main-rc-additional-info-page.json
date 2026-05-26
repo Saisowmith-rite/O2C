@@ -1,5 +1,5 @@
 {
-  "description": "Rate Card Additional Information page",
+  "description": "Rate Card Additional Information page — tab-based: Flat Discount, Volume Discount, Capped Hours, COLA, Billing Cap, Overtime & Shift",
   "variables": {
     "rateCardId": {
       "type": "any",
@@ -11,60 +11,132 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
-    "discount": {
+    "uom": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "activeTab": {
+      "type": "string",
+      "defaultValue": "flat-discount"
+    },
+
+    "flatDiscountOnsite": {
       "type": "number",
-      "defaultValue": null,
-      "input": "fromCaller"
+      "defaultValue": null
     },
-    "revenueCap": {
+    "flatDiscountOffshore": {
       "type": "number",
-      "defaultValue": null,
-      "input": "fromCaller"
+      "defaultValue": null
     },
-    "paymentTerms": {
+
+    "volDiscountType": {
       "type": "string",
-      "defaultValue": "",
-      "input": "fromCaller"
+      "defaultValue": "Flat Rate"
     },
-    "billingFreq": {
-      "type": "string",
-      "defaultValue": "",
-      "input": "fromCaller"
+    "volFlatDiscount": {
+      "type": "number",
+      "defaultValue": null
     },
-    "specialConditions": {
-      "type": "string",
-      "defaultValue": "",
-      "input": "fromCaller"
+    "volSlabEntries": {
+      "type": "any",
+      "defaultValue": [{ "entryNo": 1, "volumeFrom": null, "volumeTo": null, "discountPct": null }]
     },
-    "paymentTermsADP": {
+    "volDiscountTypeADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovLabelType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Net 30", "label": "Net 30" },
-          { "value": "Net 45", "label": "Net 45" },
-          { "value": "Net 60", "label": "Net 60" }
+          { "value": "Flat Rate",          "label": "Flat Rate" },
+          { "value": "Slab Incremental",   "label": "Slab Incremental" },
+          { "value": "Slab Bulk",          "label": "Slab Bulk" }
         ]
       }
     },
-    "billingFreqADP": {
+
+    "cappedHoursOnsite": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "cappedHoursOffshore": {
+      "type": "number",
+      "defaultValue": null
+    },
+
+    "colaEntries": {
+      "type": "any",
+      "defaultValue": [{ "entryNo": 1, "country": null, "colaPercent": null, "description": "", "fromDate": "", "toDate": "" }]
+    },
+    "colaCountriesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovLabelType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Monthly",   "label": "Monthly" },
-          { "value": "Quarterly", "label": "Quarterly" },
-          { "value": "Annual",    "label": "Annual" }
+          { "value": "India",       "label": "India" },
+          { "value": "USA",         "label": "USA" },
+          { "value": "UK",          "label": "UK" },
+          { "value": "Australia",   "label": "Australia" },
+          { "value": "Singapore",   "label": "Singapore" },
+          { "value": "Germany",     "label": "Germany" },
+          { "value": "Canada",      "label": "Canada" }
         ]
       }
+    },
+
+    "billingCapPeriod": {
+      "type": "string",
+      "defaultValue": "Month"
+    },
+    "billingCapDayAmt": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "billingCapWeekAmt": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "billingCapFortnightAmt": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "billingCapMonthAmt": {
+      "type": "number",
+      "defaultValue": null
+    },
+    "billingCapYearAmt": {
+      "type": "number",
+      "defaultValue": null
+    },
+
+    "overtimeApplicable": {
+      "type": "string",
+      "defaultValue": "No"
+    },
+    "shiftApplicable": {
+      "type": "string",
+      "defaultValue": "No"
     }
   },
   "types": {
     "lovLabelType": {
       "value": "string",
       "label": "string"
+    },
+    "volSlabType": {
+      "entryNo":    "number",
+      "volumeFrom": "number",
+      "volumeTo":   "number",
+      "discountPct":"number"
+    },
+    "colaEntryType": {
+      "entryNo":    "number",
+      "country":    "string",
+      "colaPercent":"number",
+      "description":"string",
+      "fromDate":   "string",
+      "toDate":     "string"
     }
   },
   "eventListeners": {
@@ -91,11 +163,17 @@
       "oj-input-number": {
         "path": "ojs/ojinputnumber"
       },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
       },
-      "oj-text-area": {
-        "path": "ojs/ojinputtextarea"
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-for-each": {
+        "path": "ojs/ojbindforeach"
       },
       "oj-bind-text": {
         "path": "ojs/ojbindtext"

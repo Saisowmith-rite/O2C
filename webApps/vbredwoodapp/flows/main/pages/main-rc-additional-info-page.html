@@ -3,7 +3,7 @@
 <oj-sp-smart-search-page
   id="rcAdditionalInfo"
   :page-title="[[ $variables.rateCardNumber ? $variables.rateCardNumber + ' — Additional Information' : 'Additional Information' ]]"
-  page-subtitle="Rate Card Additional Details"
+  page-subtitle="Configure discounts, caps, adjustments and allowances"
   display-mode="mixed">
 
   <div style="padding:20px 24px 36px;">
@@ -17,78 +17,383 @@
       </oj-button>
     </div>
 
-    <!-- Additional Information Section -->
+    <!-- Tab Navigation -->
+    <div style="display:flex; gap:0; border-bottom:2px solid #E2E8F0; margin-top:18px; overflow-x:auto;">
+
+      <button :style="[[ $variables.activeTab==='flat-discount'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='flat-discount'; } ]]">
+        Flat Discount
+      </button>
+
+      <button :style="[[ $variables.activeTab==='volume-discount'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='volume-discount'; } ]]">
+        Volume Discount
+      </button>
+
+      <button :style="[[ $variables.activeTab==='capped-hours'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='capped-hours'; } ]]">
+        Capped Hours
+      </button>
+
+      <button :style="[[ $variables.activeTab==='cola'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='cola'; } ]]">
+        COLA
+      </button>
+
+      <button :style="[[ $variables.activeTab==='billing-cap'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='billing-cap'; } ]]">
+        Billing Cap
+      </button>
+
+      <button :style="[[ $variables.activeTab==='overtime'
+          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
+          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
+              on-click="[[ function(){ $page.variables.activeTab='overtime'; } ]]">
+        Overtime &amp; Shift
+      </button>
+
+    </div>
+
+    <!-- Tab Content -->
     <div class="detail-section" style="margin-top:14px;">
-      <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Additional Information</h2>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-
+      <!-- ===== Flat Discount ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'flat-discount' ]]">
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Discount %
-          </label>
-          <oj-input-number
-            value="{{ $variables.discount }}"
-            label-hint="Discount %"
-            min="0"
-            max="100"
-            step="0.01"
-            placeholder="e.g. 5">
-          </oj-input-number>
+          <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Define a flat discount percentage by location (Onsite / Offshore).</p>
+          <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Location</div>
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Discount % <span style="color:#C74634;">*</span></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #F1F5F9; align-items:center;">
+              <div style="padding:10px 14px; font-size:13px; color:#374151; font-weight:500;">Onsite</div>
+              <div style="padding:8px 14px;">
+                <oj-input-number value="{{ $variables.flatDiscountOnsite }}" label-hint="Onsite Discount %" label-edge="none"
+                                 min="0" max="100" step="0.01" placeholder="e.g. 5.00" style="width:100%;"></oj-input-number>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; align-items:center;">
+              <div style="padding:10px 14px; font-size:13px; color:#374151; font-weight:500;">Offshore</div>
+              <div style="padding:8px 14px;">
+                <oj-input-number value="{{ $variables.flatDiscountOffshore }}" label-hint="Offshore Discount %" label-edge="none"
+                                 min="0" max="100" step="0.01" placeholder="e.g. 8.00" style="width:100%;"></oj-input-number>
+              </div>
+            </div>
+          </div>
         </div>
+      </oj-bind-if>
 
+      <!-- ===== Volume Discount ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'volume-discount' ]]">
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Cap
-          </label>
-          <oj-input-number
-            value="{{ $variables.revenueCap }}"
-            label-hint="Revenue Cap"
-            min="0"
-            step="0.01"
-            placeholder="e.g. 500000">
-          </oj-input-number>
-        </div>
+          <div style="margin-bottom:18px;">
+            <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Type</label>
+            <oj-select-single data="[[ $variables.volDiscountTypeADP ]]" value="{{ $variables.volDiscountType }}"
+                              label-hint="Discount Type" label-edge="none" item-text="label"
+                              placeholder="Select type" style="width:240px;"></oj-select-single>
+          </div>
 
+          <!-- Flat Rate -->
+          <oj-bind-if test="[[ $variables.volDiscountType === 'Flat Rate' ]]">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Flat Discount %</label>
+              <oj-input-number value="{{ $variables.volFlatDiscount }}" label-hint="Flat Discount %" label-edge="none"
+                               min="0" max="100" step="0.01" placeholder="e.g. 10.00" style="width:200px;"></oj-input-number>
+            </div>
+          </oj-bind-if>
+
+          <!-- Slab table -->
+          <oj-bind-if test="[[ $variables.volDiscountType === 'Slab Incremental' || $variables.volDiscountType === 'Slab Bulk' ]]">
+            <div>
+              <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                <oj-button label="+ Add Slab" chroming="outlined"
+                           on-oj-action="[[ function(){
+                             var rows = $page.variables.volSlabEntries || [];
+                             var next = rows.length > 0 ? Math.max.apply(null, rows.map(function(e){ return e.entryNo; })) + 1 : 1;
+                             $page.variables.volSlabEntries = rows.concat([{ entryNo: next, volumeFrom: null, volumeTo: null, discountPct: null }]);
+                           } ]]">
+                </oj-button>
+              </div>
+              <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
+                <div style="display:grid; grid-template-columns:40px 1fr 1fr 1fr 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+                  <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">#</div>
+                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume From</div>
+                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume To</div>
+                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Discount %</div>
+                  <div></div>
+                </div>
+                <oj-bind-for-each data="[[ $variables.volSlabEntries ]]">
+                  <template data-oj-as="slab">
+                    <div style="display:grid; grid-template-columns:40px 1fr 1fr 1fr 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
+                      <div style="padding:10px; font-size:13px; color:#64748B; text-align:center;">
+                        <oj-bind-text value="[[ slab.data.entryNo ]]"></oj-bind-text>
+                      </div>
+                      <div style="padding:8px 14px;">
+                        <oj-input-number value="{{ slab.data.volumeFrom }}" label-hint="Volume From" label-edge="none"
+                                         min="0" step="1" placeholder="0" style="width:100%;"></oj-input-number>
+                      </div>
+                      <div style="padding:8px 14px;">
+                        <oj-input-number value="{{ slab.data.volumeTo }}" label-hint="Volume To" label-edge="none"
+                                         min="0" step="1" placeholder="1000" style="width:100%;"></oj-input-number>
+                      </div>
+                      <div style="padding:8px 14px;">
+                        <oj-input-number value="{{ slab.data.discountPct }}" label-hint="Discount %" label-edge="none"
+                                         min="0" max="100" step="0.01" placeholder="e.g. 5" style="width:100%;"></oj-input-number>
+                      </div>
+                      <div style="padding:8px 10px; text-align:center;">
+                        <button style="background:none; border:none; cursor:pointer; color:#C74634; font-size:18px; line-height:1; padding:4px 6px;"
+                                title="Remove"
+                                on-click="[[ function(){
+                                  var no = slab.data.entryNo;
+                                  $page.variables.volSlabEntries = ($page.variables.volSlabEntries || []).filter(function(e){ return e.entryNo !== no; });
+                                } ]]">&#215;</button>
+                      </div>
+                    </div>
+                  </template>
+                </oj-bind-for-each>
+              </div>
+            </div>
+          </oj-bind-if>
+
+        </div>
+      </oj-bind-if>
+
+      <!-- ===== Capped Hours ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'capped-hours' ]]">
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Payment Terms
-          </label>
-          <oj-select-single
-            data="[[ $variables.paymentTermsADP ]]"
-            value="{{ $variables.paymentTerms }}"
-            label-hint="Payment Terms"
-            item-text="label"
-            placeholder="Select payment terms">
-          </oj-select-single>
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
+            Cap applies per <strong><oj-bind-text value="[[ $variables.uom || 'Period' ]]"></oj-bind-text></strong> period based on the RC's UOM setting.
+          </div>
+          <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Location</div>
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Cap Hours per Period <span style="color:#C74634;">*</span></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #F1F5F9; align-items:center;">
+              <div style="padding:10px 14px; font-size:13px; color:#374151; font-weight:500;">Onsite</div>
+              <div style="padding:8px 14px;">
+                <oj-input-number value="{{ $variables.cappedHoursOnsite }}" label-hint="Onsite Cap Hours" label-edge="none"
+                                 min="0" step="1" placeholder="e.g. 176" style="width:100%;"></oj-input-number>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; align-items:center;">
+              <div style="padding:10px 14px; font-size:13px; color:#374151; font-weight:500;">Offshore</div>
+              <div style="padding:8px 14px;">
+                <oj-input-number value="{{ $variables.cappedHoursOffshore }}" label-hint="Offshore Cap Hours" label-edge="none"
+                                 min="0" step="1" placeholder="e.g. 200" style="width:100%;"></oj-input-number>
+              </div>
+            </div>
+          </div>
         </div>
+      </oj-bind-if>
 
+      <!-- ===== COLA ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Billing Frequency
-          </label>
-          <oj-select-single
-            data="[[ $variables.billingFreqADP ]]"
-            value="{{ $variables.billingFreq }}"
-            label-hint="Billing Frequency"
-            item-text="label"
-            placeholder="Select billing frequency">
-          </oj-select-single>
+          <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <oj-button label="+ Add COLA" chroming="outlined"
+                       on-oj-action="[[ function(){
+                         var entries = $page.variables.colaEntries || [];
+                         var next = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
+                         $page.variables.colaEntries = entries.concat([{ entryNo: next, country: null, colaPercent: null, description: '', fromDate: '', toDate: '' }]);
+                       } ]]">
+            </oj-button>
+          </div>
+          <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
+            <div style="display:grid; grid-template-columns:1.4fr 80px 1.4fr 130px 130px 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Country</div>
+              <div style="padding:10px 8px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">COLA %</div>
+              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
+              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
+              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
+              <div></div>
+            </div>
+            <oj-bind-for-each data="[[ $variables.colaEntries ]]">
+              <template data-oj-as="cola">
+                <div style="display:grid; grid-template-columns:1.4fr 80px 1.4fr 130px 130px 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
+                  <div style="padding:8px 14px;">
+                    <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ cola.data.country }}"
+                                      label-hint="Country" label-edge="none" item-text="label"
+                                      placeholder="Select country" style="width:100%;"></oj-select-single>
+                  </div>
+                  <div style="padding:8px 8px;">
+                    <oj-input-number value="{{ cola.data.colaPercent }}" label-hint="COLA %" label-edge="none"
+                                     min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"></oj-input-number>
+                  </div>
+                  <div style="padding:8px 14px;">
+                    <oj-input-text value="{{ cola.data.description }}" label-hint="Description" label-edge="none"
+                                   placeholder="e.g. Annual CPI" style="width:100%;"></oj-input-text>
+                  </div>
+                  <div style="padding:8px 10px;">
+                    <oj-input-text value="{{ cola.data.fromDate }}" label-hint="From Date" label-edge="none"
+                                   placeholder="DD-Mon-YYYY" style="width:100%;"></oj-input-text>
+                  </div>
+                  <div style="padding:8px 10px;">
+                    <oj-input-text value="{{ cola.data.toDate }}" label-hint="To Date" label-edge="none"
+                                   placeholder="DD-Mon-YYYY" style="width:100%;"></oj-input-text>
+                  </div>
+                  <div style="padding:8px 10px; text-align:center;">
+                    <button style="background:none; border:none; cursor:pointer; color:#C74634; font-size:18px; line-height:1; padding:4px 6px;"
+                            title="Remove"
+                            on-click="[[ function(){
+                              var no = cola.data.entryNo;
+                              $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
+                            } ]]">&#215;</button>
+                  </div>
+                </div>
+              </template>
+            </oj-bind-for-each>
+          </div>
         </div>
+      </oj-bind-if>
 
-        <div style="grid-column:1 / -1;">
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Special Conditions
-          </label>
-          <oj-text-area
-            value="{{ $variables.specialConditions }}"
-            label-hint="Special Conditions"
-            rows="4"
-            placeholder="Enter any special commercial conditions...">
-          </oj-text-area>
+      <!-- ===== Billing Cap ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
+        <div>
+          <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Select the applicable period and enter the cap amount.</p>
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:440px;">
+
+            <div :style="[[ $variables.billingCapPeriod==='Day'
+                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
+                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
+              <input type="radio" name="billingCapPeriodRadio"
+                     :checked="[[ $variables.billingCapPeriod === 'Day' ]]"
+                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Day'; } ]]"
+                     style="cursor:pointer; width:16px; height:16px;">
+              <span style="font-size:13px; min-width:110px; color:#374151;">Per Day</span>
+              <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
+                               min="0" step="0.01" placeholder="Amount"
+                               :disabled="[[ $variables.billingCapPeriod !== 'Day' ]]" style="width:160px;"></oj-input-number>
+            </div>
+
+            <div :style="[[ $variables.billingCapPeriod==='Week'
+                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
+                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
+              <input type="radio" name="billingCapPeriodRadio"
+                     :checked="[[ $variables.billingCapPeriod === 'Week' ]]"
+                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Week'; } ]]"
+                     style="cursor:pointer; width:16px; height:16px;">
+              <span style="font-size:13px; min-width:110px; color:#374151;">Per Week</span>
+              <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
+                               min="0" step="0.01" placeholder="Amount"
+                               :disabled="[[ $variables.billingCapPeriod !== 'Week' ]]" style="width:160px;"></oj-input-number>
+            </div>
+
+            <div :style="[[ $variables.billingCapPeriod==='Fortnight'
+                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
+                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
+              <input type="radio" name="billingCapPeriodRadio"
+                     :checked="[[ $variables.billingCapPeriod === 'Fortnight' ]]"
+                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Fortnight'; } ]]"
+                     style="cursor:pointer; width:16px; height:16px;">
+              <span style="font-size:13px; min-width:110px; color:#374151;">Per Fortnight</span>
+              <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
+                               min="0" step="0.01" placeholder="Amount"
+                               :disabled="[[ $variables.billingCapPeriod !== 'Fortnight' ]]" style="width:160px;"></oj-input-number>
+            </div>
+
+            <div :style="[[ $variables.billingCapPeriod==='Month'
+                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
+                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
+              <input type="radio" name="billingCapPeriodRadio"
+                     :checked="[[ $variables.billingCapPeriod === 'Month' ]]"
+                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Month'; } ]]"
+                     style="cursor:pointer; width:16px; height:16px;">
+              <span style="font-size:13px; min-width:110px; color:#374151;">Per Month</span>
+              <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
+                               min="0" step="0.01" placeholder="Amount"
+                               :disabled="[[ $variables.billingCapPeriod !== 'Month' ]]" style="width:160px;"></oj-input-number>
+            </div>
+
+            <div :style="[[ $variables.billingCapPeriod==='Year'
+                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
+                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
+              <input type="radio" name="billingCapPeriodRadio"
+                     :checked="[[ $variables.billingCapPeriod === 'Year' ]]"
+                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Year'; } ]]"
+                     style="cursor:pointer; width:16px; height:16px;">
+              <span style="font-size:13px; min-width:110px; color:#374151;">Per Year</span>
+              <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
+                               min="0" step="0.01" placeholder="Amount"
+                               :disabled="[[ $variables.billingCapPeriod !== 'Year' ]]" style="width:160px;"></oj-input-number>
+            </div>
+
+          </div>
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-top:14px; font-size:13px; color:#1E40AF;">
+            Active UOM for this rate card: <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong>.
+            Change UOM on the Rate Card to enable other periods.
+          </div>
         </div>
+      </oj-bind-if>
 
-      </div>
+      <!-- ===== Overtime & Shift ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'overtime' ]]">
+        <div>
+          <p style="font-size:13px; color:#64748B; margin:0 0 18px 0;">Configure whether overtime and shift allowances are applicable for this rate card.</p>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0;">
+              <div>
+                <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Overtime Applicable</div>
+                <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if overtime rates apply to this contract.</div>
+              </div>
+              <div style="display:flex; gap:20px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
+                  <input type="radio" name="overtimeApplicableRadio"
+                         :checked="[[ $variables.overtimeApplicable === 'Yes' ]]"
+                         on-click="[[ function(){ $page.variables.overtimeApplicable = 'Yes'; } ]]"
+                         style="cursor:pointer; width:16px; height:16px;">
+                  Yes
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
+                  <input type="radio" name="overtimeApplicableRadio"
+                         :checked="[[ $variables.overtimeApplicable === 'No' ]]"
+                         on-click="[[ function(){ $page.variables.overtimeApplicable = 'No'; } ]]"
+                         style="cursor:pointer; width:16px; height:16px;">
+                  No
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0;">
+              <div>
+                <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Shift Applicable</div>
+                <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if shift differentials (e.g. night shift) apply.</div>
+              </div>
+              <div style="display:flex; gap:20px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
+                  <input type="radio" name="shiftApplicableRadio"
+                         :checked="[[ $variables.shiftApplicable === 'Yes' ]]"
+                         on-click="[[ function(){ $page.variables.shiftApplicable = 'Yes'; } ]]"
+                         style="cursor:pointer; width:16px; height:16px;">
+                  Yes
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
+                  <input type="radio" name="shiftApplicableRadio"
+                         :checked="[[ $variables.shiftApplicable === 'No' ]]"
+                         on-click="[[ function(){ $page.variables.shiftApplicable = 'No'; } ]]"
+                         style="cursor:pointer; width:16px; height:16px;">
+                  No
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </oj-bind-if>
+
     </div>
 
   </div>
