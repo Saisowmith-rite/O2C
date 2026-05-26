@@ -137,6 +137,7 @@
         <div>
           <oj-input-text
             label-hint="Contract Number (Optional at creation)"
+            label-edge="top"
             value="{{ $variables.headerRecord.contractNumber }}"
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="e.g. CONT001">
