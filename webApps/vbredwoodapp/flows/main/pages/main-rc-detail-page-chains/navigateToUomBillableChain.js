@@ -6,7 +6,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class navigateToUomBillableChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $flow } = context;
+
+      $flow.variables.rcDetailDraft = {
+        rateCardId:   $page.variables.rateCardId,
+        headerRecord: JSON.parse(JSON.stringify($page.variables.headerRecord || {})),
+        linesArray:   JSON.parse(JSON.stringify($page.variables.linesArray  || []))
+      };
 
       await Actions.navigateToPage(context, {
         page: 'main-rc-uom-billable',

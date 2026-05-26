@@ -6,7 +6,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class loadDetailPageChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $flow } = context;
 
       $page.variables.isFetching = true;
 
@@ -14,6 +14,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.callChain(context, { chain: 'fetchLookupsChain' });
 
         var rcId = $page.variables.rateCardId;
+
+        if (!rcId && $flow.variables.rcDetailDraft) {
+          var draft = $flow.variables.rcDetailDraft;
+          $flow.variables.rcDetailDraft = null;
+          $page.variables.headerRecord  = draft.headerRecord;
+          $page.variables.linesArray    = draft.linesArray;
+          $page.variables.linesADP.data = draft.linesArray;
+          $page.variables.isFetching = false;
+          return;
+        }
+
         if (rcId) {
           $page.variables.isEditMode = true;
 
