@@ -607,16 +607,18 @@
             placeholder="Select a country">
           </oj-select-single>
         </oj-bind-if>
-        <!-- Unit (Volume) or UOM (Labor/T&M) -->
-        <oj-select-single
-          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM *' : 'Unit *' ]]"
-          data="[[ $variables.unitsADP ]]"
-          value="{{ $variables.currentLine.unitId }}"
-          item-text="unit_name"
-          required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select UOM' : 'Select a unit' ]]">
-        </oj-select-single>
+        <!-- Unit (Volume only — for L/T&M the UOM is set at header level) -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+          <oj-select-single
+            label-hint="Unit *"
+            data="[[ $variables.unitsADP ]]"
+            value="{{ $variables.currentLine.unitId }}"
+            item-text="unit_name"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select a unit">
+          </oj-select-single>
+        </oj-bind-if>
         <!-- Rate Type: Volume=all 4 types, L/T&M=hidden -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
           <oj-select-single

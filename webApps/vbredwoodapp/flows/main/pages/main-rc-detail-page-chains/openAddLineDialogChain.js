@@ -12,13 +12,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
       var defaultRateType = (revenueModel === 'Milestone' || revenueModel === 'Capacity') ? 'Fixed Amount' : 'Flat';
 
+      var autoUnitId = null;
+      var autoUnitName = '';
+      if (revenueModel === 'Labor / T&M') {
+        var headerUom = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
+        var unitsData = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
+        for (var u = 0; u < unitsData.length; u++) {
+          if ((unitsData[u].unit_name || '').toLowerCase() === headerUom.toLowerCase()) {
+            autoUnitId   = unitsData[u].unit_id;
+            autoUnitName = unitsData[u].unit_name;
+            break;
+          }
+        }
+      }
+
       $page.variables.editingLineNo = null;
       $page.variables.currentLine = {
         lineNo: nextLineNo,
         itemId: null,
         itemName: '',
-        unitId: null,
-        unitName: '',
+        unitId: autoUnitId,
+        unitName: autoUnitName,
         country: null,
         signOffDefinition: '',
         impact: '',
