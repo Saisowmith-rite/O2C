@@ -1,0 +1,96 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="rcAdditionalInfo"
+  :page-title="[[ $variables.rateCardNumber ? $variables.rateCardNumber + ' — Additional Information' : 'Additional Information' ]]"
+  page-subtitle="Rate Card Additional Details"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Rate Card</button>
+      <div style="flex:1;"></div>
+      <oj-button label="Save &amp; Return" chroming="callToAction" on-oj-action="[[$listeners.saveAndReturn]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
+    </div>
+
+    <!-- Additional Information Section -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Additional Information</h2>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Discount %
+          </label>
+          <oj-input-number
+            value="{{ $variables.discount }}"
+            label-hint="Discount %"
+            min="0"
+            max="100"
+            step="0.01"
+            placeholder="e.g. 5">
+          </oj-input-number>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Cap
+          </label>
+          <oj-input-number
+            value="{{ $variables.revenueCap }}"
+            label-hint="Revenue Cap"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 500000">
+          </oj-input-number>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Payment Terms
+          </label>
+          <oj-select-single
+            data="[[ $variables.paymentTermsADP ]]"
+            value="{{ $variables.paymentTerms }}"
+            label-hint="Payment Terms"
+            item-text="label"
+            placeholder="Select payment terms">
+          </oj-select-single>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Billing Frequency
+          </label>
+          <oj-select-single
+            data="[[ $variables.billingFreqADP ]]"
+            value="{{ $variables.billingFreq }}"
+            label-hint="Billing Frequency"
+            item-text="label"
+            placeholder="Select billing frequency">
+          </oj-select-single>
+        </div>
+
+        <div style="grid-column:1 / -1;">
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Special Conditions
+          </label>
+          <oj-text-area
+            value="{{ $variables.specialConditions }}"
+            label-hint="Special Conditions"
+            rows="4"
+            placeholder="Enter any special commercial conditions...">
+          </oj-text-area>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>

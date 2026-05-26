@@ -465,6 +465,31 @@
           }
         ]
       }
+    },
+    "additionalDiscount": {
+      "type": "number",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "additionalRevenueCap": {
+      "type": "number",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "additionalPaymentTerms": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "additionalBillingFreq": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "additionalSpecialConditions": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
     }
   },
   "types": {
@@ -654,6 +679,13 @@
       "chains": [
         {
           "chain": "openApprovalHistoryChain"
+        }
+      ]
+    },
+    "openAdditionalInfo": {
+      "chains": [
+        {
+          "chain": "navigateToAdditionalInfoChain"
         }
       ]
     }

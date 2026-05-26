@@ -39,6 +39,11 @@
           <span slot="startIcon" class="oj-ux-ico-save"></span>
         </oj-button>
       </oj-bind-if>
+      <!-- Additional Info -->
+      <oj-button label="Additional Info" chroming="outlined"
+                 on-oj-action="[[ function(){ document.getElementById('additionalInfoDialog').open(); } ]]">
+        <span slot="startIcon" class="oj-ux-ico-information-s"></span>
+      </oj-button>
       <!-- Submit for Approval -->
       <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
         <oj-button label="Submit for Approval" chroming="callToAction"
@@ -65,6 +70,10 @@
           <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
         </oj-button>
       </oj-bind-if>
+      <!-- Additional Info -->
+      <oj-button label="Additional Info" chroming="outlined" on-oj-action="[[$listeners.openAdditionalInfo]]">
+        <span slot="startIcon" class="oj-ux-ico-information-s"></span>
+      </oj-button>
       <!-- Copy -->
       <oj-bind-if test="[[ $variables.isEditMode && ($application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin') ]]">
         <oj-button label="Copy" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').open() } ]]">
