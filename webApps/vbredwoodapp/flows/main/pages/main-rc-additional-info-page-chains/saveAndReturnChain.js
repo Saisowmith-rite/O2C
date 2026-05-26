@@ -11,6 +11,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rcId = $page.variables.rateCardId;
 
       if (!rcId) {
+        window._pendingAdditionalInfo = payload;
         await Actions.navigateToPage(context, { page: 'main-rc-detail' });
         return;
       }

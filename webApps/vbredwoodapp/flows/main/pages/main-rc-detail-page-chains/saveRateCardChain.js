@@ -133,6 +133,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (!isEdit && createdId) {
           $page.variables.rateCardId  = createdId;
           $page.variables.isEditMode  = true;
+          if (window._pendingAdditionalInfo) {
+            try {
+              await Actions.callRest(context, {
+                endpoint: 'oc_ratecard/saveAdditionalInfo',
+                uriParams: { id: createdId },
+                body: window._pendingAdditionalInfo
+              });
+            } catch (e) {
+              console.warn('[saveRateCardChain] Could not save pending additional info:', e.message);
+            }
+            window._pendingAdditionalInfo = null;
+          }
           await Actions.callChain(context, { chain: 'loadDetailPageChain' });
         } else if (isEdit) {
           await Actions.callChain(context, { chain: 'loadDetailPageChain' });

@@ -9,7 +9,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       var rcId = $page.variables.rateCardId;
-      if (!rcId) return;
+      if (!rcId) {
+        var pending = window._pendingAdditionalInfo;
+        if (pending) {
+          $page.variables.flatDiscountOnsite     = pending.flatDiscountOnsite     !== undefined ? pending.flatDiscountOnsite     : null;
+          $page.variables.flatDiscountOffshore   = pending.flatDiscountOffshore   !== undefined ? pending.flatDiscountOffshore   : null;
+          $page.variables.volDiscountType        = pending.volDiscountType        || 'Flat Rate';
+          $page.variables.volFlatDiscount        = pending.volFlatDiscount        !== undefined ? pending.volFlatDiscount        : null;
+          $page.variables.cappedHoursOnsite      = pending.cappedHoursOnsite      !== undefined ? pending.cappedHoursOnsite      : null;
+          $page.variables.cappedHoursOffshore    = pending.cappedHoursOffshore    !== undefined ? pending.cappedHoursOffshore    : null;
+          $page.variables.billingCapPeriod       = pending.billingCapPeriod       || 'Month';
+          $page.variables.billingCapDayAmt       = pending.billingCapDayAmt       !== undefined ? pending.billingCapDayAmt       : null;
+          $page.variables.billingCapWeekAmt      = pending.billingCapWeekAmt      !== undefined ? pending.billingCapWeekAmt      : null;
+          $page.variables.billingCapFortnightAmt = pending.billingCapFortnightAmt !== undefined ? pending.billingCapFortnightAmt : null;
+          $page.variables.billingCapMonthAmt     = pending.billingCapMonthAmt     !== undefined ? pending.billingCapMonthAmt     : null;
+          $page.variables.billingCapYearAmt      = pending.billingCapYearAmt      !== undefined ? pending.billingCapYearAmt      : null;
+          $page.variables.overtimeApplicable     = pending.overtimeApplicable     || 'No';
+          $page.variables.shiftApplicable        = pending.shiftApplicable        || 'No';
+          if (pending.volSlabEntries && pending.volSlabEntries.length > 0) {
+            $page.variables.volSlabEntries = pending.volSlabEntries;
+          }
+          if (pending.colaEntries && pending.colaEntries.length > 0) {
+            $page.variables.colaEntries = pending.colaEntries;
+          }
+        }
+        return;
+      }
 
       try {
         var response = await Actions.callRest(context, {
