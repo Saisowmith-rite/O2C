@@ -169,13 +169,12 @@
         <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-            <oj-button label="+ Add COLA" chroming="outlined"
-                       on-oj-action="[[ function(){
-                         var entries = $page.variables.colaEntries || [];
-                         var next = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
-                         $page.variables.colaEntries = entries.concat([{ entryNo: next, country: null, colaPercent: null, description: '', fromDate: '', toDate: '' }]);
-                       } ]]">
-            </oj-button>
+            <button style="background:#fff; border:1px solid #C0C8D2; border-radius:4px; padding:6px 14px; font-size:13px; font-weight:500; color:#333; cursor:pointer;"
+                    on-click="[[ function(){
+                      var entries = $page.variables.colaEntries || [];
+                      var next = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
+                      $page.variables.colaEntries = entries.concat([{ entryNo: next, country: null, colaPercent: null, description: '', fromDate: '', toDate: '' }]);
+                    } ]]">+ Add COLA</button>
           </div>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
             <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
