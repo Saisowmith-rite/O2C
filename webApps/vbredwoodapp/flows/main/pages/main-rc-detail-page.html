@@ -98,22 +98,20 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-        <!-- Revenue Model spans full width -->
-        <div style="grid-column:1/-1;">
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model <span style="color:#C74634;">*</span>
-          </label>
-          <oj-select-single
-            label-hint="Revenue Model *"
-            data="[[ $variables.revenueModelsADP ]]"
-            value="{{ $variables.headerRecord.revenueModel }}"
-            item-text="display_name"
-            required
-            readonly="[[ $variables.isEditMode ]]"
-            placeholder="Select a revenue model">
-          </oj-select-single>
-        </div>
+      <!-- Revenue Model (full width row) -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-select-single
+          label-hint="Revenue Model *"
+          data="[[ $variables.revenueModelsADP ]]"
+          value="{{ $variables.headerRecord.revenueModel }}"
+          item-text="display_name"
+          required
+          readonly="[[ $variables.isEditMode ]]"
+          placeholder="Select a revenue model">
+        </oj-select-single>
+      </oj-form-layout>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
         <div>
           <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Client Name <span style="color:#C74634;">*</span>
