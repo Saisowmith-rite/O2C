@@ -34,6 +34,24 @@
       }
     },
 
+    "/oc/ratecards/models": {
+      "get": {
+        "operationId": "listRevenueModels",
+        "summary": "List all active revenue models",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Revenue model list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueModelCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
     "/oc/ratecards/list": {
       "get": {
         "operationId": "listRateCards",
@@ -373,6 +391,23 @@
 
   "components": {
     "schemas": {
+
+      "RevenueModelItem": {
+        "type": "object",
+        "properties": {
+          "model_code":   { "type": "string" },
+          "display_name": { "type": "string" },
+          "sort_order":   { "type": "integer" }
+        }
+      },
+      "RevenueModelCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/RevenueModelItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
 
       "StateTransitionPayload": {
         "type": "object",

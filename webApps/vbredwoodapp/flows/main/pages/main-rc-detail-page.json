@@ -74,12 +74,7 @@
       "defaultValue": {
         "itemType": "revenueModelType",
         "keyAttributes": "model_code",
-        "data": [
-          { "model_code": "Volume",     "display_name": "Volume — Item/service based, slabs, MBG" },
-          { "model_code": "Labor / T&M","display_name": "Labor / T&M — Role-based, billable hours" },
-          { "model_code": "Capacity",   "display_name": "Capacity — Fixed capacity + milestones" },
-          { "model_code": "Milestone",  "display_name": "Milestone — Pure milestone-based" }
-        ]
+        "data": []
       }
     },
     "customersADP": {

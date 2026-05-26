@@ -64,6 +64,26 @@ BEGIN
 END;
 /
 
+-- REVENUE MODELS lookup endpoint
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.ratecard', p_pattern=>'models');
+  ORDS.DEFINE_HANDLER(
+    p_module_name  => 'oc.ratecard',
+    p_pattern      => 'models',
+    p_method       => 'GET',
+    p_source_type  => ORDS.source_type_collection_feed,
+    p_source       => q'[
+      SELECT model_code, display_name, sort_order
+        FROM oc_revenue_model
+       WHERE is_active = 'Yes'
+       ORDER BY sort_order
+    ]');
+
+  DBMS_OUTPUT.PUT_LINE('GET /oc/ratecards/models handler created.');
+  COMMIT;
+END;
+/
+
 -- LIST endpoint
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.ratecard', p_pattern=>'list');
