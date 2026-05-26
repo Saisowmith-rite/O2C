@@ -70,6 +70,16 @@
         "optionsKeys": "[[ $search.filters.CreatedByFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "VersionFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Version",
+      "options": {
+        "field": "version_no",
+        "optionsData": "[[ $search.filters.VersionFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.VersionFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }

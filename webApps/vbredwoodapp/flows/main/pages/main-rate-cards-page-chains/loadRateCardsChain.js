@@ -27,9 +27,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var seenClients    = {};
         var seenCurrencies = {};
         var seenCreatedBy  = {};
+        var seenVersions   = {};
         var clients    = [];
         var currencies = [];
         var createdBys = [];
+        var versions   = [];
 
         for (var i = 0; i < items.length; i++) {
           var cn = items[i].client_name;
@@ -38,15 +40,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (cc && !seenCurrencies[cc]) { seenCurrencies[cc] = true; currencies.push({ value: cc, label: cc }); }
           var cb = items[i].created_by;
           if (cb && !seenCreatedBy[cb])  { seenCreatedBy[cb] = true;  createdBys.push({ value: cb, label: cb }); }
+          var vn = items[i].version_no;
+          if (vn && !seenVersions[vn])   { seenVersions[vn] = true;   versions.push({ value: vn, label: 'v' + vn }); }
         }
 
         clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
         currencies.sort(function(a, b) { return a.label.localeCompare(b.label); });
         createdBys.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        versions.sort(function(a, b)   { return a.label.localeCompare(b.label); });
 
         $page.variables.clientOptionsADP.data    = clients;
         $page.variables.currencyOptionsADP.data  = currencies;
         $page.variables.createdByOptionsADP.data = createdBys;
+        $page.variables.versionOptionsADP.data   = versions;
 
       } catch (err) {
         if (err.name === 'AbortError') return;

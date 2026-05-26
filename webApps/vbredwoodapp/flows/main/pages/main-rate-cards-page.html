@@ -39,6 +39,7 @@
             scroll-policy-options='{"fetchSize": 15}'
             columns='[
               {"headerText": "RC Number",      "template": "rcNumberTemplate",      "width": "180px", "frozenEdge": "start"},
+              {"headerText": "Version",        "template": "rcVersionTemplate",     "width": "100px", "sortable": "disabled", "frozenEdge": "start"},
               {"headerText": "Client",         "field": "client_name",              "width": "180px", "template": "rcTooltipClientTemplate", "frozenEdge": "start"},
               {"headerText": "Revenue Model",  "template": "revenueModelTemplate",  "width": "150px", "sortable": "disabled", "frozenEdge": "start"},
               {"headerText": "Status",         "template": "rcStatusTemplate",      "width": "130px", "sortable": "disabled"},
@@ -56,6 +57,17 @@
                     on-click="[[ function(){ $page.variables.pendingViewRateCardId = null; $page.variables.pendingViewRateCardId = cell.row.rate_card_id; } ]]">
                 <oj-bind-text value="[[ cell.row.rate_card_number ]]"></oj-bind-text>
               </span>
+            </template>
+
+            <template slot="rcVersionTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.version_no ]]">
+                <span style="display:inline-block; background:#0F172A; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px; letter-spacing:0.3px;">
+                  v<oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ !cell.row.version_no ]]">
+                <span style="color:#94A3B8; font-size:12px;">—</span>
+              </oj-bind-if>
             </template>
 
             <template slot="rcTooltipClientTemplate" data-oj-as="cell">

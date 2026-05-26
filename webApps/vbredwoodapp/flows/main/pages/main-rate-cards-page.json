@@ -108,6 +108,16 @@
                   "value": "value"
                 }
               }
+            },
+            "VersionFilter": {
+              "label": "Version",
+              "options": {
+                "optionsData": "[[ $page.variables.versionOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
             }
           }
         }
@@ -191,6 +201,14 @@
       }
     },
     "createdByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "versionOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType",
