@@ -6,7 +6,7 @@
   page-subtitle="Rate Card Details"
   display-mode="mixed">
 
-  <div style="padding:20px 24px 36px;">
+  <div style="padding:0 24px 24px;">
 
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar" style="padding-top:32px;">
@@ -254,7 +254,7 @@
 
       <!-- ═══════════ VOLUME lines ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
             <div style="flex:1;"></div>
@@ -364,7 +364,7 @@
 
       <!-- ═══════════ LABOR / T&M: Role Information ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Labor Rates</span>
             <div style="flex:1;"></div>
@@ -469,7 +469,7 @@
 
       <!-- ═══════════ CAPACITY + MILESTONE: shared Milestones table ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
             <div style="flex:1;"></div>
