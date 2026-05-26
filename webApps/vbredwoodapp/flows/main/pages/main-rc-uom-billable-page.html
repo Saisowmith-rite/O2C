@@ -1,0 +1,140 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="rcUomBillable"
+  page-title="UOM Billable Hours"
+  page-subtitle="Configure billable hours per UOM period by country"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Rate Card</button>
+      <div style="flex:1;"></div>
+      <oj-button label="Save &amp; Return" chroming="callToAction" on-oj-action="[[$listeners.saveAndReturn]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- Info Banner -->
+      <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-top:14px; margin-bottom:4px; font-size:13px; color:#1E40AF;">
+        <strong>UOM:</strong> <oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text>
+        &nbsp;|&nbsp; Enter the number of billable hours per UOM period for each country. These are used to convert <strong>UOM Bill Rate → Rate Per Hour</strong>.
+      </div>
+
+      <!-- Billable Hours Section -->
+      <div class="detail-section" style="margin-top:14px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span style="font-size:14px; font-weight:600; color:var(--rw-coal);">Country — Billable Hours</span>
+          <oj-button label="+ Add Country" chroming="outlined"
+                     on-oj-action="[[ function(){
+                       $page.variables.newCountry = '';
+                       $page.variables.newBillableHours = null;
+                       $page.variables.dialogError = '';
+                       document.getElementById('addUomEntryDialog').open();
+                     } ]]">
+          </oj-button>
+        </div>
+
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="uomBillableTable"
+            aria-label="UOM Billable Hours Table"
+            data="[[ $variables.uomBillableADP ]]"
+            columns='[
+              {"headerText": "Country",                 "field": "country",       "width": "200px"},
+              {"headerText": "UOM Billable Hours",      "field": "billableHours", "width": "220px"},
+              {"headerText": "Actions",                 "template": "uomActionsTemplate", "width": "80px", "sortable": "disabled"}
+            ]'
+            style="width:100%;">
+
+            <template slot="uomActionsTemplate" data-oj-as="cell">
+              <div style="display:flex; gap:4px;">
+                <button style="background:none; border:none; cursor:pointer; padding:4px; color:#C74634;" title="Remove"
+                        on-click="[[ function(){
+                          var entries = ($page.variables.uomBillableEntries || []).filter(function(e){ return e.entryNo !== cell.row.entryNo; });
+                          $page.variables.uomBillableEntries = entries;
+                          $page.variables.uomBillableADP.data = entries;
+                        } ]]">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </template>
+
+          </oj-table>
+        </div>
+
+        <!-- Reference defaults -->
+        <div style="margin-top:16px; font-size:12px; color:#64748B;">
+          <strong>Reference defaults:</strong> Weekly = 40 hrs &nbsp;|&nbsp; Fortnightly = 80 hrs &nbsp;|&nbsp; Monthly = 176 hrs &nbsp;|&nbsp; Yearly = 2112 hrs
+        </div>
+
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- Add Country Entry Dialog -->
+  <oj-dialog id="addUomEntryDialog" dialog-title="Add Country Entry" cancel-behavior="icon" style="min-width:400px;">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-select-single
+          label-hint="Country *"
+          data="[[ $variables.countriesADP ]]"
+          value="{{ $variables.newCountry }}"
+          item-text="label"
+          required
+          placeholder="Select country">
+        </oj-select-single>
+        <oj-input-number
+          label-hint="UOM Billable Hours *"
+          value="{{ $variables.newBillableHours }}"
+          min="0"
+          step="0.5"
+          required
+          placeholder="e.g. 176">
+        </oj-input-number>
+      </oj-form-layout>
+      <oj-bind-if test="[[ $variables.dialogError ]]">
+        <div style="color:#C74634; font-size:12px; margin-top:8px;">
+          <oj-bind-text value="[[ $variables.dialogError ]]"></oj-bind-text>
+        </div>
+      </oj-bind-if>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('addUomEntryDialog').close(); } ]]"></oj-button>
+      <oj-button label="Add" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   if (!$page.variables.newCountry) {
+                     $page.variables.dialogError = 'Country is required.';
+                     return;
+                   }
+                   if ($page.variables.newBillableHours === null || $page.variables.newBillableHours === undefined) {
+                     $page.variables.dialogError = 'Billable hours are required.';
+                     return;
+                   }
+                   $page.variables.dialogError = '';
+                   var entries = $page.variables.uomBillableEntries || [];
+                   var nextNo = entries.length + 1;
+                   var newEntry = { entryNo: nextNo, country: $page.variables.newCountry, billableHours: $page.variables.newBillableHours };
+                   var updated = entries.concat([newEntry]);
+                   $page.variables.uomBillableEntries = updated;
+                   $page.variables.uomBillableADP.data = updated;
+                   document.getElementById('addUomEntryDialog').close();
+                 } ]]">
+      </oj-button>
+    </div>
+  </oj-dialog>
+
+</oj-sp-smart-search-page>

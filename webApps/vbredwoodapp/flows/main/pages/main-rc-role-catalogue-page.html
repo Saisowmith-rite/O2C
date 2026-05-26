@@ -1,0 +1,124 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="rcRoleCatalogue"
+  page-title="Role Catalogue"
+  page-subtitle="Manage client roles for Labor / T&M rate cards"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Rate Card</button>
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Role" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.newRoleName = '';
+                   $page.variables.newRoleBand = '';
+                   $page.variables.newRoleCountry = '';
+                   $page.variables.newRoleSkillTags = '';
+                   $page.variables.dialogError = '';
+                   document.getElementById('addRoleDialog').open();
+                 } ]]">
+      </oj-button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Role Catalogue Section -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="detail-section" style="margin-top:14px;">
+
+        <!-- Client filter badge -->
+        <oj-bind-if test="[[ $variables.clientName ]]">
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
+            Showing roles for client: <strong><oj-bind-text value="[[ $variables.clientName ]]"></oj-bind-text></strong>
+          </div>
+        </oj-bind-if>
+
+        <!-- Search bar -->
+        <div style="display:flex; gap:12px; margin-bottom:16px; align-items:flex-end;">
+          <div style="flex:1; max-width:300px;">
+            <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Search Role</label>
+            <oj-input-text value="{{ $variables.searchText }}"
+                           label-hint="Search role name"
+                           placeholder="Search role name...">
+            </oj-input-text>
+          </div>
+          <oj-button label="Clear" chroming="outlined"
+                     on-oj-action="[[ function(){ $page.variables.searchText = ''; } ]]">
+          </oj-button>
+        </div>
+
+        <!-- Roles Table -->
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="roleCatalogueTable"
+            aria-label="Role Catalogue Table"
+            data="[[ $variables.rolesADP ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 20}'
+            columns='[
+              {"headerText": "Role Name",   "field": "role_name",   "width": "200px"},
+              {"headerText": "Client",      "field": "client_name", "width": "200px"},
+              {"headerText": "Band / Grade","field": "band_grade",  "width": "130px"},
+              {"headerText": "Country",     "field": "country",     "width": "120px"},
+              {"headerText": "Skill Tags",  "field": "skill_tags",  "width": "200px"},
+              {"headerText": "Status",      "template": "roleStatusTemplate", "width": "100px", "sortable": "disabled"},
+              {"headerText": "Actions",     "template": "roleActionsTemplate","width": "80px",  "sortable": "disabled"}
+            ]'
+            style="width:100%;">
+
+            <template slot="roleStatusTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
+                <span style="display:inline-block; background:#D1FAE5; color:#065F46; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px;">Active</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status !== 'Active' ]]">
+                <span style="display:inline-block; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px;">Inactive</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="roleActionsTemplate" data-oj-as="cell">
+              <div style="display:flex; gap:4px;">
+                <button style="background:none; border:none; cursor:pointer; padding:4px; color:#475569;" title="Edit">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+              </div>
+            </template>
+
+          </oj-table>
+        </div>
+
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- Add Role Dialog -->
+  <oj-dialog id="addRoleDialog" dialog-title="Add Role" cancel-behavior="icon" style="min-width:480px;">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-text label-hint="Role Name *" value="{{ $variables.newRoleName }}" placeholder="e.g. Project Manager" required></oj-input-text>
+        <oj-input-text label-hint="Band / Grade" value="{{ $variables.newRoleBand }}" placeholder="e.g. Senior / L5"></oj-input-text>
+        <oj-input-text label-hint="Country" value="{{ $variables.newRoleCountry }}" placeholder="e.g. India"></oj-input-text>
+        <oj-input-text label-hint="Skill Tags" value="{{ $variables.newRoleSkillTags }}" placeholder="e.g. Java, Cloud, DevOps"></oj-input-text>
+      </oj-form-layout>
+      <oj-bind-if test="[[ $variables.dialogError ]]">
+        <div style="color:#C74634; font-size:12px; margin-top:8px;">
+          <oj-bind-text value="[[ $variables.dialogError ]]"></oj-bind-text>
+        </div>
+      </oj-bind-if>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('addRoleDialog').close(); } ]]"></oj-button>
+      <oj-button label="Save Role" chroming="callToAction" on-oj-action="[[$listeners.saveRole]]"></oj-button>
+    </div>
+  </oj-dialog>
+
+</oj-sp-smart-search-page>

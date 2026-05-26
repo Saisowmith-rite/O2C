@@ -366,8 +366,14 @@
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
         <div class="page-floating-card">
           <div class="page-card-toolbar">
-            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Role Information</span>
+            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Labor Rates</span>
             <div style="flex:1;"></div>
+            <oj-button label="Role Catalogue" chroming="outlined" on-oj-action="[[$listeners.openRoleCatalogue]]">
+              <span slot="startIcon" class="oj-ux-ico-user-group"></span>
+            </oj-button>
+            <oj-button label="UOM Billable Hours" chroming="outlined" on-oj-action="[[$listeners.openUomBillable]]">
+              <span slot="startIcon" class="oj-ux-ico-clock"></span>
+            </oj-button>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
               <oj-button label="Add Client Roles" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>

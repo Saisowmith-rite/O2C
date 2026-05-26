@@ -1,0 +1,147 @@
+{
+  "description": "Role Catalogue page for Labor / T&M rate cards",
+  "variables": {
+    "rateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "rateCardNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "clientId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "clientName": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allRoles": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "rolesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "roleCatalogueType",
+        "keyAttributes": "role_id",
+        "data": []
+      }
+    },
+    "clientFilterValue": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "searchText": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "addRoleDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "newRoleName": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "newRoleBand": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "newRoleCountry": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "newRoleSkillTags": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "dialogError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    }
+  },
+  "types": {
+    "roleCatalogueType": {
+      "role_id": "number",
+      "role_name": "string",
+      "client_id": "number",
+      "client_name": "string",
+      "band_grade": "string",
+      "country": "string",
+      "skill_tags": "string",
+      "status": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadRoleCatalogueChain"
+        }
+      ]
+    },
+    "goBack": {
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
+    },
+    "saveRole": {
+      "chains": [
+        {
+          "chain": "saveRoleChain"
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      }
+    }
+  }
+}

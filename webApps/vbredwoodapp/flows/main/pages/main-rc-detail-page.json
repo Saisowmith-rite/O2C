@@ -688,6 +688,20 @@
           "chain": "navigateToAdditionalInfoChain"
         }
       ]
+    },
+    "openRoleCatalogue": {
+      "chains": [
+        {
+          "chain": "navigateToRoleCatalogueChain"
+        }
+      ]
+    },
+    "openUomBillable": {
+      "chains": [
+        {
+          "chain": "navigateToUomBillableChain"
+        }
+      ]
     }
   },
   "imports": {

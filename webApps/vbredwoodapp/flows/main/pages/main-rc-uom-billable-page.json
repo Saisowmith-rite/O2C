@@ -1,0 +1,135 @@
+{
+  "description": "UOM Billable Hours configuration page for Labor / T&M rate cards",
+  "variables": {
+    "rateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "rateCardNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "uom": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "uomBillableEntries": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "uomBillableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "uomBillableType",
+        "keyAttributes": "entryNo",
+        "data": []
+      }
+    },
+    "newCountry": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "newBillableHours": {
+      "type": "number",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "dialogError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "countriesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "India",       "label": "India" },
+          { "value": "USA",         "label": "USA" },
+          { "value": "UK",          "label": "UK" },
+          { "value": "Australia",   "label": "Australia" },
+          { "value": "Singapore",   "label": "Singapore" },
+          { "value": "Germany",     "label": "Germany" },
+          { "value": "Canada",      "label": "Canada" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "uomBillableType": {
+      "entryNo": "number",
+      "country": "string",
+      "billableHours": "number"
+    },
+    "lovLabelType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadUomBillableChain"
+        }
+      ]
+    },
+    "goBack": {
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
+    },
+    "saveAndReturn": {
+      "chains": [
+        {
+          "chain": "saveAndReturnChain"
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-number": {
+        "path": "ojs/ojinputnumber"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      }
+    }
+  }
+}
