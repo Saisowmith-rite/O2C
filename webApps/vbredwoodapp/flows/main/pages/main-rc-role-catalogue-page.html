@@ -6,6 +6,13 @@
   page-subtitle="Manage client roles for Labor / T&M rate cards"
   display-mode="mixed">
 
+  <oj-sp-smart-search
+    filter-criterion="{{ $variables.filterCriterion }}"
+    search-context="[[ $variables.searchContext ]]"
+    search-config="[[ $variables.searchConfiguration.provider ]]"
+    slot="search">
+  </oj-sp-smart-search>
+
   <div style="padding:20px 24px 36px;">
 
     <!-- Page Toolbar -->
@@ -45,26 +52,12 @@
           </div>
         </oj-bind-if>
 
-        <!-- Search bar -->
-        <div style="display:flex; gap:12px; margin-bottom:16px; align-items:flex-end;">
-          <div style="flex:1; max-width:300px;">
-            <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Search Role</label>
-            <oj-input-text value="{{ $variables.searchText }}"
-                           label-hint="Search role name"
-                           placeholder="Search role name...">
-            </oj-input-text>
-          </div>
-          <oj-button label="Clear" chroming="outlined"
-                     on-oj-action="[[ function(){ $page.variables.searchText = ''; } ]]">
-          </oj-button>
-        </div>
-
         <!-- Roles Table -->
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table
             id="roleCatalogueTable"
             aria-label="Role Catalogue Table"
-            data="[[ $variables.rolesADP ]]"
+            data="[[ $variables.roleCatalogueDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 20}'
             columns='[

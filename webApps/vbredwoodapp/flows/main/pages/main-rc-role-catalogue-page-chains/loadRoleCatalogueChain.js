@@ -29,6 +29,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allRoles      = items;
         $page.variables.rolesADP.data = items;
 
+        var seenClients    = {};
+        var seenBandGrades = {};
+        var seenCountries  = {};
+        var clients    = [];
+        var bandGrades = [];
+        var countries  = [];
+
+        for (var i = 0; i < items.length; i++) {
+          var cn = items[i].client_name;
+          if (cn && !seenClients[cn])    { seenClients[cn] = true;    clients.push({ value: cn, label: cn }); }
+          var bg = items[i].band_grade;
+          if (bg && !seenBandGrades[bg]) { seenBandGrades[bg] = true; bandGrades.push({ value: bg, label: bg }); }
+          var co = items[i].country;
+          if (co && !seenCountries[co])  { seenCountries[co] = true;  countries.push({ value: co, label: co }); }
+        }
+
+        clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
+        bandGrades.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        countries.sort(function(a, b)  { return a.label.localeCompare(b.label); });
+
+        $page.variables.clientOptionsADP.data    = clients;
+        $page.variables.bandGradeOptionsADP.data = bandGrades;
+        $page.variables.countryOptionsADP.data   = countries;
+
       } catch (err) {
         if (err.name === 'AbortError') return;
         await Actions.fireNotificationEvent(context, {
