@@ -6,13 +6,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class navigateToUomBillableChain extends ActionChain {
 
     async run(context) {
-      const { $page, $flow } = context;
+      const { $page } = context;
 
-      $flow.variables.rcDetailDraft = {
-        rateCardId:   $page.variables.rateCardId,
-        headerRecord: JSON.parse(JSON.stringify($page.variables.headerRecord || {})),
-        linesArray:   JSON.parse(JSON.stringify($page.variables.linesArray  || []))
-      };
+      try {
+        sessionStorage.setItem('rcDetailDraft', JSON.stringify({
+          headerRecord: $page.variables.headerRecord  || {},
+          linesArray:   $page.variables.linesArray    || []
+        }));
+      } catch (e) { /* no-op */ }
 
       await Actions.navigateToPage(context, {
         page: 'main-rc-uom-billable',

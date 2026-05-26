@@ -5,10 +5,5 @@
   "chains": {},
   "services": {},
   "types": {},
-  "variables": {
-    "rcDetailDraft": {
-      "type": "any",
-      "defaultValue": null
-    }
-  }
+  "variables": {}
 }

@@ -6,8 +6,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class navigateToNewRateCardChain extends ActionChain {
 
     async run(context) {
-      const { $flow } = context;
-      $flow.variables.rcDetailDraft = null;
+      try { sessionStorage.removeItem('rcDetailDraft'); } catch (e) { /* no-op */ }
       await Actions.navigateToPage(context, {
         page: 'main-rc-detail'
       });
