@@ -702,6 +702,13 @@
           "chain": "navigateToUomBillableChain"
         }
       ]
+    },
+    "revenueModelChanged": {
+      "chains": [
+        {
+          "chain": "clearLinesOnModelChangeChain"
+        }
+      ]
     }
   },
   "imports": {

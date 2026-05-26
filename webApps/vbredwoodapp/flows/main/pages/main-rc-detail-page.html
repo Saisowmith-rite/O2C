@@ -107,7 +107,8 @@
           item-text="display_name"
           required
           readonly="[[ $variables.isEditMode ]]"
-          placeholder="Select a revenue model">
+          placeholder="Select a revenue model"
+          on-oj-value-action="[[$listeners.revenueModelChanged]]">
         </oj-select-single>
       </oj-form-layout>
 
