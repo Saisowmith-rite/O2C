@@ -63,7 +63,9 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           revenueCalcFrom:    deadbandOn ? (line.revenueCalcFrom || null) : null,
           quarterlyAdhoc:     deadbandOn ? (line.quarterlyAdhoc || 'No') : 'No',
           effectiveStartDate: line.effectiveStartDate || null,
-          effectiveEndDate:   line.effectiveEndDate || null
+          effectiveEndDate:   line.effectiveEndDate || null,
+          percentOfTotal:     toNum(line.percentOfTotal),
+          accrualStatus:      line.accrualStatus || null
         };
 
         if (isSlab && line.slabs && line.slabs.length > 0) {

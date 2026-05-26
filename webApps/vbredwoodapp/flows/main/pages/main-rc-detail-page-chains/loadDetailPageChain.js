@@ -97,6 +97,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               quarterlyAdhoc:     ln.quarterlyAdhoc || 'No',
               effectiveStartDate: ln.effectiveStartDate || null,
               effectiveEndDate:   ln.effectiveEndDate || null,
+              percentOfTotal:     ln.percentOfTotal !== undefined ? ln.percentOfTotal : null,
+              accrualStatus:      ln.accrualStatus || null,
               slabCount:          (ln.slabs || []).length,
               tierCount:          (ln.tiers || []).length,
               slabs:              ln.slabs || [],
