@@ -14,11 +14,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rcId = $page.variables.rateCardId;
         if (!rcId) {
           try {
-            var draftStr = sessionStorage.getItem('rcDetailDraft');
-            if (draftStr) {
-              var draft = JSON.parse(draftStr);
-              if (draft.uomBillableEntries && draft.uomBillableEntries.length > 0) {
-                $page.variables.uomBillableEntries = draft.uomBillableEntries;
+            var savedStr = sessionStorage.getItem('rcUomBillableDraft');
+            if (savedStr) {
+              var savedEntries = JSON.parse(savedStr);
+              if (savedEntries && savedEntries.length > 0) {
+                $page.variables.uomBillableEntries = savedEntries;
               }
             }
           } catch (e) { /* no-op */ }
