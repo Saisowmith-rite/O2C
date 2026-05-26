@@ -705,7 +705,7 @@
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate *' : 'Rate *' ]]"
+          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -717,13 +717,31 @@
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
           <oj-input-number
             label-hint="Rate Per Hour (auto-calculated)"
-            value="[[ $page.functions.calcRatePerHour($variables.currentLine.rate, $variables.currentLine.unitId, $variables.unitsADP.data) ]]"
+            value="[[ $page.functions.calcRatePerHourByName($variables.currentLine.rate, $variables.headerRecord.uom) ]]"
             readonly="true"
             placeholder="—"
             step="0.01">
           </oj-input-number>
         </oj-bind-if>
       </oj-form-layout>
+      <!-- Info banner: Rate Per Hour explanation for Labor/T&M -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' && $variables.currentLine.rateType === 'Flat' ]]">
+        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-top:10px; font-size:12px; color:#1E40AF;">
+          Rate Per Hour = UOM Bill Rate
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'hourly' ]]">
+            (1:1 for Hourly billing).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'daily' ]]">
+            ÷ 8 (Daily → 8 hrs/day).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'weekly' ]]">
+            ÷ 40 (Weekly → 40 hrs/week).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'monthly' ]]">
+            ÷ 160 (Monthly → 160 hrs/month).
+          </oj-bind-if>
+        </div>
+      </oj-bind-if>
     </oj-bind-if>
 
     <!-- Fixed Amount / Value (always shown for Milestone and Capacity) -->

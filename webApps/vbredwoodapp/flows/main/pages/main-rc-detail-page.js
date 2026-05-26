@@ -113,6 +113,18 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return month + '/' + day + '/' + year;
     }
 
+    calcRatePerHourByName(rate, uomName) {
+      if (rate === null || rate === undefined || !uomName) return null;
+      var name = (uomName || '').toLowerCase();
+      var r = Number(rate);
+      if (isNaN(r)) return null;
+      if (name === 'hourly')    return parseFloat(r.toFixed(2));
+      if (name === 'daily')     return parseFloat((r / 8).toFixed(2));
+      if (name === 'weekly')    return parseFloat((r / 40).toFixed(2));
+      if (name === 'monthly')   return parseFloat((r / 160).toFixed(2));
+      return null;
+    }
+
     calcRatePerHour(rate, unitId, unitsData) {
       if (rate === null || rate === undefined || !unitId || !unitsData) return null;
       var unit = null;
