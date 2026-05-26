@@ -160,6 +160,13 @@
           "chain": "saveAndReturnChain"
         }
       ]
+    },
+    "addColaEntry": {
+      "chains": [
+        {
+          "chain": "addColaEntryChain"
+        }
+      ]
     }
   },
   "imports": {
