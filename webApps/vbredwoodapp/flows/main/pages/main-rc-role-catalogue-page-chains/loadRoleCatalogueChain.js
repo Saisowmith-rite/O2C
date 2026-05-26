@@ -49,6 +49,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (co && !seenCountries[co])  { seenCountries[co] = true;  countries.push({ value: co, label: co }); }
         }
 
+        var pageClientName = $page.variables.clientName;
+        if (pageClientName && !seenClients[pageClientName]) {
+          clients.push({ value: pageClientName, label: pageClientName });
+        }
+
         roleNames.sort(function(a, b)  { return a.label.localeCompare(b.label); });
         clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
         bandGrades.sort(function(a, b) { return a.label.localeCompare(b.label); });

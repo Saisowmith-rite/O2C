@@ -6,10 +6,10 @@
   page-subtitle="Rate Card Details"
   display-mode="mixed">
 
-  <div style="padding:20px 24px 36px;">
+  <div style="padding:0 24px 24px;">
 
     <!-- Page Toolbar -->
-    <div class="rw-page-toolbar" style="padding-top:32px;">
+    <div class="rw-page-toolbar" style="padding-top:16px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <!-- Status chip -->
       <oj-bind-if test="[[ $variables.isEditMode ]]">
@@ -107,7 +107,8 @@
           item-text="display_name"
           required
           readonly="[[ $variables.isEditMode ]]"
-          placeholder="Select a revenue model">
+          placeholder="Select a revenue model"
+          on-oj-value-action="[[$listeners.revenueModelChanged]]">
         </oj-select-single>
       </oj-form-layout>
 
@@ -254,7 +255,7 @@
 
       <!-- ═══════════ VOLUME lines ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
             <div style="flex:1;"></div>
@@ -272,18 +273,16 @@
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "#",            "field": "lineNo",                  "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Item",         "field": "itemName",    "template": "lineItemTemplate",     "width": "130px"},
-                {"headerText": "Unit",         "field": "unitName",    "template": "lineUnitTemplate",     "width": "110px"},
-                {"headerText": "Rate Type",    "field": "rateType",    "template": "lineRateTypeTemplate", "width": "120px"},
-                {"headerText": "Rate/Amount",  "template": "lineRateTemplate",     "width": "120px"},
-                {"headerText": "MBG",          "field": "mbgApplicable",           "width": "70px"},
-                {"headerText": "Deadband",     "field": "deadbandApplicable",      "width": "100px"},
-                {"headerText": "Slabs",        "field": "slabCount",               "width": "70px"},
-                {"headerText": "Tiers",        "field": "tierCount",               "width": "65px"},
-                {"headerText": "Start Date",   "field": "effectiveStartDate", "template": "lineStartDateTemplate", "width": "115px"},
-                {"headerText": "End Date",     "field": "effectiveEndDate",   "template": "lineEndDateTemplate",   "width": "115px"},
-                {"headerText": "Actions",      "template": "lineActionsTemplate", "width": "160px", "sortable": "disabled"}
+                {"headerText": "No.",           "field": "lineNo",                  "width": "50px",  "sortable": "disabled"},
+                {"headerText": "Item / Service","field": "itemName",    "template": "lineItemTemplate",     "width": "160px", "sortable": "disabled"},
+                {"headerText": "UOM",           "field": "unitName",    "template": "lineUnitTemplate",     "width": "100px", "sortable": "disabled"},
+                {"headerText": "Rate Type",     "field": "rateType",    "template": "lineRateTypeTemplate", "width": "120px", "sortable": "disabled"},
+                {"headerText": "Rate / Amount", "template": "lineRateTemplate",                             "width": "120px", "sortable": "disabled"},
+                {"headerText": "MBG",           "field": "mbgApplicable",           "width": "70px",  "sortable": "disabled"},
+                {"headerText": "MBG Amount",    "field": "mbgAmount",               "width": "110px", "sortable": "disabled"},
+                {"headerText": "Deadband",      "field": "deadbandApplicable",      "width": "100px", "sortable": "disabled"},
+                {"headerText": "Slabs",         "field": "slabCount",               "width": "70px",  "sortable": "disabled"},
+                {"headerText": "Actions",       "template": "lineActionsTemplate",  "width": "160px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -364,7 +363,7 @@
 
       <!-- ═══════════ LABOR / T&M: Role Information ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Labor Rates</span>
             <div style="flex:1;"></div>
@@ -388,14 +387,14 @@
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "#",             "field": "lineNo",               "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Client Role",   "field": "itemName",  "template": "ltmRoleTemplate",      "width": "160px"},
-                {"headerText": "Country",       "field": "country",   "template": "ltmCountryTemplate",   "width": "110px"},
-                {"headerText": "UOM",           "field": "unitName",  "template": "ltmUomTemplate",       "width": "90px"},
-                {"headerText": "Bill Rate",     "template": "ltmBillRateTemplate",                        "width": "110px"},
-                {"headerText": "Start Date",    "field": "effectiveStartDate", "template": "ltmStartDateTemplate", "width": "110px"},
-                {"headerText": "End Date",      "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",   "width": "110px"},
-                {"headerText": "Actions",       "template": "ltmActionsTemplate", "width": "140px", "sortable": "disabled"}
+                {"headerText": "Client Role",          "field": "itemName",           "template": "ltmRoleTemplate",        "width": "180px", "sortable": "disabled"},
+                {"headerText": "Country",              "field": "country",            "template": "ltmCountryTemplate",     "width": "110px", "sortable": "disabled"},
+                {"headerText": "Effective Start Date", "field": "effectiveStartDate", "template": "ltmStartDateTemplate",   "width": "150px", "sortable": "disabled"},
+                {"headerText": "Effective End Date",   "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",     "width": "150px", "sortable": "disabled"},
+                {"headerText": "UOM Bill Rate",        "template": "ltmBillRateTemplate",                                  "width": "120px", "sortable": "disabled"},
+                {"headerText": "Conversion Hours",     "template": "ltmConvHoursTemplate",                                 "width": "140px", "sortable": "disabled"},
+                {"headerText": "Bill Rate Per Hour",   "template": "ltmRatePerHourTemplate",                               "width": "145px", "sortable": "disabled"},
+                {"headerText": "Actions",              "template": "ltmActionsTemplate",                                   "width": "140px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -411,19 +410,16 @@
                 </span>
               </template>
 
-              <template slot="ltmUomTemplate" data-oj-as="cell">
-                <span :title="[[ cell.row.unitName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <oj-bind-text value="[[ cell.row.unitName || '' ]]"></oj-bind-text>
-                </span>
+              <template slot="ltmBillRateTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.rate ]]"></oj-bind-text>
               </template>
 
-              <template slot="ltmBillRateTemplate" data-oj-as="cell">
-                <oj-bind-if test="[[ cell.row.rateType === 'Fixed Amount' ]]">
-                  <oj-bind-text value="[[ cell.row.fixedAmount ]]"></oj-bind-text>
-                </oj-bind-if>
-                <oj-bind-if test="[[ cell.row.rateType !== 'Fixed Amount' ]]">
-                  <oj-bind-text value="[[ cell.row.rate ]]"></oj-bind-text>
-                </oj-bind-if>
+              <template slot="ltmConvHoursTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ (function(u){ var n=(u||'').toLowerCase(); return n==='hourly'?1:n==='daily'?8:n==='weekly'?40:n==='monthly'?160:''; })(cell.row.unitName) ]]"></oj-bind-text>
+              </template>
+
+              <template slot="ltmRatePerHourTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ $page.functions.calcRatePerHourByName(cell.row.rate, cell.row.unitName) ]]"></oj-bind-text>
               </template>
 
               <template slot="ltmStartDateTemplate" data-oj-as="cell">
@@ -469,7 +465,7 @@
 
       <!-- ═══════════ CAPACITY + MILESTONE: shared Milestones table ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div class="page-floating-card">
+        <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
             <div style="flex:1;"></div>
@@ -487,12 +483,14 @@
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "#",                   "field": "lineNo",                 "width": "45px",  "sortable": "disabled"},
-                {"headerText": "Milestone Name",       "field": "itemName", "template": "msNameTemplate",       "width": "220px"},
-                {"headerText": "Target Date",          "field": "effectiveEndDate", "template": "msTargetDateTemplate", "width": "130px"},
-                {"headerText": "Value",                "template": "msValueTemplate",                          "width": "120px"},
-                {"headerText": "Sign Off Definition",  "field": "signOffDefinition", "template": "msSignOffTemplate", "width": "200px"},
-                {"headerText": "Actions",              "template": "msActionsTemplate", "width": "140px", "sortable": "disabled"}
+                {"headerText": "Milestone Name",      "field": "itemName",          "template": "msNameTemplate",       "width": "190px", "sortable": "disabled"},
+                {"headerText": "Target Date",         "field": "effectiveEndDate",  "template": "msTargetDateTemplate", "width": "120px", "sortable": "disabled"},
+                {"headerText": "Sign Off Definition", "field": "signOffDefinition", "template": "msSignOffTemplate",    "width": "180px", "sortable": "disabled"},
+                {"headerText": "Value",               "template": "msValueTemplate",                                    "width": "110px", "sortable": "disabled"},
+                {"headerText": "% of Total",          "template": "msPctTemplate",                                      "width": "90px",  "sortable": "disabled"},
+                {"headerText": "Impact",              "field": "impact",            "template": "msImpactTemplate",     "width": "140px", "sortable": "disabled"},
+                {"headerText": "Accrual Status",      "template": "msAccrualTemplate",                                  "width": "120px", "sortable": "disabled"},
+                {"headerText": "Actions",             "template": "msActionsTemplate",                                  "width": "140px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -516,6 +514,20 @@
                 <span :title="[[ cell.row.signOffDefinition || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                   <oj-bind-text value="[[ cell.row.signOffDefinition || '' ]]"></oj-bind-text>
                 </span>
+              </template>
+
+              <template slot="msPctTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.percentOfTotal != null ? cell.row.percentOfTotal + '%' : '' ]]"></oj-bind-text>
+              </template>
+
+              <template slot="msImpactTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.impact || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.impact || '' ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="msAccrualTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.accrualStatus || '' ]]"></oj-bind-text>
               </template>
 
               <template slot="msActionsTemplate" data-oj-as="cell">
@@ -705,7 +717,7 @@
     <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate *' : 'Rate *' ]]"
+          label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -717,13 +729,31 @@
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
           <oj-input-number
             label-hint="Rate Per Hour (auto-calculated)"
-            value="[[ $page.functions.calcRatePerHour($variables.currentLine.rate, $variables.currentLine.unitId, $variables.unitsADP.data) ]]"
+            value="[[ $page.functions.calcRatePerHourByName($variables.currentLine.rate, $variables.headerRecord.uom) ]]"
             readonly="true"
             placeholder="—"
             step="0.01">
           </oj-input-number>
         </oj-bind-if>
       </oj-form-layout>
+      <!-- Info banner: Rate Per Hour explanation for Labor/T&M -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' && $variables.currentLine.rateType === 'Flat' ]]">
+        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-top:10px; font-size:12px; color:#1E40AF;">
+          Rate Per Hour = UOM Bill Rate
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'hourly' ]]">
+            (1:1 for Hourly billing).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'daily' ]]">
+            ÷ 8 (Daily → 8 hrs/day).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'weekly' ]]">
+            ÷ 40 (Weekly → 40 hrs/week).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'monthly' ]]">
+            ÷ 160 (Monthly → 160 hrs/month).
+          </oj-bind-if>
+        </div>
+      </oj-bind-if>
     </oj-bind-if>
 
     <!-- Fixed Amount / Value (always shown for Milestone and Capacity) -->

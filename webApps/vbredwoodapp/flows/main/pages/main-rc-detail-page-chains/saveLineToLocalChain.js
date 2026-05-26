@@ -37,7 +37,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       } else {
         if (!cl.itemId) { fail('Item is required.'); return; }
         if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
-        if (!cl.unitId) { fail('UOM / Unit is required.'); return; }
+        if (revenueModel !== 'Labor / T&M' && !cl.unitId) { fail('UOM / Unit is required.'); return; }
+        if (revenueModel === 'Labor / T&M' && !cl.unitId) {
+          var hdrUom   = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
+          var uData    = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
+          for (var ui = 0; ui < uData.length; ui++) {
+            if ((uData[ui].unit_name || '').toLowerCase() === hdrUom.toLowerCase()) {
+              cl.unitId   = uData[ui].unit_id;
+              cl.unitName = uData[ui].unit_name;
+              break;
+            }
+          }
+        }
         if (revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
       }
 
@@ -156,6 +167,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);
         var unitsData = $page.variables.unitsADP.data || [];
         cl.unitName = $page.functions.resolveUnitName(unitsData, cl.unitId);
+        if (revenueModel === 'Labor / T&M' && !cl.unitName) {
+          cl.unitName = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
+        }
       }
 
       var liveSlabs = $page.variables.currentSlabs || [];

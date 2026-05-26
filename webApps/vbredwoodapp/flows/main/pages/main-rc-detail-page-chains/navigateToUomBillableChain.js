@@ -8,6 +8,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      try {
+        sessionStorage.setItem('rcDetailDraft', JSON.stringify({
+          headerRecord: $page.variables.headerRecord  || {},
+          linesArray:   $page.variables.linesArray    || []
+        }));
+      } catch (e) { /* no-op */ }
+
       await Actions.navigateToPage(context, {
         page: 'main-rc-uom-billable',
         params: {

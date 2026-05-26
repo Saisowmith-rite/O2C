@@ -14,6 +14,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.callChain(context, { chain: 'fetchLookupsChain' });
 
         var rcId = $page.variables.rateCardId;
+
+        if (!rcId) {
+          try {
+            var draftStr = sessionStorage.getItem('rcDetailDraft');
+            if (draftStr) {
+              sessionStorage.removeItem('rcDetailDraft');
+              var draft = JSON.parse(draftStr);
+              $page.variables.headerRecord  = draft.headerRecord;
+              $page.variables.linesArray    = draft.linesArray;
+              $page.variables.linesADP.data = draft.linesArray;
+              $page.variables.isFetching = false;
+              return;
+            }
+          } catch (e) { /* no-op */ }
+        }
+
         if (rcId) {
           $page.variables.isEditMode = true;
 

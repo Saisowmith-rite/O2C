@@ -519,6 +519,11 @@
       "itemName": "string",
       "unitId": "number",
       "unitName": "string",
+      "country": "string",
+      "signOffDefinition": "string",
+      "impact": "string",
+      "percentOfTotal": "number",
+      "accrualStatus": "string",
       "rateType": "string",
       "rate": "number",
       "fixedAmount": "number",
@@ -695,6 +700,13 @@
       "chains": [
         {
           "chain": "navigateToUomBillableChain"
+        }
+      ]
+    },
+    "revenueModelChanged": {
+      "chains": [
+        {
+          "chain": "clearLinesOnModelChangeChain"
         }
       ]
     }
