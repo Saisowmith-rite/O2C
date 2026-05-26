@@ -98,7 +98,7 @@
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume From</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume To</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Discount %</div>
-                  <div></div>
+                  <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
                 </div>
                 <oj-bind-for-each data="[[ $variables.volSlabEntries ]]">
                   <template data-oj-as="slab">
@@ -119,12 +119,12 @@
                                          min="0" max="100" step="0.01" placeholder="e.g. 5" style="width:100%;"></oj-input-number>
                       </div>
                       <div style="padding:8px 10px; text-align:center;">
-                        <button style="background:none; border:none; cursor:pointer; color:#C74634; font-size:18px; line-height:1; padding:4px 6px;"
+                        <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;"
                                 title="Remove"
                                 on-click="[[ function(){
                                   var no = slab.data.entryNo;
                                   $page.variables.volSlabEntries = ($page.variables.volSlabEntries || []).filter(function(e){ return e.entryNo !== no; });
-                                } ]]">&#215;</button>
+                                } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
                       </div>
                     </div>
                   </template>
@@ -184,7 +184,7 @@
               <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
               <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
               <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
-              <div></div>
+              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
             </div>
             <oj-bind-for-each data="[[ $variables.colaEntries ]]">
               <template data-oj-as="cola">
@@ -211,12 +211,12 @@
                                    placeholder="DD-Mon-YYYY" style="width:100%;"></oj-input-text>
                   </div>
                   <div style="padding:8px 10px; text-align:center;">
-                    <button style="background:none; border:none; cursor:pointer; color:#C74634; font-size:18px; line-height:1; padding:4px 6px;"
+                    <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;"
                             title="Remove"
                             on-click="[[ function(){
                               var no = cola.data.entryNo;
                               $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
-                            } ]]">&#215;</button>
+                            } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
                   </div>
                 </div>
               </template>
