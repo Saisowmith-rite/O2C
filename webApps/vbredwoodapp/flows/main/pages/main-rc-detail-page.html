@@ -107,47 +107,64 @@
         </oj-select-single>
       </oj-form-layout>
 
-      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-        <oj-select-single
-          label-hint="Client  *"
-          data="[[ $variables.customersADP ]]"
-          value="{{ $variables.headerRecord.clientId }}"
-          item-text="customer_name"
-          required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select a client">
-        </oj-select-single>
-        <oj-input-text
-          label-hint="Opportunity Name *"
-          value="{{ $variables.headerRecord.opportunityName }}"
-          required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="e.g. Cloud Migration FY26">
-        </oj-input-text>
-        <oj-select-single
-          label-hint="Rate Card Currency *"
-          data="[[ $variables.currenciesADP ]]"
-          value="{{ $variables.headerRecord.currencyCode }}"
-          item-text="currency_code"
-          value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
-          required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="Select currency">
-        </oj-select-single>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
         <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Client Name <span style="color:#C74634;">*</span>
+          </label>
+          <oj-select-single
+            data="[[ $variables.customersADP ]]"
+            value="{{ $variables.headerRecord.clientId }}"
+            label-hint="Client"
+            item-text="customer_name"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select a client">
+          </oj-select-single>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Opportunity Name <span style="color:#C74634;">*</span>
+          </label>
           <oj-input-text
-            label-hint="Contract Number (Optional at creation)"
-            label-edge="top"
+            value="{{ $variables.headerRecord.opportunityName }}"
+            label-hint="Opportunity Name"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="e.g. Cloud Migration FY26">
+          </oj-input-text>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Rate Card Currency <span style="color:#C74634;">*</span>
+          </label>
+          <oj-select-single
+            data="[[ $variables.currenciesADP ]]"
+            value="{{ $variables.headerRecord.currencyCode }}"
+            label-hint="Rate Card Currency"
+            item-text="currency_code"
+            value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
+            required
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="Select currency">
+          </oj-select-single>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Contract Number
+            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
+          </label>
+          <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
+            label-hint="Contract Number"
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="e.g. CONT001">
           </oj-input-text>
-          <div style="margin-top:4px; font-size:12px; color:#d97706; display:flex; align-items:center; gap:4px;">
-            <span class="oj-ux-ico-warning-s" style="font-size:13px;"></span>
-            Required for rate card details to flow to the Revenue Generation module.
+          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
+            &#9888; Required for rate card details to flow to the Revenue Generation module.
           </div>
         </div>
-      </oj-form-layout>
+      </div>
 
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
         <oj-input-date
