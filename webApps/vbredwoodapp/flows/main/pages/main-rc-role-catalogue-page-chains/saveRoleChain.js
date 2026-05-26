@@ -12,6 +12,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.dialogError = 'Role Name is required.';
         return;
       }
+      if (!($page.variables.newRoleClientName || '').trim()) {
+        $page.variables.dialogError = 'Client is required.';
+        return;
+      }
       if (!($page.variables.newRoleCountry || '').trim()) {
         $page.variables.dialogError = 'Country is required.';
         return;

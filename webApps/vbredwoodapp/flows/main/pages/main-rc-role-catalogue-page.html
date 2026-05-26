@@ -117,12 +117,14 @@
           <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Client <span style="color:#C74634;">*</span>
           </label>
-          <oj-input-text value="{{ $variables.newRoleClientName }}"
-                         label-hint="Client"
-                         label-edge="none"
-                         readonly="[[ !!$variables.clientId ]]"
-                         placeholder="Client name">
-          </oj-input-text>
+          <oj-select-single data="[[ $variables.clientOptionsADP ]]"
+                            value="{{ $variables.newRoleClientName }}"
+                            label-hint="Client"
+                            label-edge="none"
+                            item-text="label"
+                            required
+                            placeholder="Select client">
+          </oj-select-single>
         </div>
 
         <div>
