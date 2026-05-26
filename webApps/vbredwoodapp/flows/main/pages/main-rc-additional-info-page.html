@@ -20,47 +20,53 @@
     <!-- Tab Navigation -->
     <div style="display:flex; gap:0; border-bottom:2px solid #E2E8F0; margin-top:18px; overflow-x:auto;">
 
-      <button :style="[[ $variables.activeTab==='flat-discount'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='flat-discount'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='flat-discount'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='flat-discount'; } ]]">
         Flat Discount
-      </button>
+      </span>
 
-      <button :style="[[ $variables.activeTab==='volume-discount'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='volume-discount'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='volume-discount'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='volume-discount'; } ]]">
         Volume Discount
-      </button>
+      </span>
 
-      <button :style="[[ $variables.activeTab==='capped-hours'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='capped-hours'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='capped-hours'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='capped-hours'; } ]]">
         Capped Hours
-      </button>
+      </span>
 
-      <button :style="[[ $variables.activeTab==='cola'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='cola'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='cola'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='cola'; } ]]">
         COLA
-      </button>
+      </span>
 
-      <button :style="[[ $variables.activeTab==='billing-cap'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='billing-cap'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='billing-cap'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='billing-cap'; } ]]">
         Billing Cap
-      </button>
+      </span>
 
-      <button :style="[[ $variables.activeTab==='overtime'
-          ? 'padding:10px 16px;font-size:13px;font-weight:600;color:#1E40AF;background:none;border:none;border-bottom:3px solid #1E40AF;cursor:pointer;white-space:nowrap;margin-bottom:-2px;'
-          : 'padding:10px 16px;font-size:13px;font-weight:400;color:#64748B;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;' ]]"
-              on-click="[[ function(){ $page.variables.activeTab='overtime'; } ]]">
+      <span role="button" tabindex="0"
+            :style="[[ $variables.activeTab==='overtime'
+              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
+              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
+            on-click="[[ function(){ $page.variables.activeTab='overtime'; } ]]">
         Overtime &amp; Shift
-      </button>
+      </span>
 
     </div>
 
