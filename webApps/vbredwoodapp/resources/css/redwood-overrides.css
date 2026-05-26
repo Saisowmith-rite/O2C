@@ -20,6 +20,14 @@ oj-sp-header-general-overview .oj-sp-header-general-overview-header-strip {
     background-image: var(--oj-sp-theme-page-header-strip, url(https://static.oracle.com/cdn/fnd/gallery/2601.0.0/images/color-strip-hcm-2x.webp));
 	}
 
+/* Remove internal top-padding that oj-sp-smart-search-page adds between the hero and the page content */
+oj-sp-smart-search-page [class*="header-content"],
+oj-sp-smart-search-page [class*="content-panel"],
+oj-sp-smart-search-page [class*="content-container"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
     /* .rw-main [class*="oj-ux-ico"], .rw-main [class*="oj-ux-ico"]::before {
             color: white;
     } */
