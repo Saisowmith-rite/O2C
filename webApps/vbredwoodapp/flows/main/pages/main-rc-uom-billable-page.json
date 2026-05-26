@@ -22,7 +22,7 @@
     },
     "uomBillableEntries": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [{ "entryNo": 1, "country": null, "billableHours": null }]
     },
     "uomBillableADP": {
       "type": "vb/ArrayDataProvider2",

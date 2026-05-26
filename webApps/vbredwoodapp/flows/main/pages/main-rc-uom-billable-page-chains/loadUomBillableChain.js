@@ -27,6 +27,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return { entryNo: idx + 1, country: e.country, billableHours: e.billable_hours };
         });
 
+        if (items.length === 0) {
+          items = [{ entryNo: 1, country: null, billableHours: null }];
+        }
+
         $page.variables.uomBillableEntries  = items;
         $page.variables.uomBillableADP.data = items;
 
