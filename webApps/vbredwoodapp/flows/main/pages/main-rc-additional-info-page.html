@@ -17,57 +17,18 @@
       </oj-button>
     </div>
 
-    <!-- Tab Navigation -->
-    <div style="display:flex; gap:0; border-bottom:2px solid #E2E8F0; margin-top:18px; overflow-x:auto;">
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='flat-discount'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='flat-discount'; } ]]">
-        Flat Discount
-      </span>
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='volume-discount'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='volume-discount'; } ]]">
-        Volume Discount
-      </span>
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='capped-hours'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='capped-hours'; } ]]">
-        Capped Hours
-      </span>
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='cola'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='cola'; } ]]">
-        COLA
-      </span>
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='billing-cap'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='billing-cap'; } ]]">
-        Billing Cap
-      </span>
-
-      <span role="button" tabindex="0"
-            :style="[[ $variables.activeTab==='overtime'
-              ? 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:600;color:#C74634;border-bottom:3px solid #C74634;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;'
-              : 'display:inline-block;padding:10px 18px;font-size:13px;font-weight:400;color:#64748B;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-2px;user-select:none;' ]]"
-            on-click="[[ function(){ $page.variables.activeTab='overtime'; } ]]">
-        Overtime &amp; Shift
-      </span>
-
+    <!-- Tab Bar — oj-tab-bar handles selection, active styling, and Redwood theming automatically -->
+    <div style="margin-top:18px;">
+      <oj-tab-bar selection="{{ $variables.activeTab }}" display="all" style="width:100%;">
+        <ul>
+          <li id="flat-discount"><a href="#">Flat Discount</a></li>
+          <li id="volume-discount"><a href="#">Volume Discount</a></li>
+          <li id="capped-hours"><a href="#">Capped Hours</a></li>
+          <li id="cola"><a href="#">COLA</a></li>
+          <li id="billing-cap"><a href="#">Billing Cap</a></li>
+          <li id="overtime"><a href="#">Overtime &amp; Shift</a></li>
+        </ul>
+      </oj-tab-bar>
     </div>
 
     <!-- Tab Content -->
@@ -110,7 +71,7 @@
                               placeholder="Select type" style="width:240px;"></oj-select-single>
           </div>
 
-          <!-- Flat Rate -->
+          <!-- Flat Rate input -->
           <oj-bind-if test="[[ $variables.volDiscountType === 'Flat Rate' ]]">
             <div>
               <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Flat Discount %</label>
@@ -119,7 +80,7 @@
             </div>
           </oj-bind-if>
 
-          <!-- Slab table -->
+          <!-- Slab table (Incremental or Bulk) -->
           <oj-bind-if test="[[ $variables.volDiscountType === 'Slab Incremental' || $variables.volDiscountType === 'Slab Bulk' ]]">
             <div>
               <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
@@ -133,7 +94,7 @@
               </div>
               <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
                 <div style="display:grid; grid-template-columns:40px 1fr 1fr 1fr 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
-                  <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">#</div>
+                  <div style="padding:10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">#</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume From</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume To</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Discount %</div>
@@ -171,7 +132,6 @@
               </div>
             </div>
           </oj-bind-if>
-
         </div>
       </oj-bind-if>
 
@@ -265,76 +225,113 @@
         </div>
       </oj-bind-if>
 
-      <!-- ===== Billing Cap ===== -->
+      <!-- ===== Billing Cap =====
+           Each period row is duplicated: one version for when it IS the selected period (active),
+           one for when it is NOT (inactive/disabled). This avoids :style dynamic binding on native divs. -->
       <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
         <div>
-          <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Select the applicable period and enter the cap amount.</p>
-          <div style="display:flex; flex-direction:column; gap:10px; max-width:440px;">
+          <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Only the period matching the RC's UOM is typically used.</p>
+          <div style="display:flex; flex-direction:column; gap:8px; max-width:440px;">
 
-            <div :style="[[ $variables.billingCapPeriod==='Day'
-                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
-                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
-              <input type="radio" name="billingCapPeriodRadio"
-                     :checked="[[ $variables.billingCapPeriod === 'Day' ]]"
-                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Day'; } ]]"
-                     style="cursor:pointer; width:16px; height:16px;">
-              <span style="font-size:13px; min-width:110px; color:#374151;">Per Day</span>
-              <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
-                               min="0" step="0.01" placeholder="Amount"
-                               :disabled="[[ $variables.billingCapPeriod !== 'Day' ]]" style="width:160px;"></oj-input-number>
-            </div>
+            <!-- Per Day — ACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod === 'Day' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
+                <input type="radio" name="billingCapPeriodRadio" checked style="cursor:pointer; width:16px; height:16px; accent-color:#1E40AF;">
+                <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Day</span>
+                <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
+            <!-- Per Day — INACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Day' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
+                   on-click="[[ function(){ $page.variables.billingCapPeriod = 'Day'; } ]]">
+                <input type="radio" name="billingCapPeriodRadio" style="cursor:pointer; width:16px; height:16px;">
+                <span style="font-size:13px; min-width:110px; color:#64748B;">Per Day</span>
+                <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
 
-            <div :style="[[ $variables.billingCapPeriod==='Week'
-                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
-                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
-              <input type="radio" name="billingCapPeriodRadio"
-                     :checked="[[ $variables.billingCapPeriod === 'Week' ]]"
-                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Week'; } ]]"
-                     style="cursor:pointer; width:16px; height:16px;">
-              <span style="font-size:13px; min-width:110px; color:#374151;">Per Week</span>
-              <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
-                               min="0" step="0.01" placeholder="Amount"
-                               :disabled="[[ $variables.billingCapPeriod !== 'Week' ]]" style="width:160px;"></oj-input-number>
-            </div>
+            <!-- Per Week — ACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod === 'Week' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
+                <input type="radio" name="billingCapPeriodRadio" checked style="cursor:pointer; width:16px; height:16px; accent-color:#1E40AF;">
+                <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Week</span>
+                <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
+            <!-- Per Week — INACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Week' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
+                   on-click="[[ function(){ $page.variables.billingCapPeriod = 'Week'; } ]]">
+                <input type="radio" name="billingCapPeriodRadio" style="cursor:pointer; width:16px; height:16px;">
+                <span style="font-size:13px; min-width:110px; color:#64748B;">Per Week</span>
+                <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
 
-            <div :style="[[ $variables.billingCapPeriod==='Fortnight'
-                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
-                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
-              <input type="radio" name="billingCapPeriodRadio"
-                     :checked="[[ $variables.billingCapPeriod === 'Fortnight' ]]"
-                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Fortnight'; } ]]"
-                     style="cursor:pointer; width:16px; height:16px;">
-              <span style="font-size:13px; min-width:110px; color:#374151;">Per Fortnight</span>
-              <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
-                               min="0" step="0.01" placeholder="Amount"
-                               :disabled="[[ $variables.billingCapPeriod !== 'Fortnight' ]]" style="width:160px;"></oj-input-number>
-            </div>
+            <!-- Per Fortnight — ACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod === 'Fortnight' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
+                <input type="radio" name="billingCapPeriodRadio" checked style="cursor:pointer; width:16px; height:16px; accent-color:#1E40AF;">
+                <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Fortnight</span>
+                <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
+            <!-- Per Fortnight — INACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Fortnight' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
+                   on-click="[[ function(){ $page.variables.billingCapPeriod = 'Fortnight'; } ]]">
+                <input type="radio" name="billingCapPeriodRadio" style="cursor:pointer; width:16px; height:16px;">
+                <span style="font-size:13px; min-width:110px; color:#64748B;">Per Fortnight</span>
+                <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
 
-            <div :style="[[ $variables.billingCapPeriod==='Month'
-                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
-                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
-              <input type="radio" name="billingCapPeriodRadio"
-                     :checked="[[ $variables.billingCapPeriod === 'Month' ]]"
-                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Month'; } ]]"
-                     style="cursor:pointer; width:16px; height:16px;">
-              <span style="font-size:13px; min-width:110px; color:#374151;">Per Month</span>
-              <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
-                               min="0" step="0.01" placeholder="Amount"
-                               :disabled="[[ $variables.billingCapPeriod !== 'Month' ]]" style="width:160px;"></oj-input-number>
-            </div>
+            <!-- Per Month — ACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod === 'Month' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
+                <input type="radio" name="billingCapPeriodRadio" checked style="cursor:pointer; width:16px; height:16px; accent-color:#1E40AF;">
+                <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Month</span>
+                <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
+            <!-- Per Month — INACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Month' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
+                   on-click="[[ function(){ $page.variables.billingCapPeriod = 'Month'; } ]]">
+                <input type="radio" name="billingCapPeriodRadio" style="cursor:pointer; width:16px; height:16px;">
+                <span style="font-size:13px; min-width:110px; color:#64748B;">Per Month</span>
+                <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
 
-            <div :style="[[ $variables.billingCapPeriod==='Year'
-                ? 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #BFDBFE;border-radius:6px;background:#EFF6FF;'
-                : 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:6px;background:#FAFAFA;' ]]">
-              <input type="radio" name="billingCapPeriodRadio"
-                     :checked="[[ $variables.billingCapPeriod === 'Year' ]]"
-                     on-click="[[ function(){ $page.variables.billingCapPeriod = 'Year'; } ]]"
-                     style="cursor:pointer; width:16px; height:16px;">
-              <span style="font-size:13px; min-width:110px; color:#374151;">Per Year</span>
-              <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
-                               min="0" step="0.01" placeholder="Amount"
-                               :disabled="[[ $variables.billingCapPeriod !== 'Year' ]]" style="width:160px;"></oj-input-number>
-            </div>
+            <!-- Per Year — ACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod === 'Year' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
+                <input type="radio" name="billingCapPeriodRadio" checked style="cursor:pointer; width:16px; height:16px; accent-color:#1E40AF;">
+                <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Year</span>
+                <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
+            <!-- Per Year — INACTIVE -->
+            <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Year' ]]">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
+                   on-click="[[ function(){ $page.variables.billingCapPeriod = 'Year'; } ]]">
+                <input type="radio" name="billingCapPeriodRadio" style="cursor:pointer; width:16px; height:16px;">
+                <span style="font-size:13px; min-width:110px; color:#64748B;">Per Year</span>
+                <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
+                                 min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
+              </div>
+            </oj-bind-if>
 
           </div>
           <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-top:14px; font-size:13px; color:#1E40AF;">
@@ -355,22 +352,10 @@
                 <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Overtime Applicable</div>
                 <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if overtime rates apply to this contract.</div>
               </div>
-              <div style="display:flex; gap:20px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
-                  <input type="radio" name="overtimeApplicableRadio"
-                         :checked="[[ $variables.overtimeApplicable === 'Yes' ]]"
-                         on-click="[[ function(){ $page.variables.overtimeApplicable = 'Yes'; } ]]"
-                         style="cursor:pointer; width:16px; height:16px;">
-                  Yes
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
-                  <input type="radio" name="overtimeApplicableRadio"
-                         :checked="[[ $variables.overtimeApplicable === 'No' ]]"
-                         on-click="[[ function(){ $page.variables.overtimeApplicable = 'No'; } ]]"
-                         style="cursor:pointer; width:16px; height:16px;">
-                  No
-                </label>
-              </div>
+              <oj-radioset value="{{ $variables.overtimeApplicable }}" label-hint="Overtime" label-edge="none">
+                <oj-option value="Yes">Yes</oj-option>
+                <oj-option value="No">No</oj-option>
+              </oj-radioset>
             </div>
 
             <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0;">
@@ -378,22 +363,10 @@
                 <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Shift Applicable</div>
                 <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if shift differentials (e.g. night shift) apply.</div>
               </div>
-              <div style="display:flex; gap:20px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
-                  <input type="radio" name="shiftApplicableRadio"
-                         :checked="[[ $variables.shiftApplicable === 'Yes' ]]"
-                         on-click="[[ function(){ $page.variables.shiftApplicable = 'Yes'; } ]]"
-                         style="cursor:pointer; width:16px; height:16px;">
-                  Yes
-                </label>
-                <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; font-weight:500;">
-                  <input type="radio" name="shiftApplicableRadio"
-                         :checked="[[ $variables.shiftApplicable === 'No' ]]"
-                         on-click="[[ function(){ $page.variables.shiftApplicable = 'No'; } ]]"
-                         style="cursor:pointer; width:16px; height:16px;">
-                  No
-                </label>
-              </div>
+              <oj-radioset value="{{ $variables.shiftApplicable }}" label-hint="Shift" label-edge="none">
+                <oj-option value="Yes">Yes</oj-option>
+                <oj-option value="No">No</oj-option>
+              </oj-radioset>
             </div>
 
           </div>

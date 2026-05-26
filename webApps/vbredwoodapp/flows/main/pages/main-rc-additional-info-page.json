@@ -48,9 +48,9 @@
         "itemType": "lovLabelType",
         "keyAttributes": "value",
         "data": [
-          { "value": "Flat Rate",          "label": "Flat Rate" },
-          { "value": "Slab Incremental",   "label": "Slab Incremental" },
-          { "value": "Slab Bulk",          "label": "Slab Bulk" }
+          { "value": "Flat Rate",        "label": "Flat Rate" },
+          { "value": "Slab Incremental", "label": "Slab Incremental" },
+          { "value": "Slab Bulk",        "label": "Slab Bulk" }
         ]
       }
     },
@@ -74,13 +74,13 @@
         "itemType": "lovLabelType",
         "keyAttributes": "value",
         "data": [
-          { "value": "India",       "label": "India" },
-          { "value": "USA",         "label": "USA" },
-          { "value": "UK",          "label": "UK" },
-          { "value": "Australia",   "label": "Australia" },
-          { "value": "Singapore",   "label": "Singapore" },
-          { "value": "Germany",     "label": "Germany" },
-          { "value": "Canada",      "label": "Canada" }
+          { "value": "India",     "label": "India" },
+          { "value": "USA",       "label": "USA" },
+          { "value": "UK",        "label": "UK" },
+          { "value": "Australia", "label": "Australia" },
+          { "value": "Singapore", "label": "Singapore" },
+          { "value": "Germany",   "label": "Germany" },
+          { "value": "Canada",    "label": "Canada" }
         ]
       }
     },
@@ -157,6 +157,9 @@
   },
   "imports": {
     "components": {
+      "oj-tab-bar": {
+        "path": "ojs/ojtabbar"
+      },
       "oj-button": {
         "path": "ojs/ojbutton"
       },
@@ -168,6 +171,12 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-radioset": {
+        "path": "ojs/ojradioset"
+      },
+      "oj-option": {
+        "path": "ojs/ojoption"
       },
       "oj-bind-if": {
         "path": "ojs/ojbindif"
