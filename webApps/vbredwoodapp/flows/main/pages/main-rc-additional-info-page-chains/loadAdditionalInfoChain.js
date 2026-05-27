@@ -67,17 +67,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
           $page.variables.volSlabEntries = d.volSlabEntries;
         }
+        console.log('[OC-COLA-LOAD] rcId:', rcId);
+        console.log('[OC-COLA-LOAD] API d.colaEntries:', JSON.stringify(d.colaEntries));
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
           $page.variables.colaEntries = d.colaEntries;
           try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
         } else {
           try {
-            var stored = sessionStorage.getItem('oc_colaEntries_' + rcId) || localStorage.getItem('oc_colaEntries_' + rcId);
+            var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);
+            var storedLS = localStorage.getItem('oc_colaEntries_' + rcId);
+            console.log('[OC-COLA-LOAD] sessionStorage:', storedSS);
+            console.log('[OC-COLA-LOAD] localStorage:', storedLS);
+            var stored = storedSS || storedLS;
             if (stored !== null) {
               var parsed = JSON.parse(stored);
               $page.variables.colaEntries = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [];
             }
-          } catch(e) {}
+          } catch(e) { console.log('[OC-COLA-LOAD] storage error:', e); }
         }
 
       } catch (err) {

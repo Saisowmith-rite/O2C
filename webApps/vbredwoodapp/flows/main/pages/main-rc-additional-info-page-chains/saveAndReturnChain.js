@@ -12,6 +12,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var volSlabs = $page.variables.volSlabEntries || [];
       var colaRows = $page.functions.getColaRowsForSave($page);
+      console.log('[OC-COLA-SAVE] rcId:', rcId);
+      console.log('[OC-COLA-SAVE] colaEntries page var:', JSON.stringify($page.variables.colaEntries));
+      console.log('[OC-COLA-SAVE] _colaLive:', JSON.stringify(window._colaLive));
+      console.log('[OC-COLA-SAVE] colaRows (final):', JSON.stringify(colaRows));
 
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
