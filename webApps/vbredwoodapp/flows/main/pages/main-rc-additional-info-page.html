@@ -17,10 +17,9 @@
       </oj-button>
     </div>
 
-    <!-- Tab Bar — oj-tab-bar handles selection, active styling, and Redwood theming automatically -->
+    <!-- Tab Bar — two-way binding: clicking a tab writes directly to activeTab -->
     <div style="margin-top:18px;">
-      <oj-tab-bar selection="[[ $variables.activeTab ]]"
-                  on-selection-changed="[[$listeners.tabSelectionChanged]]"
+      <oj-tab-bar selection="{{ $variables.activeTab }}"
                   display="all" edge="top" style="width:100%;">
         <ul>
           <li id="flat-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Flat Discount</a></li>
@@ -33,11 +32,12 @@
       </oj-tab-bar>
     </div>
 
-    <!-- Tab Content — all sections stay in DOM; only display:none toggles on activeTab change -->
+    <!-- Tab Content — oj-switcher renders only the matching slot; immune to other variable changes -->
     <div class="detail-section" style="margin-top:14px;">
+      <oj-switcher value="[[ $variables.activeTab ]]">
 
-      <!-- ===== Flat Discount ===== -->
-      <div :style="[[ { display: $variables.activeTab === 'flat-discount' ? '' : 'none' } ]]">
+        <!-- ===== Flat Discount ===== -->
+        <div slot="flat-discount">
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Define a flat discount percentage by location (Onsite / Offshore).</p>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
@@ -59,10 +59,10 @@
               </div>
             </div>
           </div>
-      </div>
+        </div>
 
-      <!-- ===== Volume Discount ===== -->
-      <div :style="[[ { display: $variables.activeTab === 'volume-discount' ? '' : 'none' } ]]">
+        <!-- ===== Volume Discount ===== -->
+        <div slot="volume-discount">
           <div style="margin-bottom:18px;">
             <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Type</label>
             <oj-select-single data="[[ $variables.volDiscountTypeADP ]]" value="{{ $variables.volDiscountType }}"
@@ -131,10 +131,10 @@
               </div>
             </div>
           </oj-bind-if>
-      </div>
+        </div>
 
-      <!-- ===== Capped Hours ===== -->
-      <div :style="[[ { display: $variables.activeTab === 'capped-hours' ? '' : 'none' } ]]">
+        <!-- ===== Capped Hours ===== -->
+        <div slot="capped-hours">
           <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
             Cap applies per <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong> based on the RC's UOM setting.
           </div>
@@ -158,10 +158,10 @@
               </div>
             </div>
           </div>
-      </div>
+        </div>
 
-      <!-- ===== COLA ===== -->
-      <div :style="[[ { display: $variables.activeTab === 'cola' ? '' : 'none' } ]]">
+        <!-- ===== COLA ===== -->
+        <div slot="cola">
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined"
@@ -223,12 +223,10 @@
               </template>
             </oj-bind-for-each>
           </div>
-      </div>
+        </div>
 
-      <!-- ===== Billing Cap =====
-           Each period row is duplicated: one version for when it IS the selected period (active),
-           one for when it is NOT (inactive/disabled). This avoids :style dynamic binding on native divs. -->
-      <div :style="[[ { display: $variables.activeTab === 'billing-cap' ? '' : 'none' } ]]">
+        <!-- ===== Billing Cap ===== -->
+        <div slot="billing-cap">
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Only the period matching the RC's UOM is typically used.</p>
           <div style="display:flex; flex-direction:column; gap:8px; max-width:440px;">
 
@@ -362,10 +360,10 @@
             Active UOM for this rate card: <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong>.
             Change UOM on the Rate Card to enable other periods.
           </div>
-      </div>
+        </div>
 
-      <!-- ===== Overtime & Shift ===== -->
-      <div :style="[[ { display: $variables.activeTab === 'overtime' ? '' : 'none' } ]]">
+        <!-- ===== Overtime & Shift ===== -->
+        <div slot="overtime">
           <p style="font-size:13px; color:#64748B; margin:0 0 18px 0;">Configure whether overtime and shift allowances are applicable for this rate card.</p>
           <div style="display:flex; flex-direction:column; gap:16px;">
 
@@ -392,8 +390,9 @@
             </div>
 
           </div>
-      </div>
+        </div>
 
+      </oj-switcher>
     </div>
 
   </div>
