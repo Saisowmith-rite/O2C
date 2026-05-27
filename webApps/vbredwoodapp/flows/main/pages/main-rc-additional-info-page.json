@@ -68,10 +68,6 @@
       "type": "any",
       "defaultValue": []
     },
-    "colaEntriesDisplay": {
-      "type": "any",
-      "defaultValue": []
-    },
     "colaCountriesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -169,13 +165,6 @@
       "chains": [
         {
           "chain": "addColaEntryChain"
-        }
-      ]
-    },
-    "tabChanged": {
-      "chains": [
-        {
-          "chain": "tabChangedChain"
         }
       ]
     }
