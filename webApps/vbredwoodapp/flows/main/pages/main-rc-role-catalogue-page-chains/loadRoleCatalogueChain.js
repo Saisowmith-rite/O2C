@@ -10,6 +10,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.isFetching = true;
 
+      // Fetch clients from LOV first — independent of role catalogue so dropdown
+      // is always populated even before the OC_ROLE_CATALOGUE table/ORDS exist.
+      try {
+        var clientsResponse = await Actions.callRest(context, {
+          endpoint: 'oc_lov/lovActiveCustomers'
+        });
+        var clients = [];
+        if (clientsResponse.ok) {
+          var customerItems = clientsResponse.body.items || [];
+          for (var j = 0; j < customerItems.length; j++) {
+            var name = customerItems[j].customer_name;
+            if (name) { clients.push({ value: name, label: name }); }
+          }
+          clients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        }
+        $page.variables.clientOptionsADP.data = clients;
+      } catch (e) {
+        // non-fatal — dropdown will remain empty
+      }
+
       try {
         var queryParams = {};
         if ($page.variables.clientId) {
@@ -52,22 +72,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.roleNameOptionsADP.data  = roleNames;
         $page.variables.bandGradeOptionsADP.data = bandGrades;
         $page.variables.countryOptionsADP.data   = countries;
-
-        // Fetch all active customers from LOV so the CLIENT dropdown is never empty
-        var clientsResponse = await Actions.callRest(context, {
-          endpoint: 'oc_lov/lovActiveCustomers'
-        });
-
-        var clients = [];
-        if (clientsResponse.ok) {
-          var customerItems = clientsResponse.body.items || [];
-          for (var j = 0; j < customerItems.length; j++) {
-            var name = customerItems[j].customer_name;
-            if (name) { clients.push({ value: name, label: name }); }
-          }
-          clients.sort(function(a, b) { return a.label.localeCompare(b.label); });
-        }
-        $page.variables.clientOptionsADP.data = clients;
 
       } catch (err) {
         if (err.name === 'AbortError') return;
