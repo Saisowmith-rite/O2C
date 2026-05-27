@@ -167,6 +167,16 @@
           "chain": "addColaEntryChain"
         }
       ]
+    },
+    "tabSelectionChanged": {
+      "chains": [
+        {
+          "parameters": {
+            "newTab": "[[ $event.detail.value ]]"
+          },
+          "chain": "setActiveTabChain"
+        }
+      ]
     }
   },
   "imports": {

@@ -19,7 +19,9 @@
 
     <!-- Tab Bar — oj-tab-bar handles selection, active styling, and Redwood theming automatically -->
     <div style="margin-top:18px;">
-      <oj-tab-bar selection="{{ $variables.activeTab }}" display="all" edge="top" style="width:100%;">
+      <oj-tab-bar selection="[[ $variables.activeTab ]]"
+                  on-oj-selection-changed="[[$listeners.tabSelectionChanged]]"
+                  display="all" edge="top" style="width:100%;">
         <ul>
           <li id="flat-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Flat Discount</a></li>
           <li id="volume-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Volume Discount</a></li>
