@@ -8,6 +8,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      try {
+        sessionStorage.setItem('rcDetailDraft', JSON.stringify({
+          rateCardId:   $page.variables.rateCardId,
+          headerRecord: $page.variables.headerRecord,
+          linesArray:   $page.variables.linesArray
+        }));
+      } catch (e) { /* non-fatal */ }
+
       await Actions.navigateToPage(context, {
         page: 'main-rc-additional-info',
         params: {
