@@ -10,12 +10,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var rcId = $page.variables.rateCardId;
 
-      if (!rcId) {
-        window._pendingAdditionalInfo = payload;
-        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
-        return;
-      }
-
       var volSlabs = $page.variables.volSlabEntries || [];
       var colaRows = $page.variables.colaEntries   || [];
 
@@ -37,6 +31,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         overtimeApplicable:     $page.variables.overtimeApplicable || 'No',
         shiftApplicable:        $page.variables.shiftApplicable    || 'No'
       };
+
+      if (!rcId) {
+        window._pendingAdditionalInfo = payload;
+        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
+        return;
+      }
 
       try {
         var response = await Actions.callRest(context, {

@@ -17,27 +17,28 @@
       </oj-button>
     </div>
 
-    <!-- Tab Bar — two-way binding: clicking a tab writes directly to activeTab -->
-    <div style="margin-top:18px;">
-      <oj-tab-bar selection="{{ $variables.activeTab }}"
-                  display="all" edge="top" style="width:100%;">
-        <ul>
-          <li id="flat-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Flat Discount</a></li>
-          <li id="volume-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Volume Discount</a></li>
-          <li id="capped-hours"><a href="#" style="padding-left:10px;padding-right:10px;">Capped Hours</a></li>
-          <li id="cola"><a href="#" style="padding-left:10px;padding-right:10px;">COLA</a></li>
-          <li id="billing-cap"><a href="#" style="padding-left:10px;padding-right:10px;">Billing Cap</a></li>
-          <li id="overtime"><a href="#" style="padding-left:10px;padding-right:10px;">Overtime &amp; Shift</a></li>
-        </ul>
-      </oj-tab-bar>
+    <!-- Tab Bar — custom button tabs writing directly to activeTab variable -->
+    <div style="display:flex; border-bottom:2px solid #E2E8F0; margin-top:18px; overflow-x:auto; gap:0;">
+      <button class="[[ $variables.activeTab === 'flat-discount' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'flat-discount'; } ]]">Flat Discount</button>
+      <button class="[[ $variables.activeTab === 'volume-discount' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'volume-discount'; } ]]">Volume Discount</button>
+      <button class="[[ $variables.activeTab === 'capped-hours' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'capped-hours'; } ]]">Capped Hours</button>
+      <button class="[[ $variables.activeTab === 'cola' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'cola'; } ]]">COLA</button>
+      <button class="[[ $variables.activeTab === 'billing-cap' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'billing-cap'; } ]]">Billing Cap</button>
+      <button class="[[ $variables.activeTab === 'overtime' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
+              on-click="[[ function(){ $page.variables.activeTab = 'overtime'; } ]]">Overtime &amp; Shift</button>
     </div>
 
-    <!-- Tab Content — oj-switcher renders only the matching slot; immune to other variable changes -->
+    <!-- Tab Content — oj-bind-if shows only the active tab section -->
     <div class="detail-section" style="margin-top:14px;">
-      <oj-switcher value="[[ $variables.activeTab ]]">
 
-        <!-- ===== Flat Discount ===== -->
-        <div slot="flat-discount">
+      <!-- ===== Flat Discount ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'flat-discount' ]]">
+        <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Define a flat discount percentage by location (Onsite / Offshore).</p>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
@@ -60,9 +61,11 @@
             </div>
           </div>
         </div>
+      </oj-bind-if>
 
-        <!-- ===== Volume Discount ===== -->
-        <div slot="volume-discount">
+      <!-- ===== Volume Discount ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'volume-discount' ]]">
+        <div>
           <div style="margin-bottom:18px;">
             <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Type</label>
             <oj-select-single data="[[ $variables.volDiscountTypeADP ]]" value="{{ $variables.volDiscountType }}"
@@ -132,9 +135,11 @@
             </div>
           </oj-bind-if>
         </div>
+      </oj-bind-if>
 
-        <!-- ===== Capped Hours ===== -->
-        <div slot="capped-hours">
+      <!-- ===== Capped Hours ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'capped-hours' ]]">
+        <div>
           <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
             Cap applies per <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong> based on the RC's UOM setting.
           </div>
@@ -159,9 +164,11 @@
             </div>
           </div>
         </div>
+      </oj-bind-if>
 
-        <!-- ===== COLA ===== -->
-        <div slot="cola">
+      <!-- ===== COLA ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
+        <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined"
@@ -224,9 +231,11 @@
             </oj-bind-for-each>
           </div>
         </div>
+      </oj-bind-if>
 
-        <!-- ===== Billing Cap ===== -->
-        <div slot="billing-cap">
+      <!-- ===== Billing Cap ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
+        <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Only the period matching the RC's UOM is typically used.</p>
           <div style="display:flex; flex-direction:column; gap:8px; max-width:440px;">
 
@@ -361,9 +370,11 @@
             Change UOM on the Rate Card to enable other periods.
           </div>
         </div>
+      </oj-bind-if>
 
-        <!-- ===== Overtime & Shift ===== -->
-        <div slot="overtime">
+      <!-- ===== Overtime & Shift ===== -->
+      <oj-bind-if test="[[ $variables.activeTab === 'overtime' ]]">
+        <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 18px 0;">Configure whether overtime and shift allowances are applicable for this rate card.</p>
           <div style="display:flex; flex-direction:column; gap:16px;">
 
@@ -391,8 +402,8 @@
 
           </div>
         </div>
+      </oj-bind-if>
 
-      </oj-switcher>
     </div>
 
   </div>

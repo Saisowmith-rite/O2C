@@ -168,22 +168,9 @@
         }
       ]
     },
-    "tabSelectionChanged": {
-      "chains": [
-        {
-          "parameters": {
-            "newTab": "[[ $event.detail.value ]]"
-          },
-          "chain": "setActiveTabChain"
-        }
-      ]
-    }
   },
   "imports": {
     "components": {
-      "oj-tab-bar": {
-        "path": "ojs/ojtabbar"
-      },
       "oj-button": {
         "path": "ojs/ojbutton"
       },
@@ -213,9 +200,6 @@
       },
       "oj-sp-smart-search-page": {
         "path": "oj-sp/smart-search-page/loader"
-      },
-      "oj-switcher": {
-        "path": "ojs/ojswitcher"
       },
       "oj-input-date": {
         "path": "ojs/ojdatetimepicker"
