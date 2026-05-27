@@ -206,6 +206,9 @@
       },
       "oj-input-date": {
         "path": "ojs/ojdatetimepicker"
+      },
+      "oj-switcher": {
+        "path": "ojs/ojswitcher"
       }
     }
   }
