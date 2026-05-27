@@ -19,7 +19,9 @@
 
     <!-- Tab Bar — oj-tab-bar handles selection, active styling, and Redwood theming automatically -->
     <div style="margin-top:18px;">
-      <oj-tab-bar selection="{{ $variables.activeTab }}" display="all" edge="top" style="width:100%;">
+      <oj-tab-bar selection="[[ $variables.activeTab ]]"
+                  on-oj-selection-changed="[[ function(event){ $page.variables.activeTab = event.detail.value; } ]]"
+                  display="all" edge="top" style="width:100%;">
         <ul>
           <li id="flat-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Flat Discount</a></li>
           <li id="volume-discount"><a href="#" style="padding-left:10px;padding-right:10px;">Volume Discount</a></li>
@@ -169,7 +171,8 @@
         <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-            <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]">
+            <oj-button label="+ Add COLA" chroming="outlined"
+                       on-oj-action="[[ function(event){ if(event) event.stopPropagation(); $listeners.addColaEntry(event); } ]]">
             </oj-button>
           </div>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
