@@ -28,6 +28,14 @@ oj-sp-smart-search-page [class*="content-container"] {
     margin-top: 0 !important;
 }
 
+/* Page toolbar — space above buttons */
+.rw-page-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 24px 0 12px 0 !important;
+}
+
     /* .rw-main [class*="oj-ux-ico"], .rw-main [class*="oj-ux-ico"]::before {
             color: white;
     } */
