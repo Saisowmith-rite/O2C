@@ -49,6 +49,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
+        try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(colaRows)); } catch(e) {}
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
           message: 'Additional information saved successfully.',

@@ -69,6 +69,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
           $page.variables.colaEntries = d.colaEntries;
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
+        } else {
+          try {
+            var stored = localStorage.getItem('oc_colaEntries_' + rcId);
+            if (stored !== null) {
+              var parsed = JSON.parse(stored);
+              $page.variables.colaEntries = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [];
+            }
+          } catch(e) {}
         }
 
       } catch (err) {
