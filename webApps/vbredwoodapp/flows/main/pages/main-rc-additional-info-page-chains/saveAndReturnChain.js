@@ -11,7 +11,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rcId = $page.variables.rateCardId;
 
       var volSlabs = $page.variables.volSlabEntries || [];
-      var colaRows = $page.variables.colaEntries   || [];
+
+      // Merge any live field edits captured via window._colaLive
+      var liveEdits = window._colaLive || {};
+      var colaRows = ($page.variables.colaEntries || []).map(function(e) {
+        var patch = liveEdits[e.entryNo];
+        return patch ? Object.assign({}, e, patch) : e;
+      });
+      window._colaLive = null;
 
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
