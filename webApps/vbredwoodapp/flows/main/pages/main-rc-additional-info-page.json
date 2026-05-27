@@ -171,6 +171,9 @@
   },
   "imports": {
     "components": {
+      "oj-tab-bar": {
+        "path": "ojs/ojtabbar"
+      },
       "oj-button": {
         "path": "ojs/ojbutton"
       },

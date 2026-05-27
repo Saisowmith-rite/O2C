@@ -17,23 +17,19 @@
       </oj-button>
     </div>
 
-    <!-- Tab Bar — custom button tabs writing directly to activeTab variable -->
-    <div style="display:flex; border-bottom:2px solid #E2E8F0; margin-top:18px; overflow-x:auto; gap:0;">
-      <button class="[[ $variables.activeTab === 'flat-discount' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'flat-discount'; } ]]">Flat Discount</button>
-      <button class="[[ $variables.activeTab === 'volume-discount' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'volume-discount'; } ]]">Volume Discount</button>
-      <button class="[[ $variables.activeTab === 'capped-hours' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'capped-hours'; } ]]">Capped Hours</button>
-      <button class="[[ $variables.activeTab === 'cola' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'cola'; } ]]">COLA</button>
-      <button class="[[ $variables.activeTab === 'billing-cap' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'billing-cap'; } ]]">Billing Cap</button>
-      <button class="[[ $variables.activeTab === 'overtime' ? 'addinfo-tab addinfo-tab-active' : 'addinfo-tab' ]]"
-              on-click="[[ function(){ $page.variables.activeTab = 'overtime'; } ]]">Overtime &amp; Shift</button>
-    </div>
+    <!-- Tab Bar — oj-tab-bar two-way binding keeps activeTab in sync automatically -->
+    <oj-tab-bar selection="{{ $variables.activeTab }}" display="all" edge="top" style="margin-top:18px; width:100%;">
+      <ul>
+        <li id="flat-discount"><a href="#">Flat Discount</a></li>
+        <li id="volume-discount"><a href="#">Volume Discount</a></li>
+        <li id="capped-hours"><a href="#">Capped Hours</a></li>
+        <li id="cola"><a href="#">COLA</a></li>
+        <li id="billing-cap"><a href="#">Billing Cap</a></li>
+        <li id="overtime"><a href="#">Overtime &amp; Shift</a></li>
+      </ul>
+    </oj-tab-bar>
 
-    <!-- Tab Content — oj-bind-if shows only the active tab section -->
+    <!-- Tab Content — oj-bind-if reacts to activeTab changes from oj-tab-bar selection -->
     <div class="detail-section" style="margin-top:14px;">
 
       <!-- ===== Flat Discount ===== -->
@@ -73,7 +69,6 @@
                               placeholder="Select type" style="width:240px;"></oj-select-single>
           </div>
 
-          <!-- Flat Rate input -->
           <oj-bind-if test="[[ $variables.volDiscountType === 'Flat Rate' ]]">
             <div>
               <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Flat Discount %</label>
@@ -82,7 +77,6 @@
             </div>
           </oj-bind-if>
 
-          <!-- Slab table (Incremental or Bulk) -->
           <oj-bind-if test="[[ $variables.volDiscountType === 'Slab Incremental' || $variables.volDiscountType === 'Slab Bulk' ]]">
             <div>
               <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
@@ -171,12 +165,7 @@
         <div>
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-            <oj-button label="+ Add COLA" chroming="outlined"
-                       on-oj-action="[[ function(){
-                         var entries = $page.variables.colaEntries || [];
-                         var next = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
-                         $page.variables.colaEntries = entries.concat([{ entryNo: next, country: null, colaPercent: null, description: '', fromDate: '', toDate: '' }]);
-                       } ]]">
+            <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]">
             </oj-button>
           </div>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
@@ -239,125 +228,90 @@
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Only the period matching the RC's UOM is typically used.</p>
           <div style="display:flex; flex-direction:column; gap:8px; max-width:440px;">
 
-            <!-- Per Day — ACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod === 'Day' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/>
-                  <circle cx="9" cy="9" r="4" fill="#1E40AF"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="4" fill="#1E40AF"/></svg>
                 <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Day</span>
                 <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
-            <!-- Per Day — INACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Day' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
                    on-click="[[ function(){ $page.variables.billingCapPeriod = 'Day'; } ]]">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/></svg>
                 <span style="font-size:13px; min-width:110px; color:#64748B;">Per Day</span>
                 <oj-input-number value="{{ $variables.billingCapDayAmt }}" label-hint="Per Day Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
 
-            <!-- Per Week — ACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod === 'Week' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/>
-                  <circle cx="9" cy="9" r="4" fill="#1E40AF"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="4" fill="#1E40AF"/></svg>
                 <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Week</span>
                 <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
-            <!-- Per Week — INACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Week' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
                    on-click="[[ function(){ $page.variables.billingCapPeriod = 'Week'; } ]]">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/></svg>
                 <span style="font-size:13px; min-width:110px; color:#64748B;">Per Week</span>
                 <oj-input-number value="{{ $variables.billingCapWeekAmt }}" label-hint="Per Week Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
 
-            <!-- Per Fortnight — ACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod === 'Fortnight' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/>
-                  <circle cx="9" cy="9" r="4" fill="#1E40AF"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="4" fill="#1E40AF"/></svg>
                 <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Fortnight</span>
                 <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
-            <!-- Per Fortnight — INACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Fortnight' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
                    on-click="[[ function(){ $page.variables.billingCapPeriod = 'Fortnight'; } ]]">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/></svg>
                 <span style="font-size:13px; min-width:110px; color:#64748B;">Per Fortnight</span>
                 <oj-input-number value="{{ $variables.billingCapFortnightAmt }}" label-hint="Per Fortnight Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
 
-            <!-- Per Month — ACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod === 'Month' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/>
-                  <circle cx="9" cy="9" r="4" fill="#1E40AF"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="4" fill="#1E40AF"/></svg>
                 <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Month</span>
                 <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
-            <!-- Per Month — INACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Month' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
                    on-click="[[ function(){ $page.variables.billingCapPeriod = 'Month'; } ]]">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/></svg>
                 <span style="font-size:13px; min-width:110px; color:#64748B;">Per Month</span>
                 <oj-input-number value="{{ $variables.billingCapMonthAmt }}" label-hint="Per Month Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
 
-            <!-- Per Year — ACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod === 'Year' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF;">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/>
-                  <circle cx="9" cy="9" r="4" fill="#1E40AF"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#1E40AF" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="4" fill="#1E40AF"/></svg>
                 <span style="font-size:13px; font-weight:600; min-width:110px; color:#1E40AF;">Per Year</span>
                 <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" style="width:180px;"></oj-input-number>
               </div>
             </oj-bind-if>
-            <!-- Per Year — INACTIVE -->
             <oj-bind-if test="[[ $variables.billingCapPeriod !== 'Year' ]]">
               <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #E2E8F0; border-radius:6px; background:#FAFAFA; cursor:pointer;"
                    on-click="[[ function(){ $page.variables.billingCapPeriod = 'Year'; } ]]">
-                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;">
-                  <circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/>
-                </svg>
+                <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><circle cx="9" cy="9" r="8" stroke="#CBD5E1" stroke-width="2" fill="none"/></svg>
                 <span style="font-size:13px; min-width:110px; color:#64748B;">Per Year</span>
                 <oj-input-number value="{{ $variables.billingCapYearAmt }}" label-hint="Per Year Cap" label-edge="none"
                                  min="0" step="0.01" placeholder="Amount" disabled="[[true]]" style="width:180px;"></oj-input-number>
