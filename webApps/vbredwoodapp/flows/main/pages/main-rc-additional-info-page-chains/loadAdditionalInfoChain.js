@@ -72,7 +72,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
         } else {
           try {
-            var stored = localStorage.getItem('oc_colaEntries_' + rcId);
+            var stored = sessionStorage.getItem('oc_colaEntries_' + rcId) || localStorage.getItem('oc_colaEntries_' + rcId);
             if (stored !== null) {
               var parsed = JSON.parse(stored);
               $page.variables.colaEntries = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [];
