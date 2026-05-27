@@ -124,7 +124,12 @@
             item-text="customer_name"
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="Select a client">
+            placeholder="Select a client"
+            on-oj-value-action="[[ function(event) {
+              if (event.detail && event.detail.itemContext) {
+                $page.variables.headerRecord.clientName = event.detail.itemContext.data.customer_name || '';
+              }
+            } ]]">
           </oj-select-single>
         </div>
         <div>
