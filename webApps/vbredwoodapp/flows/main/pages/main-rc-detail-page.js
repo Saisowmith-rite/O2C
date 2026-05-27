@@ -17,17 +17,21 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       }
 
       var payload = {
-        revenueModel:      headerRecord.revenueModel,
-        clientId:          headerRecord.clientId,
-        clientName:        headerRecord.clientName,
-        opportunityName:   headerRecord.opportunityName,
-        opportunityId:     headerRecord.opportunityId || '',
-        currencyCode:      headerRecord.currencyCode,
-        contractNumber:    headerRecord.contractNumber || '',
+        revenueModel:       headerRecord.revenueModel,
+        clientId:           headerRecord.clientId,
+        clientName:         headerRecord.clientName,
+        opportunityName:    headerRecord.opportunityName,
+        opportunityId:      headerRecord.opportunityId || '',
+        currencyCode:       headerRecord.currencyCode,
+        contractNumber:     headerRecord.contractNumber || '',
         effectiveStartDate: headerRecord.effectiveStartDate || null,
         effectiveEndDate:   headerRecord.effectiveEndDate || null,
-        createdBy:         currentUser,
-        lines:             []
+        uom:                headerRecord.uom || null,
+        estimatedRevenue:   toNum(headerRecord.estimatedRevenue),
+        contractStartDate:  headerRecord.contractStartDate || null,
+        contractEndDate:    headerRecord.contractEndDate || null,
+        createdBy:          currentUser,
+        lines:              []
       };
 
       for (var i = 0; i < linesArray.length; i++) {
@@ -38,9 +42,9 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         var linePayload = {
           lineNo:             line.lineNo,
           itemId:             line.itemId,
-          itemName:           line.itemName,
+          itemName:           line.itemName || '',
           unitId:             line.unitId,
-          unitName:           line.unitName,
+          unitName:           line.unitName || '',
           country:            line.country || null,
           signOffDefinition:  line.signOffDefinition || '',
           impact:             line.impact || '',
@@ -59,7 +63,9 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           revenueCalcFrom:    deadbandOn ? (line.revenueCalcFrom || null) : null,
           quarterlyAdhoc:     deadbandOn ? (line.quarterlyAdhoc || 'No') : 'No',
           effectiveStartDate: line.effectiveStartDate || null,
-          effectiveEndDate:   line.effectiveEndDate || null
+          effectiveEndDate:   line.effectiveEndDate || null,
+          percentOfTotal:     toNum(line.percentOfTotal),
+          accrualStatus:      line.accrualStatus || null
         };
 
         if (isSlab && line.slabs && line.slabs.length > 0) {

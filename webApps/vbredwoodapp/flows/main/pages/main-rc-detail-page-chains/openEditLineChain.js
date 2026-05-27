@@ -50,7 +50,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         revenueCalcFrom:    line.revenueCalcFrom,
         quarterlyAdhoc:     line.quarterlyAdhoc || 'No',
         effectiveStartDate: line.effectiveStartDate || null,
-        effectiveEndDate:   line.effectiveEndDate || null
+        effectiveEndDate:   line.effectiveEndDate || null,
+        percentOfTotal:     line.percentOfTotal !== undefined ? line.percentOfTotal : null,
+        accrualStatus:      line.accrualStatus || null
       };
 
       var slabs = line.slabs || [];

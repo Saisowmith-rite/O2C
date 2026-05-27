@@ -51,7 +51,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         revenueCalcFrom: null,
         quarterlyAdhoc: 'No',
         effectiveStartDate: null,
-        effectiveEndDate: null
+        effectiveEndDate: null,
+        percentOfTotal: null,
+        accrualStatus: null
       };
       $page.variables.currentSlabs         = [];
       $page.variables.currentSlabsADP.data = [];

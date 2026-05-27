@@ -140,6 +140,13 @@
     }
   },
   "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadAdditionalInfoChain"
+        }
+      ]
+    },
     "goBack": {
       "chains": [
         {
@@ -151,6 +158,13 @@
       "chains": [
         {
           "chain": "saveAndReturnChain"
+        }
+      ]
+    },
+    "addColaEntry": {
+      "chains": [
+        {
+          "chain": "addColaEntryChain"
         }
       ]
     }
@@ -189,6 +203,12 @@
       },
       "oj-sp-smart-search-page": {
         "path": "oj-sp/smart-search-page/loader"
+      },
+      "oj-switcher": {
+        "path": "ojs/ojswitcher"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
       }
     }
   }
