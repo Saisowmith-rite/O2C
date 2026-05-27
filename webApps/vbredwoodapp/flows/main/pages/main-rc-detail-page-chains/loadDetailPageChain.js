@@ -15,20 +15,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var rcId = $page.variables.rateCardId;
 
-        if (!rcId) {
-          try {
-            var draftStr = sessionStorage.getItem('rcDetailDraft');
-            if (draftStr) {
-              sessionStorage.removeItem('rcDetailDraft');
-              var draft = JSON.parse(draftStr);
+        try {
+          var draftStr = sessionStorage.getItem('rcDetailDraft');
+          if (draftStr) {
+            var draft = JSON.parse(draftStr);
+            var draftMatchesNew      = !rcId && !draft.rateCardId;
+            var draftMatchesExisting = rcId && draft.rateCardId && String(draft.rateCardId) === String(rcId);
+            sessionStorage.removeItem('rcDetailDraft');
+            if (draftMatchesNew || draftMatchesExisting) {
               $page.variables.headerRecord  = draft.headerRecord;
               $page.variables.linesArray    = draft.linesArray;
               $page.variables.linesADP.data = draft.linesArray;
               $page.variables.isFetching = false;
               return;
             }
-          } catch (e) { /* no-op */ }
-        }
+          }
+        } catch (e) { /* no-op */ }
 
         if (rcId) {
           $page.variables.isEditMode = true;
