@@ -10,6 +10,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var entries = $page.variables.colaEntries || [];
       var next = entries.length > 0 ? Math.max.apply(null, entries.map(function(e) { return e.entryNo; })) + 1 : 1;
       $page.variables.colaEntries = entries.concat([{ entryNo: next, country: null, colaPercent: null, description: '', fromDate: '', toDate: '' }]);
+      $page.variables.colaEntriesDisplay = $page.variables.colaEntries.slice();
     }
   }
 
