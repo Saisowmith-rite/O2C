@@ -6,7 +6,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class tabChangedChain extends ActionChain {
 
     async run(context) {
-      // Tab content is controlled by oj-bind-if in HTML; colaEntries drives rendering directly
+      const { $page } = context;
+      if ($page.variables.activeTab === 'cola') {
+        $page.variables.colaEntriesDisplay = $page.variables.colaEntries.slice();
+      } else {
+        $page.variables.colaEntriesDisplay = [];
+      }
     }
   }
 
