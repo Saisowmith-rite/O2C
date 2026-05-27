@@ -138,9 +138,8 @@
         </div>
       </oj-bind-if>
 
-      <!-- ===== COLA ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
-        <div>
+      <!-- ===== COLA ===== (kept in DOM always; hidden via class to prevent oj-bind-if teardown resetting values) -->
+      <div id="cola-section" class="[[ $variables.activeTab !== 'cola' ? 'oj-helper-hidden' : '' ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]"></oj-button>
@@ -193,8 +192,7 @@
               </div>
             </template>
           </oj-bind-for-each>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Billing Cap ===== -->
       <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
