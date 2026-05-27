@@ -167,7 +167,7 @@
           "chain": "addColaEntryChain"
         }
       ]
-    },
+    }
   },
   "imports": {
     "components": {
