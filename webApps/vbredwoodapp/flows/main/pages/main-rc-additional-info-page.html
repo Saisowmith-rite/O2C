@@ -33,12 +33,11 @@
       </oj-tab-bar>
     </div>
 
-    <!-- Tab Content -->
+    <!-- Tab Content — all sections stay in DOM; only display:none toggles on activeTab change -->
     <div class="detail-section" style="margin-top:14px;">
 
       <!-- ===== Flat Discount ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'flat-discount' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'flat-discount' ? '' : 'none' } ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Define a flat discount percentage by location (Onsite / Offshore).</p>
           <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden; max-width:460px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
@@ -60,12 +59,10 @@
               </div>
             </div>
           </div>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Volume Discount ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'volume-discount' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'volume-discount' ? '' : 'none' } ]]">
           <div style="margin-bottom:18px;">
             <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Type</label>
             <oj-select-single data="[[ $variables.volDiscountTypeADP ]]" value="{{ $variables.volDiscountType }}"
@@ -134,12 +131,10 @@
               </div>
             </div>
           </oj-bind-if>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Capped Hours ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'capped-hours' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'capped-hours' ? '' : 'none' } ]]">
           <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1E40AF;">
             Cap applies per <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong> based on the RC's UOM setting.
           </div>
@@ -163,12 +158,10 @@
               </div>
             </div>
           </div>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== COLA ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'cola' ? '' : 'none' } ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined"
@@ -188,60 +181,54 @@
               <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
               <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
             </div>
-            <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
-              <div>
-                <oj-bind-for-each data="[[ $variables.colaEntries ]]">
-                  <template data-oj-as="colaEntry">
-                    <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
-                      <div style="padding:8px 14px;">
-                        <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ colaEntry.data.country }}"
-                                          label-hint="Country" label-edge="none" item-text="label"
-                                          placeholder="Select country" style="width:100%;"></oj-select-single>
-                      </div>
-                      <div style="padding:8px 8px;">
-                        <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
-                                         min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"></oj-input-number>
-                      </div>
-                      <div style="padding:8px 14px;">
-                        <oj-input-text value="{{ colaEntry.data.description }}" label-hint="Description" label-edge="none"
-                                       placeholder="e.g. Annual CPI" style="width:100%;"></oj-input-text>
-                      </div>
-                      <div style="padding:8px 10px;">
-                        <oj-input-date value="{{ colaEntry.data.fromDate }}" label-hint="From Date" label-edge="none"
-                                       converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                       converter-hint="none" user-assistance-density="compact"
-                                       placeholder="[[ $application.variables.appDateDisplay ]]"
-                                       style="width:100%;"></oj-input-date>
-                      </div>
-                      <div style="padding:8px 10px;">
-                        <oj-input-date value="{{ colaEntry.data.toDate }}" label-hint="To Date" label-edge="none"
-                                       converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                       converter-hint="none" user-assistance-density="compact"
-                                       placeholder="[[ $application.variables.appDateDisplay ]]"
-                                       style="width:100%;"></oj-input-date>
-                      </div>
-                      <div style="padding:8px 10px; text-align:center;">
-                        <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;"
-                                title="Remove"
-                                on-click="[[ function(){
-                                  var no = colaEntry.data.entryNo;
-                                  $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
-                                } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
-                      </div>
-                    </div>
-                  </template>
-                </oj-bind-for-each>
-              </div>
-            </oj-bind-if>
+            <oj-bind-for-each data="[[ $variables.colaEntries ]]">
+              <template data-oj-as="colaEntry">
+                <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
+                  <div style="padding:8px 14px;">
+                    <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ colaEntry.data.country }}"
+                                      label-hint="Country" label-edge="none" item-text="label"
+                                      placeholder="Select country" style="width:100%;"></oj-select-single>
+                  </div>
+                  <div style="padding:8px 8px;">
+                    <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
+                                     min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"></oj-input-number>
+                  </div>
+                  <div style="padding:8px 14px;">
+                    <oj-input-text value="{{ colaEntry.data.description }}" label-hint="Description" label-edge="none"
+                                   placeholder="e.g. Annual CPI" style="width:100%;"></oj-input-text>
+                  </div>
+                  <div style="padding:8px 10px;">
+                    <oj-input-date value="{{ colaEntry.data.fromDate }}" label-hint="From Date" label-edge="none"
+                                   converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                                   converter-hint="none" user-assistance-density="compact"
+                                   placeholder="[[ $application.variables.appDateDisplay ]]"
+                                   style="width:100%;"></oj-input-date>
+                  </div>
+                  <div style="padding:8px 10px;">
+                    <oj-input-date value="{{ colaEntry.data.toDate }}" label-hint="To Date" label-edge="none"
+                                   converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                                   converter-hint="none" user-assistance-density="compact"
+                                   placeholder="[[ $application.variables.appDateDisplay ]]"
+                                   style="width:100%;"></oj-input-date>
+                  </div>
+                  <div style="padding:8px 10px; text-align:center;">
+                    <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;"
+                            title="Remove"
+                            on-click="[[ function(){
+                              var no = colaEntry.data.entryNo;
+                              $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
+                            } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
+                  </div>
+                </div>
+              </template>
+            </oj-bind-for-each>
           </div>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Billing Cap =====
            Each period row is duplicated: one version for when it IS the selected period (active),
            one for when it is NOT (inactive/disabled). This avoids :style dynamic binding on native divs. -->
-      <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'billing-cap' ? '' : 'none' } ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 14px 0;">Set a maximum billing cap. Only the period matching the RC's UOM is typically used.</p>
           <div style="display:flex; flex-direction:column; gap:8px; max-width:440px;">
 
@@ -375,12 +362,10 @@
             Active UOM for this rate card: <strong><oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text></strong>.
             Change UOM on the Rate Card to enable other periods.
           </div>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Overtime & Shift ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'overtime' ]]">
-        <div>
+      <div :style="[[ { display: $variables.activeTab === 'overtime' ? '' : 'none' } ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 18px 0;">Configure whether overtime and shift allowances are applicable for this rate card.</p>
           <div style="display:flex; flex-direction:column; gap:16px;">
 
@@ -407,8 +392,7 @@
             </div>
 
           </div>
-        </div>
-      </oj-bind-if>
+      </div>
 
     </div>
 
