@@ -10,12 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var rcId = $page.variables.rateCardId;
 
-      var volSlabs = $page.variables.volSlabEntries || [];
+      // Extract plain JS values — $page.variables may return VB reactive proxies
+      var volSlabs;
+      try { volSlabs = JSON.parse(JSON.stringify($page.variables.volSlabEntries || [])); } catch(e) { volSlabs = []; }
       var colaRows = $page.functions.getColaRowsForSave($page);
-      console.log('[OC-COLA-SAVE] rcId:', rcId);
-      console.log('[OC-COLA-SAVE] colaEntries page var:', JSON.stringify($page.variables.colaEntries));
-      console.log('[OC-COLA-SAVE] _colaLive:', JSON.stringify(window._colaLive));
-      console.log('[OC-COLA-SAVE] colaRows (final):', JSON.stringify(colaRows));
 
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
@@ -37,7 +35,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       };
 
       if (!rcId) {
-        window._pendingAdditionalInfo = payload;
+        // Deep-clone to strip VB reactive proxies before storing across page navigation
+        try { window._pendingAdditionalInfo = JSON.parse(JSON.stringify(payload)); } catch(e) { window._pendingAdditionalInfo = payload; }
         await Actions.navigateToPage(context, { page: 'main-rc-detail' });
         return;
       }
