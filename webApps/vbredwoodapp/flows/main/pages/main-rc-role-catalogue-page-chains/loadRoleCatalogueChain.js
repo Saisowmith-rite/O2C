@@ -30,39 +30,44 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.rolesADP.data = items;
 
         var seenRoleNames  = {};
-        var seenClients    = {};
         var seenBandGrades = {};
         var seenCountries  = {};
         var roleNames  = [];
-        var clients    = [];
         var bandGrades = [];
         var countries  = [];
 
         for (var i = 0; i < items.length; i++) {
           var rn = items[i].role_name;
           if (rn && !seenRoleNames[rn])  { seenRoleNames[rn] = true;  roleNames.push({ value: rn, label: rn }); }
-          var cn = items[i].client_name;
-          if (cn && !seenClients[cn])    { seenClients[cn] = true;    clients.push({ value: cn, label: cn }); }
           var bg = items[i].band_grade;
           if (bg && !seenBandGrades[bg]) { seenBandGrades[bg] = true; bandGrades.push({ value: bg, label: bg }); }
           var co = items[i].country;
           if (co && !seenCountries[co])  { seenCountries[co] = true;  countries.push({ value: co, label: co }); }
         }
 
-        var pageClientName = $page.variables.clientName;
-        if (pageClientName && !seenClients[pageClientName]) {
-          clients.push({ value: pageClientName, label: pageClientName });
-        }
-
         roleNames.sort(function(a, b)  { return a.label.localeCompare(b.label); });
-        clients.sort(function(a, b)    { return a.label.localeCompare(b.label); });
         bandGrades.sort(function(a, b) { return a.label.localeCompare(b.label); });
         countries.sort(function(a, b)  { return a.label.localeCompare(b.label); });
 
         $page.variables.roleNameOptionsADP.data  = roleNames;
-        $page.variables.clientOptionsADP.data    = clients;
         $page.variables.bandGradeOptionsADP.data = bandGrades;
         $page.variables.countryOptionsADP.data   = countries;
+
+        // Fetch all active customers from LOV so the CLIENT dropdown is never empty
+        var clientsResponse = await Actions.callRest(context, {
+          endpoint: 'oc_lov/lovActiveCustomers'
+        });
+
+        var clients = [];
+        if (clientsResponse.ok) {
+          var customerItems = clientsResponse.body.items || [];
+          for (var j = 0; j < customerItems.length; j++) {
+            var name = customerItems[j].customer_name;
+            if (name) { clients.push({ value: name, label: name }); }
+          }
+          clients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        }
+        $page.variables.clientOptionsADP.data = clients;
 
       } catch (err) {
         if (err.name === 'AbortError') return;
