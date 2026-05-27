@@ -66,7 +66,7 @@
 
     "colaEntries": {
       "type": "any",
-      "defaultValue": []
+      "defaultValue": [{ "entryNo": 1, "country": null, "colaPercent": null, "description": "", "fromDate": "", "toDate": "" }]
     },
     "colaCountriesADP": {
       "type": "vb/ArrayDataProvider2",

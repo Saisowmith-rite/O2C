@@ -144,58 +144,58 @@
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]"></oj-button>
           </div>
-          <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
-            <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
-              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Country</div>
-              <div style="padding:10px 8px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">COLA %</div>
-              <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
-              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
-              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
-              <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
-            </div>
-            <oj-bind-for-each data="[[ $variables.colaEntries ]]">
-              <template data-oj-as="colaEntry">
-                <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
-                  <div style="padding:8px 14px;">
-                    <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ colaEntry.data.country }}"
-                                      label-hint="Country" label-edge="none" item-text="label"
-                                      placeholder="Select country" style="width:100%;"></oj-select-single>
-                  </div>
-                  <div style="padding:8px 8px;">
-                    <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
-                                     min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"></oj-input-number>
-                  </div>
-                  <div style="padding:8px 14px;">
-                    <oj-input-text value="{{ colaEntry.data.description }}" label-hint="Description" label-edge="none"
-                                   placeholder="e.g. Annual CPI" style="width:100%;"></oj-input-text>
-                  </div>
-                  <div style="padding:8px 10px;">
-                    <oj-input-date value="{{ colaEntry.data.fromDate }}" label-hint="From Date" label-edge="none"
-                                   converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                   converter-hint="none" user-assistance-density="compact"
-                                   placeholder="[[ $application.variables.appDateDisplay ]]"
-                                   style="width:100%;"></oj-input-date>
-                  </div>
-                  <div style="padding:8px 10px;">
-                    <oj-input-date value="{{ colaEntry.data.toDate }}" label-hint="To Date" label-edge="none"
-                                   converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                   converter-hint="none" user-assistance-density="compact"
-                                   placeholder="[[ $application.variables.appDateDisplay ]]"
-                                   style="width:100%;"></oj-input-date>
-                  </div>
-                  <div style="padding:8px 10px; text-align:center;">
-                    <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;" title="Remove"
-                            on-click="[[ function(){
-                              var no = colaEntry.data.entryNo;
-                              $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
-                            } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
-                  </div>
-                </div>
-              </template>
-            </oj-bind-for-each>
+          <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px 6px 0 0; border-bottom:2px solid #E2E8F0;">
+            <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Country</div>
+            <div style="padding:10px 8px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">COLA %</div>
+            <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
+            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
+            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
+            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
           </div>
         </div>
       </oj-bind-if>
+      <oj-bind-for-each data="[[ $variables.colaEntries ]]">
+        <template data-oj-as="colaEntry">
+          <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
+            <div style="display:grid; grid-template-columns:1.4fr 110px 1.4fr 160px 160px 44px; border-left:1px solid #E2E8F0; border-right:1px solid #E2E8F0; border-bottom:1px solid #F1F5F9; align-items:center;">
+              <div style="padding:8px 14px;">
+                <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ colaEntry.data.country }}"
+                                  label-hint="Country" label-edge="none" item-text="label"
+                                  placeholder="Select country" style="width:100%;"></oj-select-single>
+              </div>
+              <div style="padding:8px 8px;">
+                <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
+                                 min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"></oj-input-number>
+              </div>
+              <div style="padding:8px 14px;">
+                <oj-input-text value="{{ colaEntry.data.description }}" label-hint="Description" label-edge="none"
+                               placeholder="e.g. Annual CPI" style="width:100%;"></oj-input-text>
+              </div>
+              <div style="padding:8px 10px;">
+                <oj-input-date value="{{ colaEntry.data.fromDate }}" label-hint="From Date" label-edge="none"
+                               converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                               converter-hint="none" user-assistance-density="compact"
+                               placeholder="[[ $application.variables.appDateDisplay ]]"
+                               style="width:100%;"></oj-input-date>
+              </div>
+              <div style="padding:8px 10px;">
+                <oj-input-date value="{{ colaEntry.data.toDate }}" label-hint="To Date" label-edge="none"
+                               converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                               converter-hint="none" user-assistance-density="compact"
+                               placeholder="[[ $application.variables.appDateDisplay ]]"
+                               style="width:100%;"></oj-input-date>
+              </div>
+              <div style="padding:8px 10px; text-align:center;">
+                <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;" title="Remove"
+                        on-click="[[ function(){
+                          var no = colaEntry.data.entryNo;
+                          $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
+                        } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
+              </div>
+            </div>
+          </oj-bind-if>
+        </template>
+      </oj-bind-for-each>
 
       <!-- ===== Billing Cap ===== -->
       <oj-bind-if test="[[ $variables.activeTab === 'billing-cap' ]]">
