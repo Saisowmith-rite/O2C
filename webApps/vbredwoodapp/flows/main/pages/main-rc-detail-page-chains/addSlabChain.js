@@ -15,7 +15,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.currentSlabs         = slabs;
       $page.variables.currentSlabsADP.data = slabs;
-      $page.variables.isDirty              = true;
     }
   }
 

@@ -27,10 +27,6 @@
       "type": "boolean",
       "defaultValue": false
     },
-    "lineDialogReady": {
-      "type": "boolean",
-      "defaultValue": false
-    },
     "lineDateError": {
       "type": "string",
       "defaultValue": ""
