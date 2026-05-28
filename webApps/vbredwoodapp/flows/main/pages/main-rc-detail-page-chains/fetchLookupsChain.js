@@ -47,12 +47,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.unitsADP.data = unitResp.body.items || [];
         }
 
-        var modelsResp = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/listRevenueModels'
-        });
-        if (modelsResp.ok) {
-          $page.variables.revenueModelsADP.data = modelsResp.body.items || [];
-        }
+        $page.variables.revenueModelsADP.data = [
+          { model_code: 'Volume',      display_name: 'Volume' },
+          { model_code: 'Labor / T&M', display_name: 'Labor / T&M' },
+          { model_code: 'Capacity',    display_name: 'Capacity' },
+          { model_code: 'Milestone',   display_name: 'Milestone' }
+        ];
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
