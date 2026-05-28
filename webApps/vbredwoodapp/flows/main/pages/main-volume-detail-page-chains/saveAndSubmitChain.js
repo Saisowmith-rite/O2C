@@ -86,18 +86,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (!saveResp.ok) {
           throw new Error((saveResp.body && saveResp.body.error) || 'Save failed: HTTP ' + saveResp.status);
         }
+        var saveResult = saveResp.body || {};
 
-        // ── Step 2: Submit ───────────────────────────────────────
-        var submitResp = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/submitRateCard',
-          uriParams: { id: $page.variables.rateCardId },
-          body: {
-            actor: actor,
-            comments: 'Submitted by ' + actor
+        // ── Step 2: Submit (only for Draft cards that haven't already been reset) ──
+        if (!saveResult.resetApproval) {
+          var submitResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/submitRateCard',
+            uriParams: { id: $page.variables.rateCardId },
+            body: {
+              actor: actor,
+              comments: 'Submitted by ' + actor
+            }
+          });
+          if (!submitResp.ok) {
+            throw new Error((submitResp.body && submitResp.body.error) || 'Submit failed: HTTP ' + submitResp.status);
           }
-        });
-        if (!submitResp.ok) {
-          throw new Error((submitResp.body && submitResp.body.error) || 'Submit failed: HTTP ' + submitResp.status);
         }
 
         $page.variables.submitSuccessMsg = 'Rate card saved and submitted for L1 approval.';

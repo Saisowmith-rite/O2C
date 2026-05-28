@@ -36,7 +36,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var items = (resp.body && resp.body.items) || [];
         var row = null;
         for (var i = 0; i < items.length; i++) {
-          if (items[i].history_id === histId) { row = items[i]; break; }
+          if (Number(items[i].history_id) === Number(histId)) { row = items[i]; break; }
         }
 
         if (!row) {
