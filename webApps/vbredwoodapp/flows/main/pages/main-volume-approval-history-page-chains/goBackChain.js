@@ -7,7 +7,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       await Actions.navigateToPage(context, {
-        page: 'main-volume-detail',
+        page: 'main-rc-detail',
         params: { rateCardId: context.$page.variables.rateCardId }
       });
     }

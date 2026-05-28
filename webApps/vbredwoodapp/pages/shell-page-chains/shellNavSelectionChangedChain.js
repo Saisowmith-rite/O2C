@@ -25,7 +25,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         'items':            { page: 'main-items',             nav: 'configuration' },
         'units':            { page: 'main-units',             nav: 'configuration' },
         'dateFormat':       { page: 'main-date-format',       nav: 'configuration' },
-        'volume':           { page: 'main-volume',            nav: 'billing' },
+        'volume':           { page: 'main-rate-cards',        nav: 'billing-rc' },
         'revenueCalc':      { page: 'main-revenue-calc',      nav: 'main-revenue-calc' },
         'users':            { page: 'main-users',             nav: 'main-users' }
       };

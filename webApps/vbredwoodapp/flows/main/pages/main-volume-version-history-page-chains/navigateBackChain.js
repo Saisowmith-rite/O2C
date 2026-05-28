@@ -12,12 +12,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (rcId) {
         await Actions.navigateToPage(context, {
-          page: 'main-volume-detail',
+          page: 'main-rc-detail',
           params: { rateCardId: rcId }
         });
       } else {
         await Actions.navigateToPage(context, {
-          page: 'main-volume'
+          page: 'main-rate-cards'
         });
       }
     }
