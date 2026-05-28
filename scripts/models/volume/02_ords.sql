@@ -169,18 +169,14 @@ SELECT 'application/json',
        WHEN 'Capacity' THEN
          (SELECT JSON_ARRAYAGG(
             JSON_OBJECT(
-              'milestoneId'       VALUE cm.milestone_id,
-              'lineNo'            VALUE cm.line_no,
-              'milestoneName'     VALUE cm.milestone_name,
-              'targetDate'        VALUE TO_CHAR(cm.target_date, 'YYYY-MM-DD'),
-              'fixedAmount'       VALUE cm.fixed_amount,
-              'signOffDefinition' VALUE cm.sign_off_definition,
-              'impact'            VALUE cm.impact,
-              'percentOfTotal'    VALUE cm.percent_of_total,
-              'accrualStatus'     VALUE cm.accrual_status
+              'milestoneId'   VALUE m.milestone_id,
+              'lineNo'        VALUE m.line_no,
+              'milestoneName' VALUE m.milestone_name,
+              'targetDate'    VALUE TO_CHAR(m.target_date, 'YYYY-MM-DD'),
+              'fixedAmount'   VALUE m.fixed_amount
               RETURNING CLOB)
-            ORDER BY cm.line_no RETURNING CLOB)
-          FROM oc_rc_capacity_milestone cm WHERE cm.rate_card_id = rc.rate_card_id)
+            ORDER BY m.line_no RETURNING CLOB)
+          FROM oc_rc_milestone m WHERE m.rate_card_id = rc.rate_card_id)
        WHEN 'Milestone' THEN
          (SELECT JSON_ARRAYAGG(
             JSON_OBJECT(
@@ -354,23 +350,17 @@ BEGIN
   ELSIF l_model = 'Capacity' THEN
     FOR ln IN (
       SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
-        line_no          NUMBER         PATH '$.lineNo',
-        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
-        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
-        fixed_amount     NUMBER         PATH '$.fixedAmount',
-        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
-        impact           VARCHAR2(2000) PATH '$.impact',
-        percent_of_total NUMBER         PATH '$.percentOfTotal',
-        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+        line_no         NUMBER        PATH '$.lineNo',
+        milestone_name  VARCHAR2(500) PATH '$.milestoneName',
+        target_date_str VARCHAR2(50)  PATH '$.targetDate',
+        fixed_amount    NUMBER        PATH '$.fixedAmount'))
     ) LOOP
-      INSERT INTO oc_rc_capacity_milestone (
+      INSERT INTO oc_rc_milestone (
         rate_card_id, line_no, milestone_name, target_date,
-        fixed_amount, sign_off_definition, impact,
-        percent_of_total, accrual_status, created_by, created_on)
+        fixed_amount, created_by, created_on)
       VALUES (l_rc_id, ln.line_no, ln.milestone_name,
               CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
-              ln.fixed_amount, ln.sign_off_def, ln.impact,
-              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
+              ln.fixed_amount, l_user, SYSTIMESTAMP);
     END LOOP;
 
   ELSIF l_model = 'Milestone' THEN
@@ -536,10 +526,9 @@ BEGIN
 
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
-  DELETE FROM oc_rc_vol_line           WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_labor_line         WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_capacity_milestone WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_milestone          WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_vol_line   WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
   IF l_new_model = 'Volume' THEN
     FOR ln IN (
@@ -636,6 +625,44 @@ BEGIN
               CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
               CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
               l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_new_model = 'Capacity' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no         NUMBER        PATH '$.lineNo',
+        milestone_name  VARCHAR2(500) PATH '$.milestoneName',
+        target_date_str VARCHAR2(50)  PATH '$.targetDate',
+        fixed_amount    NUMBER        PATH '$.fixedAmount'))
+    ) LOOP
+      INSERT INTO oc_rc_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_new_model = 'Milestone' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no          NUMBER         PATH '$.lineNo',
+        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
+        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
+        fixed_amount     NUMBER         PATH '$.fixedAmount',
+        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
+        impact           VARCHAR2(2000) PATH '$.impact',
+        percent_of_total NUMBER         PATH '$.percentOfTotal',
+        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+    ) LOOP
+      INSERT INTO oc_rc_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, sign_off_definition, impact,
+        percent_of_total, accrual_status, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, ln.sign_off_def, ln.impact,
+              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
     END LOOP;
   END IF;
 
@@ -749,14 +776,12 @@ BEGIN
       FROM oc_rc_labor_line WHERE rate_card_id = :id;
 
   ELSIF l_src.revenue_model = 'Capacity' THEN
-    INSERT INTO oc_rc_capacity_milestone (
+    INSERT INTO oc_rc_milestone (
       rate_card_id, line_no, milestone_name, target_date,
-      fixed_amount, sign_off_definition, impact,
-      percent_of_total, accrual_status, created_by, created_on)
+      fixed_amount, created_by, created_on)
     SELECT l_new, line_no, milestone_name, target_date,
-           fixed_amount, sign_off_definition, impact,
-           percent_of_total, accrual_status, l_user, SYSTIMESTAMP
-      FROM oc_rc_capacity_milestone WHERE rate_card_id = :id;
+           fixed_amount, l_user, SYSTIMESTAMP
+      FROM oc_rc_milestone WHERE rate_card_id = :id;
 
   ELSIF l_src.revenue_model = 'Milestone' THEN
     INSERT INTO oc_rc_milestone (
