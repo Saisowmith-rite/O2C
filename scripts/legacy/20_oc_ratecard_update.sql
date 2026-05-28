@@ -198,6 +198,8 @@ BEGIN
          version_no           = l_new_version,
          updated_by           = l_user,
          updated_on           = SYSTIMESTAMP,
+         submitted_by         = CASE WHEN l_status_reset = 'Y' THEN l_user ELSE submitted_by END,
+         submitted_on         = CASE WHEN l_status_reset = 'Y' THEN SYSTIMESTAMP ELSE submitted_on END,
          l1_approved_by       = CASE WHEN l_status_reset = 'Y' THEN NULL ELSE l1_approved_by END,
          l1_approved_on       = CASE WHEN l_status_reset = 'Y' THEN NULL ELSE l1_approved_on END,
          l2_approved_by       = CASE WHEN l_status_reset = 'Y' THEN NULL ELSE l2_approved_by END,
