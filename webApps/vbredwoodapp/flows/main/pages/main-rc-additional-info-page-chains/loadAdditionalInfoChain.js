@@ -52,6 +52,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var d = response.body;
+        if (typeof d === 'string') {
+          try { d = JSON.parse(d); } catch(e) { d = {}; }
+        }
+        d = d || {};
 
         $page.variables.flatDiscountOnsite     = d.flatDiscountOnsite     !== undefined ? d.flatDiscountOnsite     : null;
         $page.variables.flatDiscountOffshore   = d.flatDiscountOffshore   !== undefined ? d.flatDiscountOffshore   : null;
