@@ -68,6 +68,25 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           accrualStatus:      line.accrualStatus || null
         };
 
+        if (headerRecord.revenueModel === 'Labor / T&M') {
+          linePayload.roleCatalogueId = line.itemId || null;
+          linePayload.roleName        = line.itemName || '';
+          linePayload.uom             = line.unitName || '';
+          linePayload.uomBillRate     = toNum(line.rate);
+          var uomLower = (line.unitName || '').toLowerCase();
+          var billRate = toNum(line.rate);
+          var rph = null;
+          if (billRate !== null) {
+            if      (uomLower === 'hourly')       rph = parseFloat(billRate.toFixed(2));
+            else if (uomLower === 'daily')        rph = parseFloat((billRate / 8).toFixed(2));
+            else if (uomLower === 'weekly')       rph = parseFloat((billRate / 40).toFixed(2));
+            else if (uomLower === 'fortnightly')  rph = parseFloat((billRate / 80).toFixed(2));
+            else if (uomLower === 'monthly')      rph = parseFloat((billRate / 160).toFixed(2));
+            else if (uomLower === 'yearly')       rph = parseFloat((billRate / 1920).toFixed(2));
+          }
+          linePayload.billRatePerHour = rph;
+        }
+
         if (isSlab && line.slabs && line.slabs.length > 0) {
           linePayload.slabs = line.slabs.map(function(s) {
             return { slabNo: toNum(s.slabNo), volumeFrom: toNum(s.volumeFrom), volumeTo: toNum(s.volumeTo), slabRate: toNum(s.slabRate) };
