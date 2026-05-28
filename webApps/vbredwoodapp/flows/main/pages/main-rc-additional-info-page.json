@@ -40,7 +40,7 @@
     },
     "volSlabEntries": {
       "type": "any",
-      "defaultValue": [{ "entryNo": 1, "volumeFrom": null, "volumeTo": null, "discountPct": null }]
+      "defaultValue": [{ "entryNo": 1, "revenueFrom": null, "revenueTo": null, "discountPct": null }]
     },
     "volDiscountTypeADP": {
       "type": "vb/ArrayDataProvider2",
@@ -154,10 +154,10 @@
       "label": "string"
     },
     "volSlabType": {
-      "entryNo":    "number",
-      "volumeFrom": "number",
-      "volumeTo":   "number",
-      "discountPct":"number"
+      "entryNo":     "number",
+      "revenueFrom": "number",
+      "revenueTo":   "number",
+      "discountPct": "number"
     },
     "colaEntryType": {
       "entryNo":    "number",

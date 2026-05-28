@@ -99,15 +99,15 @@
                            on-oj-action="[[ function(){
                              var rows = $page.variables.volSlabEntries || [];
                              var next = rows.length > 0 ? Math.max.apply(null, rows.map(function(e){ return e.entryNo; })) + 1 : 1;
-                             $page.variables.volSlabEntries = rows.concat([{ entryNo: next, volumeFrom: null, volumeTo: null, discountPct: null }]);
+                             $page.variables.volSlabEntries = rows.concat([{ entryNo: next, revenueFrom: null, revenueTo: null, discountPct: null }]);
                            } ]]">
                 </oj-button>
               </div>
               <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
                 <div style="display:grid; grid-template-columns:40px 1fr 1fr 1fr 44px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
                   <div style="padding:10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">#</div>
-                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume From</div>
-                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Volume To</div>
+                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Revenue From</div>
+                  <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Revenue To</div>
                   <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Discount %</div>
                   <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
                 </div>
@@ -115,8 +115,8 @@
                   <template data-oj-as="slab">
                     <div style="display:grid; grid-template-columns:40px 1fr 1fr 1fr 44px; border-bottom:1px solid #F1F5F9; align-items:center;">
                       <div style="padding:10px; font-size:13px; color:#64748B; text-align:center;"><oj-bind-text value="[[ slab.data.entryNo ]]"></oj-bind-text></div>
-                      <div style="padding:8px 14px;"><oj-input-number value="{{ slab.data.volumeFrom }}" label-hint="Volume From" label-edge="none" min="0" step="1" placeholder="0" style="width:100%;"></oj-input-number></div>
-                      <div style="padding:8px 14px;"><oj-input-number value="{{ slab.data.volumeTo }}" label-hint="Volume To" label-edge="none" min="0" step="1" placeholder="1000" style="width:100%;"></oj-input-number></div>
+                      <div style="padding:8px 14px;"><oj-input-number value="{{ slab.data.revenueFrom }}" label-hint="Volume From" label-edge="none" min="0" step="1" placeholder="0" style="width:100%;"></oj-input-number></div>
+                      <div style="padding:8px 14px;"><oj-input-number value="{{ slab.data.revenueTo }}" label-hint="Volume To" label-edge="none" min="0" step="1" placeholder="1000" style="width:100%;"></oj-input-number></div>
                       <div style="padding:8px 14px;"><oj-input-number value="{{ slab.data.discountPct }}" label-hint="Discount %" label-edge="none" min="0" max="100" step="0.01" placeholder="e.g. 5" style="width:100%;"></oj-input-number></div>
                       <div style="padding:8px 10px; text-align:center;">
                         <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;" title="Remove"
