@@ -1,0 +1,951 @@
+--==============================================================
+-- models/volume/02_ords.sql
+-- O2C Platform — Rate Card ORDS Module (oc.ratecard)
+--
+-- Base path: /oc/ratecards/
+-- Endpoints:
+--   GET   list                → rate card summary list (filterable)
+--   GET   :id                 → full RC + model-aware lines JSON
+--   POST  create              → new Draft RC
+--   POST  :id/update          → replace header + lines
+--   POST  :id/copy            → clone to new Draft
+--   POST  :id/submit          → Draft → PendingL1
+--   POST  :id/approve-l1      → PendingL1 → PendingL2  (SOD)
+--   POST  :id/approve-l2      → PendingL2 → Approved   (SOD)
+--   POST  :id/reject          → PendingL1|L2 → Rejected
+--   POST  :id/cancel          → any → Cancelled
+--
+-- Full rebuild (DELETE_MODULE first).
+-- Final state: legacy 12 + 37 + new T&M structure.
+-- Depends on: core/02, core/04_views, models/volume/01, models/tm/03
+--==============================================================
+SET DEFINE OFF
+SET SERVEROUTPUT ON
+
+BEGIN ORDS.DELETE_MODULE(p_module_name => 'oc.ratecard'); EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+
+BEGIN
+  ORDS.DEFINE_MODULE(
+    p_module_name    => 'oc.ratecard',
+    p_base_path      => '/oc/ratecards/',
+    p_items_per_page => 0,
+    p_status         => 'PUBLISHED',
+    p_comments       => 'OC Rate Card — model-aware (Volume / Labor T&M / Capacity / Milestone).'
+  );
+  COMMIT;
+END;
+/
+
+
+-- ── GET /oc/ratecards/list ───────────────────────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => 'list');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => 'list', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT rate_card_id, rate_card_number, client_name,
+             opportunity_name, currency_code, contract_number,
+             status, revenue_model, version_no,
+             effective_start_date, effective_end_date,
+             line_count, created_by, created_on
+        FROM v_oc_rate_card_summary
+       WHERE (:status IS NULL OR status = :status)
+         AND (:client_name IS NULL OR UPPER(client_name) LIKE '%' || UPPER(:client_name) || '%')
+         AND (:revenue_model IS NULL OR revenue_model = :revenue_model)
+       ORDER BY created_on DESC
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ── GET /oc/ratecards/:id ────────────────────────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => ':id', p_method => 'GET',
+    p_source_type => ORDS.source_type_media,
+    p_source => q'~
+SELECT 'application/json',
+ JSON_OBJECT(
+   'rateCardId'         VALUE rc.rate_card_id,
+   'rateCardNumber'     VALUE rc.rate_card_number,
+   'clientId'           VALUE rc.client_id,
+   'clientName'         VALUE (SELECT customer_name FROM oc_customer WHERE customer_id = rc.client_id),
+   'opportunityName'    VALUE rc.opportunity_name,
+   'opportunityId'      VALUE rc.opportunity_id,
+   'currencyCode'       VALUE rc.currency_code,
+   'contractNumber'     VALUE rc.contract_number,
+   'revenueModel'       VALUE rc.revenue_model,
+   'status'             VALUE rc.status,
+   'versionNo'          VALUE rc.version_no,
+   'uom'                VALUE rc.uom,
+   'estimatedRevenue'   VALUE rc.estimated_revenue,
+   'effectiveStartDate' VALUE TO_CHAR(rc.effective_start_date, 'YYYY-MM-DD'),
+   'effectiveEndDate'   VALUE TO_CHAR(rc.effective_end_date,   'YYYY-MM-DD'),
+   'contractStartDate'  VALUE TO_CHAR(rc.contract_start_date,  'YYYY-MM-DD'),
+   'contractEndDate'    VALUE TO_CHAR(rc.contract_end_date,    'YYYY-MM-DD'),
+   'submittedBy'        VALUE rc.submitted_by,
+   'submittedOn'        VALUE TO_CHAR(rc.submitted_on,   'YYYY-MM-DD"T"HH24:MI:SS'),
+   'l1ApprovedBy'       VALUE rc.l1_approved_by,
+   'l1ApprovedOn'       VALUE TO_CHAR(rc.l1_approved_on, 'YYYY-MM-DD"T"HH24:MI:SS'),
+   'l2ApprovedBy'       VALUE rc.l2_approved_by,
+   'l2ApprovedOn'       VALUE TO_CHAR(rc.l2_approved_on, 'YYYY-MM-DD"T"HH24:MI:SS'),
+   'cancelledBy'        VALUE rc.cancelled_by,
+   'rejectionReason'    VALUE rc.rejection_reason,
+   'createdBy'          VALUE rc.created_by,
+   'createdOn'          VALUE TO_CHAR(rc.created_on, 'YYYY-MM-DD"T"HH24:MI:SS'),
+   'lines'              VALUE (
+     CASE rc.revenue_model
+       WHEN 'Volume' THEN
+         (SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'lineId'             VALUE vl.line_id,
+              'lineNo'             VALUE vl.line_no,
+              'itemId'             VALUE vl.item_id,
+              'itemName'           VALUE (SELECT item_name FROM oc_catalogue_item WHERE item_id = vl.item_id),
+              'unitId'             VALUE vl.unit_id,
+              'unitName'           VALUE (SELECT unit_name FROM oc_catalogue_unit WHERE unit_id = vl.unit_id),
+              'rateType'           VALUE vl.rate_type,
+              'rate'               VALUE vl.rate,
+              'fixedAmount'        VALUE vl.fixed_amount,
+              'mbgApplicable'      VALUE vl.mbg_applicable,
+              'mbgAmount'          VALUE vl.mbg_amount,
+              'deadbandApplicable' VALUE vl.deadband_applicable,
+              'deadbandType'       VALUE vl.deadband_type,
+              'baselineVolume'     VALUE vl.baseline_volume,
+              'upsidePct'          VALUE vl.upside_pct,
+              'downsidePct'        VALUE vl.downside_pct,
+              'arcUnitRate'        VALUE vl.arc_unit_rate,
+              'rrcUnitRate'        VALUE vl.rrc_unit_rate,
+              'revenueCalcFrom'    VALUE vl.revenue_calc_from,
+              'quarterlyAdhoc'     VALUE vl.quarterly_adhoc,
+              'effectiveStartDate' VALUE TO_CHAR(vl.effective_start_date, 'YYYY-MM-DD'),
+              'effectiveEndDate'   VALUE TO_CHAR(vl.effective_end_date,   'YYYY-MM-DD'),
+              'slabs' VALUE (
+                SELECT JSON_ARRAYAGG(
+                  JSON_OBJECT(
+                    'slabNo'     VALUE s.slab_no,
+                    'volumeFrom' VALUE s.volume_from,
+                    'volumeTo'   VALUE s.volume_to,
+                    'slabRate'   VALUE s.slab_rate)
+                  ORDER BY s.slab_no RETURNING CLOB)
+                FROM oc_rc_vol_slab s WHERE s.line_id = vl.line_id),
+              'tiers' VALUE (
+                SELECT JSON_ARRAYAGG(
+                  JSON_OBJECT(
+                    'direction'         VALUE t.direction,
+                    'tierNo'            VALUE t.tier_no,
+                    'tierLabel'         VALUE t.tier_label,
+                    'unitRateChangePct' VALUE t.unit_rate_change_pct,
+                    'tierUnitRate'      VALUE t.tier_unit_rate,
+                    'tierAmount'        VALUE t.tier_amount,
+                    'volumeFrom'        VALUE t.volume_from,
+                    'volumeTo'          VALUE t.volume_to)
+                  ORDER BY t.direction, t.tier_no RETURNING CLOB)
+                FROM oc_rc_vol_tier t WHERE t.line_id = vl.line_id)
+              RETURNING CLOB)
+            ORDER BY vl.line_no RETURNING CLOB)
+          FROM oc_rc_vol_line vl WHERE vl.rate_card_id = rc.rate_card_id)
+       WHEN 'Labor / T&M' THEN
+         (SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'lineId'             VALUE ll.line_id,
+              'lineNo'             VALUE ll.line_no,
+              'roleCatalogueId'    VALUE ll.role_catalogue_id,
+              'roleName'           VALUE ll.role_name,
+              'bandGrade'          VALUE ll.band_grade,
+              'country'            VALUE ll.country,
+              'uom'                VALUE ll.uom,
+              'uomBillRate'        VALUE ll.uom_bill_rate,
+              'billRatePerHour'    VALUE ll.bill_rate_per_hour,
+              'effectiveStartDate' VALUE TO_CHAR(ll.effective_start_date, 'YYYY-MM-DD'),
+              'effectiveEndDate'   VALUE TO_CHAR(ll.effective_end_date,   'YYYY-MM-DD')
+              RETURNING CLOB)
+            ORDER BY ll.line_no RETURNING CLOB)
+          FROM oc_rc_labor_line ll WHERE ll.rate_card_id = rc.rate_card_id)
+       WHEN 'Capacity' THEN
+         (SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'milestoneId'       VALUE cm.milestone_id,
+              'lineNo'            VALUE cm.line_no,
+              'milestoneName'     VALUE cm.milestone_name,
+              'targetDate'        VALUE TO_CHAR(cm.target_date, 'YYYY-MM-DD'),
+              'fixedAmount'       VALUE cm.fixed_amount,
+              'signOffDefinition' VALUE cm.sign_off_definition,
+              'impact'            VALUE cm.impact,
+              'percentOfTotal'    VALUE cm.percent_of_total,
+              'accrualStatus'     VALUE cm.accrual_status
+              RETURNING CLOB)
+            ORDER BY cm.line_no RETURNING CLOB)
+          FROM oc_rc_capacity_milestone cm WHERE cm.rate_card_id = rc.rate_card_id)
+       WHEN 'Milestone' THEN
+         (SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'milestoneId'       VALUE m.milestone_id,
+              'lineNo'            VALUE m.line_no,
+              'milestoneName'     VALUE m.milestone_name,
+              'targetDate'        VALUE TO_CHAR(m.target_date, 'YYYY-MM-DD'),
+              'fixedAmount'       VALUE m.fixed_amount,
+              'signOffDefinition' VALUE m.sign_off_definition,
+              'impact'            VALUE m.impact,
+              'percentOfTotal'    VALUE m.percent_of_total,
+              'accrualStatus'     VALUE m.accrual_status
+              RETURNING CLOB)
+            ORDER BY m.line_no RETURNING CLOB)
+          FROM oc_rc_milestone m WHERE m.rate_card_id = rc.rate_card_id)
+       ELSE TO_CLOB('[]')
+     END
+   ) FORMAT JSON
+   RETURNING CLOB)
+  FROM oc_rate_card rc
+ WHERE rc.rate_card_id = :id
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ── POST /oc/ratecards/create ────────────────────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => 'create');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => 'create', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body  CLOB          := :body_text;
+  l_user  VARCHAR2(100) := JSON_VALUE(l_body,'$.createdBy');
+  l_model VARCHAR2(30)  := NVL(JSON_VALUE(l_body,'$.revenueModel'),'Volume');
+  l_rc_id NUMBER;
+  l_rc_num VARCHAR2(40);
+  l_line_id NUMBER;
+BEGIN
+  INSERT INTO oc_rate_card (
+    client_id, opportunity_name, opportunity_id,
+    currency_code, contract_number, status, version_no, created_by,
+    revenue_model, uom, estimated_revenue,
+    effective_start_date, effective_end_date,
+    contract_start_date,  contract_end_date)
+  VALUES (
+    TO_NUMBER(JSON_VALUE(l_body,'$.clientId')),
+    JSON_VALUE(l_body,'$.opportunityName'),
+    JSON_VALUE(l_body,'$.opportunityId'),
+    JSON_VALUE(l_body,'$.currencyCode'),
+    JSON_VALUE(l_body,'$.contractNumber'),
+    'Draft', 1, l_user, l_model,
+    JSON_VALUE(l_body,'$.uom'),
+    TO_NUMBER(JSON_VALUE(l_body,'$.estimatedRevenue')),
+    CASE WHEN JSON_VALUE(l_body,'$.effectiveStartDate') IS NULL THEN NULL
+         ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveStartDate'),1,10),'YYYY-MM-DD') END,
+    CASE WHEN JSON_VALUE(l_body,'$.effectiveEndDate')   IS NULL THEN NULL
+         ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveEndDate'),  1,10),'YYYY-MM-DD') END,
+    CASE WHEN JSON_VALUE(l_body,'$.contractStartDate')  IS NULL THEN NULL
+         ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.contractStartDate'), 1,10),'YYYY-MM-DD') END,
+    CASE WHEN JSON_VALUE(l_body,'$.contractEndDate')    IS NULL THEN NULL
+         ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.contractEndDate'),   1,10),'YYYY-MM-DD') END)
+  RETURNING rate_card_id, rate_card_number INTO l_rc_id, l_rc_num;
+
+  IF l_model = 'Volume' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no             NUMBER       PATH '$.lineNo',
+        item_id             NUMBER       PATH '$.itemId',
+        unit_id             NUMBER       PATH '$.unitId',
+        rate_type           VARCHAR2(30) PATH '$.rateType',
+        rate                NUMBER       PATH '$.rate',
+        fixed_amount        NUMBER       PATH '$.fixedAmount',
+        mbg_applicable      VARCHAR2(3)  PATH '$.mbgApplicable',
+        mbg_amount          NUMBER       PATH '$.mbgAmount',
+        deadband_applicable VARCHAR2(3)  PATH '$.deadbandApplicable',
+        deadband_type       VARCHAR2(30) PATH '$.deadbandType',
+        baseline_volume     NUMBER       PATH '$.baselineVolume',
+        upside_pct          NUMBER       PATH '$.upsidePct',
+        downside_pct        NUMBER       PATH '$.downsidePct',
+        arc_unit_rate       NUMBER       PATH '$.arcUnitRate',
+        rrc_unit_rate       NUMBER       PATH '$.rrcUnitRate',
+        revenue_calc_from   VARCHAR2(30) PATH '$.revenueCalcFrom',
+        quarterly_adhoc     VARCHAR2(3)  PATH '$.quarterlyAdhoc',
+        eff_start_str       VARCHAR2(50) PATH '$.effectiveStartDate',
+        eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
+        slabs_json          CLOB FORMAT JSON PATH '$.slabs',
+        tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
+    ) LOOP
+      INSERT INTO oc_rc_vol_line (
+        rate_card_id, line_no, item_id, unit_id,
+        rate_type, rate, fixed_amount,
+        mbg_applicable, mbg_amount,
+        deadband_applicable, deadband_type,
+        baseline_volume, upside_pct, downside_pct,
+        arc_unit_rate, rrc_unit_rate,
+        revenue_calc_from, quarterly_adhoc,
+        effective_start_date, effective_end_date,
+        created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
+              ln.rate_type, ln.rate, ln.fixed_amount,
+              NVL(ln.mbg_applicable,'No'), ln.mbg_amount,
+              NVL(ln.deadband_applicable,'No'), ln.deadband_type,
+              ln.baseline_volume, ln.upside_pct, ln.downside_pct,
+              ln.arc_unit_rate, ln.rrc_unit_rate,
+              ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
+              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+              l_user, SYSTIMESTAMP)
+      RETURNING line_id INTO l_line_id;
+
+      IF ln.slabs_json IS NOT NULL AND ln.slabs_json != '[]' THEN
+        INSERT INTO oc_rc_vol_slab (line_id, slab_no, volume_from, volume_to, slab_rate, created_by, created_on)
+        SELECT l_line_id, s.slab_no, s.volume_from, s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.slabs_json,'$[*]' COLUMNS (
+               slab_no     NUMBER PATH '$.slabNo',
+               volume_from NUMBER PATH '$.volumeFrom',
+               volume_to   NUMBER PATH '$.volumeTo',
+               slab_rate   NUMBER PATH '$.slabRate')) s;
+      END IF;
+
+      IF ln.tiers_json IS NOT NULL AND ln.tiers_json != '[]' THEN
+        INSERT INTO oc_rc_vol_tier (
+          line_id, direction, tier_no, tier_label,
+          unit_rate_change_pct, tier_unit_rate, tier_amount,
+          volume_from, volume_to, created_by, created_on)
+        SELECT l_line_id, t.direction, t.tier_no, t.tier_label,
+               t.unit_rate_change_pct, t.tier_unit_rate, t.tier_amount,
+               t.volume_from, t.volume_to, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.tiers_json,'$[*]' COLUMNS (
+               direction            VARCHAR2(3)  PATH '$.direction',
+               tier_no              NUMBER       PATH '$.tierNo',
+               tier_label           VARCHAR2(30) PATH '$.tierLabel',
+               unit_rate_change_pct NUMBER       PATH '$.unitRateChangePct',
+               tier_unit_rate       NUMBER       PATH '$.tierUnitRate',
+               tier_amount          NUMBER       PATH '$.tierAmount',
+               volume_from          NUMBER       PATH '$.volumeFrom',
+               volume_to            NUMBER       PATH '$.volumeTo')) t;
+      END IF;
+    END LOOP;
+
+  ELSIF l_model = 'Labor / T&M' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no            NUMBER        PATH '$.lineNo',
+        role_catalogue_id  NUMBER        PATH '$.roleCatalogueId',
+        role_name          VARCHAR2(200) PATH '$.roleName',
+        band_grade         VARCHAR2(100) PATH '$.bandGrade',
+        country            VARCHAR2(50)  PATH '$.country',
+        uom                VARCHAR2(30)  PATH '$.uom',
+        uom_bill_rate      NUMBER        PATH '$.uomBillRate',
+        bill_rate_per_hour NUMBER        PATH '$.billRatePerHour',
+        eff_start_str      VARCHAR2(50)  PATH '$.effectiveStartDate',
+        eff_end_str        VARCHAR2(50)  PATH '$.effectiveEndDate'))
+    ) LOOP
+      INSERT INTO oc_rc_labor_line (
+        rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+        country, uom, uom_bill_rate, bill_rate_per_hour,
+        effective_start_date, effective_end_date, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+              ln.country, ln.uom, ln.uom_bill_rate, ln.bill_rate_per_hour,
+              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+              l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_model = 'Capacity' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no          NUMBER         PATH '$.lineNo',
+        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
+        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
+        fixed_amount     NUMBER         PATH '$.fixedAmount',
+        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
+        impact           VARCHAR2(2000) PATH '$.impact',
+        percent_of_total NUMBER         PATH '$.percentOfTotal',
+        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+    ) LOOP
+      INSERT INTO oc_rc_capacity_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, sign_off_definition, impact,
+        percent_of_total, accrual_status, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, ln.sign_off_def, ln.impact,
+              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_model = 'Milestone' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no          NUMBER         PATH '$.lineNo',
+        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
+        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
+        fixed_amount     NUMBER         PATH '$.fixedAmount',
+        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
+        impact           VARCHAR2(2000) PATH '$.impact',
+        percent_of_total NUMBER         PATH '$.percentOfTotal',
+        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+    ) LOOP
+      INSERT INTO oc_rc_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, sign_off_definition, impact,
+        percent_of_total, accrual_status, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, ln.sign_off_def, ln.impact,
+              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
+    END LOOP;
+  END IF;
+
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"rateCardId":' || l_rc_id || ',"rateCardNumber":"' || l_rc_num || '","status":"Draft"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ── POST /oc/ratecards/:id/update ───────────────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/update');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => ':id/update', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body        CLOB          := :body_text;
+  l_user        VARCHAR2(100) := JSON_VALUE(l_body,'$.createdBy');
+  l_rc_id       NUMBER        := :id;
+  l_prev_status VARCHAR2(20);
+  l_new_status  VARCHAR2(20);
+  l_prev_ver    NUMBER;
+  l_new_ver     NUMBER;
+  l_model       VARCHAR2(30);
+  l_new_model   VARCHAR2(30);
+  l_line_id     NUMBER;
+  l_reset       VARCHAR2(1) := 'N';
+  l_bump        VARCHAR2(1) := 'N';
+  l_snapshot    CLOB;
+  l_lines_json  CLOB;
+BEGIN
+  SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
+    INTO l_prev_status, l_prev_ver, l_model
+    FROM oc_rate_card WHERE rate_card_id = l_rc_id FOR UPDATE;
+
+  IF l_prev_status = 'Cancelled' THEN
+    :status_code := 403;
+    HTP.P('{"error":"Rate card in status Cancelled cannot be edited."}');
+    RETURN;
+  END IF;
+
+  IF l_prev_status IN ('PendingL1','PendingL2','Rejected','Approved') THEN
+    l_new_status := 'PendingL1'; l_reset := 'Y';
+  ELSE
+    l_new_status := l_prev_status;
+  END IF;
+
+  IF l_prev_status = 'Approved' THEN
+    l_bump := 'Y'; l_new_ver := l_prev_ver + 1;
+  ELSE
+    l_new_ver := l_prev_ver;
+  END IF;
+
+  IF l_bump = 'Y' THEN
+    l_lines_json := TO_CLOB('[]');
+    IF l_model = 'Volume' THEN
+      SELECT JSON_ARRAYAGG(
+               JSON_OBJECT('lineNo' VALUE vl.line_no,'itemId' VALUE vl.item_id,
+                 'itemName' VALUE (SELECT item_name FROM oc_catalogue_item WHERE item_id=vl.item_id),
+                 'unitId' VALUE vl.unit_id,
+                 'unitName' VALUE (SELECT unit_name FROM oc_catalogue_unit WHERE unit_id=vl.unit_id),
+                 'rateType' VALUE vl.rate_type,'rate' VALUE vl.rate,
+                 'fixedAmount' VALUE vl.fixed_amount,
+                 'mbgApplicable' VALUE vl.mbg_applicable,'mbgAmount' VALUE vl.mbg_amount,
+                 'deadbandApplicable' VALUE vl.deadband_applicable,
+                 'deadbandType' VALUE vl.deadband_type,
+                 'baselineVolume' VALUE vl.baseline_volume,'upsidePct' VALUE vl.upside_pct,
+                 'downsidePct' VALUE vl.downside_pct,'arcUnitRate' VALUE vl.arc_unit_rate,
+                 'rrcUnitRate' VALUE vl.rrc_unit_rate,'revenueCalcFrom' VALUE vl.revenue_calc_from,
+                 'quarterlyAdhoc' VALUE vl.quarterly_adhoc,
+                 'effectiveStartDate' VALUE TO_CHAR(vl.effective_start_date,'YYYY-MM-DD'),
+                 'effectiveEndDate'   VALUE TO_CHAR(vl.effective_end_date,  'YYYY-MM-DD')
+                 RETURNING CLOB) ORDER BY vl.line_no RETURNING CLOB)
+      INTO l_lines_json FROM oc_rc_vol_line vl WHERE vl.rate_card_id = l_rc_id;
+    ELSIF l_model = 'Labor / T&M' THEN
+      SELECT JSON_ARRAYAGG(
+               JSON_OBJECT('lineNo' VALUE ll.line_no,
+                 'roleCatalogueId' VALUE ll.role_catalogue_id,
+                 'roleName' VALUE ll.role_name,'bandGrade' VALUE ll.band_grade,
+                 'country' VALUE ll.country,'uom' VALUE ll.uom,
+                 'uomBillRate' VALUE ll.uom_bill_rate,'billRatePerHour' VALUE ll.bill_rate_per_hour,
+                 'effectiveStartDate' VALUE TO_CHAR(ll.effective_start_date,'YYYY-MM-DD'),
+                 'effectiveEndDate'   VALUE TO_CHAR(ll.effective_end_date,  'YYYY-MM-DD')
+                 RETURNING CLOB) ORDER BY ll.line_no RETURNING CLOB)
+      INTO l_lines_json FROM oc_rc_labor_line ll WHERE ll.rate_card_id = l_rc_id;
+    END IF;
+    IF l_lines_json IS NULL THEN l_lines_json := TO_CLOB('[]'); END IF;
+
+    SELECT JSON_OBJECT(
+             'rateCardId' VALUE rc.rate_card_id,'rateCardNumber' VALUE rc.rate_card_number,
+             'versionNo' VALUE rc.version_no,'status' VALUE rc.status,
+             'revenueModel' VALUE rc.revenue_model,'clientId' VALUE rc.client_id,
+             'opportunityName' VALUE rc.opportunity_name,'currencyCode' VALUE rc.currency_code,
+             'lines' VALUE l_lines_json FORMAT JSON RETURNING CLOB)
+    INTO l_snapshot FROM oc_rate_card rc WHERE rc.rate_card_id = l_rc_id;
+
+    INSERT INTO oc_rate_card_history (rate_card_id, version_no, snapshot_json, created_by)
+    VALUES (l_rc_id, l_prev_ver, l_snapshot, l_user);
+  END IF;
+
+  UPDATE oc_rate_card
+     SET client_id            = TO_NUMBER(JSON_VALUE(l_body,'$.clientId')),
+         opportunity_name     = JSON_VALUE(l_body,'$.opportunityName'),
+         opportunity_id       = JSON_VALUE(l_body,'$.opportunityId'),
+         currency_code        = JSON_VALUE(l_body,'$.currencyCode'),
+         contract_number      = JSON_VALUE(l_body,'$.contractNumber'),
+         revenue_model        = NVL(JSON_VALUE(l_body,'$.revenueModel'), revenue_model),
+         uom                  = JSON_VALUE(l_body,'$.uom'),
+         estimated_revenue    = TO_NUMBER(JSON_VALUE(l_body,'$.estimatedRevenue')),
+         effective_start_date = CASE WHEN JSON_VALUE(l_body,'$.effectiveStartDate') IS NULL THEN NULL
+                                     ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveStartDate'),1,10),'YYYY-MM-DD') END,
+         effective_end_date   = CASE WHEN JSON_VALUE(l_body,'$.effectiveEndDate')   IS NULL THEN NULL
+                                     ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveEndDate'),  1,10),'YYYY-MM-DD') END,
+         contract_start_date  = CASE WHEN JSON_VALUE(l_body,'$.contractStartDate')  IS NULL THEN NULL
+                                     ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.contractStartDate'), 1,10),'YYYY-MM-DD') END,
+         contract_end_date    = CASE WHEN JSON_VALUE(l_body,'$.contractEndDate')    IS NULL THEN NULL
+                                     ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.contractEndDate'),   1,10),'YYYY-MM-DD') END,
+         status               = l_new_status,
+         version_no           = l_new_ver,
+         updated_by           = l_user,
+         updated_on           = SYSTIMESTAMP,
+         l1_approved_by       = CASE WHEN l_reset='Y' THEN NULL ELSE l1_approved_by END,
+         l1_approved_on       = CASE WHEN l_reset='Y' THEN NULL ELSE l1_approved_on END,
+         l2_approved_by       = CASE WHEN l_reset='Y' THEN NULL ELSE l2_approved_by END,
+         l2_approved_on       = CASE WHEN l_reset='Y' THEN NULL ELSE l2_approved_on END,
+         rejection_reason     = CASE WHEN l_reset='Y' THEN NULL ELSE rejection_reason END
+   WHERE rate_card_id = l_rc_id;
+
+  l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
+
+  DELETE FROM oc_rc_vol_line           WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_labor_line         WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_capacity_milestone WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_milestone          WHERE rate_card_id = l_rc_id;
+
+  IF l_new_model = 'Volume' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no             NUMBER       PATH '$.lineNo',
+        item_id             NUMBER       PATH '$.itemId',
+        unit_id             NUMBER       PATH '$.unitId',
+        rate_type           VARCHAR2(30) PATH '$.rateType',
+        rate                NUMBER       PATH '$.rate',
+        fixed_amount        NUMBER       PATH '$.fixedAmount',
+        mbg_applicable      VARCHAR2(3)  PATH '$.mbgApplicable',
+        mbg_amount          NUMBER       PATH '$.mbgAmount',
+        deadband_applicable VARCHAR2(3)  PATH '$.deadbandApplicable',
+        deadband_type       VARCHAR2(30) PATH '$.deadbandType',
+        baseline_volume     NUMBER       PATH '$.baselineVolume',
+        upside_pct          NUMBER       PATH '$.upsidePct',
+        downside_pct        NUMBER       PATH '$.downsidePct',
+        arc_unit_rate       NUMBER       PATH '$.arcUnitRate',
+        rrc_unit_rate       NUMBER       PATH '$.rrcUnitRate',
+        revenue_calc_from   VARCHAR2(30) PATH '$.revenueCalcFrom',
+        quarterly_adhoc     VARCHAR2(3)  PATH '$.quarterlyAdhoc',
+        eff_start_str       VARCHAR2(50) PATH '$.effectiveStartDate',
+        eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
+        slabs_json          CLOB FORMAT JSON PATH '$.slabs',
+        tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
+    ) LOOP
+      INSERT INTO oc_rc_vol_line (
+        rate_card_id, line_no, item_id, unit_id,
+        rate_type, rate, fixed_amount,
+        mbg_applicable, mbg_amount,
+        deadband_applicable, deadband_type,
+        baseline_volume, upside_pct, downside_pct,
+        arc_unit_rate, rrc_unit_rate,
+        revenue_calc_from, quarterly_adhoc,
+        effective_start_date, effective_end_date,
+        created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
+              ln.rate_type, ln.rate, ln.fixed_amount,
+              NVL(ln.mbg_applicable,'No'), ln.mbg_amount,
+              NVL(ln.deadband_applicable,'No'), ln.deadband_type,
+              ln.baseline_volume, ln.upside_pct, ln.downside_pct,
+              ln.arc_unit_rate, ln.rrc_unit_rate,
+              ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
+              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+              l_user, SYSTIMESTAMP)
+      RETURNING line_id INTO l_line_id;
+
+      IF ln.slabs_json IS NOT NULL AND ln.slabs_json != '[]' THEN
+        INSERT INTO oc_rc_vol_slab (line_id, slab_no, volume_from, volume_to, slab_rate, created_by, created_on)
+        SELECT l_line_id, s.slab_no, s.volume_from, s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.slabs_json,'$[*]' COLUMNS (
+               slab_no NUMBER PATH '$.slabNo', volume_from NUMBER PATH '$.volumeFrom',
+               volume_to NUMBER PATH '$.volumeTo', slab_rate NUMBER PATH '$.slabRate')) s;
+      END IF;
+
+      IF ln.tiers_json IS NOT NULL AND ln.tiers_json != '[]' THEN
+        INSERT INTO oc_rc_vol_tier (
+          line_id, direction, tier_no, tier_label,
+          unit_rate_change_pct, tier_unit_rate, tier_amount,
+          volume_from, volume_to, created_by, created_on)
+        SELECT l_line_id, t.direction, t.tier_no, t.tier_label,
+               t.unit_rate_change_pct, t.tier_unit_rate, t.tier_amount,
+               t.volume_from, t.volume_to, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.tiers_json,'$[*]' COLUMNS (
+               direction VARCHAR2(3) PATH '$.direction', tier_no NUMBER PATH '$.tierNo',
+               tier_label VARCHAR2(30) PATH '$.tierLabel',
+               unit_rate_change_pct NUMBER PATH '$.unitRateChangePct',
+               tier_unit_rate NUMBER PATH '$.tierUnitRate', tier_amount NUMBER PATH '$.tierAmount',
+               volume_from NUMBER PATH '$.volumeFrom', volume_to NUMBER PATH '$.volumeTo')) t;
+      END IF;
+    END LOOP;
+
+  ELSIF l_new_model = 'Labor / T&M' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no            NUMBER        PATH '$.lineNo',
+        role_catalogue_id  NUMBER        PATH '$.roleCatalogueId',
+        role_name          VARCHAR2(200) PATH '$.roleName',
+        band_grade         VARCHAR2(100) PATH '$.bandGrade',
+        country            VARCHAR2(50)  PATH '$.country',
+        uom                VARCHAR2(30)  PATH '$.uom',
+        uom_bill_rate      NUMBER        PATH '$.uomBillRate',
+        bill_rate_per_hour NUMBER        PATH '$.billRatePerHour',
+        eff_start_str      VARCHAR2(50)  PATH '$.effectiveStartDate',
+        eff_end_str        VARCHAR2(50)  PATH '$.effectiveEndDate'))
+    ) LOOP
+      INSERT INTO oc_rc_labor_line (
+        rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+        country, uom, uom_bill_rate, bill_rate_per_hour,
+        effective_start_date, effective_end_date, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+              ln.country, ln.uom, ln.uom_bill_rate, ln.bill_rate_per_hour,
+              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+              l_user, SYSTIMESTAMP);
+    END LOOP;
+  END IF;
+
+  IF l_reset = 'Y' THEN
+    INSERT INTO oc_rate_card_approval (
+      rate_card_id, action, prev_status, new_status, performed_by, comments)
+    VALUES (l_rc_id, 'Edit', l_prev_status, l_new_status, l_user,
+            CASE WHEN l_bump='Y'
+              THEN 'Edited by ' || l_user || '. v' || l_prev_ver || ' preserved in history. Approval reset.'
+              ELSE 'Edited by ' || l_user || ' in ' || l_prev_status || '. Approval reset to PendingL1.'
+            END);
+  END IF;
+
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"rateCardId":' || l_rc_id ||
+        ',"prevStatus":"' || l_prev_status ||
+        '","status":"' || l_new_status ||
+        '","resetApproval":' || CASE WHEN l_reset='Y' THEN 'true' ELSE 'false' END || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ── POST /oc/ratecards/:id/copy ──────────────────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/copy');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => ':id/copy', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB := :body_text;
+  l_user VARCHAR2(100) := JSON_VALUE(l_body,'$.actor');
+  l_new  NUMBER;
+  l_src  oc_rate_card%ROWTYPE;
+BEGIN
+  SELECT * INTO l_src FROM oc_rate_card WHERE rate_card_id = :id;
+
+  INSERT INTO oc_rate_card (
+    client_id, opportunity_name, opportunity_id,
+    currency_code, contract_number, status, version_no, created_by,
+    revenue_model, uom, estimated_revenue,
+    effective_start_date, effective_end_date,
+    contract_start_date,  contract_end_date)
+  VALUES (
+    l_src.client_id, l_src.opportunity_name, l_src.opportunity_id,
+    l_src.currency_code, l_src.contract_number,
+    'Draft', 1, l_user,
+    l_src.revenue_model, l_src.uom, l_src.estimated_revenue,
+    l_src.effective_start_date, l_src.effective_end_date,
+    l_src.contract_start_date,  l_src.contract_end_date)
+  RETURNING rate_card_id INTO l_new;
+
+  IF NVL(l_src.revenue_model,'Volume') = 'Volume' THEN
+    INSERT INTO oc_rc_vol_line (
+      rate_card_id, line_no, item_id, unit_id,
+      rate_type, rate, fixed_amount,
+      mbg_applicable, mbg_amount,
+      deadband_applicable, deadband_type,
+      baseline_volume, upside_pct, downside_pct,
+      arc_unit_rate, rrc_unit_rate,
+      revenue_calc_from, quarterly_adhoc,
+      effective_start_date, effective_end_date,
+      created_by, created_on)
+    SELECT l_new, line_no, item_id, unit_id,
+           rate_type, rate, fixed_amount,
+           mbg_applicable, mbg_amount,
+           deadband_applicable, deadband_type,
+           baseline_volume, upside_pct, downside_pct,
+           arc_unit_rate, rrc_unit_rate,
+           revenue_calc_from, quarterly_adhoc,
+           effective_start_date, effective_end_date,
+           l_user, SYSTIMESTAMP
+      FROM oc_rc_vol_line WHERE rate_card_id = :id;
+
+    INSERT INTO oc_rc_vol_slab (line_id, slab_no, volume_from, volume_to, slab_rate, created_by, created_on)
+    SELECT nl.line_id, s.slab_no, s.volume_from, s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
+      FROM oc_rc_vol_line ol
+      JOIN oc_rc_vol_line nl ON nl.rate_card_id = l_new AND nl.line_no = ol.line_no
+      JOIN oc_rc_vol_slab  s ON s.line_id = ol.line_id
+     WHERE ol.rate_card_id = :id;
+
+    INSERT INTO oc_rc_vol_tier (
+      line_id, direction, tier_no, tier_label,
+      unit_rate_change_pct, tier_unit_rate, tier_amount,
+      volume_from, volume_to, created_by, created_on)
+    SELECT nl.line_id, t.direction, t.tier_no, t.tier_label,
+           t.unit_rate_change_pct, t.tier_unit_rate, t.tier_amount,
+           t.volume_from, t.volume_to, l_user, SYSTIMESTAMP
+      FROM oc_rc_vol_line ol
+      JOIN oc_rc_vol_line nl ON nl.rate_card_id = l_new AND nl.line_no = ol.line_no
+      JOIN oc_rc_vol_tier  t ON t.line_id = ol.line_id
+     WHERE ol.rate_card_id = :id;
+
+  ELSIF l_src.revenue_model = 'Labor / T&M' THEN
+    INSERT INTO oc_rc_labor_line (
+      rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+      country, uom, uom_bill_rate, bill_rate_per_hour,
+      effective_start_date, effective_end_date, created_by, created_on)
+    SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
+           country, uom, uom_bill_rate, bill_rate_per_hour,
+           effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
+      FROM oc_rc_labor_line WHERE rate_card_id = :id;
+
+  ELSIF l_src.revenue_model = 'Capacity' THEN
+    INSERT INTO oc_rc_capacity_milestone (
+      rate_card_id, line_no, milestone_name, target_date,
+      fixed_amount, sign_off_definition, impact,
+      percent_of_total, accrual_status, created_by, created_on)
+    SELECT l_new, line_no, milestone_name, target_date,
+           fixed_amount, sign_off_definition, impact,
+           percent_of_total, accrual_status, l_user, SYSTIMESTAMP
+      FROM oc_rc_capacity_milestone WHERE rate_card_id = :id;
+
+  ELSIF l_src.revenue_model = 'Milestone' THEN
+    INSERT INTO oc_rc_milestone (
+      rate_card_id, line_no, milestone_name, target_date,
+      fixed_amount, sign_off_definition, impact,
+      percent_of_total, accrual_status, created_by, created_on)
+    SELECT l_new, line_no, milestone_name, target_date,
+           fixed_amount, sign_off_definition, impact,
+           percent_of_total, accrual_status, l_user, SYSTIMESTAMP
+      FROM oc_rc_milestone WHERE rate_card_id = :id;
+  END IF;
+
+  INSERT INTO oc_rate_card_approval (rate_card_id, action, prev_status, new_status, performed_by, comments)
+  VALUES (l_new, 'Copy', NULL, 'Draft', l_user, 'Copied from rate_card_id=' || :id);
+
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"rateCardId":' || l_new || ',"status":"Draft"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ── State transitions: submit / approve-l1 / approve-l2 / reject / cancel ──
+-- Variable injection pattern: ']' closes first q-string, var is concatenated,
+-- q'[' opens next q-string so the loop variable value is baked into the source.
+BEGIN
+  FOR a IN (
+    SELECT 'submit'     pat, 'Submit'    act, 'Draft'                              from_st, 'PendingL1' to_st FROM dual UNION ALL
+    SELECT 'approve-l1','ApproveL1','PendingL1',                                  'PendingL2' FROM dual UNION ALL
+    SELECT 'approve-l2','ApproveL2','PendingL2',                                  'Approved'  FROM dual UNION ALL
+    SELECT 'reject',    'Reject',   'PendingL1,PendingL2',                        'Rejected'  FROM dual UNION ALL
+    SELECT 'cancel',    'Cancel',   'Draft,PendingL1,PendingL2,Approved,Rejected','Cancelled' FROM dual
+  ) LOOP
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/' || a.pat);
+    ORDS.DEFINE_HANDLER(
+      p_module_name   => 'oc.ratecard',
+      p_pattern       => ':id/' || a.pat,
+      p_method        => 'POST',
+      p_source_type   => ORDS.source_type_plsql,
+      p_mimes_allowed => 'application/json',
+      p_source        => q'[
+DECLARE
+  l_body     CLOB          := :body_text;
+  l_user     VARCHAR2(100) := JSON_VALUE(l_body,'$.actor');
+  l_comments VARCHAR2(1000):= JSON_VALUE(l_body,'$.comments');
+  l_prev     VARCHAR2(20);
+  l_allowed  VARCHAR2(200) := ']' || a.from_st || q'[';
+  l_to       VARCHAR2(20)  := ']' || a.to_st   || q'[';
+  l_action   VARCHAR2(30)  := ']' || a.act     || q'[';
+BEGIN
+  SELECT status INTO l_prev FROM oc_rate_card WHERE rate_card_id = :id FOR UPDATE;
+
+  IF INSTR(','||l_allowed||',' , ','||l_prev||',') = 0 THEN
+    :status_code := 409;
+    HTP.P('{"error":"invalid transition from ' || l_prev || ' via ' || l_action || '"}');
+    RETURN;
+  END IF;
+
+  IF l_action = 'ApproveL1' THEN
+    DECLARE l_sub VARCHAR2(100); BEGIN
+      SELECT submitted_by INTO l_sub FROM oc_rate_card WHERE rate_card_id = :id;
+      IF l_sub IS NOT NULL AND UPPER(l_sub) = UPPER(l_user) THEN
+        :status_code := 403;
+        HTP.P('{"error":"SOD: L1 approver cannot equal submitter"}'); RETURN;
+      END IF;
+    END;
+  ELSIF l_action = 'ApproveL2' THEN
+    DECLARE l_l1 VARCHAR2(100); BEGIN
+      SELECT l1_approved_by INTO l_l1 FROM oc_rate_card WHERE rate_card_id = :id;
+      IF l_l1 IS NOT NULL AND UPPER(l_l1) = UPPER(l_user) THEN
+        :status_code := 403;
+        HTP.P('{"error":"SOD: L2 approver cannot equal L1 approver"}'); RETURN;
+      END IF;
+    END;
+  END IF;
+
+  UPDATE oc_rate_card
+     SET status           = l_to,
+         updated_by       = l_user,
+         updated_on       = SYSTIMESTAMP,
+         submitted_by     = CASE WHEN l_action='Submit'    THEN l_user ELSE submitted_by     END,
+         submitted_on     = CASE WHEN l_action='Submit'    THEN SYSTIMESTAMP ELSE submitted_on END,
+         l1_approved_by   = CASE WHEN l_action='ApproveL1' THEN l_user ELSE l1_approved_by   END,
+         l1_approved_on   = CASE WHEN l_action='ApproveL1' THEN SYSTIMESTAMP ELSE l1_approved_on END,
+         l2_approved_by   = CASE WHEN l_action='ApproveL2' THEN l_user ELSE l2_approved_by   END,
+         l2_approved_on   = CASE WHEN l_action='ApproveL2' THEN SYSTIMESTAMP ELSE l2_approved_on END,
+         cancelled_by     = CASE WHEN l_action='Cancel'    THEN l_user ELSE cancelled_by     END,
+         cancelled_on     = CASE WHEN l_action='Cancel'    THEN SYSTIMESTAMP ELSE cancelled_on END,
+         rejection_reason = CASE WHEN l_action='Reject'    THEN l_comments ELSE rejection_reason END
+   WHERE rate_card_id = :id;
+
+  INSERT INTO oc_rate_card_approval (
+    rate_card_id, action, prev_status, new_status, performed_by, comments)
+  VALUES (:id, l_action, l_prev, l_to, l_user, l_comments);
+
+  COMMIT;
+  HTP.P('{"rateCardId":' || :id ||
+        ',"prevStatus":"' || l_prev || '","status":"' || l_to || '"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+      ]');
+  END LOOP;
+  COMMIT;
+END;
+/
+
+-- ── GET /oc/ratecards/roles ──────────────────────────────────
+-- listRoleCatalogue: list client roles (filter by client_id, status)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => 'roles');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => 'roles', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT r.role_id, r.customer_id, c.customer_name AS client_name,
+             r.role_name, r.band_grade, r.country, r.skill_tags,
+             r.description, r.status
+        FROM oc_role_catalogue r
+        JOIN oc_customer c ON c.customer_id = r.customer_id
+       WHERE (:client_id IS NULL OR r.customer_id = TO_NUMBER(:client_id))
+         AND (:status    IS NULL OR r.status = :status)
+       ORDER BY c.customer_name, UPPER(r.role_name), r.band_grade
+    ]');
+  COMMIT;
+END;
+/
+
+-- ── POST /oc/ratecards/roles/create ──────────────────────────
+-- createRole: add a role to the catalogue
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => 'roles/create');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => 'roles/create', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB := :body_text;
+  l_id   NUMBER;
+BEGIN
+  INSERT INTO oc_role_catalogue
+    (customer_id, role_name, band_grade, country, skill_tags, description, status, created_by)
+  VALUES (
+    TO_NUMBER(JSON_VALUE(l_body,'$.client_id')),
+    JSON_VALUE(l_body,'$.role_name'),
+    JSON_VALUE(l_body,'$.band_grade'),
+    JSON_VALUE(l_body,'$.country'),
+    JSON_VALUE(l_body,'$.skill_tags'),
+    JSON_VALUE(l_body,'$.description'),
+    NVL(JSON_VALUE(l_body,'$.status'),'Active'),
+    NVL(JSON_VALUE(l_body,'$.created_by'),'VBCS')
+  ) RETURNING role_id INTO l_id;
+  COMMIT;
+  HTP.P('{"roleId":' || l_id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
+-- getUomBillableHours: return billable-hours rows for the RC's UOM
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT bh.country, bh.billable_hours, bh.uom
+        FROM oc_billable_hours bh
+        JOIN oc_rate_card rc ON rc.uom = bh.uom
+       WHERE rc.rate_card_id = :id
+         AND bh.status = 'Active'
+         AND bh.effective_to IS NULL
+       ORDER BY bh.country
+    ]');
+  COMMIT;
+END;
+/
+
+PROMPT >> models/volume/02_ords.sql complete.

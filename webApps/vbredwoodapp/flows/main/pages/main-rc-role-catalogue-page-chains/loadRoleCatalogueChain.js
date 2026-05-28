@@ -33,7 +33,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var queryParams = {};
         if ($page.variables.clientId) {
-          queryParams.q = JSON.stringify({ client_id: $page.variables.clientId });
+          queryParams.client_id = $page.variables.clientId;
         }
 
         var response = await Actions.callRest(context, {
