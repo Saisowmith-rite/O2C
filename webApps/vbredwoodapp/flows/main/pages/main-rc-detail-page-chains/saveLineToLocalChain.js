@@ -162,6 +162,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
+      if (isMilestoneModel) {
+        var estRev = Number(($page.variables.headerRecord && $page.variables.headerRecord.estimatedRevenue) || 0);
+        if (estRev > 0) {
+          var otherSum = existingLines.reduce(function(s, ex) {
+            return (editNo0 && ex.lineNo === editNo0) ? s : s + (Number(ex.fixedAmount) || 0);
+          }, 0);
+          var newTotal = otherSum + (Number(cl.fixedAmount) || 0);
+          if (newTotal > estRev + 0.001) {
+            fail('Milestone total (' + newTotal.toLocaleString() + ') would exceed Estimated Revenue (' + estRev.toLocaleString() + ').');
+            return;
+          }
+        }
+      }
+
       if (!isMilestoneModel) {
         var itemsData = $page.variables.itemsADP.data || [];
         cl.itemName = $page.functions.resolveItemName(itemsData, cl.itemId);

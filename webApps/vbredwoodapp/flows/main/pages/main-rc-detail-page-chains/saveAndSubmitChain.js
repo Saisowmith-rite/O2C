@@ -86,7 +86,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return;
         }
 
-        var names  = lines.map(ln => (ln.milestoneName || '').trim().toLowerCase());
+        var names  = lines.map(ln => (ln.itemName || '').trim().toLowerCase());
         var hasDup = names.some((n, i) => n && names.indexOf(n) !== i);
         if (hasDup) {
           await Actions.fireNotificationEvent(context, {
