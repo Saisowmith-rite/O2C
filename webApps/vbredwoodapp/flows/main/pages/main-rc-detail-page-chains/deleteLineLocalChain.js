@@ -19,10 +19,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.linesArray    = lines;
       $page.variables.linesADP.data = lines;
+      $page.variables.isDirty       = true;
 
       await Actions.callChain(context, { chain: 'saveRateCardChain' });
 
-      // Re-mark dirty after save so Submit button re-enables (loadDetailPageChain resets isDirty after 500ms)
+      // Re-mark dirty after save (loadDetailPageChain resets isDirty after 500ms; outlast it)
       setTimeout(function() { $page.variables.isDirty = true; }, 600);
     }
   }
