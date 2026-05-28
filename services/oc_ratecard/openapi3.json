@@ -347,6 +347,91 @@
         }
       }
     },
+    "/oc/ratecards/roles": {
+      "get": {
+        "operationId": "listRoleCatalogue",
+        "summary": "List roles in the client role catalogue",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "client_id", "in": "query", "required": false, "schema": { "type": "integer" } },
+          { "name": "status",    "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role catalogue items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": { "type": "array", "items": { "type": "object" } },
+                    "hasMore": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/ratecards/roles/create": {
+      "post": {
+        "operationId": "createRole",
+        "summary": "Add a role to the client role catalogue",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_name":   { "type": "string" },
+                  "client_id":   { "type": "integer" },
+                  "client_name": { "type": "string" },
+                  "band_grade":  { "type": "string" },
+                  "country":     { "type": "string" },
+                  "skill_tags":  { "type": "string" },
+                  "status":      { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Role created" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/ratecards/{id}/billable-hours": {
+      "get": {
+        "operationId": "getUomBillableHours",
+        "summary": "Get billable hours by country for the rate card UOM",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Billable hours per country",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
     "/oc/ratecards/create": {
       "post": {
         "operationId": "createRateCard",
