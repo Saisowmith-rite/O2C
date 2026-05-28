@@ -115,6 +115,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
           $page.variables.linesArray    = displayLines;
           $page.variables.linesADP.data = displayLines;
+          $page.variables.isDirty       = false;
 
           try {
             var approvalsResp = await Actions.callRest(context, {
