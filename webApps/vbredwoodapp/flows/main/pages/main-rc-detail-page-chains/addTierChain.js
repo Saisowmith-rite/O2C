@@ -38,6 +38,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.currentTiers         = tiers;
       $page.variables.currentTiersADP.data = tiers;
+      $page.variables.isDirty = true;
     }
   }
 
