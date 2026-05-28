@@ -26,6 +26,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
+      if (revenueModel === 'Labor / T&M') {
+        var clientId = ($page.variables.headerRecord && $page.variables.headerRecord.clientId) || null;
+        try {
+          var rolesResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/listRoleCatalogue',
+            queryParams: clientId ? { client_id: clientId } : {}
+          });
+          if (rolesResp.ok) {
+            var roles = (rolesResp.body && rolesResp.body.items) || [];
+            $page.variables.itemsADP.data = roles.map(function(r) {
+              return { item_id: r.role_id, item_name: r.role_name };
+            });
+          }
+        } catch (e) { /* non-fatal — dropdown will be empty */ }
+      }
+
       $page.variables.editingLineNo = null;
       $page.variables.currentLine = {
         lineNo: nextLineNo,

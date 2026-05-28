@@ -25,6 +25,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
+      var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
+      if (revenueModel === 'Labor / T&M') {
+        var clientId = ($page.variables.headerRecord && $page.variables.headerRecord.clientId) || null;
+        try {
+          var rolesResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/listRoleCatalogue',
+            queryParams: clientId ? { client_id: clientId } : {}
+          });
+          if (rolesResp.ok) {
+            var roles = (rolesResp.body && rolesResp.body.items) || [];
+            $page.variables.itemsADP.data = roles.map(function(r) {
+              return { item_id: r.role_id, item_name: r.role_name };
+            });
+          }
+        } catch (e) {
+          if (line.itemId && line.itemName) {
+            var itemInLov = ($page.variables.itemsADP.data || []).some(function(itm) { return Number(itm.item_id) === Number(line.itemId); });
+            if (!itemInLov) {
+              $page.variables.itemsADP.data = [{ item_id: Number(line.itemId), item_name: line.itemName }].concat($page.variables.itemsADP.data || []);
+            }
+          }
+        }
+      }
+
       $page.variables.editingLineNo = lineNo;
       $page.variables.currentLine = {
         lineNo:             line.lineNo,
