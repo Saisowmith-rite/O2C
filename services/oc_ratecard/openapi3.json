@@ -470,10 +470,76 @@
       }
     }
 
+    ,
+
+    "/oc/ratecards/{id}/additional-info": {
+      "get": {
+        "operationId": "getAdditionalInfo",
+        "summary": "Fetch additional info (discounts, COLA, billing cap, overtime) for a rate card",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Additional info record",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdditionalInfoRecord" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveAdditionalInfo",
+        "summary": "Save (UPSERT) additional info for a rate card",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdditionalInfoRecord" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Saved" },
+          "400": { "description": "Error" }
+        }
+      }
+    }
+
   },
 
   "components": {
     "schemas": {
+
+      "AdditionalInfoRecord": {
+        "type": "object",
+        "properties": {
+          "flatDiscountOnsite":     { "type": "number" },
+          "flatDiscountOffshore":   { "type": "number" },
+          "volDiscountType":        { "type": "string" },
+          "volFlatDiscount":        { "type": "number" },
+          "volSlabEntries":         { "type": "array", "items": { "type": "object" } },
+          "cappedHoursOnsite":      { "type": "number" },
+          "cappedHoursOffshore":    { "type": "number" },
+          "colaEntries":            { "type": "array", "items": { "type": "object" } },
+          "billingCapPeriod":       { "type": "string" },
+          "billingCapDayAmt":       { "type": "number" },
+          "billingCapWeekAmt":      { "type": "number" },
+          "billingCapFortnightAmt": { "type": "number" },
+          "billingCapMonthAmt":     { "type": "number" },
+          "billingCapYearAmt":      { "type": "number" },
+          "overtimeApplicable":     { "type": "string" },
+          "shiftApplicable":        { "type": "string" },
+          "createdBy":              { "type": "string" }
+        }
+      },
 
       "RevenueModelItem": {
         "type": "object",

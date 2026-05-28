@@ -973,6 +973,70 @@ END;
 /
 
 
+-- ── GET /oc/ratecards/:id/additional-info ────────────────────
+-- getAdditionalInfo: fetch stored additional-info JSON for this RC
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/additional-info');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => ':id/additional-info', p_method => 'GET',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'~
+DECLARE
+  l_json CLOB;
+BEGIN
+  BEGIN
+    SELECT info_json INTO l_json FROM oc_rc_additional_info WHERE rate_card_id = :id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    l_json := '{}';
+  END;
+  OWA_UTIL.MIME_HEADER('application/json', TRUE);
+  :status_code := 200;
+  HTP.P(NVL(l_json, '{}'));
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- ── POST /oc/ratecards/:id/additional-info ────────────────────
+-- saveAdditionalInfo: UPSERT additional-info JSON for this RC
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => ':id/additional-info', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB        := :body_text;
+  l_user VARCHAR2(100) := JSON_VALUE(l_body,'$.createdBy');
+  l_cnt  NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO l_cnt FROM oc_rc_additional_info WHERE rate_card_id = :id;
+  IF l_cnt > 0 THEN
+    UPDATE oc_rc_additional_info
+       SET info_json  = l_body,
+           updated_by = l_user,
+           updated_on = SYSTIMESTAMP
+     WHERE rate_card_id = :id;
+  ELSE
+    INSERT INTO oc_rc_additional_info (rate_card_id, info_json, created_by)
+    VALUES (:id, l_body, NVL(l_user, 'system'));
+  END IF;
+  COMMIT;
+  OWA_UTIL.MIME_HEADER('application/json', TRUE);
+  :status_code := 200;
+  HTP.P('{"status":"saved"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
 -- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
 -- getUomBillableHours: return billable-hours rows for the RC's UOM
 BEGIN
