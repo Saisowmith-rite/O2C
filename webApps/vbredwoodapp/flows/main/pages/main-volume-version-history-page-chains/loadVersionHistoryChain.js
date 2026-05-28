@@ -26,7 +26,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
         }
 
-        var items = (resp.body && resp.body.items) || [];
+        var body = resp.body;
+        if (typeof body === 'string') {
+          try { body = JSON.parse(body); } catch (e) { body = {}; }
+        }
+        var items = (body && body.items) || [];
 
         var enriched = items.map(function (row) {
           var snap = row.snapshot_json;

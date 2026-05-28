@@ -960,8 +960,9 @@ BEGIN
 
   SELECT COUNT(*) INTO l_count FROM oc_rate_card_history WHERE rate_card_id = :id;
 
+  OWA_UTIL.MIME_HEADER('application/json', TRUE);
   :status_code := 200;
-  HTP.P(JSON_OBJECT('items' VALUE l_items FORMAT JSON, 'hasMore' VALUE 'false' FORMAT JSON, 'count' VALUE l_count RETURNING CLOB));
+  HTP.P('{"items":' || l_items || ',"hasMore":false,"count":' || l_count || '}');
 EXCEPTION WHEN OTHERS THEN
   :status_code := 400;
   HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
