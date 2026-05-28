@@ -23,7 +23,7 @@
     "oc_ratecard": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS Cleanserite — OC Rate Card module"
         }
       ]
