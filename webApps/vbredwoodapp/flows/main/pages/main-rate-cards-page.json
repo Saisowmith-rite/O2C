@@ -393,6 +393,7 @@
       "opportunity_name": "string",
       "currency_code": "string",
       "status": "string",
+      "version_no": "number",
       "created_by": "string",
       "created_on": "string",
       "effective_start_date": "string",

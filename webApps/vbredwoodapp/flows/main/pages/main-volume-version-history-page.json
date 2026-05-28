@@ -44,7 +44,7 @@
       "history_id": "number",
       "rate_card_id": "number",
       "version_no": "number",
-      "snapshot_json": "string",
+      "snapshot_json": "object",
       "created_by": "string",
       "created_on": "string",
       "client_name": "string",
