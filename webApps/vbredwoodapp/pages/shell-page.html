@@ -29,7 +29,7 @@
   /* ── Sidebar (push layout) ── */
   .rw-sidebar { width:240px; min-width:240px; background:#3a3530 !important; color:#fff !important;
                 display:flex; flex-direction:column; flex-shrink:0;
-                border-right:none !important;
+                border-left:none !important;
                 overflow:hidden; transition:width 0.25s ease, min-width 0.25s ease; }
   .rw-sidebar.collapsed { width:0; min-width:0; }
 
@@ -856,6 +856,62 @@
          document.getElementById('sidebarBackdrop').classList.remove('visible');
        } ]]"></div>
 
+  <!-- Right panel: topbar + scrollable content -->
+  <div class="rw-right-panel">
+
+    <header class="rw-topbar">
+      <div class="rw-topbar-left">
+        <span class="rw-topbar-title">Opportunity To Cash</span>
+      </div>
+      <div class="rw-topbar-right">
+
+        <div class="rw-bell">
+          <span class="oj-ux-ico-notification" style="font-size:18px;"></span>
+          <oj-bind-if test="[[ $variables.notificationCount > 0 ]]">
+            <span class="rw-bell-badge">
+              <oj-bind-text value="[[ $variables.notificationCount ]]"></oj-bind-text>
+            </span>
+          </oj-bind-if>
+        </div>
+
+        <div class="rw-user-badge">
+          <div class="rw-user-avatar">
+            <oj-bind-text value="[[ ($application.variables.userName || '').split(' ').map(function(w){return w.charAt(0)}).join('').substring(0,2).toUpperCase() ]]"></oj-bind-text>
+          </div>
+          <span class="rw-user-name">
+            <oj-bind-text value="[[ $application.variables.userName ]]"></oj-bind-text>
+          </span>
+          <span class="rw-role-badge">
+            <oj-bind-text value="[[ $application.variables.currentRole ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-button display="icons" chroming="borderless" on-click="[[$listeners.doLogout]]" title="Sign out">
+          <span slot="startIcon" class="oj-ux-ico-log-out"></span>
+          Sign out
+        </oj-button>
+
+        <button class="rw-topbar-hamburger"
+                on-click="[[ function(){
+                  document.querySelector('.rw-sidebar').classList.toggle('collapsed');
+                } ]]"
+                title="Toggle menu">&#9776;</button>
+
+      </div>
+    </header>
+
+    <div class="rw-main">
+      <oj-vb-content id="vbRouterContent" config="[[vbRouterFlow]]">
+      </oj-vb-content>
+      <oj-sp-messages-banner data="[[ $variables.messagesBannerADP ]]"
+        on-sp-close="[[$listeners.messagesBannerSpClose]]">
+      </oj-sp-messages-banner>
+      <oj-sp-messages-toast primary-text="[[ $variables.messageToast ]]" id="messageToast">
+      </oj-sp-messages-toast>
+    </div>
+
+  </div>
+
   <!-- Sidebar: hidden via .shell-guest CSS class on parent (reactive on application variable) -->
   <aside class="rw-sidebar collapsed">
 
@@ -994,61 +1050,6 @@
 
     </nav>
   </aside>
-
-  <!-- Right panel: topbar + scrollable content -->
-  <div class="rw-right-panel">
-
-    <header class="rw-topbar">
-      <div class="rw-topbar-left">
-        <button class="rw-topbar-hamburger"
-                on-click="[[ function(){
-                  document.querySelector('.rw-sidebar').classList.toggle('collapsed');
-                } ]]"
-                title="Toggle menu">&#9776;</button>
-        <span class="rw-topbar-title">Opportunity To Cash</span>
-      </div>
-      <div class="rw-topbar-right">
-
-        <div class="rw-bell">
-          <span class="oj-ux-ico-notification" style="font-size:18px;"></span>
-          <oj-bind-if test="[[ $variables.notificationCount > 0 ]]">
-            <span class="rw-bell-badge">
-              <oj-bind-text value="[[ $variables.notificationCount ]]"></oj-bind-text>
-            </span>
-          </oj-bind-if>
-        </div>
-
-        <div class="rw-user-badge">
-          <div class="rw-user-avatar">
-            <oj-bind-text value="[[ ($application.variables.userName || '').split(' ').map(function(w){return w.charAt(0)}).join('').substring(0,2).toUpperCase() ]]"></oj-bind-text>
-          </div>
-          <span class="rw-user-name">
-            <oj-bind-text value="[[ $application.variables.userName ]]"></oj-bind-text>
-          </span>
-          <span class="rw-role-badge">
-            <oj-bind-text value="[[ $application.variables.currentRole ]]"></oj-bind-text>
-          </span>
-        </div>
-
-        <oj-button display="icons" chroming="borderless" on-click="[[$listeners.doLogout]]" title="Sign out">
-          <span slot="startIcon" class="oj-ux-ico-log-out"></span>
-          Sign out
-        </oj-button>
-
-      </div>
-    </header>
-
-    <div class="rw-main">
-      <oj-vb-content id="vbRouterContent" config="[[vbRouterFlow]]">
-      </oj-vb-content>
-      <oj-sp-messages-banner data="[[ $variables.messagesBannerADP ]]"
-        on-sp-close="[[$listeners.messagesBannerSpClose]]">
-      </oj-sp-messages-banner>
-      <oj-sp-messages-toast primary-text="[[ $variables.messageToast ]]" id="messageToast">
-      </oj-sp-messages-toast>
-    </div>
-
-  </div>
 
 </div>
 
