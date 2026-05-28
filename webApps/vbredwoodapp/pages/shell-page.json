@@ -111,7 +111,7 @@
       "chains": [{ "chain": "navRateCardsChain" }]
     },
     "navVolume": {
-      "chains": [{ "parameters": { "page": "main-volume", "nav": "billing" }, "chain": "navigateToPageChain" }]
+      "chains": [{ "parameters": { "page": "main-rate-cards", "nav": "billing-rc" }, "chain": "navigateToPageChain" }]
     },
     "navRevenueCalc": {
       "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
