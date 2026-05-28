@@ -19,8 +19,8 @@
       "chains": [
         {
           "parameters": {
-            "page": "main-volume",
-            "nav": "billing"
+            "page": "main-rate-cards",
+            "nav": "billing-rc"
           },
           "chain": "goToPageChain"
         }
