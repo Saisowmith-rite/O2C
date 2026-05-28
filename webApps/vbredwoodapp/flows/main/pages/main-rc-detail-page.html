@@ -40,13 +40,15 @@
         </oj-button>
       </oj-bind-if>
       <!-- Submit for Approval -->
-      <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.headerRecord.status !== 'PendingL1' && $variables.headerRecord.status !== 'PendingL2' && $variables.canEdit ]]">
+      <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
         <oj-button label="Submit for Approval" chroming="callToAction"
                    on-oj-action="[[ function(){
                      var status  = $page.variables.headerRecord.status;
                      var version = $page.variables.headerRecord.versionNo || 1;
                      if (status === 'Approved') {
                        $page.variables.saveAndSubmitConfirmMsg = 'This Approved rate card (v' + version + ') will be saved as v' + (version + 1) + ' and submitted for L1 approval.';
+                     } else if (status === 'PendingL1' || status === 'PendingL2') {
+                       $page.variables.saveAndSubmitConfirmMsg = 'Save changes and re-submit for L1 approval? The approval cycle will restart from L1.';
                      } else {
                        $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
                      }
