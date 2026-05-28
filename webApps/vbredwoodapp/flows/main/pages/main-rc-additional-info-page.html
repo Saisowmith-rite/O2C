@@ -61,6 +61,24 @@
       <!-- ===== Volume Discount ===== -->
       <oj-bind-if test="[[ $variables.activeTab === 'volume-discount' ]]">
         <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0; margin-bottom:18px;">
+            <div>
+              <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Volume Discount Applicable</div>
+              <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if a volume-based discount applies to this rate card.</div>
+            </div>
+            <oj-radioset value="{{ $variables.volDiscountApplicable }}" label-hint="Vol Discount Applicable" label-edge="none" class="oj-choice-direction-row">
+              <oj-option value="Yes">Yes</oj-option>
+              <oj-option value="No">No</oj-option>
+            </oj-radioset>
+          </div>
+          <oj-bind-if test="[[ $variables.volDiscountApplicable === 'Yes' ]]">
+          <div>
+          <div style="margin-bottom:18px;">
+            <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Frequency</label>
+            <oj-select-single data="[[ $variables.discountFrequencyADP ]]" value="{{ $variables.discountFrequency }}"
+                              label-hint="Discount Frequency" label-edge="none" item-text="label"
+                              placeholder="Select frequency" style="width:240px;"></oj-select-single>
+          </div>
           <div style="margin-bottom:18px;">
             <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">Discount Type</label>
             <oj-select-single data="[[ $variables.volDiscountTypeADP ]]" value="{{ $variables.volDiscountType }}"
@@ -111,6 +129,8 @@
                 </oj-bind-for-each>
               </div>
             </div>
+          </oj-bind-if>
+          </div>
           </oj-bind-if>
         </div>
       </oj-bind-if>
@@ -305,6 +325,16 @@
                 <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if shift differentials (e.g. night shift) apply.</div>
               </div>
               <oj-radioset value="{{ $variables.shiftApplicable }}" label-hint="Shift" label-edge="none" class="oj-choice-direction-row">
+                <oj-option value="Yes">Yes</oj-option>
+                <oj-option value="No">No</oj-option>
+              </oj-radioset>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0;">
+              <div>
+                <div style="font-size:14px; font-weight:600; color:var(--rw-coal);">Leave Loss Coverage Applicable</div>
+                <div style="font-size:12px; color:#64748B; margin-top:2px;">Enable if leave loss coverage compensation applies to this contract.</div>
+              </div>
+              <oj-radioset value="{{ $variables.leaveLossCoverage }}" label-hint="Leave Loss Coverage" label-edge="none" class="oj-choice-direction-row">
                 <oj-option value="Yes">Yes</oj-option>
                 <oj-option value="No">No</oj-option>
               </oj-radioset>

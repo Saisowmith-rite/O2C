@@ -114,11 +114,36 @@
       "defaultValue": null
     },
 
+    "volDiscountApplicable": {
+      "type": "string",
+      "defaultValue": "No"
+    },
+    "discountFrequency": {
+      "type": "string",
+      "defaultValue": "Quarterly"
+    },
+    "discountFrequencyADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovLabelType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Quarterly",   "label": "Quarterly" },
+          { "value": "Half-yearly", "label": "Half-yearly" },
+          { "value": "Yearly",      "label": "Yearly" }
+        ]
+      }
+    },
+
     "overtimeApplicable": {
       "type": "string",
       "defaultValue": "No"
     },
     "shiftApplicable": {
+      "type": "string",
+      "defaultValue": "No"
+    },
+    "leaveLossCoverage": {
       "type": "string",
       "defaultValue": "No"
     }
