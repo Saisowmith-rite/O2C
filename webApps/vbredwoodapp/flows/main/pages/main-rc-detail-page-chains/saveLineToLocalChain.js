@@ -237,9 +237,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       document.getElementById('lineDialog').close();
       $page.variables.editingLineNo = null;
 
+      var rcStatus = ($page.variables.headerRecord && $page.variables.headerRecord.status) || 'Draft';
+      var commitBtn = (rcStatus === 'Draft' || !$page.variables.rateCardId) ? 'Save as Draft' : 'Submit for Approval';
       $page.variables.lineSavedMessage = editNo
-        ? 'Line ' + editNo + ' updated successfully.'
-        : 'Line ' + lineObj.lineNo + ' added successfully.';
+        ? 'Line ' + editNo + ' updated — click “' + commitBtn + '” to commit changes.'
+        : 'Line ' + lineObj.lineNo + ' added — click “' + commitBtn + '” to commit changes.';
       document.getElementById('lineSavedDialog').open();
     }
   }
