@@ -1,0 +1,115 @@
+{
+  "description": "Read-only T&M Rate Card view for a specific archived version",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "rateCardId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "rateCardNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "historyId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "versionNo": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "archivedBy": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "archivedOn": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "headerRecord": {
+      "type": "object",
+      "defaultValue": {
+        "clientId": null,
+        "clientName": "",
+        "opportunityName": "",
+        "opportunityId": "",
+        "currencyCode": "",
+        "contractNumber": "",
+        "status": "",
+        "rateCardNumber": "",
+        "versionNo": null,
+        "effectiveStartDate": null,
+        "effectiveEndDate": null
+      }
+    },
+    "linesArray": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "linesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "tmLineDisplayType",
+        "keyAttributes": "lineNo",
+        "data": []
+      }
+    }
+  },
+  "types": {
+    "tmLineDisplayType": {
+      "lineNo": "number",
+      "roleName": "string",
+      "bandGrade": "string",
+      "country": "string",
+      "uom": "string",
+      "uomBillRate": "number",
+      "billRatePerHour": "number",
+      "effectiveStartDate": "string",
+      "effectiveEndDate": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadSnapshotChain"
+        }
+      ]
+    },
+    "goBack": {
+      "chains": [
+        {
+          "chain": "navigateBackChain"
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      }
+    }
+  }
+}
