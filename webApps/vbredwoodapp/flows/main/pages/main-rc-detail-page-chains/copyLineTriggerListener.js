@@ -23,6 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], 
       const updatedLines = [...lines, newRow];
       $page.variables.linesArray    = updatedLines;
       $page.variables.linesADP.data = updatedLines;
+      $page.variables.isDirty       = true;
 
       await Actions.fireNotificationEvent(context, {
         summary: 'Copied',
