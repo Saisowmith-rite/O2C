@@ -91,19 +91,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((saveResp.body && saveResp.body.error) || 'Save failed: HTTP ' + saveResp.status);
         }
 
-        var submitResp = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/submitRateCard',
-          uriParams: { id: $page.variables.rateCardId },
-          body: {
-            actor: actor,
-            comments: 'Submitted by ' + actor
+        // For Draft cards only: updateRateCard leaves status as Draft,
+        // so a separate submitRateCard call is needed to transition to PendingL1.
+        // For Approved/Rejected/Pending cards: updateRateCard already handles
+        // the version bump, snapshot, line replacement, and status → PendingL1.
+        // Calling submitRateCard again on a PendingL1 card would fail.
+        if (hdr.status === 'Draft') {
+          var submitResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/submitRateCard',
+            uriParams: { id: $page.variables.rateCardId },
+            body: {
+              actor: actor,
+              comments: 'Submitted by ' + actor
+            }
+          });
+          if (!submitResp.ok) {
+            throw new Error((submitResp.body && submitResp.body.error) || 'Submit failed: HTTP ' + submitResp.status);
           }
-        });
-        if (!submitResp.ok) {
-          throw new Error((submitResp.body && submitResp.body.error) || 'Submit failed: HTTP ' + submitResp.status);
         }
 
-        $page.variables.submitSuccessMsg = 'Rate card saved and submitted for L1 approval.';
+        $page.variables.submitSuccessMsg = hdr.status === 'Draft'
+          ? 'Rate card saved and submitted for L1 approval.'
+          : 'Rate card saved as a new version and submitted for L1 approval.';
         document.getElementById('submitSuccessDialog').open();
 
       } catch (err) {
