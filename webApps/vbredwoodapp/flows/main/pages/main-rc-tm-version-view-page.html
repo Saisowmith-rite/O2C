@@ -1,0 +1,149 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<style>
+  .ov-field-row  { display:flex; flex-wrap:wrap; gap:24px 40px; }
+  .ov-field      { min-width:220px; }
+  .ov-field-label {
+    font-size:11px; font-weight:600; color:var(--rw-slate);
+    text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;
+  }
+  .ov-field-value { font-size:14px; color:var(--rw-coal); }
+  .ov-section-title {
+    font-size:15px; font-weight:600; margin:0 0 12px 0; color:var(--rw-coal);
+    padding-bottom:8px; border-bottom:1px solid var(--rw-border);
+  }
+</style>
+
+<oj-sp-smart-search-page
+  id="tmVersionViewHome"
+  :page-title="[[ 'T&M Snapshot' + ($variables.versionNo ? ' — v' + $variables.versionNo : '') + ($variables.rateCardNumber ? ' — ' + $variables.rateCardNumber : '') ]]"
+  page-subtitle="Read-only archived version"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Page Toolbar -->
+    <div class="rw-page-toolbar">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- Snapshot Meta Bar -->
+      <div class="detail-section">
+        <div class="ov-field-row">
+          <div class="ov-field">
+            <div class="ov-field-label">Status at Snapshot</div>
+            <div class="ov-field-value">
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
+                <span class="chip chip-approved"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
+                <span class="chip chip-draft"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
+                <span class="chip chip-pending1"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
+                <span class="chip chip-pending2"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
+                <span class="chip chip-rejected"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
+                <span class="chip chip-cancelled"><oj-bind-text value="[[ $variables.headerRecord.status ]]"></oj-bind-text></span>
+              </oj-bind-if>
+            </div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Archived By</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.archivedBy || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Archived On</div>
+            <div class="ov-field-value">
+              <oj-bind-text value="[[ $variables.archivedOn ? $page.functions.formatDateTimeForDisplay($variables.archivedOn, $application.variables.appDateFormat) : '—' ]]"></oj-bind-text>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Section -->
+      <div class="detail-section">
+        <h2 class="ov-section-title">Rate Card Header</h2>
+        <div class="ov-field-row">
+          <div class="ov-field">
+            <div class="ov-field-label">Client</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.clientName || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Opportunity</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.opportunityName || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Currency</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.currencyCode || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Contract Number</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $variables.headerRecord.contractNumber || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Effective Start</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveStartDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-label">Effective End</div>
+            <div class="ov-field-value"><oj-bind-text value="[[ $page.functions.formatDateForDisplay($variables.headerRecord.effectiveEndDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Labor Lines Section -->
+      <div class="page-floating-card">
+        <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+          <h2 class="ov-section-title" style="border-bottom:none; margin:0; padding:0;">Labor Lines</h2>
+        </div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table
+            id="tmSnapshotLinesTable"
+            aria-label="T&amp;M Rate Card Lines Snapshot"
+            data="[[ $variables.linesADP ]]"
+            columns='[
+              {"headerText":"#",              "field":"lineNo",          "width":"70px"},
+              {"headerText":"Role",           "field":"roleName",        "width":"240px"},
+              {"headerText":"Band / Grade",   "field":"bandGrade",       "width":"160px"},
+              {"headerText":"Country",        "field":"country",         "width":"160px"},
+              {"headerText":"UOM",            "field":"uom",             "width":"140px"},
+              {"headerText":"UOM Bill Rate",  "field":"uomBillRate",     "width":"160px"},
+              {"headerText":"Rate / Hour",    "field":"billRatePerHour", "width":"160px"},
+              {"headerText":"Eff. Start",     "template":"effStartTpl",  "width":"160px","sortable":"disabled"},
+              {"headerText":"Eff. End",       "template":"effEndTpl",    "width":"160px","sortable":"disabled"}
+            ]'
+            style="width:100%; min-width:1430px; height:500px;">
+
+            <template slot="effStartTpl" data-oj-as="cell">
+              <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveStartDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text>
+            </template>
+
+            <template slot="effEndTpl" data-oj-as="cell">
+              <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveEndDate, $application.variables.appDateFormat) || '—' ]]"></oj-bind-text>
+            </template>
+
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
