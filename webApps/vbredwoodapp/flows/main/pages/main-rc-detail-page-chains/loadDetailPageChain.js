@@ -70,21 +70,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var currentRole  = context.$application && context.$application.variables && context.$application.variables.currentRole;
           $page.variables.canEdit = (rc.createdBy === currentEmail) || currentRole === 'Admin';
 
+          var isTM = (rc.revenueModel === 'Labor / T&M');
           var lines = rc.lines || [];
           var displayLines = [];
           for (var i = 0; i < lines.length; i++) {
             var ln = lines[i];
             displayLines.push({
               lineNo:             ln.lineNo,
-              itemId:             ln.itemId,
-              itemName:           ln.itemName || '',
-              unitId:             ln.unitId,
-              unitName:           ln.unitName || '',
+              itemId:             isTM ? ln.roleCatalogueId : ln.itemId,
+              itemName:           isTM ? (ln.roleName || '') : (ln.itemName || ''),
+              unitId:             isTM ? null : ln.unitId,
+              unitName:           isTM ? (ln.uom || '') : (ln.unitName || ''),
               country:            ln.country || null,
               signOffDefinition:  ln.signOffDefinition || '',
               impact:             ln.impact || '',
-              rateType:           ln.rateType,
-              rate:               ln.rate,
+              rateType:           isTM ? 'Flat' : ln.rateType,
+              rate:               isTM ? ln.uomBillRate : ln.rate,
+              billRatePerHour:    ln.billRatePerHour || null,
               fixedAmount:        ln.fixedAmount,
               mbgApplicable:      ln.mbgApplicable || 'No',
               mbgAmount:          ln.mbgAmount,
