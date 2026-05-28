@@ -495,6 +495,7 @@ BEGIN
              'rateCardId' VALUE rc.rate_card_id,'rateCardNumber' VALUE rc.rate_card_number,
              'versionNo' VALUE rc.version_no,'status' VALUE rc.status,
              'revenueModel' VALUE rc.revenue_model,'clientId' VALUE rc.client_id,
+             'clientName' VALUE (SELECT customer_name FROM oc_customer WHERE customer_id = rc.client_id),
              'opportunityName' VALUE rc.opportunity_name,'currencyCode' VALUE rc.currency_code,
              'lines' VALUE l_lines_json FORMAT JSON RETURNING CLOB)
     INTO l_snapshot FROM oc_rate_card rc WHERE rc.rate_card_id = l_rc_id;
@@ -927,6 +928,47 @@ END;
   COMMIT;
 END;
 /
+
+-- ── GET /oc/ratecards/:id/history ────────────────────────────
+-- getRateCardHistory: version snapshots for a rate card (desc order)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/history');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => ':id/history', p_method => 'GET',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'~
+DECLARE
+  l_items CLOB;
+  l_count NUMBER;
+BEGIN
+  SELECT NVL(
+           JSON_ARRAYAGG(
+             JSON_OBJECT(
+               'history_id'    VALUE h.history_id,
+               'rate_card_id'  VALUE h.rate_card_id,
+               'version_no'    VALUE h.version_no,
+               'snapshot_json' VALUE h.snapshot_json FORMAT JSON,
+               'created_by'    VALUE h.created_by,
+               'created_on'    VALUE TO_CHAR(h.created_on, 'YYYY-MM-DD"T"HH24:MI:SS')
+               RETURNING CLOB) ORDER BY h.version_no DESC RETURNING CLOB),
+           TO_CLOB('[]'))
+    INTO l_items
+    FROM oc_rate_card_history h
+   WHERE h.rate_card_id = :id;
+
+  SELECT COUNT(*) INTO l_count FROM oc_rate_card_history WHERE rate_card_id = :id;
+
+  :status_code := 200;
+  HTP.P(JSON_OBJECT('items' VALUE l_items FORMAT JSON, 'hasMore' VALUE 'false' FORMAT JSON, 'count' VALUE l_count RETURNING CLOB));
+EXCEPTION WHEN OTHERS THEN
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
 
 -- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
 -- getUomBillableHours: return billable-hours rows for the RC's UOM

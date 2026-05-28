@@ -19,7 +19,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/getRateCardHistory',
-          queryParams: { q: JSON.stringify({ rate_card_id: rcId }) }
+          uriParams: { id: rcId }
         });
 
         if (!resp.ok) {

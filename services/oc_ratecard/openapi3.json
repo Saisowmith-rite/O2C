@@ -325,15 +325,13 @@
       }
     },
 
-    "/oc_rate_card_history/": {
+    "/oc/ratecards/{id}/history": {
       "get": {
         "operationId": "getRateCardHistory",
-        "summary": "Rate card version history (auto-REST)",
+        "summary": "Rate card version history snapshots (descending by version)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
-          { "name": "q",      "in": "query", "schema": { "type": "string" } },
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
         ],
         "responses": {
           "200": {
@@ -728,13 +726,12 @@
       "RateCardHistoryItem": {
         "type": "object",
         "properties": {
-          "history_id":       { "type": "integer" },
-          "rate_card_id":     { "type": "integer" },
-          "rate_card_number": { "type": "string" },
-          "version_no":       { "type": "integer" },
-          "snapshot_json":    { "type": "string" },
-          "snapped_on":       { "type": "string", "format": "date-time" },
-          "snapped_by":       { "type": "string" }
+          "history_id":    { "type": "integer" },
+          "rate_card_id":  { "type": "integer" },
+          "version_no":    { "type": "integer" },
+          "snapshot_json": { "type": "object" },
+          "created_on":    { "type": "string", "format": "date-time" },
+          "created_by":    { "type": "string" }
         }
       },
       "RateCardHistoryCollection": {

@@ -1,64 +1,148 @@
+SET DEFINE OFF
+SET SERVEROUTPUT ON
 --==============================================================
 -- install_all.sql
--- OC Volume Billing -- Master installer
--- Runs all scripts in dependency order.
+-- O2C Platform — Master Installer
 --
--- Usage:  @install_all.sql
+-- Runs all scripts in dependency order.
+-- Execute in SQL Developer as the ORDS-enabled schema.
+--
+-- Structure:
+--   core/        → foundation tables, ORDS, auth, seed data
+--   models/      → revenue model specific scripts
+--     volume/    → Volume Billing
+--     tm/        → Labor / T&M
+--     milestone/ → Milestone (Fixed Price)
+--     capacity/  → Capacity
+--
+-- Usage: @install_all.sql
 --==============================================================
 
 PROMPT ============================================================
-PROMPT  OC Volume Billing -- Full Install
-PROMPT  Started: %DATE% %TIME%
+PROMPT  O2C Platform — Full Install
+PROMPT  Started.
 PROMPT ============================================================
 
-PROMPT
-PROMPT [Step 1/6] Master Data Tables ...
-@01_oc_master_tables.sql
+-- ============================================================
+-- DROP ALL — Wipe existing business objects for clean reinstall
+-- ============================================================
 
 PROMPT
-PROMPT [Step 2/6] Rate Card Tables ...
-@02_oc_ratecard_tables.sql
+PROMPT [DROP] Dropping all existing business objects...
+@@core/00_drop_all.sql
+
+-- ============================================================
+-- CORE — Foundation tables (no model dependencies yet)
+-- ============================================================
 
 PROMPT
-PROMPT [Step 3/6] Revenue Calculation Tables ...
-@03_oc_revenue_tables.sql
+PROMPT [CORE 1/6] Master Data Tables...
+@@core/01_master_tables.sql
 
 PROMPT
-PROMPT [Step 4/6] Views ...
-@04_oc_views.sql
+PROMPT [CORE 2/6] Rate Card Header Table...
+@@core/02_rate_card_header.sql
 
 PROMPT
-PROMPT [Step 5/6] Calculation Engine Package ...
-@05_oc_pkg_calc.sql
+PROMPT [CORE 3/6] Revenue Calculation Tables...
+@@core/03_revenue_tables.sql
 
 PROMPT
-PROMPT [Step 6/6] Seed Data ...
-@06_oc_seed.sql
+PROMPT [CORE 4/5] Authentication (Tables + Hash Function)...
+@@core/06_auth.sql
+
+PROMPT
+PROMPT [CORE 5/5] Seed Data...
+@@core/07_seed.sql
+
+-- ============================================================
+-- MODELS — Revenue model tables (before views — views depend on these)
+-- ============================================================
+
+PROMPT
+PROMPT [VOLUME 1/2] Volume model tables...
+@@models/volume/01_tables.sql
+
+PROMPT
+PROMPT [T&M 1/5] Role catalogue...
+@@models/tm/01_role_catalogue.sql
+
+PROMPT
+PROMPT [T&M 2/5] Billable hours config + seed...
+@@models/tm/02_billable_hours.sql
+
+PROMPT
+PROMPT [T&M 3/5] Labor rate lines...
+@@models/tm/03_labor_lines.sql
+
+PROMPT
+PROMPT [T&M 4/5] Additional info (COLA, discounts)...
+@@models/tm/04_additional_info.sql
+
+PROMPT
+PROMPT [CORE] Calculation Engine Package (depends on model tables)...
+@@core/05_pkg_calc.sql
+
+-- ============================================================
+-- CORE VIEWS — Run AFTER model tables (views reference model tables)
+-- ============================================================
+
+PROMPT
+PROMPT [VIEWS] Core views (depends on model tables)...
+@@core/04_views.sql
+
+-- ============================================================
+-- ORDS — Service modules
+-- ============================================================
+
+PROMPT
+PROMPT [ORDS 1/4] Enable ORDS on schema...
+@@core/ords/01_ords_enable.sql
+
+PROMPT
+PROMPT [ORDS 2/4] LOV module...
+@@core/ords/02_ords_lov.sql
+
+PROMPT
+PROMPT [ORDS 3/4] Masters module...
+@@core/ords/03_ords_masters.sql
+
+PROMPT
+PROMPT [ORDS 4/4] Auth module...
+@@core/ords/04_ords_auth.sql
+
+PROMPT
+PROMPT [VOLUME 2/2] Volume model ORDS (oc.ratecard module)...
+@@models/volume/02_ords.sql
+
+PROMPT
+PROMPT [T&M 5/5] T&M ORDS handlers (oc.tm module)...
+@@models/tm/05_ords.sql
+
+-- ============================================================
 
 PROMPT
 PROMPT ============================================================
-PROMPT  OC Volume Billing -- Install Complete
+PROMPT  O2C Platform — Install Complete
 PROMPT ============================================================
 PROMPT
-PROMPT  Tables created:
-PROMPT    OC_CUSTOMER_GROUP        OC_CUSTOMER
-PROMPT    OC_COUNTRY               OC_CURRENCY
-PROMPT    OC_CONVERSION_FACTOR     OC_CATALOGUE_ITEM
-PROMPT    OC_CATALOGUE_UNIT        OC_RATE_CARD
-PROMPT    OC_RATE_CARD_LINE        OC_RATE_CARD_SLAB
-PROMPT    OC_RATE_CARD_TIER        OC_RATE_CARD_APPROVAL
-PROMPT    OC_RATE_CARD_HISTORY     OC_PROJECT
-PROMPT    OC_REVENUE_CALC          OC_REVENUE_CALC_LINE
-PROMPT    OC_REVENUE_CALC_APPROVAL
+PROMPT  Core tables:
+PROMPT    OC_CUSTOMER_GROUP    OC_CUSTOMER       OC_COUNTRY
+PROMPT    OC_CURRENCY          OC_CONVERSION_FACTOR
+PROMPT    OC_CATALOGUE_ITEM    OC_CATALOGUE_UNIT
+PROMPT    OC_RATE_CARD         OC_RATE_CARD_APPROVAL
+PROMPT    OC_RATE_CARD_HISTORY OC_REVENUE_CALC   OC_PROJECT
+PROMPT    OC_USERS             OC_SESSIONS       OC_INVITES
 PROMPT
-PROMPT  Views created:
-PROMPT    V_OC_CATALOGUE_ITEM_LOCK   V_OC_CATALOGUE_UNIT_LOCK
-PROMPT    V_OC_PROJECT_WITH_RC       V_OC_RATE_CARD_SUMMARY
+PROMPT  Volume model:
+PROMPT    OC_RC_VOL_LINE       OC_RC_VOL_SLAB    OC_RC_VOL_TIER
 PROMPT
-PROMPT  Package: PKG_OC_CALC
-PROMPT  Sequences: SEQ_OC_RATE_CARD_NUM, SEQ_OC_CALC_NUM
+PROMPT  T&M model:
+PROMPT    OC_ROLE_CATALOGUE    OC_BILLABLE_HOURS
+PROMPT    OC_RC_LABOR_LINE
+PROMPT    OC_RC_TM_INFO        OC_RC_TM_COLA     OC_RC_TM_DISCOUNT
 PROMPT
-PROMPT  Run self-test:
-PROMPT    SET SERVEROUTPUT ON;
-PROMPT    EXEC pkg_oc_calc.self_test;
+PROMPT  ORDS modules:
+PROMPT    /oc/auth/   /oc/lov/   /oc/masters/
+PROMPT    /oc/ratecards/         /oc/tm/
 PROMPT ============================================================
