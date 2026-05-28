@@ -23,6 +23,10 @@
       "type": "boolean",
       "defaultValue": false
     },
+    "isDirty": {
+      "type": "boolean",
+      "defaultValue": false
+    },
     "lineDateError": {
       "type": "string",
       "defaultValue": ""
