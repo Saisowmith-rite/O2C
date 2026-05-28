@@ -42,8 +42,9 @@
       <!-- Submit for Approval -->
       <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.headerRecord.status !== 'Cancelled' && $variables.canEdit ]]">
         <oj-button label="Submit for Approval" chroming="callToAction"
-                   disabled="[[ ($variables.headerRecord.status === 'PendingL1' || $variables.headerRecord.status === 'PendingL2') && !$variables.isDirty ]]"
                    on-oj-action="[[ function(){
+                     var isPending = ($page.variables.headerRecord.status === 'PendingL1' || $page.variables.headerRecord.status === 'PendingL2');
+                     if (isPending && !$page.variables.isDirty) return;
                      var status  = $page.variables.headerRecord.status;
                      var version = $page.variables.headerRecord.versionNo || 1;
                      if (status === 'Approved') {
@@ -55,7 +56,7 @@
                      }
                      document.getElementById('confirmSubmitDialog').open();
                    } ]]"
-                   style="--oj-button-solid-chrome-bg-color:#16a34a;">
+                   style="[[ (($variables.headerRecord.status === 'PendingL1' || $variables.headerRecord.status === 'PendingL2') && !$variables.isDirty) ? '--oj-button-solid-chrome-bg-color:#9ca3af; opacity:0.55; pointer-events:none; cursor:not-allowed;' : '--oj-button-solid-chrome-bg-color:#16a34a;' ]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
         </oj-button>
       </oj-bind-if>
