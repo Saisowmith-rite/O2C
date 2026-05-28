@@ -82,7 +82,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.lineStartDateError    = '';
       $page.variables.lineEndDateError      = '';
 
+      $page.variables.lineDialogReady = false;
       document.getElementById('lineDialog').open();
+      setTimeout(function() { $page.variables.lineDialogReady = true; }, 500);
     }
   }
 
