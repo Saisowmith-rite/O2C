@@ -173,6 +173,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             fail('Milestone total (' + newTotal.toLocaleString() + ') would exceed Estimated Revenue (' + estRev.toLocaleString() + ').');
             return;
           }
+          cl.percentOfTotal = parseFloat(((Number(cl.fixedAmount) / estRev) * 100).toFixed(4));
         }
       }
 
