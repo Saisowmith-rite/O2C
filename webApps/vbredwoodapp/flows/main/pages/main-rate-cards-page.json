@@ -211,7 +211,7 @@
     "versionOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "lovOptionType",
+        "itemType": "versionOptionType",
         "keyAttributes": "value",
         "data": []
       }
@@ -402,6 +402,10 @@
     },
     "lovOptionType": {
       "value": "string",
+      "label": "string"
+    },
+    "versionOptionType": {
+      "value": "number",
       "label": "string"
     }
   },
