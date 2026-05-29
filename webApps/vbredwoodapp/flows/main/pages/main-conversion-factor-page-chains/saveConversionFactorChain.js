@@ -52,47 +52,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var existingRecords = existingResponse.body.items || [];
 
-var duplicateExists = existingRecords.some(item => {
+        var duplicateExists = existingRecords.some(function(item) {
+          var itemId = item.conversion_id || item.conversionId;
+          if (editId && itemId === editId) return false;
 
-  if (editId && item.conversionId === editId) {
-    return false;
-  }
+          var existingFrom = (item.currency_from || item.currencyFrom || '').trim().toUpperCase();
+          var existingTo   = (item.currency_to   || item.currencyTo   || '').trim().toUpperCase();
+          var existingDate = (item.effective_start_date || item.effectiveStartDate || '').substring(0, 10);
+          var newDate      = (rec.effective_start_date || '').substring(0, 10);
 
-  var existingCurrencyFrom =
-    (item.currencyFrom || item.currency_from || '')
-      .trim()
-      .toUpperCase();
-
-  var existingCurrencyTo =
-    (item.currencyTo || item.currency_to || '')
-      .trim()
-      .toUpperCase();
-
-  var existingMultiplier =
-    parseFloat(item.multiplierRate || item.multiplier_rate || 0).toFixed(6);
-
-  var newMultiplier =
-    parseFloat(rec.multiplier_rate || 0).toFixed(6);
-
-  var existingDivisor =
-    parseFloat(item.divisor || 0).toFixed(6);
-
-  var newDivisor =
-    parseFloat(rec.divisor || 0).toFixed(6);
-
-  return (
-    existingCurrencyFrom === rec.currency_from.trim().toUpperCase() &&
-    existingCurrencyTo === rec.currency_to.trim().toUpperCase() &&
-    existingMultiplier === newMultiplier &&
-    existingDivisor === newDivisor
-  );
-});;
+          return (
+            existingFrom === rec.currency_from.trim().toUpperCase() &&
+            existingTo   === rec.currency_to.trim().toUpperCase()   &&
+            existingDate === newDate
+          );
+        });
 
         if (duplicateExists) {
 
           await Actions.fireNotificationEvent(context, {
             summary: 'Validation',
-            message: 'A conversion factor already exists for the same Currency From, Currency To, Multiplier Rate, and Divisor.',
+            message: 'A conversion factor already exists for this currency pair and effective date.',
             type: 'warning',
             displayMode: 'transient'
           });
