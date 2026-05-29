@@ -829,7 +829,7 @@
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Sign Off + Impact: Milestone (FPP) only -->
+    <!-- Sign Off + Impact + % of Total: Milestone (FPP) only -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
       <oj-form-layout max-columns="1" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-text
@@ -846,6 +846,14 @@
           placeholder="e.g. Revenue recognition unlocked for this phase"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
+        <oj-input-number
+          label-hint="% of Total"
+          value="{{ $variables.currentLine.percentOfTotal }}"
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="e.g. 25"
+          min="0" max="100" step="0.01"
+          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+        </oj-input-number>
       </oj-form-layout>
     </oj-bind-if>
 
