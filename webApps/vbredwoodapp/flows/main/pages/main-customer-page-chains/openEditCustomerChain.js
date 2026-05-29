@@ -26,6 +26,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.newCustomerRecord = {
         group_id:       row.group_id,
         customer_name:  row.customer_name,
+        customer_code:  row.customer_code || '',
         effective_date: row.effective_date || null
       };
       document.getElementById('addCustomerDialog').open();

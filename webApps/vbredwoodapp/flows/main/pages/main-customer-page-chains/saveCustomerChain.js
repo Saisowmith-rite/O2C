@@ -10,12 +10,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var groupId       = $page.variables.newCustomerRecord.group_id;
       var customerName  = $page.variables.newCustomerRecord.customer_name;
+      var customerCode  = ($page.variables.newCustomerRecord.customer_code || '').trim().toUpperCase();
       var effectiveDate = ($page.variables.newCustomerRecord.effective_date || '').substring(0, 10) || null;
 
-      if (!groupId || !customerName || !customerName.trim()) {
+      if (!groupId || !customerName || !customerName.trim() || !customerCode) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
-          message: 'Group and Customer Name are required.',
+          message: 'Group, Customer Name, and Customer Code are required.',
           type: 'warning', displayMode: 'transient'
         });
         return;
@@ -28,13 +29,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var groups   = $page.variables.allCustomerGroups || [];
         var grpRow   = groups.find(function(g) { return g.group_id === groupId; });
         var grpName  = grpRow ? grpRow.group_name : String(groupId);
-        var newValue = 'Name: ' + customerName.trim() + ' | Group: ' + grpName;
+        var newValue = 'Name: ' + customerName.trim() + ' | Code: ' + customerCode + ' | Group: ' + grpName;
 
         if (editId) {
           var updateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/patchCustomer',
             uriParams: { customer_id: editId },
-            body: { groupId: groupId, customerName: customerName.trim(), effectiveDate: effectiveDate, updatedBy: actor }
+            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, updatedBy: actor }
           });
           if (!updateResp.ok) throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
 
@@ -57,7 +58,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } else {
           var createResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/createCustomer',
-            body: { groupId: groupId, customerName: customerName.trim(), effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
+            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
           });
           if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
           var newId = createResp.body && createResp.body.customerId;
@@ -80,7 +81,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         document.getElementById('addCustomerDialog').close();
-        $page.variables.newCustomerRecord = { group_id: null, customer_name: '' };
+        $page.variables.newCustomerRecord = { group_id: null, customer_name: '', customer_code: '' };
         $page.variables.editingCustomerId = null;
         $page.variables.auditOldRecord    = { entity_type: '', entity_id: null, entity_name: '', old_value: '' };
 
