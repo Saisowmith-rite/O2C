@@ -134,7 +134,7 @@
                              if (!row) return;
                              $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
                              $page.variables.editingCustomerId = cid;
-                             $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, effective_date:row.effective_date||null };
+                             $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, customer_code:row.customer_code||'', effective_date:row.effective_date||null };
                              document.getElementById('addCustomerDialog').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -241,6 +241,8 @@
                         item-text="group_name" required placeholder="Select a group"></oj-select-single>
       <oj-input-text label-hint="Customer Name *" value="{{ $variables.newCustomerRecord.customer_name }}"
                      required placeholder="e.g. Tata Motors"></oj-input-text>
+      <oj-input-text label-hint="Customer Code *" value="{{ $variables.newCustomerRecord.customer_code }}"
+                     required placeholder="e.g. TATA" style="text-transform:uppercase;"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newCustomerRecord.effective_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"

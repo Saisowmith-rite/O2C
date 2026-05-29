@@ -102,6 +102,7 @@
       "defaultValue": {
         "group_id": null,
         "customer_name": "",
+        "customer_code": "",
         "effective_date": null
       }
     },

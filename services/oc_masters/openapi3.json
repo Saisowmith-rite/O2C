@@ -1062,6 +1062,7 @@
           "customer_id":   { "type": "integer" },
           "group_id":      { "type": "integer" },
           "customer_name": { "type": "string" },
+          "customer_code": { "type": "string" },
           "effective_date": { "type": "string", "format": "date" },
           "status":        { "type": "string" },
           "created_by":    { "type": "string" },
@@ -1078,10 +1079,11 @@
       },
       "OcCustomerPayload": {
         "type": "object",
-        "required": ["customerName", "groupId"],
+        "required": ["customerName", "groupId", "customerCode"],
         "properties": {
           "groupId":       { "type": "integer" },
           "customerName":  { "type": "string", "maxLength": 200 },
+          "customerCode":  { "type": "string", "maxLength": 20 },
           "effectiveDate": { "type": "string", "format": "date" },
           "status":        { "type": "string", "enum": ["Active", "Inactive"] },
           "createdBy":     { "type": "string", "maxLength": 100 }
@@ -1093,6 +1095,7 @@
         "properties": {
           "status":        { "type": "string", "enum": ["Active", "Inactive"] },
           "customerName":  { "type": "string", "maxLength": 200 },
+          "customerCode":  { "type": "string", "maxLength": 20 },
           "groupId":       { "type": "integer" },
           "effectiveDate": { "type": "string", "format": "date" },
           "updatedBy":     { "type": "string", "maxLength": 100 }
