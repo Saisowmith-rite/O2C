@@ -60,7 +60,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
           });
           if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
-          var newId = createResp.body && createResp.body.customerId;
+          var _rb = createResp.body;
+          if (typeof _rb === 'string') { try { _rb = JSON.parse(_rb); } catch(e) { _rb = {}; } }
+          var newId = _rb && _rb.customerId;
 
           try {
             await Actions.callRest(context, {
