@@ -83,16 +83,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         (curStatus === 'PendingL1' || curStatus === 'PendingL2' ||
          curStatus === 'Rejected'  || curStatus === 'Approved');
       if (willResetApproval) {
-        var msg;
-        if (curStatus === 'Approved') {
-          msg = 'This Approved rate card (v' + curVersion + ') will be saved as v' +
-                (curVersion + 1) + ' and restart approval at PendingL1. ' +
-                'The current approved version will be preserved in version history. Continue?';
-        } else {
-          msg = 'Submit this rate card (currently ' + curStatus + ') for L1 approval? ' +
-                'Your edits will be saved and the card will move to PendingL1.';
+        if (!$page.variables.saveConfirmPending) {
+          var msg;
+          if (curStatus === 'Approved') {
+            msg = 'This Approved rate card (v' + curVersion + ') will be saved as v' +
+                  (curVersion + 1) + '. The approved version will be preserved in version history.';
+          } else {
+            msg = 'Saving this rate card (currently ' + curStatus + ') will reset the approval cycle to PendingL1. ' +
+                  'Your edits will be saved and the card will move to PendingL1.';
+          }
+          $page.variables.saveConfirmMsg = msg;
+          $page.variables.saveConfirmPending = true;
+          document.getElementById('confirmSaveDialog').open();
+          return;
         }
-        if (!window.confirm(msg)) return;
+        $page.variables.saveConfirmPending = false;
       }
 
       try {

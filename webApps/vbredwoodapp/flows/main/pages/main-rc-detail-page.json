@@ -406,6 +406,28 @@
         ]
       }
     },
+    "saveConfirmMsg": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "saveConfirmPending": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "saveConfirmTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "saveRateCardChain"
+          }
+        ]
+      }
+    },
     "submitFromDetailTrigger": {
       "type": "number",
       "defaultValue": 0,
