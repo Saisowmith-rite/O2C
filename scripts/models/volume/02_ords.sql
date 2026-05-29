@@ -956,6 +956,60 @@ END;
 END;
 /
 
+-- ── PUT /oc/ratecards/roles/:role_id ─────────────────────────
+-- updateRole: update a role in the catalogue
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => 'roles/:role_id');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => 'roles/:role_id', p_method => 'PUT',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB := :body_text;
+BEGIN
+  UPDATE oc_role_catalogue
+     SET role_name  = NVL(JSON_VALUE(l_body,'$.role_name'),  role_name),
+         band_grade = NVL(JSON_VALUE(l_body,'$.band_grade'), band_grade),
+         country    = NVL(JSON_VALUE(l_body,'$.country'),    country),
+         skill_tags = JSON_VALUE(l_body,'$.skill_tags'),
+         status     = NVL(JSON_VALUE(l_body,'$.status'),     status),
+         updated_by = NVL(JSON_VALUE(l_body,'$.updated_by'),'VBCS'),
+         updated_on = SYSTIMESTAMP
+   WHERE role_id = :role_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    :status_code := 404; HTP.P('{"error":"Role not found"}');
+  ELSE COMMIT; HTP.P('{"roleId":' || :role_id || ',"status":"updated"}'); END IF;
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- ── DELETE /oc/ratecards/roles/:role_id ──────────────────────
+-- deleteRole: remove a role from the catalogue
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.ratecard', p_pattern => 'roles/:role_id', p_method => 'DELETE',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+BEGIN
+  DELETE FROM oc_role_catalogue WHERE role_id = :role_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    :status_code := 404; HTP.P('{"error":"Role not found"}');
+  ELSE COMMIT; HTP.P('{"status":"deleted"}'); END IF;
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ]');
+  COMMIT;
+END;
+/
+
 -- ── GET /oc/ratecards/:id/history ────────────────────────────
 -- getRateCardHistory: version snapshots for a rate card (desc order)
 BEGIN
