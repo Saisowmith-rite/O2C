@@ -1,48 +1,139 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <div class="login-wrap">
-  <div class="login-card">
-    <div class="login-logo">Revenue Management</div>
-    <div class="login-sub">O2C Platform &middot; Sign in</div>
 
-    <div id="loginError" class="login-error">
-      <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
+  <!-- Top-left logo bar -->
+  <div class="login-topbar">
+    <div class="login-brand-mark">
+      <svg width="38" height="38" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="srGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1565C0"/>
+            <stop offset="100%" stop-color="#42A5F5"/>
+          </linearGradient>
+        </defs>
+        <circle cx="30" cy="30" r="30" fill="url(#srGrad1)"/>
+        <path d="M16 21 Q16 14 23 14 L34 14 Q41 14 41 21 Q41 28 34 28 L23 28 Q16 28 16 35 Q16 42 23 42 L41 42"
+              stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M30 28 L41 42"
+              stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="login-brand-texts">
+      <span class="login-brand-title">Rite Digital</span>
+      <span class="login-brand-sub">O2C Platform</span>
+    </div>
+  </div>
+
+  <!-- Split layout -->
+  <div class="login-split">
+
+    <!-- Left: Brand panel -->
+    <div class="login-hero">
+      <div class="login-hero-inner">
+
+        <div class="login-hero-icon">
+          <svg width="80" height="80" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="srGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1565C0"/>
+                <stop offset="100%" stop-color="#42A5F5"/>
+              </linearGradient>
+            </defs>
+            <circle cx="30" cy="30" r="30" fill="url(#srGrad2)"/>
+            <path d="M16 21 Q16 14 23 14 L34 14 Q41 14 41 21 Q41 28 34 28 L23 28 Q16 28 16 35 Q16 42 23 42 L41 42"
+                  stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M30 28 L41 42"
+                  stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h1 class="login-hero-title">Revenue Management</h1>
+        <p class="login-hero-sub">
+          Manage rate cards, multi-level approvals, and billing cycles — all in one unified platform.
+        </p>
+
+        <div class="login-hero-features">
+          <div class="login-feature-item">
+            <span class="login-feature-check">&#10003;</span>
+            Multi-level approval workflows
+          </div>
+          <div class="login-feature-item">
+            <span class="login-feature-check">&#10003;</span>
+            Volume, Labor, Capacity &amp; Milestone billing
+          </div>
+          <div class="login-feature-item">
+            <span class="login-feature-check">&#10003;</span>
+            Real-time revenue calculations
+          </div>
+          <div class="login-feature-item">
+            <span class="login-feature-check">&#10003;</span>
+            Role-based access control
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <div class="login-field">
-      <label class="form-label">Email Address <span class="required">*</span></label>
-      <oj-input-text id="loginEmail"
-        value="{{ $variables.email }}"
-        placeholder="you@company.com"
-        on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
-      </oj-input-text>
+    <!-- Right: Form panel -->
+    <div class="login-form-panel">
+      <div class="login-card">
+
+        <div class="login-form-header">
+          <div class="login-form-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C9.24 2 7 4.24 7 7s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"
+                    fill="#1565C0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="login-logo">Welcome back</div>
+            <div class="login-sub">Sign in to your account</div>
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error">
+          <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
+        </div>
+
+        <div class="login-field">
+          <label class="form-label">Email Address <span class="required">*</span></label>
+          <oj-input-text id="loginEmail"
+            value="{{ $variables.email }}"
+            placeholder="you@company.com"
+            on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+          </oj-input-text>
+        </div>
+
+        <div class="login-field" style="margin-bottom:24px;">
+          <label class="form-label">Password <span class="required">*</span></label>
+          <oj-input-password id="loginPassword"
+            value="{{ $variables.password }}"
+            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+            on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+          </oj-input-password>
+        </div>
+
+        <oj-bind-if test="[[ $variables.isLoggingIn ]]">
+          <button class="btn-login" style="width:100%;" disabled>
+            Signing in&hellip;
+          </button>
+        </oj-bind-if>
+        <oj-bind-if test="[[ !$variables.isLoggingIn ]]">
+          <button class="btn-login" style="width:100%;"
+                  on-click="[[$listeners.doLogin]]">
+            Sign In
+          </button>
+        </oj-bind-if>
+
+        <div style="margin-top:20px; text-align:center; font-size:13px; color:var(--rw-slate);">
+          Received an invite?
+          <span style="color:#1565C0; font-weight:600; cursor:pointer;"
+                on-click="[[$listeners.goToSetPassword]]">Set your password</span>
+        </div>
+
+      </div>
     </div>
 
-    <div class="login-field" style="margin-bottom:22px;">
-      <label class="form-label">Password <span class="required">*</span></label>
-      <oj-input-password id="loginPassword"
-        value="{{ $variables.password }}"
-        placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-        on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
-      </oj-input-password>
-    </div>
-
-    <oj-bind-if test="[[ $variables.isLoggingIn ]]">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;height:40px;" disabled>
-        Signing in&hellip;
-      </button>
-    </oj-bind-if>
-    <oj-bind-if test="[[ !$variables.isLoggingIn ]]">
-      <button class="btn btn-primary" style="width:100%;justify-content:center;height:40px;"
-              on-click="[[$listeners.doLogin]]">
-        Sign In
-      </button>
-    </oj-bind-if>
-
-    <div style="margin-top:16px; text-align:center; font-size:12px; color:var(--rw-slate);">
-      Received an invite?
-      <span style="color:var(--rw-red); font-weight:600; cursor:pointer;"
-            on-click="[[$listeners.goToSetPassword]]">Set your password</span>
-    </div>
   </div>
 </div>
