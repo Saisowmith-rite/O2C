@@ -10,15 +10,33 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var rec = $page.variables.newCFRecord;
 
-      if (!rec.currency_from || !rec.currency_to || !rec.multiplier_rate) {
+      if (!rec.currency_from || !rec.currency_to) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
-          message: 'Please fill in all required fields.',
+          message: 'Currency From and Currency To are required.',
           type: 'warning',
           displayMode: 'transient'
         });
         return;
       }
+
+      var mult = rec.multiplier_rate ? parseFloat(rec.multiplier_rate) : null;
+      var div  = rec.divisor         ? parseFloat(rec.divisor)         : null;
+
+      if (!mult && !div) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Enter either Multiplier Rate or Divisor — the other will be calculated automatically.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      if (mult && !div) { div  = parseFloat((1 / mult).toFixed(6)); }
+      if (div  && !mult) { mult = parseFloat((1 / div).toFixed(6)); }
+
+      rec = Object.assign({}, rec, { multiplier_rate: mult, divisor: div });
 
       try {
 
@@ -91,8 +109,8 @@ var duplicateExists = existingRecords.some(item => {
               currencyFrom: rec.currency_from,
               currencyTo: rec.currency_to,
               effectiveStartDate: (rec.effective_start_date || '').substring(0, 10) || null,
-              multiplierRate: rec.multiplier_rate,
-              divisor: rec.divisor || null,
+              multiplierRate: mult,
+              divisor: div,
               updatedBy: 'VBCS_USER'
             }
           });
@@ -109,8 +127,8 @@ var duplicateExists = existingRecords.some(item => {
               currencyFrom: rec.currency_from,
               currencyTo: rec.currency_to,
               effectiveStartDate: (rec.effective_start_date || '').substring(0, 10) || null,
-              multiplierRate: rec.multiplier_rate,
-              divisor: rec.divisor || null,
+              multiplierRate: mult,
+              divisor: div,
               createdBy: 'VBCS_USER'
             }
           });
