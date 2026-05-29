@@ -5,19 +5,9 @@
   <!-- Top-left logo bar -->
   <div class="login-topbar">
     <div class="login-brand-mark">
-      <svg width="38" height="38" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="srGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#1565C0"/>
-            <stop offset="100%" stop-color="#42A5F5"/>
-          </linearGradient>
-        </defs>
-        <circle cx="30" cy="30" r="30" fill="url(#srGrad1)"/>
-        <path d="M16 21 Q16 14 23 14 L34 14 Q41 14 41 21 Q41 28 34 28 L23 28 Q16 28 16 35 Q16 42 23 42 L41 42"
-              stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M30 28 L41 42"
-              stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
-      </svg>
+      <img :src="[[ $application.path + 'resources/images/image (1).png' ]]"
+           alt="Rite Digital Logo" width="38" height="38"
+           style="display:block; border-radius:50%; object-fit:cover;" />
     </div>
     <div class="login-brand-texts">
       <span class="login-brand-title">Rite Digital</span>
@@ -33,19 +23,9 @@
       <div class="login-hero-inner">
 
         <div class="login-hero-icon">
-          <svg width="80" height="80" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="srGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#1565C0"/>
-                <stop offset="100%" stop-color="#42A5F5"/>
-              </linearGradient>
-            </defs>
-            <circle cx="30" cy="30" r="30" fill="url(#srGrad2)"/>
-            <path d="M16 21 Q16 14 23 14 L34 14 Q41 14 41 21 Q41 28 34 28 L23 28 Q16 28 16 35 Q16 42 23 42 L41 42"
-                  stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M30 28 L41 42"
-                  stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
-          </svg>
+          <img :src="[[ $application.path + 'resources/images/image (1).png' ]]"
+               alt="Rite Digital Logo" width="80" height="80"
+               style="display:block; border-radius:50%; object-fit:cover;" />
         </div>
 
         <h1 class="login-hero-title">Revenue Management</h1>
