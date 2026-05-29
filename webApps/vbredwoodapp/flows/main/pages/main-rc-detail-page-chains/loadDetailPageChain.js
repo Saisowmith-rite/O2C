@@ -70,7 +70,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var currentRole  = context.$application && context.$application.variables && context.$application.variables.currentRole;
           $page.variables.canEdit = (rc.createdBy === currentEmail) || currentRole === 'Admin';
 
-          var isTM = (rc.revenueModel === 'Labor / T&M');
+          var isTM         = (rc.revenueModel === 'Labor / T&M');
+          var isMilestone  = (rc.revenueModel === 'Capacity' || rc.revenueModel === 'Milestone');
           var lines = rc.lines || [];
           var displayLines = [];
           for (var i = 0; i < lines.length; i++) {
@@ -78,7 +79,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             displayLines.push({
               lineNo:             ln.lineNo,
               itemId:             isTM ? ln.roleCatalogueId : ln.itemId,
-              itemName:           isTM ? (ln.roleName || '') : (ln.itemName || ''),
+              itemName:           isTM ? (ln.roleName || '') : isMilestone ? (ln.milestoneName || '') : (ln.itemName || ''),
               unitId:             isTM ? null : ln.unitId,
               unitName:           isTM ? (ln.uom || '') : (ln.unitName || ''),
               country:            ln.country || null,
@@ -100,7 +101,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               revenueCalcFrom:    ln.revenueCalcFrom,
               quarterlyAdhoc:     ln.quarterlyAdhoc || 'No',
               effectiveStartDate: ln.effectiveStartDate || null,
-              effectiveEndDate:   ln.effectiveEndDate || null,
+              effectiveEndDate:   isMilestone ? (ln.targetDate || null) : (ln.effectiveEndDate || null),
               percentOfTotal:     ln.percentOfTotal !== undefined ? ln.percentOfTotal : null,
               accrualStatus:      ln.accrualStatus || null,
               slabCount:          (ln.slabs || []).length,
