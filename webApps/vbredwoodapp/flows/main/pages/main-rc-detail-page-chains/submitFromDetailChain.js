@@ -11,6 +11,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rateCardId = $page.variables.rateCardId;
       if (!rateCardId) return;
 
+      var hdr   = $page.variables.headerRecord || {};
+      var lines = $page.variables.linesArray   || [];
+
+      if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
+        var lineSum = lines.reduce((sum, ln) => sum + (Number(ln.fixedAmount) || 0), 0);
+        var estRev  = Number(hdr.estimatedRevenue) || 0;
+        if (Math.abs(lineSum - estRev) > 0.001) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Validation',
+            message: 'Milestone values must sum to Estimated Revenue (' + estRev.toLocaleString() + '). Current sum: ' + lineSum.toLocaleString() + '.',
+            type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
+
+        var names  = lines.map(ln => (ln.itemName || '').trim().toLowerCase());
+        var hasDup = names.some((n, i) => n && names.indexOf(n) !== i);
+        if (hasDup) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Validation', message: 'Milestone names must be unique.', type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
+      }
+
       try {
         var response = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/submitRateCard',

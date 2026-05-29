@@ -169,18 +169,14 @@ SELECT 'application/json',
        WHEN 'Capacity' THEN
          (SELECT JSON_ARRAYAGG(
             JSON_OBJECT(
-              'milestoneId'       VALUE cm.milestone_id,
-              'lineNo'            VALUE cm.line_no,
-              'milestoneName'     VALUE cm.milestone_name,
-              'targetDate'        VALUE TO_CHAR(cm.target_date, 'YYYY-MM-DD'),
-              'fixedAmount'       VALUE cm.fixed_amount,
-              'signOffDefinition' VALUE cm.sign_off_definition,
-              'impact'            VALUE cm.impact,
-              'percentOfTotal'    VALUE cm.percent_of_total,
-              'accrualStatus'     VALUE cm.accrual_status
+              'milestoneId'   VALUE m.milestone_id,
+              'lineNo'        VALUE m.line_no,
+              'milestoneName' VALUE m.milestone_name,
+              'targetDate'    VALUE TO_CHAR(m.target_date, 'YYYY-MM-DD'),
+              'fixedAmount'   VALUE m.fixed_amount
               RETURNING CLOB)
-            ORDER BY cm.line_no RETURNING CLOB)
-          FROM oc_rc_capacity_milestone cm WHERE cm.rate_card_id = rc.rate_card_id)
+            ORDER BY m.line_no RETURNING CLOB)
+          FROM oc_rc_milestone m WHERE m.rate_card_id = rc.rate_card_id)
        WHEN 'Milestone' THEN
          (SELECT JSON_ARRAYAGG(
             JSON_OBJECT(
@@ -354,23 +350,17 @@ BEGIN
   ELSIF l_model = 'Capacity' THEN
     FOR ln IN (
       SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
-        line_no          NUMBER         PATH '$.lineNo',
-        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
-        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
-        fixed_amount     NUMBER         PATH '$.fixedAmount',
-        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
-        impact           VARCHAR2(2000) PATH '$.impact',
-        percent_of_total NUMBER         PATH '$.percentOfTotal',
-        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+        line_no         NUMBER        PATH '$.lineNo',
+        milestone_name  VARCHAR2(500) PATH '$.milestoneName',
+        target_date_str VARCHAR2(50)  PATH '$.targetDate',
+        fixed_amount    NUMBER        PATH '$.fixedAmount'))
     ) LOOP
-      INSERT INTO oc_rc_capacity_milestone (
+      INSERT INTO oc_rc_milestone (
         rate_card_id, line_no, milestone_name, target_date,
-        fixed_amount, sign_off_definition, impact,
-        percent_of_total, accrual_status, created_by, created_on)
+        fixed_amount, created_by, created_on)
       VALUES (l_rc_id, ln.line_no, ln.milestone_name,
               CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
-              ln.fixed_amount, ln.sign_off_def, ln.impact,
-              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
+              ln.fixed_amount, l_user, SYSTIMESTAMP);
     END LOOP;
 
   ELSIF l_model = 'Milestone' THEN
@@ -536,10 +526,9 @@ BEGIN
 
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
-  DELETE FROM oc_rc_vol_line           WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_labor_line         WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_capacity_milestone WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_milestone          WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_vol_line   WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+  DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
   IF l_new_model = 'Volume' THEN
     FOR ln IN (
@@ -636,6 +625,44 @@ BEGIN
               CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
               CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
               l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_new_model = 'Capacity' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no         NUMBER        PATH '$.lineNo',
+        milestone_name  VARCHAR2(500) PATH '$.milestoneName',
+        target_date_str VARCHAR2(50)  PATH '$.targetDate',
+        fixed_amount    NUMBER        PATH '$.fixedAmount'))
+    ) LOOP
+      INSERT INTO oc_rc_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, l_user, SYSTIMESTAMP);
+    END LOOP;
+
+  ELSIF l_new_model = 'Milestone' THEN
+    FOR ln IN (
+      SELECT * FROM JSON_TABLE(l_body,'$.lines[*]' COLUMNS (
+        line_no          NUMBER         PATH '$.lineNo',
+        milestone_name   VARCHAR2(500)  PATH '$.milestoneName',
+        target_date_str  VARCHAR2(50)   PATH '$.targetDate',
+        fixed_amount     NUMBER         PATH '$.fixedAmount',
+        sign_off_def     VARCHAR2(2000) PATH '$.signOffDefinition',
+        impact           VARCHAR2(2000) PATH '$.impact',
+        percent_of_total NUMBER         PATH '$.percentOfTotal',
+        accrual_status   VARCHAR2(50)   PATH '$.accrualStatus'))
+    ) LOOP
+      INSERT INTO oc_rc_milestone (
+        rate_card_id, line_no, milestone_name, target_date,
+        fixed_amount, sign_off_definition, impact,
+        percent_of_total, accrual_status, created_by, created_on)
+      VALUES (l_rc_id, ln.line_no, ln.milestone_name,
+              CASE WHEN ln.target_date_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.target_date_str,1,10),'YYYY-MM-DD') END,
+              ln.fixed_amount, ln.sign_off_def, ln.impact,
+              ln.percent_of_total, ln.accrual_status, l_user, SYSTIMESTAMP);
     END LOOP;
   END IF;
 
@@ -749,14 +776,12 @@ BEGIN
       FROM oc_rc_labor_line WHERE rate_card_id = :id;
 
   ELSIF l_src.revenue_model = 'Capacity' THEN
-    INSERT INTO oc_rc_capacity_milestone (
+    INSERT INTO oc_rc_milestone (
       rate_card_id, line_no, milestone_name, target_date,
-      fixed_amount, sign_off_definition, impact,
-      percent_of_total, accrual_status, created_by, created_on)
+      fixed_amount, created_by, created_on)
     SELECT l_new, line_no, milestone_name, target_date,
-           fixed_amount, sign_off_definition, impact,
-           percent_of_total, accrual_status, l_user, SYSTIMESTAMP
-      FROM oc_rc_capacity_milestone WHERE rate_card_id = :id;
+           fixed_amount, l_user, SYSTIMESTAMP
+      FROM oc_rc_milestone WHERE rate_card_id = :id;
 
   ELSIF l_src.revenue_model = 'Milestone' THEN
     INSERT INTO oc_rc_milestone (
@@ -974,7 +999,7 @@ END;
 
 
 -- ── GET /oc/ratecards/:id/additional-info ────────────────────
--- getAdditionalInfo: fetch stored additional-info JSON for this RC
+-- getAdditionalInfo: build JSON response from structured tables
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/additional-info');
   ORDS.DEFINE_HANDLER(
@@ -982,16 +1007,82 @@ BEGIN
     p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 DECLARE
-  l_json CLOB;
+  l_info  oc_rc_info%ROWTYPE;
+  l_cola  CLOB := '[';
+  l_slabs CLOB := '[';
+  l_json  CLOB;
+  l_cnt   NUMBER;
+  l_first BOOLEAN;
 BEGIN
-  BEGIN
-    SELECT info_json INTO l_json FROM oc_rc_additional_info WHERE rate_card_id = :id;
-  EXCEPTION WHEN NO_DATA_FOUND THEN
-    l_json := '{}';
-  END;
+  SELECT COUNT(*) INTO l_cnt FROM oc_rc_info WHERE rate_card_id = :id;
+  IF l_cnt = 0 THEN
+    OWA_UTIL.MIME_HEADER('application/json', TRUE);
+    :status_code := 200;
+    HTP.P('{"flatDiscountOnsite":null,"flatDiscountOffshore":null,"volDiscountApplicable":"No","discountFrequency":null,"volDiscountType":"Flat Rate","volFlatDiscount":null,"volSlabEntries":[],"cappedHoursOnsite":null,"cappedHoursOffshore":null,"colaEntries":[],"billingCapPeriod":null,"billingCapDayAmt":null,"billingCapWeekAmt":null,"billingCapFortnightAmt":null,"billingCapMonthAmt":null,"billingCapYearAmt":null,"overtimeApplicable":"No","shiftApplicable":"No","leaveLossCoverage":"No"}');
+    RETURN;
+  END IF;
+  SELECT * INTO l_info FROM oc_rc_info WHERE rate_card_id = :id;
+
+  -- Build colaEntries array
+  l_first := TRUE;
+  FOR r IN (
+    SELECT country, cola_pct, description,
+           TO_CHAR(from_date,'YYYY-MM-DD') AS from_dt,
+           TO_CHAR(to_date,  'YYYY-MM-DD') AS to_dt
+    FROM oc_rc_cola WHERE rate_card_id = :id ORDER BY from_date, country
+  ) LOOP
+    IF NOT l_first THEN l_cola := l_cola || ','; END IF;
+    l_cola := l_cola ||
+      '{"country":"'     || REPLACE(r.country,'"','\"')     || '"' ||
+      ',"colaPercent":'  || r.cola_pct ||
+      ',"description":'  || CASE WHEN r.description IS NULL THEN 'null' ELSE '"' || REPLACE(r.description,'"','\"') || '"' END ||
+      ',"fromDate":"'    || r.from_dt  || '"' ||
+      ',"toDate":'       || CASE WHEN r.to_dt IS NULL THEN 'null' ELSE '"' || r.to_dt || '"' END || '}';
+    l_first := FALSE;
+  END LOOP;
+  l_cola := l_cola || ']';
+
+  -- Build volSlabEntries array
+  l_first := TRUE;
+  FOR r IN (
+    SELECT slab_no, revenue_from, revenue_to, discount_pct
+    FROM oc_rc_discount WHERE rate_card_id = :id ORDER BY slab_no
+  ) LOOP
+    IF NOT l_first THEN l_slabs := l_slabs || ','; END IF;
+    l_slabs := l_slabs ||
+      '{"entryNo":'     || r.slab_no ||
+      ',"revenueFrom":' || r.revenue_from ||
+      ',"revenueTo":'   || NVL(TO_CHAR(r.revenue_to), 'null') ||
+      ',"discountPct":' || r.discount_pct || '}';
+    l_first := FALSE;
+  END LOOP;
+  l_slabs := l_slabs || ']';
+
+  -- Assemble final JSON
+  l_json :=
+    '{"flatDiscountOnsite":'      || NVL(TO_CHAR(l_info.flat_discount_onsite),      'null') ||
+    ',"flatDiscountOffshore":'    || NVL(TO_CHAR(l_info.flat_discount_offshore),    'null') ||
+    ',"volDiscountApplicable":"'  || NVL(l_info.vol_discount_applicable,  'No')     || '"'  ||
+    ',"discountFrequency":'       || CASE WHEN l_info.discount_frequency IS NULL THEN 'null' ELSE '"' || l_info.discount_frequency || '"' END ||
+    ',"volDiscountType":"'        || NVL(l_info.vol_discount_type,        'Flat Rate') || '"' ||
+    ',"volFlatDiscount":'         || NVL(TO_CHAR(l_info.vol_flat_discount),         'null') ||
+    ',"volSlabEntries":'          || l_slabs ||
+    ',"cappedHoursOnsite":'       || NVL(TO_CHAR(l_info.capped_hours_onsite),       'null') ||
+    ',"cappedHoursOffshore":'     || NVL(TO_CHAR(l_info.capped_hours_offshore),     'null') ||
+    ',"colaEntries":'             || l_cola ||
+    ',"billingCapPeriod":'        || CASE WHEN l_info.billing_cap_period IS NULL THEN 'null' ELSE '"' || l_info.billing_cap_period || '"' END ||
+    ',"billingCapDayAmt":'        || NVL(TO_CHAR(l_info.billing_cap_day_amt),       'null') ||
+    ',"billingCapWeekAmt":'       || NVL(TO_CHAR(l_info.billing_cap_week_amt),      'null') ||
+    ',"billingCapFortnightAmt":'  || NVL(TO_CHAR(l_info.billing_cap_fortnight_amt), 'null') ||
+    ',"billingCapMonthAmt":'      || NVL(TO_CHAR(l_info.billing_cap_month_amt),     'null') ||
+    ',"billingCapYearAmt":'       || NVL(TO_CHAR(l_info.billing_cap_year_amt),      'null') ||
+    ',"overtimeApplicable":"'     || NVL(l_info.overtime_applicable,      'No')     || '"'  ||
+    ',"shiftApplicable":"'        || NVL(l_info.shift_applicable,         'No')     || '"'  ||
+    ',"leaveLossCoverage":"'      || NVL(l_info.leave_loss_coverage,      'No')     || '"}';
+
   OWA_UTIL.MIME_HEADER('application/json', TRUE);
   :status_code := 200;
-  HTP.P(NVL(l_json, '{}'));
+  HTP.P(l_json);
 END;
     ~');
   COMMIT;
@@ -999,7 +1090,7 @@ END;
 /
 
 -- ── POST /oc/ratecards/:id/additional-info ────────────────────
--- saveAdditionalInfo: UPSERT additional-info JSON for this RC
+-- saveAdditionalInfo: UPSERT into structured tables
 BEGIN
   ORDS.DEFINE_HANDLER(
     p_module_name   => 'oc.ratecard', p_pattern => ':id/additional-info', p_method => 'POST',
@@ -1007,21 +1098,91 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_body CLOB        := :body_text;
-  l_user VARCHAR2(100) := JSON_VALUE(l_body,'$.createdBy');
+  l_body CLOB          := :body_text;
+  l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body, '$.createdBy'), 'system');
   l_cnt  NUMBER;
 BEGIN
-  SELECT COUNT(*) INTO l_cnt FROM oc_rc_additional_info WHERE rate_card_id = :id;
+  -- UPSERT oc_rc_info
+  SELECT COUNT(*) INTO l_cnt FROM oc_rc_info WHERE rate_card_id = :id;
   IF l_cnt > 0 THEN
-    UPDATE oc_rc_additional_info
-       SET info_json  = l_body,
-           updated_by = l_user,
-           updated_on = SYSTIMESTAMP
-     WHERE rate_card_id = :id;
+    UPDATE oc_rc_info SET
+      flat_discount_onsite      = TO_NUMBER(JSON_VALUE(l_body, '$.flatDiscountOnsite')),
+      flat_discount_offshore    = TO_NUMBER(JSON_VALUE(l_body, '$.flatDiscountOffshore')),
+      vol_discount_applicable   = NVL(JSON_VALUE(l_body, '$.volDiscountApplicable'),  'No'),
+      discount_frequency        = JSON_VALUE(l_body, '$.discountFrequency'),
+      vol_discount_type         = NVL(JSON_VALUE(l_body, '$.volDiscountType'),        'Flat Rate'),
+      vol_flat_discount         = TO_NUMBER(JSON_VALUE(l_body, '$.volFlatDiscount')),
+      capped_hours_onsite       = TO_NUMBER(JSON_VALUE(l_body, '$.cappedHoursOnsite')),
+      capped_hours_offshore     = TO_NUMBER(JSON_VALUE(l_body, '$.cappedHoursOffshore')),
+      billing_cap_period        = JSON_VALUE(l_body, '$.billingCapPeriod'),
+      billing_cap_day_amt       = TO_NUMBER(JSON_VALUE(l_body, '$.billingCapDayAmt')),
+      billing_cap_week_amt      = TO_NUMBER(JSON_VALUE(l_body, '$.billingCapWeekAmt')),
+      billing_cap_fortnight_amt = TO_NUMBER(JSON_VALUE(l_body, '$.billingCapFortnightAmt')),
+      billing_cap_month_amt     = TO_NUMBER(JSON_VALUE(l_body, '$.billingCapMonthAmt')),
+      billing_cap_year_amt      = TO_NUMBER(JSON_VALUE(l_body, '$.billingCapYearAmt')),
+      overtime_applicable       = NVL(JSON_VALUE(l_body, '$.overtimeApplicable'),     'No'),
+      shift_applicable          = NVL(JSON_VALUE(l_body, '$.shiftApplicable'),         'No'),
+      leave_loss_coverage       = NVL(JSON_VALUE(l_body, '$.leaveLossCoverage'),       'No'),
+      updated_by = l_user, updated_on = SYSTIMESTAMP
+    WHERE rate_card_id = :id;
   ELSE
-    INSERT INTO oc_rc_additional_info (rate_card_id, info_json, created_by)
-    VALUES (:id, l_body, NVL(l_user, 'system'));
+    INSERT INTO oc_rc_info (
+      rate_card_id, flat_discount_onsite, flat_discount_offshore,
+      vol_discount_applicable, discount_frequency, vol_discount_type, vol_flat_discount,
+      capped_hours_onsite, capped_hours_offshore,
+      billing_cap_period, billing_cap_day_amt, billing_cap_week_amt,
+      billing_cap_fortnight_amt, billing_cap_month_amt, billing_cap_year_amt,
+      overtime_applicable, shift_applicable, leave_loss_coverage, created_by
+    ) VALUES (
+      :id,
+      TO_NUMBER(JSON_VALUE(l_body, '$.flatDiscountOnsite')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.flatDiscountOffshore')),
+      NVL(JSON_VALUE(l_body, '$.volDiscountApplicable'),  'No'),
+      JSON_VALUE(l_body, '$.discountFrequency'),
+      NVL(JSON_VALUE(l_body, '$.volDiscountType'),        'Flat Rate'),
+      TO_NUMBER(JSON_VALUE(l_body, '$.volFlatDiscount')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.cappedHoursOnsite')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.cappedHoursOffshore')),
+      JSON_VALUE(l_body, '$.billingCapPeriod'),
+      TO_NUMBER(JSON_VALUE(l_body, '$.billingCapDayAmt')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.billingCapWeekAmt')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.billingCapFortnightAmt')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.billingCapMonthAmt')),
+      TO_NUMBER(JSON_VALUE(l_body, '$.billingCapYearAmt')),
+      NVL(JSON_VALUE(l_body, '$.overtimeApplicable'),     'No'),
+      NVL(JSON_VALUE(l_body, '$.shiftApplicable'),        'No'),
+      NVL(JSON_VALUE(l_body, '$.leaveLossCoverage'),      'No'),
+      l_user
+    );
   END IF;
+
+  -- Replace COLA entries
+  DELETE FROM oc_rc_cola WHERE rate_card_id = :id;
+  INSERT INTO oc_rc_cola (rate_card_id, country, cola_pct, description, from_date, to_date, created_by)
+  SELECT :id, country, cola_pct, description,
+         TO_DATE(from_date, 'YYYY-MM-DD'),
+         CASE WHEN to_date IS NOT NULL THEN TO_DATE(to_date, 'YYYY-MM-DD') END,
+         l_user
+  FROM JSON_TABLE(l_body, '$.colaEntries[*]' COLUMNS (
+    country     VARCHAR2(50)  PATH '$.country',
+    cola_pct    NUMBER        PATH '$.colaPercent',
+    description VARCHAR2(500) PATH '$.description',
+    from_date   VARCHAR2(20)  PATH '$.fromDate',
+    to_date     VARCHAR2(20)  PATH '$.toDate'
+  ))
+  WHERE country IS NOT NULL AND cola_pct IS NOT NULL AND from_date IS NOT NULL;
+
+  -- Replace discount slabs
+  DELETE FROM oc_rc_discount WHERE rate_card_id = :id;
+  INSERT INTO oc_rc_discount (rate_card_id, slab_no, revenue_from, revenue_to, discount_pct, created_by)
+  SELECT :id, ROW_NUMBER() OVER (ORDER BY revenue_from), revenue_from, revenue_to, discount_pct, l_user
+  FROM JSON_TABLE(l_body, '$.volSlabEntries[*]' COLUMNS (
+    revenue_from NUMBER PATH '$.revenueFrom',
+    revenue_to   NUMBER PATH '$.revenueTo',
+    discount_pct NUMBER PATH '$.discountPct'
+  ))
+  WHERE revenue_from IS NOT NULL AND discount_pct IS NOT NULL;
+
   COMMIT;
   OWA_UTIL.MIME_HEADER('application/json', TRUE);
   :status_code := 200;

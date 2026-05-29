@@ -31,8 +31,6 @@ BEGIN
         REFERENCES oc_rate_card(rate_card_id) ON DELETE CASCADE,
       CONSTRAINT uk_oc_rcai_rc UNIQUE (rate_card_id)
     )]';
-  EXECUTE IMMEDIATE
-    'CREATE INDEX ix_oc_rcai_rc ON oc_rc_additional_info(rate_card_id)';
   DBMS_OUTPUT.PUT_LINE('Created oc_rc_additional_info.');
 EXCEPTION WHEN OTHERS THEN
   IF SQLCODE IN (-955, -2264) THEN

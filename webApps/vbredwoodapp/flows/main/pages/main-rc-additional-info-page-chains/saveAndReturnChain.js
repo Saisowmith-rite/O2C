@@ -18,20 +18,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
         flatDiscountOffshore:   $page.variables.flatDiscountOffshore,
-        volDiscountType:        $page.variables.volDiscountType   || 'Flat Rate',
+        volDiscountApplicable:  $page.variables.volDiscountApplicable || 'No',
+        discountFrequency:      $page.variables.discountFrequency     || 'Quarterly',
+        volDiscountType:        $page.variables.volDiscountType       || 'Flat Rate',
         volFlatDiscount:        $page.variables.volFlatDiscount,
         volSlabEntries:         volSlabs,
         cappedHoursOnsite:      $page.variables.cappedHoursOnsite,
         cappedHoursOffshore:    $page.variables.cappedHoursOffshore,
         colaEntries:            colaRows,
-        billingCapPeriod:       $page.variables.billingCapPeriod  || 'Month',
+        billingCapPeriod:       $page.variables.billingCapPeriod      || 'Month',
         billingCapDayAmt:       $page.variables.billingCapDayAmt,
         billingCapWeekAmt:      $page.variables.billingCapWeekAmt,
         billingCapFortnightAmt: $page.variables.billingCapFortnightAmt,
         billingCapMonthAmt:     $page.variables.billingCapMonthAmt,
         billingCapYearAmt:      $page.variables.billingCapYearAmt,
-        overtimeApplicable:     $page.variables.overtimeApplicable || 'No',
-        shiftApplicable:        $page.variables.shiftApplicable    || 'No'
+        overtimeApplicable:     $page.variables.overtimeApplicable    || 'No',
+        shiftApplicable:        $page.variables.shiftApplicable       || 'No',
+        leaveLossCoverage:      $page.variables.leaveLossCoverage     || 'No'
       };
 
       if (!rcId) {

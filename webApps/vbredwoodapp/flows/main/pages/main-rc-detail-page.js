@@ -68,6 +68,11 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           accrualStatus:      line.accrualStatus || null
         };
 
+        if (headerRecord.revenueModel === 'Capacity' || headerRecord.revenueModel === 'Milestone') {
+          linePayload.milestoneName = line.itemName || '';
+          linePayload.targetDate    = line.effectiveEndDate || null;
+        }
+
         if (headerRecord.revenueModel === 'Labor / T&M') {
           linePayload.roleCatalogueId = line.itemId || null;
           linePayload.roleName        = line.itemName || '';

@@ -481,8 +481,8 @@
         </div>
       </oj-bind-if>
 
-      <!-- ═══════════ CAPACITY + MILESTONE: shared Milestones table ═══════════ -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+      <!-- ═══════════ CAPACITY: simplified Milestones table (Name, Date, Value only) ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' ]]">
         <div class="page-floating-card" style="margin-top:16px;">
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
@@ -495,20 +495,16 @@
           </div>
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table
-              id="linesTableMilestone"
+              id="linesTableCapacity"
               aria-label="Milestones Table"
               data="[[ $variables.linesADP ]]"
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
               columns='[
-                {"headerText": "Milestone Name",      "field": "itemName",          "template": "msNameTemplate",       "width": "190px", "sortable": "disabled"},
-                {"headerText": "Target Date",         "field": "effectiveEndDate",  "template": "msTargetDateTemplate", "width": "120px", "sortable": "disabled"},
-                {"headerText": "Sign Off Definition", "field": "signOffDefinition", "template": "msSignOffTemplate",    "width": "180px", "sortable": "disabled"},
-                {"headerText": "Value",               "template": "msValueTemplate",                                    "width": "110px", "sortable": "disabled"},
-                {"headerText": "% of Total",          "template": "msPctTemplate",                                      "width": "90px",  "sortable": "disabled"},
-                {"headerText": "Impact",              "field": "impact",            "template": "msImpactTemplate",     "width": "140px", "sortable": "disabled"},
-                {"headerText": "Accrual Status",      "template": "msAccrualTemplate",                                  "width": "120px", "sortable": "disabled"},
-                {"headerText": "Actions",             "template": "msActionsTemplate",                                  "width": "140px", "sortable": "disabled"}
+                {"headerText": "Milestone Name", "field": "itemName",         "template": "msNameTemplate",       "width": "280px", "sortable": "disabled"},
+                {"headerText": "Target Date",    "field": "effectiveEndDate", "template": "msTargetDateTemplate", "width": "160px", "sortable": "disabled"},
+                {"headerText": "Value",          "template": "msValueTemplate",                                   "width": "160px", "sortable": "disabled"},
+                {"headerText": "Actions",        "template": "msActionsTemplate",                                 "width": "140px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -572,6 +568,103 @@
                   </oj-bind-if>
                 </div>
               </template>
+            </oj-table>
+          </div>
+        </div>
+      </oj-bind-if>
+
+      <!-- ═══════════ MILESTONE (FPP): full Milestones table ═══════════ -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <div class="page-floating-card" style="margin-top:16px;">
+          <div class="page-card-toolbar">
+            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
+            <div style="flex:1;"></div>
+            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+              <oj-button label="Add Milestone" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+                <span slot="startIcon" class="oj-ux-ico-plus"></span>
+              </oj-button>
+            </oj-bind-if>
+          </div>
+          <div class="tbl-wrap" style="overflow-x:auto;">
+            <oj-table
+              id="linesTableMilestone"
+              aria-label="Milestones Table"
+              data="[[ $variables.linesADP ]]"
+              scroll-policy="loadMoreOnScroll"
+              scroll-policy-options='{"fetchSize": 15}'
+              columns='[
+                {"headerText": "Milestone Name",      "field": "itemName",          "template": "msNameTemplate",       "width": "190px", "sortable": "disabled"},
+                {"headerText": "Target Date",         "field": "effectiveEndDate",  "template": "msTargetDateTemplate", "width": "120px", "sortable": "disabled"},
+                {"headerText": "Sign Off Definition", "field": "signOffDefinition", "template": "msSignOffTemplate",    "width": "180px", "sortable": "disabled"},
+                {"headerText": "Value",               "template": "msValueTemplate",                                    "width": "110px", "sortable": "disabled"},
+                {"headerText": "% of Total",          "template": "msPctTemplate",                                      "width": "90px",  "sortable": "disabled"},
+                {"headerText": "Impact",              "field": "impact",            "template": "msImpactTemplate",     "width": "140px", "sortable": "disabled"},
+                {"headerText": "Accrual Status",      "template": "msAccrualTemplate",                                  "width": "120px", "sortable": "disabled"},
+                {"headerText": "Actions",             "template": "msActionsTemplate",                                  "width": "140px", "sortable": "disabled"}
+              ]'
+              style="width:100%; height:calc(100vh - 455px);">
+
+              <template slot="msNameTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.itemName || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.itemName || '' ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="msTargetDateTemplate" data-oj-as="cell">
+                <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.row.effectiveEndDate, $application.variables.appDateFormat) ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="msSignOffTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.signOffDefinition || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.signOffDefinition || '' ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="msValueTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.fixedAmount ]]"></oj-bind-text>
+              </template>
+
+              <template slot="msPctTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.percentOfTotal != null ? cell.row.percentOfTotal + '%' : '' ]]"></oj-bind-text>
+              </template>
+
+              <template slot="msImpactTemplate" data-oj-as="cell">
+                <span :title="[[ cell.row.impact || '' ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <oj-bind-text value="[[ cell.row.impact || '' ]]"></oj-bind-text>
+                </span>
+              </template>
+
+              <template slot="msAccrualTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.accrualStatus || '' ]]"></oj-bind-text>
+              </template>
+
+              <template slot="msActionsTemplate" data-oj-as="cell">
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                    <oj-button label="View" chroming="borderless" display="icons" title="View"
+                               on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-view"></span>
+                    </oj-button>
+                  </oj-bind-if>
+                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
+                               on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                    </oj-button>
+                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
+                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                    </oj-button>
+                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Row"
+                               on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-copy"></span>
+                    </oj-button>
+                  </oj-bind-if>
+                </div>
+              </template>
+
             </oj-table>
           </div>
         </div>
@@ -716,6 +809,18 @@
         placeholder="[[ $application.variables.appDateDisplay ]]"
         on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
       </oj-input-date>
+      <!-- Value: alongside Target Date for Milestone/Capacity -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+        <oj-input-number
+          label-hint="Value *"
+          value="{{ $variables.currentLine.fixedAmount }}"
+          required
+          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          placeholder="e.g. 5000.00"
+          step="0.01" min="0"
+          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+        </oj-input-number>
+      </oj-bind-if>
     </oj-form-layout>
 
     <oj-bind-if test="[[ $variables.lineStartDateError && $variables.lineStartDateError.trim() !== '' ]]">
@@ -782,11 +887,11 @@
       </oj-bind-if>
     </oj-bind-if>
 
-    <!-- Fixed Amount / Value (always shown for Milestone and Capacity) -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' || $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
+    <!-- Fixed Amount: Volume / non-milestone models with Fixed Amount rate type only -->
+    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
-          label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity') ? 'Value *' : 'Fixed Amount *' ]]"
+          label-hint="Fixed Amount *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
@@ -798,9 +903,9 @@
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Sign Off + Impact: Milestone / Capacity only -->
-    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
-      <oj-form-layout max-columns="1" label-edge="top" class="oj-sm-margin-2x-top">
+    <!-- Sign Off + Impact: Milestone (FPP) only, 2-column -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-text
           label-hint="Sign Off Definition"
           value="{{ $variables.currentLine.signOffDefinition }}"

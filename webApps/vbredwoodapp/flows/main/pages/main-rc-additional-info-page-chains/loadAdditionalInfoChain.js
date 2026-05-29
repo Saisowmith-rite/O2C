@@ -26,8 +26,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             $page.variables.billingCapFortnightAmt = pending.billingCapFortnightAmt !== undefined ? pending.billingCapFortnightAmt : null;
             $page.variables.billingCapMonthAmt     = pending.billingCapMonthAmt     !== undefined ? pending.billingCapMonthAmt     : null;
             $page.variables.billingCapYearAmt      = pending.billingCapYearAmt      !== undefined ? pending.billingCapYearAmt      : null;
+            $page.variables.volDiscountApplicable  = pending.volDiscountApplicable  || 'No';
+            $page.variables.discountFrequency      = pending.discountFrequency      || 'Quarterly';
             $page.variables.overtimeApplicable     = pending.overtimeApplicable     || 'No';
             $page.variables.shiftApplicable        = pending.shiftApplicable        || 'No';
+            $page.variables.leaveLossCoverage      = pending.leaveLossCoverage      || 'No';
             if (pending.volSlabEntries && pending.volSlabEntries.length > 0) {
               $page.variables.volSlabEntries = pending.volSlabEntries;
             }
@@ -69,8 +72,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.billingCapFortnightAmt = d.billingCapFortnightAmt !== undefined ? d.billingCapFortnightAmt : null;
         $page.variables.billingCapMonthAmt     = d.billingCapMonthAmt     !== undefined ? d.billingCapMonthAmt     : null;
         $page.variables.billingCapYearAmt      = d.billingCapYearAmt      !== undefined ? d.billingCapYearAmt      : null;
+        $page.variables.volDiscountApplicable  = d.volDiscountApplicable  || 'No';
+        $page.variables.discountFrequency      = d.discountFrequency      || 'Quarterly';
         $page.variables.overtimeApplicable     = d.overtimeApplicable     || 'No';
         $page.variables.shiftApplicable        = d.shiftApplicable        || 'No';
+        $page.variables.leaveLossCoverage      = d.leaveLossCoverage      || 'No';
 
         // Arrays: use returned values if non-empty, otherwise keep defaults
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
