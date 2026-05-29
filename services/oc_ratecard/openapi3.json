@@ -404,6 +404,49 @@
       }
     },
 
+    "/oc/ratecards/roles/{role_id}": {
+      "parameters": [
+        { "name": "role_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      ],
+      "put": {
+        "operationId": "updateRole",
+        "summary": "Update a role in the client role catalogue",
+        "x-vb": { "actionHint": "update" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role_name":  { "type": "string" },
+                  "band_grade": { "type": "string" },
+                  "country":    { "type": "string" },
+                  "skill_tags": { "type": "string" },
+                  "status":     { "type": "string" },
+                  "updated_by": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Role updated" },
+          "404": { "description": "Role not found" },
+          "400": { "description": "Validation error" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRole",
+        "summary": "Delete a role from the client role catalogue",
+        "x-vb": { "actionHint": "delete" },
+        "responses": {
+          "200": { "description": "Role deleted" },
+          "404": { "description": "Role not found" }
+        }
+      }
+    },
+
     "/oc/ratecards/{id}/billable-hours": {
       "get": {
         "operationId": "getUomBillableHours",

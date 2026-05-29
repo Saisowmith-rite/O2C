@@ -201,6 +201,26 @@
       "defaultValue": "",
       "input": "none"
     },
+    "editingRoleId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteRoleId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteRoleName": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "deleteError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "bandGradeADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -282,6 +302,13 @@
       "chains": [
         {
           "chain": "saveRoleChain"
+        }
+      ]
+    },
+    "deleteRole": {
+      "chains": [
+        {
+          "chain": "deleteRoleChain"
         }
       ]
     }

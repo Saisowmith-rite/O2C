@@ -23,33 +23,61 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.dialogError = '';
 
+      var editId = $page.variables.editingRoleId;
+
       try {
-        var payload = {
-          role_name:   $page.variables.newRoleName.trim(),
-          client_id:   $page.variables.newRoleClientId || $page.variables.clientId,
-          client_name: $page.variables.newRoleClientName || '',
-          band_grade:  $page.variables.newRoleBand  || '',
-          country:     $page.variables.newRoleCountry,
-          skill_tags:  $page.variables.newRoleSkillTags || '',
-          status:      $page.variables.newRoleStatus || 'Active'
-        };
+        if (editId) {
+          var updatePayload = {
+            role_name:  $page.variables.newRoleName.trim(),
+            band_grade: $page.variables.newRoleBand  || '',
+            country:    $page.variables.newRoleCountry,
+            skill_tags: $page.variables.newRoleSkillTags || '',
+            status:     $page.variables.newRoleStatus || 'Active',
+            updated_by: (context.$application && context.$application.variables &&
+                         context.$application.variables.currentEmail) || 'VBCS_USER'
+          };
 
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/createRole',
-          body: payload
-        });
+          var updateResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/updateRole',
+            uriParams: { role_id: editId },
+            body: updatePayload
+          });
 
-        if (!response.ok) {
-          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+          if (!updateResp.ok) {
+            throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
+          }
+
+        } else {
+          var createPayload = {
+            role_name:   $page.variables.newRoleName.trim(),
+            client_id:   $page.variables.newRoleClientId || $page.variables.clientId,
+            client_name: $page.variables.newRoleClientName || '',
+            band_grade:  $page.variables.newRoleBand  || '',
+            country:     $page.variables.newRoleCountry,
+            skill_tags:  $page.variables.newRoleSkillTags || '',
+            status:      $page.variables.newRoleStatus || 'Active'
+          };
+
+          var createResp = await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/createRole',
+            body: createPayload
+          });
+
+          if (!createResp.ok) {
+            throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
+          }
         }
 
         document.getElementById('addRoleDialog').close();
+        $page.variables.editingRoleId = null;
 
         await Actions.callChain(context, { chain: 'loadRoleCatalogueChain' });
 
         await Actions.fireNotificationEvent(context, {
-          summary: 'Role Added',
-          message: 'Role "' + payload.role_name + '" added to the catalogue.',
+          summary: editId ? 'Role Updated' : 'Role Added',
+          message: editId
+            ? 'Role "' + $page.variables.newRoleName.trim() + '" updated successfully.'
+            : 'Role "' + $page.variables.newRoleName.trim() + '" added to the catalogue.',
           type: 'confirmation',
           displayMode: 'transient'
         });

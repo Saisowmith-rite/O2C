@@ -4,7 +4,7 @@
 -- Includes ALL master CRUD (POST create + PUT update/toggle)
 -- for: customer-groups, customers, countries, currencies,
 --      conversion-factors, catalogue-items, catalogue-units,
---      in-use-items, in-use-units.
+--      in-use-items, in-use-units, customer-audit.
 --
 -- Run in SQL Developer as the ORDS-enabled schema.
 --==============================================================
@@ -694,7 +694,51 @@ END;
 
 
 PROMPT ============================================================
-PROMPT STEP 10: Verify module is registered
+PROMPT STEP 10: POST /oc/masters/customer-audit
+PROMPT ============================================================
+
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'customer-audit');
+  ORDS.DEFINE_HANDLER(
+    p_module_name  => 'oc.masters',
+    p_pattern      => 'customer-audit',
+    p_method       => 'POST',
+    p_source_type  => ORDS.source_type_plsql,
+    p_mimes_allowed=> 'application/json',
+    p_source       => q'[
+DECLARE
+  l_body       CLOB    := :body_text;
+  l_id         NUMBER;
+BEGIN
+  INSERT INTO oc_customer_audit (
+    entity_type, entity_id, entity_name,
+    action, old_value, new_value, performed_by
+  ) VALUES (
+    JSON_VALUE(l_body, '$.entityType'),
+    TO_NUMBER(JSON_VALUE(l_body, '$.entityId')),
+    JSON_VALUE(l_body, '$.entityName'),
+    JSON_VALUE(l_body, '$.action'),
+    JSON_VALUE(l_body, '$.oldValue'),
+    JSON_VALUE(l_body, '$.newValue'),
+    JSON_VALUE(l_body, '$.performedBy')
+  ) RETURNING audit_id INTO l_id;
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"auditId":' || l_id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM, '"', '\"') || '"}');
+END;
+    ]');
+  DBMS_OUTPUT.PUT_LINE('POST /oc/masters/customer-audit created.');
+  COMMIT;
+END;
+/
+
+
+PROMPT ============================================================
+PROMPT STEP 11: Verify module is registered
 PROMPT ============================================================
 
 SELECT module_name, uri_prefix, status
