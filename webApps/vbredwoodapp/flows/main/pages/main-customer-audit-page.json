@@ -1,6 +1,11 @@
 {
   "description": "Customer & Group Audit History page",
   "variables": {
+    "sourcePageId": {
+      "type": "string",
+      "defaultValue": "main-customer-groups",
+      "input": "fromUrl"
+    },
     "isFetching": {
       "type": "boolean",
       "defaultValue": false
