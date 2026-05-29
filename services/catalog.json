@@ -3,19 +3,15 @@
     "oc_masters": {
       "servers": [
 {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS Cleanserite — OC auto-REST tables + master data CRUD"
-        },
-        {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
-          "description": "ORDS Cleanserite — OC auto-REST tables + master data CRUD 1"
         }
       ]
     },
     "oc_lov": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS Cleanserite — OC LOV endpoints"
         }
       ]
@@ -23,7 +19,7 @@
     "oc_ratecard": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS Cleanserite — OC Rate Card module"
         }
       ]
@@ -31,7 +27,7 @@
     "oc_revenuecalc": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/cleanserite",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS Cleanserite — OC Revenue Calculation module"
         }
       ]
