@@ -90,10 +90,16 @@
            cancel-behavior="icon" style="min-width:450px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label-hint="Currency From *" value="{{ $variables.newCFRecord.currency_from }}"
-                     required placeholder="e.g. USD"></oj-input-text>
-      <oj-input-text label-hint="Currency To *" value="{{ $variables.newCFRecord.currency_to }}"
-                     required placeholder="e.g. INR"></oj-input-text>
+      <oj-select-single label-hint="Currency From *"
+                        data="[[ $variables.currencyFromOptionsADP ]]"
+                        item-text="label"
+                        value="{{ $variables.newCFRecord.currency_from }}"
+                        required placeholder="Select currency"></oj-select-single>
+      <oj-select-single label-hint="Currency To *"
+                        data="[[ $variables.currencyToOptionsADP ]]"
+                        item-text="label"
+                        value="{{ $variables.newCFRecord.currency_to }}"
+                        required placeholder="Select currency"></oj-select-single>
       <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCFRecord.effective_start_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"

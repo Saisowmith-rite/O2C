@@ -25,20 +25,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.allConversionFactors = items;
           $page.variables.conversionFactorsADP.data = items;
 
-          // Build distinct currency from/to LOVs
-          var fromSet = {}, toSet = {};
-          items.forEach(function (r) {
-            if (r.currency_from) fromSet[r.currency_from] = true;
-            if (r.currency_to)   toSet[r.currency_to]     = true;
-          });
-          var fromOpts = Object.keys(fromSet).sort().map(function (n) {
-            return { value: n, label: n };
-          });
-          var toOpts = Object.keys(toSet).sort().map(function (n) {
-            return { value: n, label: n };
-          });
-          $page.variables.currencyFromOptionsADP.data = fromOpts;
-          $page.variables.currencyToOptionsADP.data   = toOpts;
+          // Load all currency codes from the currencies master for the dialog dropdowns
+          try {
+            var currResp = await Actions.callRest(context, { endpoint: 'oc_masters/getCurrencies' });
+            var currCodes = ((currResp.ok && currResp.body.items) || [])
+              .map(function(c) { return c.currency_code; })
+              .filter(function(c) { return !!c; });
+            var unique = currCodes.filter(function(v, i, a) { return a.indexOf(v) === i; }).sort();
+            var currOpts = unique.map(function(c) { return { value: c, label: c }; });
+            $page.variables.currencyFromOptionsADP.data = currOpts;
+            $page.variables.currencyToOptionsADP.data   = currOpts;
+          } catch(e) {
+            console.warn('[CF] Failed to load currency codes for dropdowns:', e);
+          }
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',
