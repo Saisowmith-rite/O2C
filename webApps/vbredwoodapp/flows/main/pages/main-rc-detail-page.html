@@ -1156,6 +1156,24 @@
   </div>
 </oj-dialog>
 
+<!-- Save Confirmation Dialog (for saves that reset approval workflow) -->
+<oj-dialog id="confirmSaveDialog" dialog-title="Save Rate Card" cancel-behavior="icon" style="min-width:440px;">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+    <p style="margin:0;"><oj-bind-text value="[[ $variables.saveConfirmMsg ]]"></oj-bind-text></p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){
+      $page.variables.saveConfirmPending = false;
+      document.getElementById('confirmSaveDialog').close();
+    } ]]"></oj-button>
+    <oj-button label="Save" chroming="callToAction"
+               on-oj-action="[[ function(){
+                 document.getElementById('confirmSaveDialog').close();
+                 $page.variables.saveConfirmTrigger = ($page.variables.saveConfirmTrigger || 0) + 1;
+               } ]]"></oj-button>
+  </div>
+</oj-dialog>
+
 <!-- Submit Success Dialog -->
 <oj-dialog id="submitSuccessDialog" dialog-title="Submitted" cancel-behavior="none" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">

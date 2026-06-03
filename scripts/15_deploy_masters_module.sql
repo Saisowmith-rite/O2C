@@ -411,7 +411,7 @@ BEGIN
     JSON_VALUE(l_body,'$.currencyTo'),
     TO_DATE(JSON_VALUE(l_body,'$.effectiveStartDate'),'YYYY-MM-DD'),
     TO_NUMBER(JSON_VALUE(l_body,'$.multiplierRate')),
-    TO_NUMBER(JSON_VALUE(l_body,'$.divisor')),
+    NVL(TO_NUMBER(JSON_VALUE(l_body,'$.divisor')), 1),
     NVL(JSON_VALUE(l_body,'$.status'),'Active'),
     JSON_VALUE(l_body,'$.createdBy'))
   RETURNING conversion_id INTO l_id;
