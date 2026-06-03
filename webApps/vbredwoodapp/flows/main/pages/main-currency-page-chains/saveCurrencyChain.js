@@ -19,9 +19,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      try {
-        var editId = $page.variables.editingCurrencyId;
+      var editId = $page.variables.editingCurrencyId;
+      var existing = ($page.variables.allCurrencies || []).filter(function(c) {
+        return !editId || c.currency_id !== editId;
+      });
 
+      var countryTaken = existing.some(function(c) { return c.country_id === rec.country_id; });
+      if (countryTaken) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate',
+          message: 'A currency already exists for this country. Each country can only have one currency.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      var codeTaken = existing.some(function(c) {
+        return (c.currency_code || '').toUpperCase() === rec.currency_code.toUpperCase();
+      });
+      if (codeTaken) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate',
+          message: 'Currency code already exists. Please use a different code.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      try {
         if (editId) {
           var updateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/patchCurrency',
@@ -33,7 +60,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
           });
           if (!updateResp.ok) {
-            throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
+            var b = updateResp.body;
+            throw new Error((b && (b.error || b.message)) || 'HTTP ' + updateResp.status);
           }
         } else {
           var createResp = await Actions.callRest(context, {
@@ -45,7 +73,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
           });
           if (!createResp.ok) {
-            throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
+            var b = createResp.body;
+            throw new Error((b && (b.error || b.message)) || 'HTTP ' + createResp.status);
           }
         }
 
