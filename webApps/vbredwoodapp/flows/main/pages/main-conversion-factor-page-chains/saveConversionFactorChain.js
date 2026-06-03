@@ -20,6 +20,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      if (rec.currency_from.trim().toUpperCase() === rec.currency_to.trim().toUpperCase()) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Currency From and Currency To cannot be the same.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
       var mult = rec.multiplier_rate ? parseFloat(rec.multiplier_rate) : null;
       var div  = rec.divisor         ? parseFloat(rec.divisor)         : null;
 
