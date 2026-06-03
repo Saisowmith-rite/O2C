@@ -10,6 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!conversionId) return;
 
+      var actor  = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var cfRow  = ($page.variables.allConversionFactors || []).find(function(c) { return c.conversion_id === conversionId; });
+      var cfLabel = cfRow ? cfRow.currency_from + ' → ' + cfRow.currency_to : String(conversionId);
+
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_masters/deleteConversionFactor',
@@ -17,6 +21,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (response.ok || response.status === 204) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Conversion Factor',
+                entityId:    conversionId,
+                entityName:  cfLabel,
+                action:      'Deleted',
+                oldValue:    cfRow ? 'From: ' + cfRow.currency_from + ' | To: ' + cfRow.currency_to + ' | Rate: ' + cfRow.multiplier_rate : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log conversion factor delete:', e); }
+
           await Actions.fireNotificationEvent(context, {
             summary: 'Success',
             message: 'Conversion factor deleted.',

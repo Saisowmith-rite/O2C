@@ -22,8 +22,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var editId = $page.variables.editingItemId;
+      var editId  = $page.variables.editingItemId;
+      var actor   = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
       var allItems = $page.variables.allItems || [];
+      var oldItem = editId ? allItems.find(function(i) { return i.item_id === editId; }) : null;
       var nameTaken = allItems.some(function(i) {
         if (editId && i.item_id === editId) return false;
         return (i.item_name || '').trim().toLowerCase() === itemName.trim().toLowerCase();
@@ -85,6 +87,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Item',
+              entityId:    editId || 0,
+              entityName:  itemName.trim(),
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldItem ? 'Name: ' + oldItem.item_name + (oldItem.description ? ' | Desc: ' + oldItem.description : '') : null,
+              newValue:    'Name: ' + itemName.trim() + (description ? ' | Desc: ' + description.trim() : ''),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log item save:', e); }
         await Actions.callChain(context, { chain: 'loadItemsPageDataChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

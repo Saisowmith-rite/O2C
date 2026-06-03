@@ -10,7 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!unitId) return;
 
-      var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var newStatus  = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var actor      = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var unitRow    = ($page.variables.allUnits || []).find(function(u) { return u.unit_id === unitId; });
+      var unitLabel  = unitRow ? unitRow.unit_name : String(unitId);
 
       try {
         var response = await Actions.callRest(context, {
@@ -29,6 +32,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation',
           displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Unit',
+              entityId:    unitId,
+              entityName:  unitLabel,
+              action:      'Status Changed',
+              oldValue:    currentStatus,
+              newValue:    newStatus,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log unit status toggle:', e); }
 
         var units = $page.variables.allUnits || [];
         var idx = units.findIndex(function(u) { return u.unit_id === unitId; });

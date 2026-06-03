@@ -48,9 +48,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       rec = Object.assign({}, rec, { multiplier_rate: mult, divisor: div });
 
+      var actor  = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+
       try {
 
         var editId = $page.variables.editingCFId;
+        var oldCF  = editId ? ($page.variables.allConversionFactors || []).find(function(c) { return c.conversion_id === editId; }) : null;
 
         var existingResponse = await Actions.callRest(context, {
           endpoint: 'oc_masters/getConversionFactors'
@@ -149,6 +152,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Conversion Factor',
+              entityId:    editId || 0,
+              entityName:  rec.currency_from + ' → ' + rec.currency_to,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldCF ? 'From: ' + oldCF.currency_from + ' | To: ' + oldCF.currency_to + ' | Rate: ' + oldCF.multiplier_rate : null,
+              newValue:    'From: ' + rec.currency_from + ' | To: ' + rec.currency_to + ' | Rate: ' + mult + ' | Divisor: ' + div,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log conversion factor save:', e); }
         await Actions.callChain(context, {
           chain: 'fetchConversionFactorsChain'
         });

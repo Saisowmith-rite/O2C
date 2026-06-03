@@ -19,8 +19,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var editId = $page.variables.editingCurrencyId;
-      var existing = ($page.variables.allCurrencies || []).filter(function(c) {
+      var editId     = $page.variables.editingCurrencyId;
+      var actor      = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var oldCurrRow = editId ? ($page.variables.allCurrencies || []).find(function(c) { return c.currency_id === editId; }) : null;
+      var existing   = ($page.variables.allCurrencies || []).filter(function(c) {
         return !editId || c.currency_id !== editId;
       });
 
@@ -76,6 +78,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Currency',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.currencyId || createResp.body.currency_id)) || 0,
+              entityName:  rec.currency_code.toUpperCase(),
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldCurrRow ? 'Code: ' + oldCurrRow.currency_code + (oldCurrRow.country_name ? ' | Country: ' + oldCurrRow.country_name : '') : null,
+              newValue:    'Code: ' + rec.currency_code.toUpperCase(),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log currency save:', e); }
         await Actions.callChain(context, { chain: 'fetchCurrenciesChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

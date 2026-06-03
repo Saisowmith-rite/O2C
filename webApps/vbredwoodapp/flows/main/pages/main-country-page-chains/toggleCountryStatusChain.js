@@ -10,7 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!countryId) return;
 
-      var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var newStatus    = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var actor        = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var countryRow   = ($page.variables.allCountries || []).find(function(c) { return c.country_id === countryId; });
+      var countryLabel = countryRow ? countryRow.country_name : String(countryId);
 
       try {
         // const response2 = await Actions.callRest(context, {
@@ -40,6 +43,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation',
           displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Country',
+              entityId:    countryId,
+              entityName:  countryLabel,
+              action:      'Status Changed',
+              oldValue:    currentStatus,
+              newValue:    newStatus,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log country status toggle:', e); }
 
         var countries = $page.variables.allCountries || [];
         var idx = countries.findIndex(function(c) { return c.country_id === countryId; });

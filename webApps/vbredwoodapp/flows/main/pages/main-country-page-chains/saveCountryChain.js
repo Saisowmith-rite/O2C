@@ -24,7 +24,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         $variables.countryErrorMessage = '';
-        var editId = $page.variables.editingCountryId;
+        var editId  = $page.variables.editingCountryId;
+        var actor   = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+        var oldRow  = editId ? ($page.variables.allCountries || []).find(function(c) { return c.country_id === editId; }) : null;
 
         if (editId) {
           // var updateResp = await Actions.callRest(context, {
@@ -96,6 +98,20 @@ await Actions.fireNotificationEvent(context, {
   displayMode: 'transient'
 });
 
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Country',
+              entityId:    editId || (response && response.body && (response.body.countryId || response.body.country_id)) || 0,
+              entityName:  countryName.trim(),
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Name: ' + oldRow.country_name + ' | Code: ' + oldRow.country_code + (oldRow.continent ? ' | Continent: ' + oldRow.continent : '') : null,
+              newValue:    'Name: ' + countryName.trim() + ' | Code: ' + countryCode.trim().toUpperCase() + (continent ? ' | Continent: ' + continent.trim() : ''),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log country save:', e); }
         await Actions.callChain(context, { chain: 'fetchCountriesChain' });
       } catch (err) {
  let errorMessage = err.message || 'Failed to save country.';

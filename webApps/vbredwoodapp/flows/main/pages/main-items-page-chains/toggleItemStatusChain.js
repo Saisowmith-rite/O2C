@@ -10,7 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!itemId) return;
 
-      var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var newStatus  = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var actor      = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var itemRow    = ($page.variables.allItems || []).find(function(i) { return i.item_id === itemId; });
+      var itemLabel  = itemRow ? itemRow.item_name : String(itemId);
 
       try {
         var response = await Actions.callRest(context, {
@@ -29,6 +32,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation',
           displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Item',
+              entityId:    itemId,
+              entityName:  itemLabel,
+              action:      'Status Changed',
+              oldValue:    currentStatus,
+              newValue:    newStatus,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log item status toggle:', e); }
 
         var items = $page.variables.allItems || [];
         var idx = items.findIndex(function(i) { return i.item_id === itemId; });

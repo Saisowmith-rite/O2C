@@ -10,6 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!itemId) return;
 
+      var actor    = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var itemRow  = ($page.variables.allItems || []).find(function(i) { return i.item_id === itemId; });
+      var itemLabel = itemRow ? itemRow.item_name : String(itemId);
+
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_masters/deleteCatalogueItem',
@@ -17,6 +21,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (response.ok || response.status === 204) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Item',
+                entityId:    itemId,
+                entityName:  itemLabel,
+                action:      'Deleted',
+                oldValue:    itemRow ? 'Name: ' + itemRow.item_name + (itemRow.description ? ' | Desc: ' + itemRow.description : '') : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log item delete:', e); }
+
           await Actions.fireNotificationEvent(context, {
             summary: 'Success',
             message: 'Item deleted.',

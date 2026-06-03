@@ -10,6 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!currencyId) return;
 
+      var actor      = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var currRow    = ($page.variables.allCurrencies || []).find(function(c) { return c.currency_id === currencyId; });
+      var currLabel  = currRow ? currRow.currency_code : String(currencyId);
+
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_masters/deleteCurrency',
@@ -17,6 +21,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (response.ok || response.status === 204) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Currency',
+                entityId:    currencyId,
+                entityName:  currLabel,
+                action:      'Deleted',
+                oldValue:    currRow ? 'Code: ' + currRow.currency_code + (currRow.country_name ? ' | Country: ' + currRow.country_name : '') : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log currency delete:', e); }
+
           await Actions.fireNotificationEvent(context, {
             summary: 'Success',
             message: 'Currency deleted.',

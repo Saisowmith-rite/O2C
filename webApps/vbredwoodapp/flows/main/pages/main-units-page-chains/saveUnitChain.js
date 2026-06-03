@@ -23,6 +23,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      var actor   = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var oldUnit = $page.variables.editingUnitId ? ($page.variables.allUnits || []).find(function(u) { return u.unit_id === $page.variables.editingUnitId; }) : null;
+
       try {
         var editId = $page.variables.editingUnitId;
 
@@ -89,6 +92,20 @@ if (!response.ok) {
           displayMode: 'transient'
         });
 
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Unit',
+              entityId:    editId || 0,
+              entityName:  unitName.trim(),
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldUnit ? 'Name: ' + oldUnit.unit_name + (oldUnit.description ? ' | Desc: ' + oldUnit.description : '') : null,
+              newValue:    'Name: ' + unitName.trim() + (description ? ' | Desc: ' + description.trim() : ''),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log unit save:', e); }
         await Actions.callChain(context, { chain: 'loadUnitsPageDataChain' });
       } catch (error) {
         let errMessage =

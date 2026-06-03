@@ -11,6 +11,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!conversionId) return;
 
       var newStatus = (currentStatus === 'Active') ? 'Inactive' : 'Active';
+      var actor     = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var cfRow     = ($page.variables.allConversionFactors || []).find(function(c) { return c.conversion_id === conversionId; });
+      var cfLabel   = cfRow ? cfRow.currency_from + ' → ' + cfRow.currency_to : String(conversionId);
 
       try {
         var response = await Actions.callRest(context, {
@@ -29,6 +32,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation',
           displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Conversion Factor',
+              entityId:    conversionId,
+              entityName:  cfLabel,
+              action:      'Status Changed',
+              oldValue:    currentStatus,
+              newValue:    newStatus,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log conversion factor status toggle:', e); }
 
         var cfs = $page.variables.allConversionFactors || [];
         var idx = cfs.findIndex(function(c) { return c.conversion_id === conversionId; });
