@@ -3,6 +3,14 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  function _saveError(resp) {
+    if (resp.status === 400) {
+      return 'Customer name or code already exists. Please try a different name or code.';
+    }
+    var b = resp.body;
+    return (b && (b.error || b.message || b.detail)) || ('HTTP ' + resp.status);
+  }
+
   class saveCustomerChain extends ActionChain {
 
     async run(context) {
@@ -37,7 +45,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             uriParams: { customer_id: editId },
             body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, updatedBy: actor }
           });
-          if (!updateResp.ok) throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
+          if (!updateResp.ok) throw new Error(_saveError(updateResp));
 
           // Audit: Updated
           try {
@@ -60,7 +68,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             endpoint: 'oc_masters/createCustomer',
             body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
           });
-          if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
+          if (!createResp.ok) throw new Error(_saveError(createResp));
           var _rb = createResp.body;
           if (typeof _rb === 'string') { try { _rb = JSON.parse(_rb); } catch(e) { _rb = {}; } }
           var newId = _rb && _rb.customerId;
