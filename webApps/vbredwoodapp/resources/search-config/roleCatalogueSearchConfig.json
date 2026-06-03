@@ -21,26 +21,6 @@
       },
       "data": {}
     },
-    "BandGradeFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Band / Grade",
-      "options": {
-        "field": "band_grade",
-        "optionsData": "[[ $search.filters.BandGradeFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.BandGradeFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
-    "CountryFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Country",
-      "options": {
-        "field": "country",
-        "optionsData": "[[ $search.filters.CountryFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.CountryFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
     "StatusFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Status",
