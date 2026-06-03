@@ -120,6 +120,31 @@
       "defaultValue": "",
       "input": "none"
     },
+    "pendingToggleGroupId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "groupId": "{{ $page.variables.pendingToggleGroupId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleGroupStatusChain"
+          }
+        ]
+      }
+    },
     "auditOldRecord": {
       "type": "object",
       "defaultValue": {
