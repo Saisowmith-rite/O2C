@@ -23,9 +23,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var draftMatchesExisting = rcId && draft.rateCardId && String(draft.rateCardId) === String(rcId);
             sessionStorage.removeItem('rcDetailDraft');
             if (draftMatchesNew || draftMatchesExisting) {
-              $page.variables.headerRecord  = draft.headerRecord;
-              $page.variables.linesArray    = draft.linesArray;
-              $page.variables.linesADP.data = draft.linesArray;
+              $page.variables.headerRecord     = draft.headerRecord;
+              $page.variables.linesArray       = draft.linesArray;
+              $page.variables.linesADP.data    = draft.linesArray;
+              $page.variables.uomChangeWarning = draft.uomChangeWarning || false;
               try {
                 var bDraft = sessionStorage.getItem('rcUomBillableDraft');
                 if (bDraft) { $page.variables.uomBillableEntries = JSON.parse(bDraft); }

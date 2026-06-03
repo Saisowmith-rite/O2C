@@ -121,6 +121,14 @@
       "type": "any",
       "defaultValue": []
     },
+    "uomChangeWarning": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "uomWarnPendingSubmit": {
+      "type": "boolean",
+      "defaultValue": false
+    },
     "linesArray": {
       "type": "any",
       "defaultValue": []

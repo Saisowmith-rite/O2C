@@ -54,7 +54,12 @@
                      } else {
                        $page.variables.saveAndSubmitConfirmMsg = 'Submit this rate card for L1 approval?';
                      }
-                     document.getElementById('confirmSubmitDialog').open();
+                     if ($page.variables.uomChangeWarning) {
+                       $page.variables.uomWarnPendingSubmit = true;
+                       document.getElementById('uomChangeWarningDialog').open();
+                     } else {
+                       document.getElementById('confirmSubmitDialog').open();
+                     }
                    } ]]"
                    style="[[ (($variables.headerRecord.status === 'PendingL1' || $variables.headerRecord.status === 'PendingL2') && !$variables.isDirty) ? '--oj-button-solid-chrome-bg-color:#9ca3af; opacity:0.55; pointer-events:none; cursor:not-allowed;' : '--oj-button-solid-chrome-bg-color:#16a34a;' ]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
@@ -219,7 +224,15 @@
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="Select UOM"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+            on-value-changed="[[ function(event){
+              $page.variables.isDirty = true;
+              var newUom = event && event.detail && event.detail.value;
+              if (newUom && ($page.variables.linesArray || []).length > 0) {
+                $page.variables.uomChangeWarning = true;
+                $page.variables.uomWarnPendingSubmit = false;
+                document.getElementById('uomChangeWarningDialog').open();
+              }
+            } ]]">
           </oj-select-single>
         </oj-form-layout>
       </oj-bind-if>
@@ -1133,6 +1146,22 @@
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); } ]]"></oj-button>
     <oj-button label="Delete" chroming="danger"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); $page.variables.deleteLineTrigger = ($page.variables.deleteLineTrigger || 0) + 1; } ]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- UOM Change Warning Dialog -->
+<oj-dialog id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:480px;">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+    <p style="margin:0;">Please revisit the rate line items and UOM billable hours to ensure that the bill rate/hr is populated accurately.</p>
+  </div>
+  <div slot="footer">
+    <oj-button label="OK" chroming="callToAction" on-oj-action="[[ function(){
+      document.getElementById('uomChangeWarningDialog').close();
+      if ($page.variables.uomWarnPendingSubmit) {
+        $page.variables.uomWarnPendingSubmit = false;
+        document.getElementById('confirmSubmitDialog').open();
+      }
+    } ]]"></oj-button>
   </div>
 </oj-dialog>
 
