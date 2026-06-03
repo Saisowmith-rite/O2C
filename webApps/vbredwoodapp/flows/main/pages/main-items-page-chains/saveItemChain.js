@@ -8,8 +8,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-    let  errMsg ;
-
       var itemName      = $page.variables.newItemRecord.item_name;
       var description   = $page.variables.newItemRecord.description;
       var effectiveDate = ($page.variables.newItemRecord.effective_date || '').substring(0, 10) || null;
@@ -24,9 +22,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      try {
-        var editId = $page.variables.editingItemId;
+      var editId = $page.variables.editingItemId;
+      var allItems = $page.variables.allItems || [];
+      var nameTaken = allItems.some(function(i) {
+        if (editId && i.item_id === editId) return false;
+        return (i.item_name || '').trim().toLowerCase() === itemName.trim().toLowerCase();
+      });
+      if (nameTaken) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate',
+          message: 'Item already exists. Please try a different name.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
 
+      function _itemError(resp) {
+        var b = resp.body;
+        var msg = (b && (b.error || b.message || b.detail)) || '';
+        if (msg.indexOf('ORA-00001') !== -1 || msg.indexOf('unique constraint') !== -1 || msg.indexOf('UK_OC_ITEM') !== -1) {
+          return 'Item already exists. Please try a different name.';
+        }
+        return msg || 'HTTP ' + resp.status;
+      }
+
+      try {
         if (editId) {
           var updateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/patchCatalogueItem',
@@ -38,19 +59,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               updatedBy: 'VBCS_USER'
             }
           });
-
-          if (!updateResp.ok) {
-
-            // throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
-            errMsg =
-    updateResp.body?.detail ||
-    updateResp.body?.message ||
-    (typeof updateResp.body === 'string' ? updateResp.body : null) ||
-    updateResp.statusText ||
-    'API Error';
- 
-  throw new Error(errMsg);
-          }
+          if (!updateResp.ok) throw new Error(_itemError(updateResp));
         } else {
           var response = await Actions.callRest(context, {
             endpoint: 'oc_masters/createCatalogueItem',
@@ -62,19 +71,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               createdBy: 'VBCS_USER'
             }
           });
-
-          if (!response.ok) {
-            // throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
-
-             errMsg =
-    response.body?.detail ||
-    response.body?.message ||
-    (typeof response.body === 'string' ? response.body : null) ||
-    response.statusText ||
-    'API Error ';
- 
-  throw new Error(errMsg);
-          }
+          if (!response.ok) throw new Error(_itemError(response));
         }
 
         document.getElementById('addItemDialog').close();
@@ -89,29 +86,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         await Actions.callChain(context, { chain: 'loadItemsPageDataChain' });
-      }
-      //  catch (err) {
-      //   await Actions.fireNotificationEvent(context, {
-      //     summary: 'Error',
-      //     message: err.message || 'Failed to save item.',
-      //     type: 'error',
-      //     displayMode: 'transient'
-      //   });
-      // }
-
-      catch (error) {
-        let errMessage =
-  error?.message ||
-  error?.body?.detail ||
-  error?.body?.message ||
-  (typeof error?.body === 'string' ? error.body : null) ||
-  JSON.stringify(error);
-
-   await Actions.fireNotificationEvent(context, {
-          displayMode: 'persist',
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error',
+          message: err.message || 'Failed to save item.',
           type: 'error',
-          summary: 'ERROR',
-          message: errMessage,
+          displayMode: 'transient'
         });
       }
     }
