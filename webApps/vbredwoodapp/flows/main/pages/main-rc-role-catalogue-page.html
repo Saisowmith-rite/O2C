@@ -25,9 +25,6 @@
                    $page.variables.newRoleName        = '';
                    $page.variables.newRoleClientId    = $page.variables.clientId;
                    $page.variables.newRoleClientName  = $page.variables.clientName || '';
-                   $page.variables.newRoleBand        = '';
-                   $page.variables.newRoleCountry     = '';
-                   $page.variables.newRoleSkillTags   = '';
                    $page.variables.newRoleStatus      = 'Active';
                    $page.variables.dialogError        = '';
                    document.getElementById('addRoleDialog').open();
@@ -62,12 +59,9 @@
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 20}'
             columns='[
-              {"headerText": "Role Name",   "field": "role_name",   "width": "200px"},
-              {"headerText": "Client",      "field": "client_name", "width": "200px"},
-              {"headerText": "Band / Grade","field": "band_grade",  "width": "130px"},
-              {"headerText": "Country",     "field": "country",     "width": "120px"},
-              {"headerText": "Skill Tags",  "field": "skill_tags",  "width": "200px"},
-              {"headerText": "Status",      "template": "roleStatusTemplate", "width": "100px", "sortable": "disabled"},
+              {"headerText": "Role Name",   "field": "role_name",   "width": "300px"},
+              {"headerText": "Client",      "field": "client_name", "width": "300px"},
+              {"headerText": "Status",      "template": "roleStatusTemplate", "width": "120px", "sortable": "disabled"},
               {"headerText": "Actions",     "template": "roleActionsTemplate","width": "80px",  "sortable": "disabled"}
             ]'
             style="width:100%;">
@@ -90,9 +84,6 @@
                           $page.variables.newRoleName       = row.role_name;
                           $page.variables.newRoleClientId   = row.customer_id || row.client_id;
                           $page.variables.newRoleClientName = row.client_name;
-                          $page.variables.newRoleBand       = row.band_grade || '';
-                          $page.variables.newRoleCountry    = row.country;
-                          $page.variables.newRoleSkillTags  = row.skill_tags || '';
                           $page.variables.newRoleStatus     = row.status;
                           $page.variables.dialogError       = '';
                           document.getElementById('addRoleDialog').open();
@@ -148,44 +139,6 @@
                             required
                             placeholder="Select client">
           </oj-select-single>
-        </div>
-
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Band / Grade
-          </label>
-          <oj-select-single data="[[ $variables.bandGradeADP ]]"
-                            value="{{ $variables.newRoleBand }}"
-                            label-hint="Band / Grade"
-                            label-edge="none"
-                            item-text="label"
-                            placeholder="Select band">
-          </oj-select-single>
-        </div>
-
-        <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Country <span style="color:#C74634;">*</span>
-          </label>
-          <oj-select-single data="[[ $variables.countryADP ]]"
-                            value="{{ $variables.newRoleCountry }}"
-                            label-hint="Country"
-                            label-edge="none"
-                            item-text="label"
-                            required
-                            placeholder="Select country">
-          </oj-select-single>
-        </div>
-
-        <div style="grid-column:1 / -1;">
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Skill Tags <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">(comma separated)</span>
-          </label>
-          <oj-input-text value="{{ $variables.newRoleSkillTags }}"
-                         label-hint="Skill Tags"
-                         label-edge="none"
-                         placeholder="e.g. PMP, Agile">
-          </oj-input-text>
         </div>
 
         <div>

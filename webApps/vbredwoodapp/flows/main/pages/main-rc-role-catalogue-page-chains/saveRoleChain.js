@@ -16,11 +16,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.dialogError = 'Client is required.';
         return;
       }
-      if (!($page.variables.newRoleCountry || '').trim()) {
-        $page.variables.dialogError = 'Country is required.';
-        return;
-      }
-
       $page.variables.dialogError = '';
 
       var editId = $page.variables.editingRoleId;
@@ -29,9 +24,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (editId) {
           var updatePayload = {
             role_name:  $page.variables.newRoleName.trim(),
-            band_grade: $page.variables.newRoleBand  || '',
-            country:    $page.variables.newRoleCountry,
-            skill_tags: $page.variables.newRoleSkillTags || '',
             status:     $page.variables.newRoleStatus || 'Active',
             updated_by: (context.$application && context.$application.variables &&
                          context.$application.variables.currentEmail) || 'VBCS_USER'
@@ -52,9 +44,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             role_name:   $page.variables.newRoleName.trim(),
             client_id:   $page.variables.newRoleClientId || $page.variables.clientId,
             client_name: $page.variables.newRoleClientName || '',
-            band_grade:  $page.variables.newRoleBand  || '',
-            country:     $page.variables.newRoleCountry,
-            skill_tags:  $page.variables.newRoleSkillTags || '',
             status:      $page.variables.newRoleStatus || 'Active'
           };
 
