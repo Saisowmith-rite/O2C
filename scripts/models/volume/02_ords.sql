@@ -1272,4 +1272,51 @@ BEGIN
 END;
 /
 
+-- ── POST /oc/ratecards/:id/billable-hours ─────────────────────
+-- saveUomBillableHours: upsert billable hours per country for the RC's UOM
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body VARCHAR2(32767) := :body_text;
+  l_uom  VARCHAR2(30)    := JSON_VALUE(l_body, '$.uom');
+BEGIN
+  FOR e IN (
+    SELECT j.country, j.billable_hours
+      FROM JSON_TABLE(l_body, '$.entries[*]'
+        COLUMNS (
+          country        VARCHAR2(50)  PATH '$.country',
+          billable_hours NUMBER        PATH '$.billableHours'
+        )
+      ) j
+     WHERE j.country IS NOT NULL AND j.billable_hours > 0
+  ) LOOP
+    UPDATE oc_billable_hours
+       SET billable_hours = e.billable_hours,
+           updated_by     = 'VBCS_USER',
+           updated_on     = SYSTIMESTAMP
+     WHERE country      = e.country
+       AND uom          = l_uom
+       AND effective_to IS NULL
+       AND status       = 'Active';
+
+    IF SQL%ROWCOUNT = 0 THEN
+      INSERT INTO oc_billable_hours
+        (country, uom, billable_hours, effective_from, status, created_by)
+      VALUES
+        (e.country, l_uom, e.billable_hours, SYSDATE, 'Active', 'VBCS_USER');
+    END IF;
+  END LOOP;
+
+  COMMIT;
+  HTP.P('{"status":"ok"}');
+END;
+~');
+  COMMIT;
+END;
+/
+
 PROMPT >> models/volume/02_ords.sql complete.
