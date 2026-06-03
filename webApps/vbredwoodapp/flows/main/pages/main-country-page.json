@@ -239,6 +239,11 @@
     }
   },
   "eventListeners": {
+    "navAudit": {
+      "chains": [
+        { "chain": "navAuditChain" }
+      ]
+    },
     "countriesTableFirstSelectedRow": {
       "chains": [
         {

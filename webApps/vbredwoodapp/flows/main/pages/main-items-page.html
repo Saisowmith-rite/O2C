@@ -17,6 +17,10 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
+      <button class="btn btn-outline btn-sm" on-click="[[$listeners.navAudit]]">
+        <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
+        Audit
+      </button>
       <oj-button label="+ Add Item" chroming="callToAction" on-oj-action="[[$listeners.openAddItemDialog]]"></oj-button>
     </div>
 

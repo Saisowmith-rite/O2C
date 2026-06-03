@@ -275,6 +275,11 @@
     }
   },
   "eventListeners": {
+    "navAudit": {
+      "chains": [
+        { "chain": "navAuditChain" }
+      ]
+    },
     "vbEnter": {
       "chains": [
         {
