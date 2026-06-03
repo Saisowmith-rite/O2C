@@ -9,7 +9,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }
 
-    buildPayload(headerRecord, linesArray, currentUser) {
+    buildPayload(headerRecord, linesArray, currentUser, uomBillableEntries) {
       function toNum(v) {
         if (v === null || v === undefined || v === '') return null;
         var n = Number(v);
@@ -82,14 +82,25 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           var billRate = toNum(line.rate);
           var rph = null;
           if (billRate !== null) {
+            var monthlyHours = 160;
+            if (uomLower === 'monthly') {
+              var entries = uomBillableEntries || [];
+              var lineCountry = (line.country || '').toLowerCase();
+              for (var bi = 0; bi < entries.length; bi++) {
+                var ec = (entries[bi].country || '').toLowerCase();
+                var eh = entries[bi].billableHours || entries[bi].billable_hours || 0;
+                if (ec === lineCountry && eh > 0) { monthlyHours = eh; break; }
+              }
+            }
             if      (uomLower === 'hourly')       rph = parseFloat(billRate.toFixed(2));
             else if (uomLower === 'daily')        rph = parseFloat((billRate / 8).toFixed(2));
             else if (uomLower === 'weekly')       rph = parseFloat((billRate / 40).toFixed(2));
             else if (uomLower === 'fortnightly')  rph = parseFloat((billRate / 80).toFixed(2));
-            else if (uomLower === 'monthly')      rph = parseFloat((billRate / 160).toFixed(2));
+            else if (uomLower === 'monthly')      rph = parseFloat((billRate / monthlyHours).toFixed(2));
             else if (uomLower === 'yearly')       rph = parseFloat((billRate / 1920).toFixed(2));
           }
-          linePayload.billRatePerHour = rph;
+          linePayload.billRatePerHour     = rph;
+          linePayload.conversionHours     = uomLower === 'monthly' ? monthlyHours : null;
         }
 
         if (isSlab && line.slabs && line.slabs.length > 0) {

@@ -105,7 +105,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                      (context.$application.variables.currentEmail ||
                       context.$application.variables.userName)) || 'VBCS_USER';
 
-        var payload = $page.functions.buildPayload(hdr, lines, actor);
+        var payload = $page.functions.buildPayload(hdr, lines, actor, $page.variables.uomBillableEntries || []);
 
         var response;
         var isEdit = $page.variables.isEditMode && $page.variables.rateCardId;

@@ -117,6 +117,10 @@
         "data": []
       }
     },
+    "uomBillableEntries": {
+      "type": "any",
+      "defaultValue": []
+    },
     "linesArray": {
       "type": "any",
       "defaultValue": []
