@@ -433,11 +433,50 @@
               </template>
 
               <template slot="ltmConvHoursTemplate" data-oj-as="cell">
-                <oj-bind-text value="[[ (function(u){ var n=(u||'').toLowerCase(); return n==='hourly'?1:n==='daily'?8:n==='weekly'?40:n==='monthly'?160:''; })(cell.row.unitName) ]]"></oj-bind-text>
+                <oj-bind-text value="[[ (function(unitName, country){
+                  var n = (unitName||'').toLowerCase();
+                  if (n === 'hourly')      return 1;
+                  if (n === 'daily')       return 8;
+                  if (n === 'weekly')      return 40;
+                  if (n === 'fortnightly') return 80;
+                  if (n === 'yearly')      return 1920;
+                  if (n === 'monthly') {
+                    var entries = $page.variables.uomBillableEntries || [];
+                    var lc = (country||'').toLowerCase();
+                    for (var i=0; i<entries.length; i++) {
+                      var ec = (entries[i].country||'').toLowerCase();
+                      var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+                      if (ec === lc && eh > 0) return eh;
+                    }
+                    return 160;
+                  }
+                  return '';
+                })(cell.row.unitName, cell.row.country) ]]"></oj-bind-text>
               </template>
 
               <template slot="ltmRatePerHourTemplate" data-oj-as="cell">
-                <oj-bind-text value="[[ $page.functions.calcRatePerHourByName(cell.row.rate, cell.row.unitName) ]]"></oj-bind-text>
+                <oj-bind-text value="[[ (function(rate, unitName, country){
+                  var n = (unitName||'').toLowerCase();
+                  var r = Number(rate);
+                  if (isNaN(r) || r === 0) return '';
+                  if (n === 'hourly')      return r.toFixed(2);
+                  if (n === 'daily')       return (r/8).toFixed(2);
+                  if (n === 'weekly')      return (r/40).toFixed(2);
+                  if (n === 'fortnightly') return (r/80).toFixed(2);
+                  if (n === 'yearly')      return (r/1920).toFixed(2);
+                  if (n === 'monthly') {
+                    var entries = $page.variables.uomBillableEntries || [];
+                    var lc = (country||'').toLowerCase();
+                    var h = 160;
+                    for (var i=0; i<entries.length; i++) {
+                      var ec = (entries[i].country||'').toLowerCase();
+                      var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+                      if (ec === lc && eh > 0) { h = eh; break; }
+                    }
+                    return (r/h).toFixed(2);
+                  }
+                  return '';
+                })(cell.row.rate, cell.row.unitName, cell.row.country) ]]"></oj-bind-text>
               </template>
 
               <template slot="ltmStartDateTemplate" data-oj-as="cell">
@@ -860,7 +899,28 @@
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
           <oj-input-number
             label-hint="Rate Per Hour (auto-calculated)"
-            value="[[ $page.functions.calcRatePerHourByName($variables.currentLine.rate, $variables.headerRecord.uom) ]]"
+            value="[[ (function(){
+              var r = Number($variables.currentLine.rate);
+              if (isNaN(r) || r === 0) return null;
+              var uom = ($variables.headerRecord.uom || '').toLowerCase();
+              if (uom === 'hourly')      return parseFloat(r.toFixed(2));
+              if (uom === 'daily')       return parseFloat((r/8).toFixed(2));
+              if (uom === 'weekly')      return parseFloat((r/40).toFixed(2));
+              if (uom === 'fortnightly') return parseFloat((r/80).toFixed(2));
+              if (uom === 'yearly')      return parseFloat((r/1920).toFixed(2));
+              if (uom === 'monthly') {
+                var entries = $page.variables.uomBillableEntries || [];
+                var lc = ($variables.currentLine.country || '').toLowerCase();
+                var h = 160;
+                for (var i=0; i<entries.length; i++) {
+                  var ec = (entries[i].country||'').toLowerCase();
+                  var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+                  if (ec === lc && eh > 0) { h = eh; break; }
+                }
+                return parseFloat((r/h).toFixed(2));
+              }
+              return null;
+            })() ]]"
             readonly="true"
             placeholder="—"
             step="0.01">
@@ -881,7 +941,16 @@
             ÷ 40 (Weekly → 40 hrs/week).
           </oj-bind-if>
           <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'monthly' ]]">
-            ÷ 160 (Monthly → 160 hrs/month).
+            ÷ <oj-bind-text value="[[ (function(){
+              var entries = $page.variables.uomBillableEntries || [];
+              var lc = ($variables.currentLine.country || '').toLowerCase();
+              for (var i=0; i<entries.length; i++) {
+                var ec = (entries[i].country||'').toLowerCase();
+                var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+                if (ec === lc && eh > 0) return eh;
+              }
+              return 160;
+            })() ]]"></oj-bind-text> (Monthly → configured hrs/month).
           </oj-bind-if>
         </div>
       </oj-bind-if>
