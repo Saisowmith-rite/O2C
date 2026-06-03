@@ -35,19 +35,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var codeTaken = existing.some(function(c) {
-        return (c.currency_code || '').toUpperCase() === rec.currency_code.toUpperCase();
-      });
-      if (codeTaken) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Duplicate',
-          message: 'Currency code already exists. Please use a different code.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
       try {
         if (editId) {
           var updateResp = await Actions.callRest(context, {
