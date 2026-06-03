@@ -35,19 +35,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var codeMatch = existing.find(function(c) {
-        return (c.currency_code || '').toUpperCase() === rec.currency_code.toUpperCase();
-      });
-      if (codeMatch) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Duplicate',
-          message: 'Currency code "' + rec.currency_code.toUpperCase() + '" is already assigned to ' + (codeMatch.country_name || 'another country') + '. Please use a different code.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
       try {
         if (editId) {
           var updateResp = await Actions.callRest(context, {
