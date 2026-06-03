@@ -16,9 +16,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.dialogError = 'Client is required.';
         return;
       }
-      $page.variables.dialogError = '';
 
       var editId = $page.variables.editingRoleId;
+
+      var newNameLower       = ($page.variables.newRoleName || '').trim().toLowerCase();
+      var newClientNameLower = ($page.variables.newRoleClientName || '').trim().toLowerCase();
+      var isDuplicate = ($page.variables.allRoles || []).some(function(r) {
+        if (editId && r.role_id === editId) { return false; }
+        return (r.role_name   || '').trim().toLowerCase() === newNameLower &&
+               (r.client_name || '').trim().toLowerCase() === newClientNameLower;
+      });
+      if (isDuplicate) {
+        $page.variables.dialogError = 'A role with this name already exists for the selected client.';
+        return;
+      }
+
+      $page.variables.dialogError = '';
 
       try {
         if (editId) {

@@ -46,6 +46,45 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var items = response.body.items || [];
+
+        // Dedup: group by client_name + role_name (case-insensitive)
+        var dedupMap = {};
+        for (var k = 0; k < items.length; k++) {
+          var dk = (items[k].client_name || '').trim().toLowerCase() + '|' +
+                   (items[k].role_name   || '').trim().toLowerCase();
+          if (!dedupMap[dk]) { dedupMap[dk] = []; }
+          dedupMap[dk].push(items[k]);
+        }
+
+        var toDelete  = [];
+        var cleanItems = [];
+        for (var dk in dedupMap) {
+          var group = dedupMap[dk];
+          if (group.length === 1) {
+            cleanItems.push(group[0]);
+            continue;
+          }
+          // Keep: Active first, then lowest role_id
+          group.sort(function(a, b) {
+            if (a.status === 'Active' && b.status !== 'Active') { return -1; }
+            if (b.status === 'Active' && a.status !== 'Active') { return  1; }
+            return (a.role_id || 0) - (b.role_id || 0);
+          });
+          cleanItems.push(group[0]);
+          for (var d = 1; d < group.length; d++) { toDelete.push(group[d].role_id); }
+        }
+
+        for (var di = 0; di < toDelete.length; di++) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/deleteRole',
+              uriParams: { role_id: toDelete[di] }
+            });
+          } catch (e) { /* non-fatal */ }
+        }
+
+        if (toDelete.length > 0) { items = cleanItems; }
+
         $page.variables.allRoles      = items;
         $page.variables.rolesADP.data = items;
 
