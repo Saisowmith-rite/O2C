@@ -51,14 +51,8 @@ PROMPT ============================================================
 PROMPT [2/3] Patch GET /oc/ratecards/:id/billable-hours
 PROMPT ============================================================
 
+-- ORDS.DEFINE_HANDLER replaces an existing handler in place (no delete needed)
 BEGIN
-  BEGIN
-    ORDS.DELETE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
-  EXCEPTION WHEN OTHERS THEN NULL;
-  END;
-
-  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
-
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.ratecard',
     p_pattern     => ':id/billable-hours',
@@ -70,9 +64,10 @@ BEGIN
        WHERE rate_card_id = :id
        ORDER BY country
     ]');
-
   COMMIT;
   DBMS_OUTPUT.PUT_LINE('Patched GET :id/billable-hours.');
+EXCEPTION WHEN OTHERS THEN
+  DBMS_OUTPUT.PUT_LINE('Error patching GET handler: ' || SQLERRM);
 END;
 /
 
