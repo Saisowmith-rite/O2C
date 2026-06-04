@@ -5,23 +5,6 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
 
   class MainRcDetailPage {
 
-    getLaborRateColumns(uom) {
-      var isHourly = (uom || '').toLowerCase() === 'hourly';
-      var cols = [
-        {"headerText": "Client Role",          "field": "itemName",           "template": "ltmRoleTemplate",        "sortable": "disabled"},
-        {"headerText": "Country",              "field": "country",            "template": "ltmCountryTemplate",     "width": "110px", "sortable": "disabled"},
-        {"headerText": "Effective Start Date", "field": "effectiveStartDate", "template": "ltmStartDateTemplate",   "width": "150px", "sortable": "disabled"},
-        {"headerText": "Effective End Date",   "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",     "width": "150px", "sortable": "disabled"},
-        {"headerText": "UOM Bill Rate",        "template": "ltmBillRateTemplate",                                  "width": "120px", "sortable": "disabled"}
-      ];
-      if (!isHourly) {
-        cols.push({"headerText": "UOM Billable Hours", "template": "ltmConvHoursTemplate", "width": "140px", "sortable": "disabled"});
-      }
-      cols.push({"headerText": "Bill Rate Per Hour", "template": "ltmRatePerHourTemplate", "width": "145px", "sortable": "disabled"});
-      cols.push({"headerText": "Actions",            "template": "ltmActionsTemplate",     "width": "140px", "sortable": "disabled"});
-      return cols;
-    }
-
     getDateConverter(appDateFormat) {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }

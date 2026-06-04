@@ -419,7 +419,16 @@
               data="[[ $variables.linesADP ]]"
               scroll-policy="loadMoreOnScroll"
               scroll-policy-options='{"fetchSize": 15}'
-              :columns="[[ $page.functions.getLaborRateColumns($variables.headerRecord.uom) ]]"
+              columns='[
+                {"headerText": "Client Role",          "field": "itemName",           "template": "ltmRoleTemplate",        "sortable": "disabled"},
+                {"headerText": "Country",              "field": "country",            "template": "ltmCountryTemplate",     "width": "110px", "sortable": "disabled"},
+                {"headerText": "Effective Start Date", "field": "effectiveStartDate", "template": "ltmStartDateTemplate",   "width": "150px", "sortable": "disabled"},
+                {"headerText": "Effective End Date",   "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",     "width": "150px", "sortable": "disabled"},
+                {"headerText": "UOM Bill Rate",        "template": "ltmBillRateTemplate",                                  "width": "120px", "sortable": "disabled"},
+                {"headerText": "UOM Billable Hours",   "template": "ltmConvHoursTemplate",                                 "width": "140px", "sortable": "disabled"},
+                {"headerText": "Bill Rate Per Hour",   "template": "ltmRatePerHourTemplate",                               "width": "145px", "sortable": "disabled"},
+                {"headerText": "Actions",              "template": "ltmActionsTemplate",                                   "width": "140px", "sortable": "disabled"}
+              ]'
               style="width:100%; height:calc(100vh - 455px);">
 
               <template slot="ltmRoleTemplate" data-oj-as="cell">
@@ -439,7 +448,9 @@
               </template>
 
               <template slot="ltmConvHoursTemplate" data-oj-as="cell">
-                <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
+                <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() !== 'hourly' ]]">
+                  <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
+                </oj-bind-if>
               </template>
 
               <template slot="ltmRatePerHourTemplate" data-oj-as="cell">
