@@ -67,12 +67,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       var lines = $page.variables.linesArray || [];
-      if (lines.length === 0) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'At least one line is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
 
       var customersData = $page.variables.customersADP.data || [];
       hdr.clientName = $page.functions.resolveCustomerName(customersData, hdr.clientId);
