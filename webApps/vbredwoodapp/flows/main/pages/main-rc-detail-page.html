@@ -196,6 +196,7 @@
           converter-hint="none"
           user-assistance-density="compact"
           required="true"
+          min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
           placeholder="[[ $application.variables.appDateDisplay ]]"
           on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
