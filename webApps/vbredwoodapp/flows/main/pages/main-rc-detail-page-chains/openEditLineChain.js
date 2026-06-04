@@ -35,9 +35,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           if (rolesResp.ok) {
             var roles = (rolesResp.body && rolesResp.body.items) || [];
-            $page.variables.itemsADP.data = roles.map(function(r) {
-              return { item_id: r.role_id, item_name: r.role_name };
-            });
+            var activeRoles = roles
+              .filter(function(r) { return (r.status || '').toLowerCase() === 'active'; })
+              .map(function(r) { return { item_id: r.role_id, item_name: r.role_name }; });
+            // Always include the existing line's role even if it is now inactive
+            if (line.itemId && line.itemName) {
+              var existsInActive = activeRoles.some(function(r) { return Number(r.item_id) === Number(line.itemId); });
+              if (!existsInActive) {
+                activeRoles = [{ item_id: Number(line.itemId), item_name: line.itemName }].concat(activeRoles);
+              }
+            }
+            $page.variables.itemsADP.data = activeRoles;
           }
         } catch (e) {
           if (line.itemId && line.itemName) {

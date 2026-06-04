@@ -35,9 +35,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           if (rolesResp.ok) {
             var roles = (rolesResp.body && rolesResp.body.items) || [];
-            $page.variables.itemsADP.data = roles.map(function(r) {
-              return { item_id: r.role_id, item_name: r.role_name };
-            });
+            $page.variables.itemsADP.data = roles
+              .filter(function(r) { return (r.status || '').toLowerCase() === 'active'; })
+              .map(function(r) { return { item_id: r.role_id, item_name: r.role_name }; });
           }
         } catch (e) { /* non-fatal — dropdown will be empty */ }
       }
