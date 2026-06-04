@@ -9,6 +9,16 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }
 
+    updateColaCountry(page, entryNo, newValue) {
+      var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
+      var entry = entries.find(function(e) { return e.entryNo === entryNo; });
+      if (entry) {
+        entry.country = newValue || [];
+      }
+      page.variables.colaEntries = entries;
+      this.captureColaField(page, entryNo, 'country', newValue || []);
+    }
+
     // Called by on-oj-value-changed on each COLA field.
     // Accumulates changes in window._colaLive and writes a full snapshot to sessionStorage.
     captureColaField(page, entryNo, fieldName, value) {
