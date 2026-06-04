@@ -402,9 +402,11 @@
             <oj-button label="Role Catalogue" chroming="outlined" on-oj-action="[[$listeners.openRoleCatalogue]]">
               <span slot="startIcon" class="oj-ux-ico-user"></span>
             </oj-button>
-            <oj-button label="UOM Billable Hours" chroming="outlined" on-oj-action="[[$listeners.openUomBillable]]">
-              <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
-            </oj-button>
+            <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() !== 'hourly' ]]">
+              <oj-button label="UOM Billable Hours" chroming="outlined" on-oj-action="[[$listeners.openUomBillable]]">
+                <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
+              </oj-button>
+            </oj-bind-if>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
               <oj-button label="Add Labor Rate" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
                 <span class="oj-ux-ico-plus" slot="startIcon"></span>
@@ -447,7 +449,9 @@
               </template>
 
               <template slot="ltmConvHoursTemplate" data-oj-as="cell">
-                <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
+                <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() !== 'hourly' ]]">
+                  <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
+                </oj-bind-if>
               </template>
 
               <template slot="ltmRatePerHourTemplate" data-oj-as="cell">
