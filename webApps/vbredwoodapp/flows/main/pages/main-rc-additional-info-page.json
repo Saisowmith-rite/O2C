@@ -161,7 +161,7 @@
     },
     "colaEntryType": {
       "entryNo":    "number",
-      "country":    "string",
+      "country":    "any",
       "colaPercent":"number",
       "description":"string",
       "fromDate":   "string",
@@ -221,6 +221,9 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-select-many": {
+        "path": "ojs/ojselectmany"
       },
       "oj-radioset": {
         "path": "ojs/ojradioset"
