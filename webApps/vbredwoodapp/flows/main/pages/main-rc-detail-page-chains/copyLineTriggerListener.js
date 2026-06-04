@@ -25,11 +25,14 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], 
       $page.variables.linesADP.data = updatedLines;
       $page.variables.isDirty       = true;
 
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Copied',
-        message: 'Line duplicated. Click Save Draft to save.',
-        type: 'confirmation',
-        displayMode: 'transient'
+      // Flag this as a copy-initiated line so Cancel/X removes it
+      $page.variables.isCopiedLine = true;
+      $page.variables.copiedLineNo = newRow.lineNo;
+
+      // Open the edit dialog pre-filled with the duplicated row's data
+      await Actions.callChain(context, {
+        chain: 'openEditLineChain',
+        parameters: { lineNo: newRow.lineNo }
       });
     }
   }

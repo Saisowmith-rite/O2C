@@ -46,6 +46,16 @@
     "pendingCopyLineNo": {
       "type": "number"
     },
+    "isCopiedLine": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "copiedLineNo": {
+      "type": "number",
+      "defaultValue": null,
+      "input": "none"
+    },
     "rateCardId": {
       "type": "any",
       "defaultValue": null,

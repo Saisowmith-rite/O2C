@@ -727,7 +727,19 @@
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
            dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Role' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
-           cancel-behavior="icon" style="min-width:990px;">
+           cancel-behavior="icon" style="min-width:990px;"
+           on-oj-close="[[ function(){
+             if ($page.variables.isCopiedLine) {
+               var copiedNo = $page.variables.copiedLineNo;
+               var lines = ($page.variables.linesArray || []).filter(function(l){ return l.lineNo !== copiedNo; });
+               lines.forEach(function(l, i){ l.lineNo = i + 1; });
+               $page.variables.linesArray    = lines;
+               $page.variables.linesADP.data = lines;
+               $page.variables.isCopiedLine  = false;
+               $page.variables.copiedLineNo  = null;
+               $page.variables.editingLineNo = null;
+             }
+           } ]]">
   <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px;">
 
     <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
