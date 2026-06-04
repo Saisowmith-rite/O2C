@@ -222,8 +222,8 @@
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
       },
-      "oj-select-many": {
-        "path": "ojs/ojselectmany"
+      "oj-c-select-multiple": {
+        "path": "oj-c/select-multiple/loader"
       },
       "oj-radioset": {
         "path": "ojs/ojradioset"
