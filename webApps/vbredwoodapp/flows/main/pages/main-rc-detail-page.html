@@ -1179,11 +1179,7 @@
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){
                  document.getElementById('confirmSubmitDialog').close();
-                 if ($page.variables.headerRecord.status === 'Draft') {
-                   $page.variables.submitFromDetailTrigger = ($page.variables.submitFromDetailTrigger || 0) + 1;
-                 } else {
-                   $page.variables.saveAndSubmitTrigger = ($page.variables.saveAndSubmitTrigger || 0) + 1;
-                 }
+                 $page.variables.saveAndSubmitTrigger = ($page.variables.saveAndSubmitTrigger || 0) + 1;
                } ]]"></oj-button>
   </div>
 </oj-dialog>
