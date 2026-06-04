@@ -63,6 +63,14 @@
           <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
         </oj-button>
       </oj-bind-if>
+      <!-- Approve -->
+      <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
+        <oj-button label="Approve" chroming="callToAction"
+                   style="--oj-button-solid-chrome-bg-color:#16a34a;"
+                   on-oj-action="[[ function(){ document.getElementById('approveDetailDialog').open(); } ]]">
+          <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+        </oj-button>
+      </oj-bind-if>
       <!-- Reject -->
       <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
         <oj-button label="Reject" chroming="danger"
@@ -1238,6 +1246,21 @@
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').close() } ]]"></oj-button>
     <oj-button label="Copy to Draft" chroming="callToAction" on-oj-action="[[$listeners.copyFromDetail]]">
       <span slot="startIcon" class="oj-ux-ico-copy"></span>
+    </oj-button>
+  </div>
+</oj-dialog>
+
+<!-- Approve Rate Card Dialog -->
+<oj-dialog id="approveDetailDialog" dialog-title="Approve Rate Card" cancel-behavior="icon" style="min-width:440px;">
+  <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+    <p style="margin:0;">Are you sure you want to approve this rate card?</p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('approveDetailDialog').close(); } ]]"></oj-button>
+    <oj-button label="Approve" chroming="callToAction"
+               style="--oj-button-solid-chrome-bg-color:#16a34a;"
+               on-oj-action="[[ function(){ $page.variables.confirmApproveDetailTrigger = ($page.variables.confirmApproveDetailTrigger || 0) + 1; } ]]">
+      <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
     </oj-button>
   </div>
 </oj-dialog>

@@ -491,6 +491,18 @@
         ]
       }
     },
+    "confirmApproveDetailTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "approveFromDetailChain"
+          }
+        ]
+      }
+    },
     "confirmRejectDetailTrigger": {
       "type": "number",
       "defaultValue": 0,
