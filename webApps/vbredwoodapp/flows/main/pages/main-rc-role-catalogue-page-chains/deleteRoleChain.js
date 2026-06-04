@@ -20,7 +20,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (!response.ok) {
-          var errMsg = (response.body && response.body.error) || 'HTTP ' + response.status;
+          var b = response.body;
+          var raw = (b && (b.error || b.message || b.detail)) || '';
+          var errMsg = (response.status === 400 || raw.toLowerCase().indexOf('child') !== -1 || raw.toLowerCase().indexOf('constraint') !== -1)
+            ? 'Client role cannot be deleted as it is associated with existing rate card records.'
+            : (raw || 'HTTP ' + response.status);
           $page.variables.deleteError = errMsg;
           return;
         }
