@@ -413,7 +413,7 @@
               </oj-button>
             </oj-bind-if>
           </div>
-          <div class="tbl-wrap" style="overflow-x:auto;">
+          <div class="tbl-wrap" style="overflow-x:auto;" :class="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'hourly' ? 'uom-hourly' : '' ]]">
             <oj-table
               id="linesTableLaborTM"
               aria-label="Role Information Table"
@@ -425,8 +425,8 @@
                 {"headerText": "Country",              "field": "country",            "template": "ltmCountryTemplate",     "width": "110px", "sortable": "disabled"},
                 {"headerText": "Effective Start Date", "field": "effectiveStartDate", "template": "ltmStartDateTemplate",   "width": "150px", "sortable": "disabled"},
                 {"headerText": "Effective End Date",   "field": "effectiveEndDate",   "template": "ltmEndDateTemplate",     "width": "150px", "sortable": "disabled"},
-                {"headerText": "UOM Bill Rate",        "template": "ltmBillRateTemplate",                                  "width": "120px", "sortable": "disabled"},
-                {"headerText": "UOM Billable Hours",   "template": "ltmConvHoursTemplate",                                 "width": "140px", "sortable": "disabled"},
+                {"headerText": "UOM Bill Rate",        "template": "ltmBillRateTemplate",   "headerClassName": "ltm-bill-rate-col", "className": "ltm-bill-rate-col", "width": "120px", "sortable": "disabled"},
+                {"headerText": "UOM Billable Hours",   "template": "ltmConvHoursTemplate",  "headerClassName": "ltm-conv-hours-col", "className": "ltm-conv-hours-col", "width": "140px", "sortable": "disabled"},
                 {"headerText": "Bill Rate Per Hour",   "template": "ltmRatePerHourTemplate",                               "width": "145px", "sortable": "disabled"},
                 {"headerText": "Actions",              "template": "ltmActionsTemplate",                                   "width": "140px", "sortable": "disabled"}
               ]'
@@ -449,9 +449,7 @@
               </template>
 
               <template slot="ltmConvHoursTemplate" data-oj-as="cell">
-                <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() !== 'hourly' ]]">
-                  <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
-                </oj-bind-if>
+                <oj-bind-text value="[[ $page.functions.getConversionHours(cell.row.unitName, cell.row.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text>
               </template>
 
               <template slot="ltmRatePerHourTemplate" data-oj-as="cell">

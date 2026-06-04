@@ -63,3 +63,9 @@ oj-sp-smart-search-page [class*="content-container"] {
     color: #C74634 !important;
     border-bottom-color: #C74634 !important;
 }
+
+/* Hide UOM Billable Hours and UOM Bill Rate columns when UOM is Hourly */
+.uom-hourly .ltm-conv-hours-col,
+.uom-hourly .ltm-bill-rate-col {
+    display: none !important;
+}
