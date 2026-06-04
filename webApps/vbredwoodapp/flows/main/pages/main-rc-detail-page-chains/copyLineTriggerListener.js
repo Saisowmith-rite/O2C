@@ -30,10 +30,9 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], 
       $page.variables.copiedLineNo = newRow.lineNo;
 
       // Open the edit dialog pre-filled with the duplicated row's data
-      await Actions.callChain(context, {
-        chain: 'openEditLineChain',
-        parameters: { lineNo: newRow.lineNo }
-      });
+      // Use the same trigger pattern as the edit pencil button
+      $page.variables.pendingEditLineNo = newRow.lineNo;
+      $page.variables.editLineTrigger   = ($page.variables.editLineTrigger || 0) + 1;
     }
   }
 
