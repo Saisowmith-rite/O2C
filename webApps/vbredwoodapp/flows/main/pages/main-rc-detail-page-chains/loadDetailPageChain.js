@@ -27,6 +27,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.linesArray       = draft.linesArray;
               $page.variables.linesADP.data    = draft.linesArray;
               $page.variables.uomChangeWarning = draft.uomChangeWarning || false;
+              if (draftMatchesExisting) {
+                $page.variables.isEditMode = true;
+              }
               try {
                 var bDraft = sessionStorage.getItem('rcUomBillableDraft');
                 if (bDraft) { $page.variables.uomBillableEntries = JSON.parse(bDraft); }

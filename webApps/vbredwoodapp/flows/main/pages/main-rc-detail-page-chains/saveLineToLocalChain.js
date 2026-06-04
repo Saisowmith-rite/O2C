@@ -253,12 +253,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.editingLineNo = null;
 
       $page.variables.isDirty = true;
-      var rcStatus = ($page.variables.headerRecord && $page.variables.headerRecord.status) || 'Draft';
-      var commitBtn = (rcStatus === 'Draft' || !$page.variables.rateCardId) ? 'Save as Draft' : 'Submit for Approval';
-      $page.variables.lineSavedMessage = editNo
-        ? 'Line ' + editNo + ' updated — click “' + commitBtn + '” to commit changes.'
-        : 'Line ' + lineObj.lineNo + ' added — click “' + commitBtn + '” to commit changes.';
-      document.getElementById('lineSavedDialog').open();
+
+      if ($page.variables.rateCardId && $page.variables.isEditMode) {
+        await Actions.callChain(context, { chain: 'saveRateCardChain' });
+      } else {
+        $page.variables.lineSavedMessage = editNo
+          ? 'Line ' + editNo + ' updated — click “Save as Draft” to commit changes.'
+          : 'Line ' + lineObj.lineNo + ' added — click “Save as Draft” to commit changes.';
+        document.getElementById('lineSavedDialog').open();
+      }
     }
   }
 
