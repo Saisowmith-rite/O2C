@@ -82,25 +82,26 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           var billRate = toNum(line.rate);
           var rph = null;
           if (billRate !== null) {
-            var monthlyHours = 160;
-            if (uomLower === 'monthly') {
-              var entries = uomBillableEntries || [];
-              var lineCountry = (line.country || '').toLowerCase();
-              for (var bi = 0; bi < entries.length; bi++) {
-                var ec = (entries[bi].country || '').toLowerCase();
-                var eh = entries[bi].billableHours || entries[bi].billable_hours || 0;
-                if (ec === lineCountry && eh > 0) { monthlyHours = eh; break; }
+            var periodHours = null;
+            var uomEntries  = uomBillableEntries || [];
+            var lineCountry = (line.country || '').toLowerCase();
+            if (uomLower === 'fortnightly' || uomLower === 'monthly' || uomLower === 'yearly') {
+              var fallback = uomLower === 'fortnightly' ? 80 : uomLower === 'monthly' ? 160 : 1920;
+              periodHours = fallback;
+              for (var bi = 0; bi < uomEntries.length; bi++) {
+                var ec = (uomEntries[bi].country || '').toLowerCase();
+                var eh = uomEntries[bi].billableHours || uomEntries[bi].billable_hours || 0;
+                if (ec === lineCountry && eh > 0) { periodHours = eh; break; }
               }
             }
             if      (uomLower === 'hourly')       rph = parseFloat(billRate.toFixed(2));
             else if (uomLower === 'daily')        rph = parseFloat((billRate / 8).toFixed(2));
             else if (uomLower === 'weekly')       rph = parseFloat((billRate / 40).toFixed(2));
-            else if (uomLower === 'fortnightly')  rph = parseFloat((billRate / 80).toFixed(2));
-            else if (uomLower === 'monthly')      rph = parseFloat((billRate / monthlyHours).toFixed(2));
-            else if (uomLower === 'yearly')       rph = parseFloat((billRate / 1920).toFixed(2));
+            else if (uomLower === 'fortnightly' || uomLower === 'monthly' || uomLower === 'yearly')
+                                                  rph = parseFloat((billRate / periodHours).toFixed(2));
           }
           linePayload.billRatePerHour     = rph;
-          linePayload.conversionHours     = uomLower === 'monthly' ? monthlyHours : null;
+          linePayload.conversionHours     = periodHours;
         }
 
         if (isSlab && line.slabs && line.slabs.length > 0) {
@@ -159,10 +160,12 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       var name = (uomName || '').toLowerCase();
       var r = Number(rate);
       if (isNaN(r)) return null;
-      if (name === 'hourly')    return parseFloat(r.toFixed(2));
-      if (name === 'daily')     return parseFloat((r / 8).toFixed(2));
-      if (name === 'weekly')    return parseFloat((r / 40).toFixed(2));
-      if (name === 'monthly')   return parseFloat((r / 160).toFixed(2));
+      if (name === 'hourly')       return parseFloat(r.toFixed(2));
+      if (name === 'daily')        return parseFloat((r / 8).toFixed(2));
+      if (name === 'weekly')       return parseFloat((r / 40).toFixed(2));
+      if (name === 'fortnightly')  return parseFloat((r / 80).toFixed(2));
+      if (name === 'monthly')      return parseFloat((r / 160).toFixed(2));
+      if (name === 'yearly')       return parseFloat((r / 1920).toFixed(2));
       return null;
     }
 
@@ -175,21 +178,22 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       if (!unit) return null;
       var name = (unit.unit_name || '').toLowerCase();
       var r = Number(rate);
-      if (name === 'hourly')    return parseFloat(r.toFixed(2));
-      if (name === 'daily')     return parseFloat((r / 8).toFixed(2));
-      if (name === 'weekly')    return parseFloat((r / 40).toFixed(2));
-      if (name === 'monthly')   return parseFloat((r / 160).toFixed(2));
+      if (name === 'hourly')       return parseFloat(r.toFixed(2));
+      if (name === 'daily')        return parseFloat((r / 8).toFixed(2));
+      if (name === 'weekly')       return parseFloat((r / 40).toFixed(2));
+      if (name === 'fortnightly')  return parseFloat((r / 80).toFixed(2));
+      if (name === 'monthly')      return parseFloat((r / 160).toFixed(2));
+      if (name === 'yearly')       return parseFloat((r / 1920).toFixed(2));
       return null;
     }
 
     getConversionHours(unitName, country, uomBillableEntries) {
       var n = (unitName || '').toLowerCase();
-      if (n === 'hourly')      return 1;
-      if (n === 'daily')       return 8;
-      if (n === 'weekly')      return 40;
-      if (n === 'fortnightly') return 80;
-      if (n === 'yearly')      return 1920;
-      if (n === 'monthly') {
+      if (n === 'hourly')  return 1;
+      if (n === 'daily')   return 8;
+      if (n === 'weekly')  return 40;
+      if (n === 'fortnightly' || n === 'monthly' || n === 'yearly') {
+        var fallback = n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
         var entries = uomBillableEntries || [];
         var lc = (country || '').toLowerCase();
         for (var i = 0; i < entries.length; i++) {
@@ -197,7 +201,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           var eh = entries[i].billableHours || entries[i].billable_hours || 0;
           if (ec === lc && eh > 0) return eh;
         }
-        return 160;
+        return fallback;
       }
       return '';
     }
@@ -206,15 +210,14 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       var r = Number(rate);
       if (isNaN(r) || r === 0) return null;
       var n = (unitName || '').toLowerCase();
-      if (n === 'hourly')      return parseFloat(r.toFixed(2));
-      if (n === 'daily')       return parseFloat((r / 8).toFixed(2));
-      if (n === 'weekly')      return parseFloat((r / 40).toFixed(2));
-      if (n === 'fortnightly') return parseFloat((r / 80).toFixed(2));
-      if (n === 'yearly')      return parseFloat((r / 1920).toFixed(2));
-      if (n === 'monthly') {
+      if (n === 'hourly')  return parseFloat(r.toFixed(2));
+      if (n === 'daily')   return parseFloat((r / 8).toFixed(2));
+      if (n === 'weekly')  return parseFloat((r / 40).toFixed(2));
+      if (n === 'fortnightly' || n === 'monthly' || n === 'yearly') {
+        var fallback = n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
         var entries = uomBillableEntries || [];
         var lc = (country || '').toLowerCase();
-        var h = 160;
+        var h = fallback;
         for (var i = 0; i < entries.length; i++) {
           var ec = (entries[i].country || '').toLowerCase();
           var eh = entries[i].billableHours || entries[i].billable_hours || 0;
