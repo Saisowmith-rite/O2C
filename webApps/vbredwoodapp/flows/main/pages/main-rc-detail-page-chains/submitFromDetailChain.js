@@ -14,6 +14,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var hdr   = $page.variables.headerRecord || {};
       var lines = $page.variables.linesArray   || [];
 
+      if (lines.length === 0) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'At least one line is required.', type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+
       if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
         var lineSum = lines.reduce((sum, ln) => sum + (Number(ln.fixedAmount) || 0), 0);
         var estRev  = Number(hdr.estimatedRevenue) || 0;
