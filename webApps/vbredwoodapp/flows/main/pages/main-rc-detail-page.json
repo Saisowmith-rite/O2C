@@ -46,6 +46,16 @@
     "pendingCopyLineNo": {
       "type": "number"
     },
+    "isCopiedLine": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
+    "copiedLineNo": {
+      "type": "number",
+      "defaultValue": null,
+      "input": "none"
+    },
     "rateCardId": {
       "type": "any",
       "defaultValue": null,
@@ -487,6 +497,18 @@
         "chains": [
           {
             "chain": "navigateToRateCardsChain"
+          }
+        ]
+      }
+    },
+    "confirmApproveDetailTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "approveFromDetailChain"
           }
         ]
       }

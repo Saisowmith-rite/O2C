@@ -249,6 +249,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.linesArray    = lines;
       $page.variables.linesADP.data = lines;
 
+      $page.variables.isCopiedLine = false;
+      $page.variables.copiedLineNo = null;
       document.getElementById('lineDialog').close();
       $page.variables.editingLineNo = null;
 

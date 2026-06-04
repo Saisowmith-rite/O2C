@@ -31,7 +31,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         try {
           var rolesResp = await Actions.callRest(context, {
             endpoint: 'oc_ratecard/listRoleCatalogue',
-            queryParams: clientId ? { client_id: clientId } : {}
+            queryParams: Object.assign({ status: 'Active' }, clientId ? { client_id: clientId } : {})
           });
           if (rolesResp.ok) {
             var roles = (rolesResp.body && rolesResp.body.items) || [];

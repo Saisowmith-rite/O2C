@@ -31,13 +31,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         try {
           var rolesResp = await Actions.callRest(context, {
             endpoint: 'oc_ratecard/listRoleCatalogue',
-            queryParams: clientId ? { client_id: clientId } : {}
+            queryParams: Object.assign({ status: 'Active' }, clientId ? { client_id: clientId } : {})
           });
           if (rolesResp.ok) {
             var roles = (rolesResp.body && rolesResp.body.items) || [];
-            $page.variables.itemsADP.data = roles.map(function(r) {
+            var activeRoles = roles.map(function(r) {
               return { item_id: r.role_id, item_name: r.role_name };
             });
+            // Always include the existing line's role even if it is now inactive
+            if (line.itemId && line.itemName) {
+              var existsInList = activeRoles.some(function(r) { return Number(r.item_id) === Number(line.itemId); });
+              if (!existsInList) {
+                activeRoles = [{ item_id: Number(line.itemId), item_name: line.itemName }].concat(activeRoles);
+              }
+            }
+            $page.variables.itemsADP.data = activeRoles;
           }
         } catch (e) {
           if (line.itemId && line.itemName) {
