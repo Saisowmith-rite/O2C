@@ -484,6 +484,31 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "saveUomBillableHours",
+        "summary": "Upsert billable hours per country for the rate card UOM",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uom":     { "type": "string" },
+                  "entries": { "type": "array", "items": { "type": "object", "properties": { "country": { "type": "string" }, "billableHours": { "type": "number" } } } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Saved successfully" }
+        }
       }
     }
 

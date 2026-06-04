@@ -23,9 +23,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var draftMatchesExisting = rcId && draft.rateCardId && String(draft.rateCardId) === String(rcId);
             sessionStorage.removeItem('rcDetailDraft');
             if (draftMatchesNew || draftMatchesExisting) {
-              $page.variables.headerRecord  = draft.headerRecord;
-              $page.variables.linesArray    = draft.linesArray;
-              $page.variables.linesADP.data = draft.linesArray;
+              $page.variables.headerRecord     = draft.headerRecord;
+              $page.variables.linesArray       = draft.linesArray;
+              $page.variables.linesADP.data    = draft.linesArray;
+              $page.variables.uomChangeWarning = draft.uomChangeWarning || false;
+              try {
+                var bDraft = sessionStorage.getItem('rcUomBillableDraft');
+                if (bDraft) { $page.variables.uomBillableEntries = JSON.parse(bDraft); }
+              } catch (e) { /* no-op */ }
               $page.variables.isFetching = false;
               return;
             }
@@ -116,6 +121,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
           $page.variables.linesArray    = displayLines;
           $page.variables.linesADP.data = displayLines;
+
+          try {
+            var billableResp = await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/getUomBillableHours',
+              uriParams: { id: rcId }
+            });
+            if (billableResp.ok && billableResp.body && billableResp.body.items) {
+              $page.variables.uomBillableEntries = billableResp.body.items;
+            }
+          } catch (e) { /* non-fatal */ }
+
           $page.variables.isDirty       = false;
           setTimeout(function() { $page.variables.isDirty = false; }, 500);
 

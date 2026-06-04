@@ -102,7 +102,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var customersData = $page.variables.customersADP.data || [];
         hdr.clientName = $page.functions.resolveCustomerName(customersData, hdr.clientId);
 
-        var payload = $page.functions.buildPayload(hdr, lines, actor);
+        var payload = $page.functions.buildPayload(hdr, lines, actor, $page.variables.uomBillableEntries || []);
 
         var saveResp = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/updateRateCard',

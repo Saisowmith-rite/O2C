@@ -8,11 +8,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      var entries = ($page.variables.uomBillableEntries || []).filter(function(e) {
+        return e.country && e.billableHours > 0;
+      });
+
       try {
-        sessionStorage.setItem('rcUomBillableDraft', JSON.stringify(
-          $page.variables.uomBillableEntries || []
-        ));
+        sessionStorage.setItem('rcUomBillableDraft', JSON.stringify(entries));
       } catch (e) { /* no-op */ }
+
+      if ($page.variables.rateCardId && entries.length > 0) {
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_ratecard/saveUomBillableHours',
+            uriParams: { id: $page.variables.rateCardId },
+            body: {
+              uom:     $page.variables.uom || '',
+              entries: entries.map(function(e) {
+                return { country: e.country, billableHours: e.billableHours };
+              })
+            }
+          });
+        } catch (e) { /* non-fatal: sessionStorage draft is the fallback */ }
+      }
 
       await Actions.fireNotificationEvent(context, {
         summary: 'Saved',
