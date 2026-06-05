@@ -6,12 +6,14 @@
   page-subtitle="Manage all rate card configurations and approvals"
   display-mode="mixed">
 
-  <oj-sp-smart-search
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-context="[[ $variables.searchContext ]]"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    slot="search">
-  </oj-sp-smart-search>
+  <oj-bind-if test="[[ $variables.searchVisible ]]" slot="search">
+    <oj-sp-smart-search
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      slot="search">
+    </oj-sp-smart-search>
+  </oj-bind-if>
 
   <div style="padding:0 24px 36px;">
 
@@ -19,7 +21,11 @@
       <div style="flex:1;"></div>
       <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
         <button class="btn btn-outline btn-sm"
-                on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
+                on-click="[[ function(){
+                  $page.variables.filterCriterion = null;
+                  $page.variables.searchVisible = false;
+                  setTimeout(function(){ $page.variables.searchVisible = true; }, 0);
+                } ]]">
           <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
           Clear Filters
         </button>
