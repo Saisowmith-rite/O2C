@@ -11,25 +11,33 @@
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-      <!-- Status chip -->
-      <oj-bind-if test="[[ $variables.isEditMode ]]">
+      <!-- RC Number + Version + Status — left side -->
+      <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId ]]">
+        <span style="font-size:15px; font-weight:700; color:var(--rw-coal); margin-left:4px;">
+          <oj-bind-text value="[[ $variables.headerRecord.rateCardNumber || '' ]]"></oj-bind-text>
+        </span>
+        <oj-bind-if test="[[ $variables.headerRecord.versionNo ]]">
+          <span style="display:inline-flex; align-items:center; justify-content:center; background:#1e293b; color:#fff; border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px; margin-left:6px;">
+            v<oj-bind-text value="[[ $variables.headerRecord.versionNo ]]"></oj-bind-text>
+          </span>
+        </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'Draft' ]]">
-          <span class="chip chip-draft">Draft</span>
+          <span class="chip chip-draft" style="margin-left:6px;">Draft</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL1' ]]">
-          <span class="chip chip-pending1">Pending L1</span>
+          <span class="chip chip-pending1" style="margin-left:6px;">Pending L1</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'PendingL2' ]]">
-          <span class="chip chip-pending2">Pending L2</span>
+          <span class="chip chip-pending2" style="margin-left:6px;">Pending L2</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'Approved' ]]">
-          <span class="chip chip-approved">Approved</span>
+          <span class="chip chip-approved" style="margin-left:6px;">Approved</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'Rejected' ]]">
-          <span class="chip chip-rejected">Rejected</span>
+          <span class="chip chip-rejected" style="margin-left:6px;">Rejected</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.headerRecord.status === 'Cancelled' ]]">
-          <span class="chip chip-cancelled">Cancelled</span>
+          <span class="chip chip-cancelled" style="margin-left:6px;">Cancelled</span>
         </oj-bind-if>
       </oj-bind-if>
       <div style="flex:1;"></div>
