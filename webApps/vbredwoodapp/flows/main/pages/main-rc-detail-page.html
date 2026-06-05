@@ -917,6 +917,12 @@
           <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'monthly' ]]">
             ÷ <oj-bind-text value="[[ $page.functions.getConversionHours('monthly', $variables.currentLine.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text> (Monthly → configured hrs/month).
           </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'fortnightly' ]]">
+            ÷ <oj-bind-text value="[[ $page.functions.getConversionHours('fortnightly', $variables.currentLine.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text> (Fortnightly → configured hrs/fortnight).
+          </oj-bind-if>
+          <oj-bind-if test="[[ ($variables.headerRecord.uom || '').toLowerCase() === 'yearly' ]]">
+            ÷ <oj-bind-text value="[[ $page.functions.getConversionHours('yearly', $variables.currentLine.country, $page.variables.uomBillableEntries) ]]"></oj-bind-text> (Yearly → configured hrs/year).
+          </oj-bind-if>
         </div>
       </oj-bind-if>
     </oj-bind-if>
