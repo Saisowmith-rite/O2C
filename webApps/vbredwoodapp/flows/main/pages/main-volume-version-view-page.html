@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <style>
   .ov-field-row  { display:flex; flex-wrap:wrap; gap:24px 40px; }
@@ -147,7 +147,7 @@
             </template>
 
             <template slot="actionsTemplate" data-oj-as="cell">
-              <oj-button chroming="callToAction"
+              <oj-button chroming="outlined"
                          on-oj-action="[[ function(){
                            $page.variables.pendingViewLineNo = null;
                            $page.variables.pendingViewLineNo = cell.row.lineNo;
@@ -316,3 +316,4 @@
                  } ]]">Close</oj-button>
   </div>
 </oj-dialog>
+

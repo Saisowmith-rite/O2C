@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="rateCardsHome"
@@ -18,7 +18,7 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
       <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-        <oj-button label="+ New Rate Card" chroming="callToAction" on-oj-action="[[$listeners.openNewRateCard]]"></oj-button>
+        <oj-button label="+ New Rate Card" chroming="outlined" on-oj-action="[[$listeners.openNewRateCard]]"></oj-button>
       </oj-bind-if>
     </div>
 
@@ -109,42 +109,42 @@
               <div style="display:flex; align-items:center; gap:4px;">
 
                 <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Submit" chroming="borderless" display="icons" title="Submit for Approval"
+                  <oj-button label="Submit" chroming="outlined" display="icons" title="Submit for Approval"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit rate card ' + (cell.row.rate_card_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
                   </oj-button>
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Approve L1" chroming="borderless" display="icons" title="Approve L1"
+                  <oj-button label="Approve L1" chroming="outlined" display="icons" title="Approve L1"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve rate card ' + (cell.row.rate_card_number || '') + ' at L1?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
                   </oj-button>
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
-                  <oj-button label="Approve L2" chroming="borderless" display="icons" title="Approve L2"
+                  <oj-button label="Approve L2" chroming="outlined" display="icons" title="Approve L2"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to rate card ' + (cell.row.rate_card_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
                   </oj-button>
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
-                  <oj-button label="Reject" chroming="borderless" display="icons" title="Reject"
+                  <oj-button label="Reject" chroming="outlined" display="icons" title="Reject"
                              on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.rate_card_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
                   </oj-button>
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
-                  <oj-button label="Cancel" chroming="borderless" display="icons" title="Cancel Rate Card"
+                  <oj-button label="Cancel" chroming="outlined" display="icons" title="Cancel Rate Card"
                              on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
                   </oj-button>
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-                  <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Rate Card"
+                  <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Rate Card"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Rate Card'; $page.variables.confirmDialogMessage = 'Copy rate card ' + (cell.row.rate_card_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.rate_card_id; $page.variables.confirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-copy"></span>
                   </oj-button>
@@ -174,7 +174,7 @@
     </div>
     <div slot="footer">
       <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]"></oj-button>
-      <oj-button label="Confirm" chroming="callToAction"
+      <oj-button label="Confirm" chroming="outlined"
                  on-oj-action="[[ function(){
                    $page.variables.confirmDialogOpen = false;
                    var action = $page.variables.confirmDialogAction;
@@ -203,7 +203,7 @@
     </div>
     <div slot="footer">
       <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-button>
-      <oj-button label="Reject Rate Card" chroming="danger" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
+      <oj-button label="Reject Rate Card" chroming="outlined" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
     </div>
   </oj-dialog>
 </oj-bind-if>
@@ -216,7 +216,7 @@
       <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
-      <oj-button label="OK" chroming="callToAction"
+      <oj-button label="OK" chroming="outlined"
                  on-oj-action="[[ function(){ $page.variables.rejectSuccessDialogOpen = false; } ]]"></oj-button>
     </div>
   </oj-dialog>
@@ -237,7 +237,7 @@
     </div>
     <div slot="footer">
       <oj-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-button>
-      <oj-button label="Yes, Cancel Rate Card" chroming="danger"
+      <oj-button label="Yes, Cancel Rate Card" chroming="outlined"
                  on-oj-action="[[ function(){
                    $page.variables.cancelConfirmDialogOpen = false;
                    $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
@@ -254,8 +254,9 @@
       <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
-      <oj-button label="OK" chroming="callToAction"
+      <oj-button label="OK" chroming="outlined"
                  on-oj-action="[[ function(){ $page.variables.cancelSuccessDialogOpen = false; } ]]"></oj-button>
     </div>
   </oj-dialog>
 </oj-bind-if>
+

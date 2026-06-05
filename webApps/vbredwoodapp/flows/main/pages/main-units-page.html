@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="unitsHome"
@@ -21,7 +21,7 @@
         <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
         Audit
       </button>
-      <oj-button label="+ Add Unit" chroming="callToAction" on-oj-action="[[$listeners.openAddUnitDialog]]"></oj-button>
+      <oj-button label="+ Add Unit" chroming="outlined" on-oj-action="[[$listeners.openAddUnitDialog]]"></oj-button>
     </div>
 
     <!-- Loading Spinner -->
@@ -54,7 +54,7 @@
               </span>
             </template>
             <template slot="unitActionsTemplate" data-oj-as="cell">
-              <oj-button label="Edit" chroming="borderless" display="icons"
+              <oj-button label="Edit" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){
                            var uid = cell.row.unit_id;
                            var row = ($page.variables.allUnits || []).find(function(u){ return u.unit_id === uid; });
@@ -65,7 +65,7 @@
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
               </oj-button>
-              <oj-button label="Delete" chroming="borderless" display="icons"
+              <oj-button label="Delete" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingDeleteUnitId = cell.row.unit_id; document.getElementById('confirmDeleteUnitDialog').open(); } ]]">
                 <span slot="startIcon" class="oj-ux-ico-trash"></span>
               </oj-button>
@@ -86,7 +86,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteUnitDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteUnitDialog').close(); $page.variables.deleteUnitTrigger = ($page.variables.deleteUnitTrigger || 0) + 1; } ]]">
     </oj-button>
   </div>
@@ -110,6 +110,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddUnitDialog]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveUnit]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveUnit]]"></oj-button>
   </div>
 </oj-dialog>
+

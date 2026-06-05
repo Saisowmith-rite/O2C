@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="rcDetail"
@@ -35,13 +35,13 @@
       <div style="flex:1;"></div>
       <!-- Save Draft -->
       <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
-        <oj-button label="Save as Draft" chroming="callToAction" on-oj-action="[[$listeners.saveRateCard]]">
+        <oj-button label="Save as Draft" chroming="outlined" on-oj-action="[[$listeners.saveRateCard]]">
           <span slot="startIcon" class="oj-ux-ico-save"></span>
         </oj-button>
       </oj-bind-if>
       <!-- Submit for Approval: hidden for PendingL1/L2 unless changes have been made -->
       <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.canEdit && $variables.headerRecord.status !== 'Cancelled' && (($variables.headerRecord.status !== 'PendingL1' && $variables.headerRecord.status !== 'PendingL2') || $variables.isDirty) ]]">
-        <oj-button label="Submit for Approval" chroming="callToAction"
+        <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
                      var status  = $page.variables.headerRecord.status;
                      var version = $page.variables.headerRecord.versionNo || 1;
@@ -65,7 +65,7 @@
       </oj-bind-if>
       <!-- Approve -->
       <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
-        <oj-button label="Approve" chroming="callToAction"
+        <oj-button label="Approve" chroming="outlined"
                    style="--oj-button-solid-chrome-bg-color:#16a34a;"
                    on-oj-action="[[ function(){ document.getElementById('approveDetailDialog').open(); } ]]">
           <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
@@ -73,7 +73,7 @@
       </oj-bind-if>
       <!-- Reject -->
       <oj-bind-if test="[[ $variables.isEditMode && (($variables.headerRecord.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || ($variables.headerRecord.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin'))) ]]">
-        <oj-button label="Reject" chroming="danger"
+        <oj-button label="Reject" chroming="outlined"
                    on-oj-action="[[ function(){ $page.variables.rejectComments = ''; document.getElementById('rejectDetailDialog').open(); } ]]">
           <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
         </oj-button>
@@ -298,7 +298,7 @@
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
             <div style="flex:1;"></div>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="Add Line" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+              <oj-button label="Add Line" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
@@ -373,21 +373,21 @@
               <template slot="lineActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="View" chroming="borderless" display="icons" title="View"
+                    <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
+                    <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
+                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
                                on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
-                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Line"
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Line"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
                     </oj-button>
@@ -414,7 +414,7 @@
               </oj-button>
             </oj-bind-if>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="Add Labor Rate" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+              <oj-button label="Add Labor Rate" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span class="oj-ux-ico-plus" slot="startIcon"></span>
               </oj-button>
             </oj-bind-if>
@@ -477,21 +477,21 @@
               <template slot="ltmActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="View" chroming="borderless" display="icons" title="View"
+                    <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
+                    <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
+                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
                                on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
-                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Row"
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
                     </oj-button>
@@ -510,7 +510,7 @@
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
             <div style="flex:1;"></div>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="Add Milestone" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+              <oj-button label="Add Milestone" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
@@ -569,21 +569,21 @@
               <template slot="msActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="View" chroming="borderless" display="icons" title="View"
+                    <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
+                    <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
+                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
                                on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
-                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Row"
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
                     </oj-button>
@@ -602,7 +602,7 @@
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
             <div style="flex:1;"></div>
             <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
-              <oj-button label="Add Milestone" chroming="callToAction" on-oj-action="[[$listeners.addLine]]">
+              <oj-button label="Add Milestone" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
@@ -665,21 +665,21 @@
               <template slot="msActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="View" chroming="borderless" display="icons" title="View"
+                    <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
-                    <oj-button label="Edit" chroming="borderless" display="icons" title="Edit"
+                    <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="borderless" display="icons" title="Delete"
+                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
                                on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
-                    <oj-button label="Copy" chroming="borderless" display="icons" title="Copy Row"
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
                     </oj-button>
@@ -701,7 +701,7 @@
           <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Approval History</div>
           <div style="font-size:13px; color:var(--rw-slate);">View the full approval audit trail for this rate card.</div>
         </div>
-        <oj-button label="View Approval History" chroming="callToAction" on-oj-action="[[$listeners.openApprovalHistory]]">
+        <oj-button label="View Approval History" chroming="outlined" on-oj-action="[[$listeners.openApprovalHistory]]">
           <span slot="startIcon" class="oj-ux-ico-check"></span>
         </oj-button>
       </div>
@@ -714,7 +714,7 @@
           <div style="font-size:15px; font-weight:600; color:var(--rw-coal); margin-bottom:4px;">Version History</div>
           <div style="font-size:13px; color:var(--rw-slate);">View prior snapshots captured when this rate card was edited and re-submitted.</div>
         </div>
-        <oj-button label="View Version History" chroming="callToAction" on-oj-action="[[$listeners.openVersionHistory]]">
+        <oj-button label="View Version History" chroming="outlined" on-oj-action="[[$listeners.openVersionHistory]]">
           <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
         </oj-button>
       </div>
@@ -1130,7 +1130,7 @@
     <oj-bind-if test="[[ $variables.canEdit && (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') ]]">
       <oj-button
         label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
-        chroming="callToAction"
+        chroming="outlined"
         on-oj-action="[[$listeners.saveLine]]">
       </oj-button>
     </oj-bind-if>
@@ -1149,7 +1149,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.slabDeleteError = ''; document.getElementById('confirmDeleteSlabDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ function(){
                  var slabs = $page.variables.currentSlabs || [];
                  var maxNo = slabs.reduce(function(m, s){ return s.slabNo > m ? s.slabNo : m; }, 0);
@@ -1171,7 +1171,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteLineDialog').close(); $page.variables.deleteLineTrigger = ($page.variables.deleteLineTrigger || 0) + 1; } ]]"></oj-button>
   </div>
 </oj-dialog>
@@ -1182,7 +1182,7 @@
     <p style="margin:0;">Please revisit the rate line items and UOM billable hours to ensure that the bill rate/hr is populated accurately.</p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" chroming="callToAction" on-oj-action="[[ function(){
+    <oj-button label="OK" chroming="outlined" on-oj-action="[[ function(){
       document.getElementById('uomChangeWarningDialog').close();
       if ($page.variables.uomWarnPendingSubmit) {
         $page.variables.uomWarnPendingSubmit = false;
@@ -1199,7 +1199,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmSubmitDialog').close(); } ]]"></oj-button>
-    <oj-button label="Submit" chroming="callToAction"
+    <oj-button label="Submit" chroming="outlined"
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){
                  document.getElementById('confirmSubmitDialog').close();
@@ -1218,7 +1218,7 @@
       $page.variables.saveConfirmPending = false;
       document.getElementById('confirmSaveDialog').close();
     } ]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction"
+    <oj-button label="Save" chroming="outlined"
                on-oj-action="[[ function(){
                  document.getElementById('confirmSaveDialog').close();
                  $page.variables.saveConfirmTrigger = ($page.variables.saveConfirmTrigger || 0) + 1;
@@ -1232,7 +1232,7 @@
     <p style="margin:0;"><oj-bind-text value="[[ $variables.submitSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" chroming="callToAction"
+    <oj-button label="OK" chroming="outlined"
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){
                  document.getElementById('submitSuccessDialog').close();
@@ -1247,7 +1247,7 @@
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" chroming="callToAction" on-oj-action="[[ function(){ document.getElementById('lineSavedDialog').close(); } ]]"></oj-button>
+    <oj-button label="OK" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('lineSavedDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -1262,7 +1262,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('copyConfirmDialog').close() } ]]"></oj-button>
-    <oj-button label="Copy to Draft" chroming="callToAction" on-oj-action="[[$listeners.copyFromDetail]]">
+    <oj-button label="Copy to Draft" chroming="outlined" on-oj-action="[[$listeners.copyFromDetail]]">
       <span slot="startIcon" class="oj-ux-ico-copy"></span>
     </oj-button>
   </div>
@@ -1275,7 +1275,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('approveDetailDialog').close(); } ]]"></oj-button>
-    <oj-button label="Approve" chroming="callToAction"
+    <oj-button label="Approve" chroming="outlined"
                style="--oj-button-solid-chrome-bg-color:#16a34a;"
                on-oj-action="[[ function(){ $page.variables.confirmApproveDetailTrigger = ($page.variables.confirmApproveDetailTrigger || 0) + 1; } ]]">
       <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
@@ -1292,7 +1292,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('rejectDetailDialog').close(); } ]]"></oj-button>
-    <oj-button label="Reject Rate Card" chroming="danger"
+    <oj-button label="Reject Rate Card" chroming="outlined"
                on-oj-action="[[ function(){ $page.variables.confirmRejectDetailTrigger = ($page.variables.confirmRejectDetailTrigger || 0) + 1; } ]]"></oj-button>
   </div>
 </oj-dialog>
@@ -1303,10 +1303,11 @@
     <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" chroming="callToAction"
+    <oj-button label="OK" chroming="outlined"
                on-oj-action="[[ function(){
                  document.getElementById('rejectSuccessDialog').close();
                  $page.variables.rejectSuccessTrigger = ($page.variables.rejectSuccessTrigger || 0) + 1;
                } ]]"></oj-button>
   </div>
 </oj-dialog>
+

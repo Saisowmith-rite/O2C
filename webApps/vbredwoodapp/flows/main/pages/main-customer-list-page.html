@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="customerListHome"
@@ -21,7 +21,7 @@
         <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
         Audit
       </button>
-      <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+      <oj-button label="Add Customer" chroming="outlined" on-oj-action="[[$listeners.openAddCustomerDialog]]">
         <span slot="startIcon" class="oj-ux-ico-plus"></span>
       </oj-button>
     </div>
@@ -52,7 +52,7 @@
               </span>
             </template>
             <template slot="customerActionsTemplate" data-oj-as="cell">
-              <oj-button label="Edit" chroming="borderless" display="icons"
+              <oj-button label="Edit" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){
                            var cid = cell.row.customer_id;
                            var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
@@ -64,7 +64,7 @@
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
               </oj-button>
-              <oj-button label="Delete" chroming="borderless" display="icons"
+              <oj-button label="Delete" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
                 <span slot="startIcon" class="oj-ux-ico-trash"></span>
               </oj-button>
@@ -91,7 +91,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.deleteCustomerError = ''; document.getElementById('confirmDeleteCustomerDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ async function(){
                  var cid = $page.variables.pendingDeleteCustomerId;
                  try {
@@ -130,6 +130,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCustomerDialog]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveCustomer]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveCustomer]]"></oj-button>
   </div>
 </oj-dialog>
+

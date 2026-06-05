@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-general-overview-page
   id="customerHome"
@@ -61,7 +61,7 @@
         <div class="page-floating-card">
           <div class="page-card-toolbar">
             <div class="page-card-toolbar-right">
-              <oj-button label="Add Group" chroming="callToAction" on-oj-action="[[$listeners.openAddGroupDialog]]">
+              <oj-button label="Add Group" chroming="outlined" on-oj-action="[[$listeners.openAddGroupDialog]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </div>
@@ -71,7 +71,7 @@
               columns='[{"headerText":"Group Name","field":"group_name","width":"45%"},{"headerText":"Status","field":"status","width":"20%"},{"headerText":"Actions","template":"groupActionsTemplate","width":"35%","sortable":"disabled"}]'
               style="width:100%;">
               <template slot="groupActionsTemplate" data-oj-as="cell">
-                <oj-button label="Edit" chroming="borderless" display="icons"
+                <oj-button label="Edit" chroming="outlined" display="icons"
                            on-oj-action="[[ function(){
                              var gid = cell.row.group_id;
                              var row = ($page.variables.allCustomerGroups || []).find(function(g){ return g.group_id === gid; });
@@ -83,7 +83,7 @@
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
                 </oj-button>
-                <oj-button label="Delete" chroming="borderless" display="icons"
+                <oj-button label="Delete" chroming="outlined" display="icons"
                            on-oj-action="[[ function(){ $page.variables.pendingDeleteGroupId = cell.row.group_id; $page.variables.pendingDeleteGroupName = cell.row.group_name; document.getElementById('confirmDeleteGroupDialog').open(); } ]]">
                   <span slot="startIcon" class="oj-ux-ico-trash"></span>
                 </oj-button>
@@ -106,7 +106,7 @@
         <div class="page-floating-card">
           <div class="page-card-toolbar">
             <div class="page-card-toolbar-right">
-              <oj-button label="Add Customer" chroming="callToAction" on-oj-action="[[$listeners.openAddCustomerDialog]]">
+              <oj-button label="Add Customer" chroming="outlined" on-oj-action="[[$listeners.openAddCustomerDialog]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </div>
@@ -127,7 +127,7 @@
                 </span>
               </template>
               <template slot="customerActionsTemplate" data-oj-as="cell">
-                <oj-button label="Edit" chroming="borderless" display="icons"
+                <oj-button label="Edit" chroming="outlined" display="icons"
                            on-oj-action="[[ function(){
                              var cid = cell.row.customer_id;
                              var row = ($page.variables.allCustomers || []).find(function(c){ return c.customer_id === cid; });
@@ -139,7 +139,7 @@
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
                 </oj-button>
-                <oj-button label="Delete" chroming="borderless" display="icons"
+                <oj-button label="Delete" chroming="outlined" display="icons"
                            on-oj-action="[[ function(){ $page.variables.pendingDeleteCustomerId = cell.row.customer_id; $page.variables.pendingDeleteCustomerName = cell.row.customer_name; document.getElementById('confirmDeleteCustomerDialog').open(); } ]]">
                   <span slot="startIcon" class="oj-ux-ico-trash"></span>
                 </oj-button>
@@ -167,7 +167,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.deleteGroupError = ''; document.getElementById('confirmDeleteGroupDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ async function(){
                  var gid = $page.variables.pendingDeleteGroupId;
                  try {
@@ -198,7 +198,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.deleteCustomerError = ''; document.getElementById('confirmDeleteCustomerDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ async function(){
                  var cid = $page.variables.pendingDeleteCustomerId;
                  try {
@@ -227,7 +227,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddGroupDialog]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveGroup]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveGroup]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -252,6 +252,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCustomerDialog]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveCustomer]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveCustomer]]"></oj-button>
   </div>
 </oj-dialog>
+
