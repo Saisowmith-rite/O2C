@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="countryHome"
@@ -21,7 +21,7 @@
         <span class="oj-ux-ico-clock" style="font-size:13px;"></span>
         Audit
       </button>
-      <oj-button label="+ Add Country" chroming="callToAction" on-oj-action="[[$listeners.openAddCountryDialog]]"></oj-button>
+      <oj-button label="+ Add Country" chroming="outlined" on-oj-action="[[$listeners.openAddCountryDialog]]"></oj-button>
     </div>
 
     <!-- Loading Spinner -->
@@ -46,7 +46,7 @@
               </span>
             </template>
             <template slot="countryActionsTemplate" data-oj-as="cell">
-              <oj-button label="Edit" chroming="borderless" display="icons"
+              <oj-button label="Edit" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){
                            var cid = cell.row.country_id;
                            var row = ($page.variables.allCountries || []).find(function(c){ return c.country_id === cid; });
@@ -57,7 +57,7 @@
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
               </oj-button>
-              <oj-button label="Delete" chroming="borderless" display="icons"
+              <oj-button label="Delete" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingDeleteCountryId = cell.row.country_id; document.getElementById('confirmDeleteCountryDialog').open(); } ]]">
                 <span slot="startIcon" class="oj-ux-ico-trash"></span>
               </oj-button>
@@ -78,7 +78,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteCountryDialog').close(); } ]]"></oj-button>
-    <oj-button label="Delete" chroming="danger"
+    <oj-button label="Delete" chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('confirmDeleteCountryDialog').close(); $page.variables.deleteCountryTrigger = ($page.variables.deleteCountryTrigger || 0) + 1; } ]]">
     </oj-button>
   </div>
@@ -104,6 +104,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCountryDialog]]"></oj-button>
-    <oj-button label="Save" chroming="callToAction" on-oj-action="[[$listeners.saveCountry]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveCountry]]"></oj-button>
   </div>
 </oj-dialog>
+

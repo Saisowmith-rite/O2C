@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="versionHistoryHome"
@@ -117,7 +117,7 @@
           </template>
 
           <template slot="snapshotTemplate" data-oj-as="cell">
-            <oj-button chroming="callToAction"
+            <oj-button chroming="outlined"
                        on-oj-action="[[ function(){
                          $page.variables.pendingViewHistoryId = null;
                          $page.variables.pendingViewHistoryId = cell.row.history_id;
@@ -133,3 +133,4 @@
   </div>
 
 </oj-sp-smart-search-page>
+

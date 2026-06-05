@@ -222,8 +222,11 @@
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
       },
-      "oj-c-select-multiple": {
-        "path": "oj-c/select-multiple/loader"
+      "oj-checkboxset": {
+        "path": "ojs/ojcheckboxset"
+      },
+      "oj-option": {
+        "path": "ojs/ojoption"
       },
       "oj-radioset": {
         "path": "ojs/ojradioset"

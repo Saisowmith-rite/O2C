@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="dateFormatHome"
@@ -58,7 +58,7 @@
 
             <template slot="actionTemplate" data-oj-as="cell">
               <oj-bind-if test="[[ cell.row.is_active !== 'Y' ]]">
-                <oj-button chroming="callToAction"
+                <oj-button chroming="outlined"
                            on-oj-action="[[ function(){ $page.variables.pendingFormatId = cell.row.format_id; $page.variables.pendingFormatDisplay = cell.row.format_display; document.getElementById('confirmSetActiveDialog').open(); } ]]">
                   Set Active
                 </oj-button>
@@ -90,9 +90,10 @@
   </div>
   <div slot="footer">
     <oj-button on-oj-action="[[ function(){ document.getElementById('confirmSetActiveDialog').close(); } ]]">Cancel</oj-button>
-    <oj-button chroming="callToAction"
+    <oj-button chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('confirmSetActiveDialog').close(); $page.variables.setActiveTrigger = ($page.variables.setActiveTrigger || 0) + 1; } ]]">
       Confirm
     </oj-button>
   </div>
 </oj-dialog>
+

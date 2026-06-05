@@ -28,6 +28,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "searchVisible": {
+      "type": "boolean",
+      "defaultValue": true,
+      "input": "none"
+    },
     "searchConfiguration": {
       "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
       "defaultValue": {

@@ -37,29 +37,25 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
 
     // Called by saveAndReturnChain to get the definitive COLA rows.
-    // Prefers the sessionStorage snapshot (most up-to-date), falls back to merging
-    // window._colaLive over the page variable array.
+    // Always uses page.variables.colaEntries as the authoritative base (two-way binding
+    // keeps it current for all fields including country), then merges any pending
+    // _colaLive edits on top as a safety net.
     getColaRowsForSave(page) {
       var rcId = page.variables.rateCardId;
-      var snapKey = 'oc_colaSnap_' + (rcId || 'new');
       try {
-        var snapStr = sessionStorage.getItem(snapKey);
-        if (snapStr) {
-          var snap = JSON.parse(snapStr);
-          if (Array.isArray(snap) && snap.length > 0) {
-            try { sessionStorage.removeItem(snapKey); } catch(ex) {}
-            window._colaLive = null;
-            return snap;
-          }
-        }
-      } catch(e) {}
-      var liveEdits = window._colaLive || {};
-      var rows = (page.variables.colaEntries || []).map(function(e) {
-        var patch = liveEdits[e.entryNo];
-        return patch ? Object.assign({}, e, patch) : e;
-      });
-      window._colaLive = null;
-      return rows;
+        var base = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
+        var liveEdits = window._colaLive || {};
+        var rows = base.map(function(e) {
+          var patch = liveEdits[e.entryNo];
+          return patch ? Object.assign({}, e, patch) : e;
+        });
+        window._colaLive = null;
+        try { sessionStorage.removeItem('oc_colaSnap_' + (rcId || 'new')); } catch(ex) {}
+        return rows;
+      } catch(e) {
+        window._colaLive = null;
+        return page.variables.colaEntries || [];
+      }
     }
 
   }

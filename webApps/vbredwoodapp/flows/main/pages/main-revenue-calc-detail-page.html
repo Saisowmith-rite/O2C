@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="revenueCalcDetail"
@@ -33,28 +33,28 @@
         <oj-button label="Save Volumes" chroming="outlined" on-oj-action="[[$listeners.saveVolumes]]">
           <span slot="startIcon" class="oj-ux-ico-save"></span>
         </oj-button>
-        <oj-button label="Compute" chroming="callToAction" on-oj-action="[[$listeners.compute]]">
+        <oj-button label="Compute" chroming="outlined" on-oj-action="[[$listeners.compute]]">
           <span slot="startIcon" class="oj-ux-ico-refresh"></span>
         </oj-button>
-        <oj-button label="Submit" chroming="callToAction" on-oj-action="[[$listeners.submitCalc]]">
+        <oj-button label="Submit" chroming="outlined" on-oj-action="[[$listeners.submitCalc]]">
           <span slot="startIcon" class="oj-ux-ico-send"></span>
         </oj-button>
       </oj-bind-if>
       <!-- PendingL1 actions -->
       <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL1' ]]">
-        <oj-button label="Approve L1" chroming="callToAction" on-oj-action="[[$listeners.approveL1]]">
+        <oj-button label="Approve L1" chroming="outlined" on-oj-action="[[$listeners.approveL1]]">
           <span slot="startIcon" class="oj-ux-ico-check"></span>
         </oj-button>
-        <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+        <oj-button label="Reject" chroming="outlined" on-oj-action="[[$listeners.openRejectDialog]]">
           <span slot="startIcon" class="oj-ux-ico-close"></span>
         </oj-button>
       </oj-bind-if>
       <!-- PendingL2 actions -->
       <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-        <oj-button label="Final Approve" chroming="callToAction" on-oj-action="[[$listeners.finalApprove]]">
+        <oj-button label="Final Approve" chroming="outlined" on-oj-action="[[$listeners.finalApprove]]">
           <span slot="startIcon" class="oj-ux-ico-check"></span>
         </oj-button>
-        <oj-button label="Reject" chroming="borderless" on-oj-action="[[$listeners.openRejectDialog]]">
+        <oj-button label="Reject" chroming="outlined" on-oj-action="[[$listeners.openRejectDialog]]">
           <span slot="startIcon" class="oj-ux-ico-close"></span>
         </oj-button>
       </oj-bind-if>
@@ -145,17 +145,17 @@
 
           <template slot="lineActionsTemplate" data-oj-as="cell">
             <oj-bind-if test="[[ cell.row.calculatedRevenue != null ]]">
-              <oj-button label=" " chroming="borderless" display="icons"
+              <oj-button label=" " chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingBreakdownLineId = null; $page.variables.pendingBreakdownLineId = cell.row.lineId } ]]">
                 <span slot="startIcon" class="oj-ux-ico-information-s"></span>
               </oj-button>
             </oj-bind-if>
             <oj-bind-if test="[[ $variables.calcRecord.status === 'PendingL2' ]]">
-              <oj-button label=" " chroming="borderless" display="icons"
+              <oj-button label=" " chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingCorrectionLineId = null; $page.variables.pendingCorrectionLineId = cell.row.lineId } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
               </oj-button>
-              <oj-button label=" " chroming="borderless" display="icons"
+              <oj-button label=" " chroming="outlined" display="icons"
                          on-oj-action="[[ function(){ $page.variables.pendingHoldLineId = null; $page.variables.pendingHoldLineId = cell.row.lineId + '|' + (cell.row.holdFlag === 'Y' ? 'N' : 'Y') } ]]">
                 <span slot="startIcon" class="[[ cell.row.holdFlag === 'Y' ? 'oj-ux-ico-lock' : 'oj-ux-ico-unlock' ]]"></span>
               </oj-button>
@@ -194,7 +194,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('rejectDialog').close() } ]]"></oj-button>
-    <oj-button label="Confirm Reject" chroming="callToAction" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
+    <oj-button label="Confirm Reject" chroming="outlined" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
   </div>
 </oj-dialog>
 
@@ -233,6 +233,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('correctionDialog').close() } ]]"></oj-button>
-    <oj-button label="Apply Correction" chroming="callToAction" on-oj-action="[[$listeners.confirmCorrection]]"></oj-button>
+    <oj-button label="Apply Correction" chroming="outlined" on-oj-action="[[$listeners.confirmCorrection]]"></oj-button>
   </div>
 </oj-dialog>
+

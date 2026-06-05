@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   page-title="Users"
@@ -16,7 +16,7 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
-      <oj-button label="+ Invite User" chroming="callToAction" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
+      <oj-button label="+ Invite User" chroming="outlined" on-oj-action="[[$listeners.openInviteDialog]]"></oj-button>
     </div>
 
     <!-- Loading spinner -->
@@ -64,7 +64,7 @@
 
             <template slot="actionsTemplate" data-oj-as="cell">
               <div style="display:flex; gap:4px; align-items:center;">
-                <oj-button label="Edit" chroming="borderless" display="icons"
+                <oj-button label="Edit" chroming="outlined" display="icons"
                            on-oj-action="[[ function(){
                              var uid = cell.row.user_id;
                              var user = ($page.variables.allUsers || []).find(function(u){ return u.user_id === uid; });
@@ -78,7 +78,7 @@
                 </oj-button>
 
 <oj-bind-if test="[[ cell.row.status === 'Active' ]]">
-                  <oj-button label="Reset Password" chroming="borderless" display="icons" title="Reset Password"
+                  <oj-button label="Reset Password" chroming="outlined" display="icons" title="Reset Password"
                              on-oj-action="[[ function(){
                                $page.variables.pendingResetUserId = cell.row.user_id;
                                $page.variables.resetCounter = ($page.variables.resetCounter || 0) + 1;
@@ -88,7 +88,7 @@
                 </oj-bind-if>
 
                 <oj-bind-if test="[[ cell.row.status === 'Invited' ]]">
-                  <oj-button label="Resend" chroming="borderless" display="icons"
+                  <oj-button label="Resend" chroming="outlined" display="icons"
                              on-oj-action="[[ function(){
                                $page.variables.pendingResendUserId = null;
                                $page.variables.pendingResendUserId = cell.row.user_id;
@@ -137,7 +137,7 @@
       <oj-bind-text value="[[ $variables.lastInviteToken ? 'Done' : 'Cancel' ]]"></oj-bind-text>
     </oj-button>
     <oj-bind-if test="[[ !$variables.lastInviteToken ]]">
-      <oj-button label="Send Invite" chroming="callToAction" on-oj-action="[[$listeners.sendInvite]]"></oj-button>
+      <oj-button label="Send Invite" chroming="outlined" on-oj-action="[[$listeners.sendInvite]]"></oj-button>
     </oj-bind-if>
   </div>
 </oj-dialog>
@@ -148,7 +148,7 @@
     <p style="margin:0;"><oj-bind-text value="[[ $variables.userExistsMsg ]]"></oj-bind-text></p>
   </div>
   <div slot="footer">
-    <oj-button label="OK" chroming="callToAction"
+    <oj-button label="OK" chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('userExistsDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>
@@ -175,7 +175,7 @@
     </div>
   </div>
   <div slot="footer">
-    <oj-button label="Done" chroming="callToAction"
+    <oj-button label="Done" chroming="outlined"
                on-oj-action="[[ function(){ document.getElementById('resetResultDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>
@@ -193,6 +193,7 @@
   </div>
   <div slot="footer">
     <oj-button label="Cancel" on-oj-action="[[$listeners.closeEditDialog]]"></oj-button>
-    <oj-button label="Update" chroming="callToAction" on-oj-action="[[$listeners.saveEditUser]]"></oj-button>
+    <oj-button label="Update" chroming="outlined" on-oj-action="[[$listeners.saveEditUser]]"></oj-button>
   </div>
 </oj-dialog>
+
