@@ -25,11 +25,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var lineSum = lines.reduce((sum, ln) => sum + (Number(ln.fixedAmount) || 0), 0);
         var estRev  = Number(hdr.estimatedRevenue) || 0;
         if (Math.abs(lineSum - estRev) > 0.001) {
-          await Actions.fireNotificationEvent(context, {
-            summary: 'Validation',
-            message: 'Milestone values must sum to Estimated Revenue (' + estRev.toLocaleString() + '). Current sum: ' + lineSum.toLocaleString() + '.',
-            type: 'warning', displayMode: 'transient'
-          });
+          $page.variables.submitValidationError =
+            'Milestone values must sum to Estimated Revenue (' + estRev.toLocaleString() + '). Current sum: ' + lineSum.toLocaleString() + '.';
+          document.getElementById('submitValidationDialog').open();
           return;
         }
 

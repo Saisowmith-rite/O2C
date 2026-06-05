@@ -484,6 +484,11 @@
       "defaultValue": "",
       "input": "none"
     },
+    "submitValidationError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "rejectSuccessMsg": {
       "type": "string",
       "defaultValue": "",

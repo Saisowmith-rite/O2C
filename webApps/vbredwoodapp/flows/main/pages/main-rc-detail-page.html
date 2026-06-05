@@ -1291,6 +1291,27 @@
   </div>
 </oj-dialog>
 
+<!-- Submit Validation Error Dialog -->
+<oj-dialog id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:480px;">
+  <div slot="body" style="padding:16px;">
+    <div style="display:flex; align-items:flex-start; gap:12px;">
+      <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:24px; flex-shrink:0; margin-top:2px;"></span>
+      <div>
+        <p style="margin:0 0 8px 0; font-weight:600; color:var(--rw-coal);">Rate Card not submitted for approval.</p>
+        <p style="margin:0; color:var(--rw-ink-2);">
+          <oj-bind-text value="[[ $variables.submitValidationError ]]"></oj-bind-text>
+        </p>
+        <p style="margin:8px 0 0 0; font-size:13px; color:#64748B;">Please correct the issue and try again.</p>
+      </div>
+    </div>
+  </div>
+  <div slot="footer">
+    <oj-button label="OK" chroming="outlined"
+               on-oj-action="[[ function(){ document.getElementById('submitValidationDialog').close(); } ]]">
+    </oj-button>
+  </div>
+</oj-dialog>
+
 <!-- Reject Rate Card Dialog -->
 <oj-dialog id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 16px;">
