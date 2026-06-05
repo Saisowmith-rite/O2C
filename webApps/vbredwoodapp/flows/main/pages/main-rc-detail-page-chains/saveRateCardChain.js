@@ -28,6 +28,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         return;
       }
+      if (/[<>"`;]/.test(hdr.opportunityName)) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'Opportunity Name contains invalid characters. Characters < > " ` ; are not allowed.', type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+      if (hdr.contractNumber && hdr.contractNumber.trim() && /[<>"`;]/.test(hdr.contractNumber)) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'Contract Number contains invalid characters. Characters < > " ` ; are not allowed.', type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
       if (!hdr.currencyCode) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation', message: 'Currency is required.', type: 'warning', displayMode: 'transient'

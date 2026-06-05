@@ -32,6 +32,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (isMilestoneModel) {
         if (!cl.itemName || cl.itemName.trim() === '') { fail('Milestone Name is required.'); return; }
+        if (/[<>"`;]/.test(cl.itemName)) { fail('Milestone Name contains invalid characters. Characters < > " ` ; are not allowed.'); return; }
         if (!cl.effectiveEndDate) { fail('Target Date is required.'); return; }
         if (cl.fixedAmount === null || cl.fixedAmount === undefined) { fail('Value is required.'); return; }
       } else {
