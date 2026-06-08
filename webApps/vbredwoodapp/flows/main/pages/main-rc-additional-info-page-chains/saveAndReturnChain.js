@@ -15,6 +15,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try { volSlabs = JSON.parse(JSON.stringify($page.variables.volSlabEntries || [])); } catch(e) { volSlabs = []; }
       var colaRows = $page.functions.getColaRowsForSave($page);
 
+      // Country fallback: read directly from the live page variable (two-way binding source).
+      // This covers the case where oj-c-select-multiple's event did not fire before save.
+      try {
+        var liveEntries = $page.variables.colaEntries || [];
+        colaRows = colaRows.map(function(row, idx) {
+          if (row.country) { return row; }
+          var live = liveEntries[idx];
+          if (!live) { return row; }
+          var c = live.country;
+          var countryStr = Array.isArray(c) ? c.join(',') : (typeof c === 'string' ? c.trim() : '');
+          return countryStr ? Object.assign({}, row, { country: countryStr }) : row;
+        });
+      } catch(e) {}
+
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
         flatDiscountOffshore:   $page.variables.flatDiscountOffshore,
