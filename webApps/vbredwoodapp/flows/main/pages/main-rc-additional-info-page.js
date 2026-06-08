@@ -47,7 +47,12 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         var liveEdits = window._colaLive || {};
         var rows = base.map(function(e) {
           var patch = liveEdits[e.entryNo];
-          return patch ? Object.assign({}, e, patch) : e;
+          var merged = patch ? Object.assign({}, e, patch) : Object.assign({}, e);
+          // DB stores country as VARCHAR2 string; convert array → comma-joined string
+          if (Array.isArray(merged.country)) {
+            merged.country = merged.country.join(',');
+          }
+          return merged;
         });
         window._colaLive = null;
         try { sessionStorage.removeItem('oc_colaSnap_' + (rcId || 'new')); } catch(ex) {}
