@@ -176,12 +176,12 @@
             <template data-oj-as="colaEntry">
               <div style="display:grid; grid-template-columns:1.4fr 140px 1.4fr 160px 160px 44px; border-left:1px solid #E2E8F0; border-right:1px solid #E2E8F0; border-bottom:1px solid #F1F5F9; align-items:center;">
                 <div style="padding:8px 14px;">
-                  <oj-c-select-multiple data="[[ $variables.colaCountriesADP ]]"
-                                        value="{{ colaEntry.data.country }}"
-                                        item-text="label"
-                                        label-hint="Country" label-edge="none"
-                                        placeholder="Select countries" style="width:100%;"
-                                        on-oj-value-action="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'country', evt.detail.value); } ]]"></oj-c-select-multiple>
+                  <oj-select-many data="[[ $variables.colaCountriesADP ]]"
+                                  value="{{ colaEntry.data.country }}"
+                                  item-text="label"
+                                  label-hint="Country" label-edge="none"
+                                  placeholder="Select countries" style="width:100%;"
+                                  on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'country', evt.detail.value); } ]]"></oj-select-many>
                 </div>
                 <div style="padding:8px 6px;">
                   <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
