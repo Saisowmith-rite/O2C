@@ -15,16 +15,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try { volSlabs = JSON.parse(JSON.stringify($page.variables.volSlabEntries || [])); } catch(e) { volSlabs = []; }
       var colaRows = $page.functions.getColaRowsForSave($page);
 
-      // Country fallback: read directly from the live page variable (two-way binding source).
-      // This covers the case where oj-c-select-multiple's event did not fire before save.
+      // Country sync: oj-c-select-multiple (JET Core) does not always propagate via VB
+      // reactive binding or ojValueAction in oj-bind-for-each templates.
+      // Read the component's live DOM value directly — always authoritative when visible.
       try {
+        var domSelects = document.querySelectorAll('oj-c-select-multiple[placeholder="Select countries"]');
         var liveEntries = $page.variables.colaEntries || [];
+
         colaRows = colaRows.map(function(row, idx) {
-          if (row.country) { return row; }
-          var live = liveEntries[idx];
-          if (!live) { return row; }
-          var c = live.country;
-          var countryStr = Array.isArray(c) ? c.join(',') : (typeof c === 'string' ? c.trim() : '');
+          if (row.country) { return row; }  // already captured via captureColaField
+
+          var countryStr = '';
+
+          // Priority 1: DOM element (most reliable — always reflects user's current selection)
+          var el = domSelects[idx];
+          if (el) {
+            var domVal = el.value;
+            if (domVal && domVal.length > 0) {
+              countryStr = domVal.join(',');
+            }
+          }
+
+          // Priority 2: page variable via VB two-way binding
+          if (!countryStr) {
+            var live = liveEntries[idx];
+            if (live) {
+              var c = live.country;
+              countryStr = Array.isArray(c) ? c.join(',') : (typeof c === 'string' ? c.trim() : '');
+            }
+          }
+
           return countryStr ? Object.assign({}, row, { country: countryStr }) : row;
         });
       } catch(e) {}
