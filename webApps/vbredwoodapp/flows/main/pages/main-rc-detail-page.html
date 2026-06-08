@@ -119,26 +119,31 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
-      <!-- Revenue Model (full width row) -->
-      <oj-form-layout max-columns="2" label-edge="top">
-        <oj-select-single
-          label-hint="Revenue Model *"
-          data="[[ $variables.revenueModelsADP ]]"
-          value="{{ $variables.headerRecord.revenueModel }}"
-          item-text="display_name"
-          required
-          readonly="[[ $variables.isEditMode ]]"
-          placeholder="Select a revenue model"
-          on-oj-value-action="[[$listeners.revenueModelChanged]]"
-          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-        </oj-select-single>
-      </oj-form-layout>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+        <!-- Revenue Model — full width -->
+        <div style="grid-column:1 / -1;">
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Model <span style="color:#C74634;">*</span>
+          </div>
+          <oj-select-single
+            label-hint="Revenue Model"
+            data="[[ $variables.revenueModelsADP ]]"
+            value="{{ $variables.headerRecord.revenueModel }}"
+            item-text="display_name"
+            required
+            readonly="[[ $variables.isEditMode ]]"
+            placeholder="Select a revenue model"
+            on-oj-value-action="[[$listeners.revenueModelChanged]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-select-single>
+        </div>
+
+        <!-- Client Name -->
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Client Name <span style="color:#C74634;">*</span>
-          </label>
+          </div>
           <oj-select-single
             data="[[ $variables.customersADP ]]"
             value="{{ $variables.headerRecord.clientId }}"
@@ -155,10 +160,12 @@
             } ]]">
           </oj-select-single>
         </div>
+
+        <!-- Opportunity Name -->
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
-          </label>
+          </div>
           <oj-input-text
             value="{{ $variables.headerRecord.opportunityName }}"
             label-hint="Opportunity Name"
@@ -168,10 +175,12 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-text>
         </div>
+
+        <!-- Rate Card Currency -->
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Rate Card Currency <span style="color:#C74634;">*</span>
-          </label>
+          </div>
           <oj-select-single
             data="[[ $variables.currenciesADP ]]"
             value="{{ $variables.headerRecord.currencyCode }}"
@@ -184,11 +193,13 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </div>
+
+        <!-- Contract Number -->
         <div>
-          <label style="display:block; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Contract Number
             <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
-          </label>
+          </div>
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
@@ -200,98 +211,132 @@
             &#9888; Required for rate card details to flow to the Revenue Generation module.
           </div>
         </div>
-      </div>
 
-      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-        <oj-input-date
-          label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-          value="{{ $variables.headerRecord.effectiveStartDate }}"
-          converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-          converter-hint="none"
-          user-assistance-density="compact"
-          required="true"
-          min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="[[ $application.variables.appDateDisplay ]]"
-          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-        </oj-input-date>
-        <oj-input-date
-          label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
-          value="{{ $variables.headerRecord.effectiveEndDate }}"
-          converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-          converter-hint="none"
-          user-assistance-density="compact"
-          required="true"
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="[[ $application.variables.appDateDisplay ]]"
-          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-        </oj-input-date>
-      </oj-form-layout>
+        <!-- Effective Start Date -->
+        <div>
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            <oj-bind-text value="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
+            <span style="color:#C74634;"> *</span>
+          </div>
+          <oj-input-date
+            label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+            value="{{ $variables.headerRecord.effectiveStartDate }}"
+            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+            converter-hint="none"
+            user-assistance-density="compact"
+            required="true"
+            min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="[[ $application.variables.appDateDisplay ]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-date>
+        </div>
+
+        <!-- Effective End Date -->
+        <div>
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            <oj-bind-text value="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
+            <span style="color:#C74634;"> *</span>
+          </div>
+          <oj-input-date
+            label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
+            value="{{ $variables.headerRecord.effectiveEndDate }}"
+            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+            converter-hint="none"
+            user-assistance-density="compact"
+            required="true"
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            placeholder="[[ $application.variables.appDateDisplay ]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-date>
+        </div>
+
+      </div>
 
       <!-- Labor / T&M: UOM -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
-        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-          <oj-select-single
-            label-hint="UOM *"
-            data="[[ $variables.uomValuesADP ]]"
-            value="{{ $variables.headerRecord.uom }}"
-            item-text="label"
-            required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="Select UOM"
-            on-value-changed="[[ function(event){
-              $page.variables.isDirty = true;
-              var newUom = event && event.detail && event.detail.value;
-              if (newUom && ($page.variables.linesArray || []).length > 0) {
-                $page.variables.uomChangeWarning = true;
-                $page.variables.uomWarnPendingSubmit = false;
-                document.getElementById('uomChangeWarningDialog').open();
-              }
-            } ]]">
-          </oj-select-single>
-        </oj-form-layout>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+          <div>
+            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              UOM <span style="color:#C74634;">*</span>
+            </div>
+            <oj-select-single
+              label-hint="UOM"
+              data="[[ $variables.uomValuesADP ]]"
+              value="{{ $variables.headerRecord.uom }}"
+              item-text="label"
+              required
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="Select UOM"
+              on-value-changed="[[ function(event){
+                $page.variables.isDirty = true;
+                var newUom = event && event.detail && event.detail.value;
+                if (newUom && ($page.variables.linesArray || []).length > 0) {
+                  $page.variables.uomChangeWarning = true;
+                  $page.variables.uomWarnPendingSubmit = false;
+                  document.getElementById('uomChangeWarningDialog').open();
+                }
+              } ]]">
+            </oj-select-single>
+          </div>
+        </div>
       </oj-bind-if>
 
       <!-- Capacity / Milestone: Estimated Revenue -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-          <oj-input-number
-            label-hint="Estimated Revenue *"
-            value="{{ $variables.headerRecord.estimatedRevenue }}"
-            required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="0.00"
-            step="0.01"
-            min="0"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-number>
-        </oj-form-layout>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+          <div>
+            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Estimated Revenue <span style="color:#C74634;">*</span>
+            </div>
+            <oj-input-number
+              label-hint="Estimated Revenue"
+              value="{{ $variables.headerRecord.estimatedRevenue }}"
+              required
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+            </oj-input-number>
+          </div>
+        </div>
       </oj-bind-if>
 
       <!-- Milestone: Contract Start / End Dates -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-4x-top">
-          <oj-input-date
-            label-hint="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-            value="{{ $variables.headerRecord.contractStartDate }}"
-            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-            converter-hint="none"
-            user-assistance-density="compact"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="[[ $application.variables.appDateDisplay ]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-date>
-          <oj-input-date
-            label-hint="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"
-            value="{{ $variables.headerRecord.contractEndDate }}"
-            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-            converter-hint="none"
-            user-assistance-density="compact"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="[[ $application.variables.appDateDisplay ]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-date>
-        </oj-form-layout>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+          <div>
+            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              <oj-bind-text value="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
+            </div>
+            <oj-input-date
+              label-hint="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+              value="{{ $variables.headerRecord.contractStartDate }}"
+              converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+              converter-hint="none"
+              user-assistance-density="compact"
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="[[ $application.variables.appDateDisplay ]]"
+              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+            </oj-input-date>
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              <oj-bind-text value="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
+            </div>
+            <oj-input-date
+              label-hint="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"
+              value="{{ $variables.headerRecord.contractEndDate }}"
+              converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+              converter-hint="none"
+              user-assistance-density="compact"
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="[[ $application.variables.appDateDisplay ]]"
+              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+            </oj-input-date>
+          </div>
+        </div>
       </oj-bind-if>
 
     </div>
