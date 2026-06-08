@@ -248,9 +248,6 @@
       },
       "oj-input-date": {
         "path": "ojs/ojdatetimepicker"
-      },
-      "oj-select-many": {
-        "path": "ojs/ojselectmany"
       }
     }
   }
