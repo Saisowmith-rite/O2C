@@ -15,39 +15,55 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try { volSlabs = JSON.parse(JSON.stringify($page.variables.volSlabEntries || [])); } catch(e) { volSlabs = []; }
       var colaRows = $page.functions.getColaRowsForSave($page);
 
-      // Country sync: oj-c-select-multiple (JET Core) does not always propagate via VB
-      // reactive binding or ojValueAction in oj-bind-for-each templates.
-      // Read the component's live DOM value directly — always authoritative when visible.
+      // Country sync debug
       try {
         var domSelects = document.querySelectorAll('oj-c-select-multiple');
         var liveEntries = $page.variables.colaEntries || [];
 
+        console.log('[COLA DEBUG] _colaLive:', JSON.stringify(window._colaLive));
+        console.log('[COLA DEBUG] domSelects count:', domSelects.length);
+        console.log('[COLA DEBUG] colaEntries from page var:', JSON.stringify(liveEntries));
+
         colaRows = colaRows.map(function(row, idx) {
-          if (row.country) { return row; }  // already captured via captureColaField
-
-          var countryStr = '';
-
-          // Priority 1: DOM element (most reliable — always reflects user's current selection)
-          var el = domSelects[idx];
-          if (el) {
-            var domVal = el.value;
-            if (domVal && domVal.length > 0) {
-              countryStr = domVal.join(',');
-            }
+          if (row.country) {
+            console.log('[COLA DEBUG] row', idx, 'already has country:', row.country);
+            return row;
           }
 
-          // Priority 2: page variable via VB two-way binding
+          var countryStr = '';
+          var el = domSelects[idx];
+          if (el) {
+            var rawVal = el.value;
+            var domVal;
+            try { domVal = Array.isArray(rawVal) ? rawVal : Array.from(rawVal || []); } catch(e2) { domVal = []; }
+            console.log('[COLA DEBUG] row', idx, 'el.value raw:', JSON.stringify(rawVal), 'as array:', JSON.stringify(domVal));
+            if (domVal.length > 0) { countryStr = domVal.join(','); }
+
+            if (!countryStr) {
+              var valOpts = el.valueOptions;
+              console.log('[COLA DEBUG] row', idx, 'el.valueOptions:', JSON.stringify(valOpts));
+              if (Array.isArray(valOpts) && valOpts.length > 0) {
+                countryStr = valOpts.map(function(o) { return o.key !== undefined ? o.key : (o.value || ''); }).join(',');
+              }
+            }
+          } else {
+            console.log('[COLA DEBUG] row', idx, 'no DOM element found');
+          }
+
           if (!countryStr) {
             var live = liveEntries[idx];
             if (live) {
               var c = live.country;
               countryStr = Array.isArray(c) ? c.join(',') : (typeof c === 'string' ? c.trim() : '');
+              console.log('[COLA DEBUG] row', idx, 'page variable country:', countryStr);
             }
           }
 
           return countryStr ? Object.assign({}, row, { country: countryStr }) : row;
         });
-      } catch(e) {}
+
+        console.log('[COLA DEBUG] colaRows after country sync:', JSON.stringify(colaRows.map(function(r){ return {entryNo: r.entryNo, country: r.country}; })));
+      } catch(e) { console.error('[COLA DEBUG] error:', e); }
 
       var payload = {
         flatDiscountOnsite:     $page.variables.flatDiscountOnsite,
