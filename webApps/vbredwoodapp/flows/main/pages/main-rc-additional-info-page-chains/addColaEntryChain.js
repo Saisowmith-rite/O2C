@@ -13,7 +13,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.colaEntries = newEntries;
       // Clear stale snapshot so getColaRowsForSave rebuilds from the updated page variable
       try { sessionStorage.removeItem('oc_colaSnap_' + ($page.variables.rateCardId || 'new')); } catch(e) {}
-      window._colaLive = null;
     }
   }
 

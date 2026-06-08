@@ -113,30 +113,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       } catch (err) {
         console.warn('[loadAdditionalInfoChain] Could not load additional info:', err.message);
       }
-
-      // VB Studio lowercases event names in templates (on-oj-value-action → 'ojvalueaction'),
-      // but JET Core fires 'ojValueAction' (camelCase). They never match.
-      // Fix: attach a native document listener with the correct casing, capture phase.
-      if (window._colaCountryHandler) {
-        document.removeEventListener('ojValueAction', window._colaCountryHandler, true);
-      }
-      window._colaCountryHandler = function(e) {
-        if (!e.target || e.target.tagName !== 'OJ-C-SELECT-MULTIPLE') { return; }
-        console.log('[COLA DEBUG] ojValueAction fired! detail:', JSON.stringify(e.detail));
-        var allSelects = document.querySelectorAll('oj-c-select-multiple');
-        var idx = Array.prototype.indexOf.call(allSelects, e.target);
-        var entries = $page.variables.colaEntries || [];
-        var entry = entries[idx];
-        if (!entry) { console.log('[COLA DEBUG] no entry at idx', idx); return; }
-        var val = (e.detail && e.detail.value !== undefined) ? e.detail.value : null;
-        if (val === null) { console.log('[COLA DEBUG] val is null, skipping'); return; }
-        window._colaLive = window._colaLive || {};
-        window._colaLive[entry.entryNo] = window._colaLive[entry.entryNo] || {};
-        window._colaLive[entry.entryNo].country = Array.isArray(val) ? val : [val];
-        console.log('[COLA DEBUG] stored country in _colaLive:', JSON.stringify(window._colaLive[entry.entryNo].country));
-      };
-      document.addEventListener('ojValueAction', window._colaCountryHandler, true);
-      console.log('[COLA DEBUG] ojValueAction listener registered');
     }
   }
 
