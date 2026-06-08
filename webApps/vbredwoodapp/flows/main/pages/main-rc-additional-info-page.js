@@ -59,7 +59,12 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         return rows;
       } catch(e) {
         window._colaLive = null;
-        return page.variables.colaEntries || [];
+        return (page.variables.colaEntries || []).map(function(entry) {
+          var c = entry.country;
+          return Object.assign({}, entry, {
+            country: Array.isArray(c) ? c.join(',') : (c || '')
+          });
+        });
       }
     }
 
