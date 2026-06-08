@@ -219,6 +219,8 @@ DECLARE
   l_rc_id NUMBER;
   l_rc_num VARCHAR2(40);
   l_line_id NUMBER;
+  l_bph     NUMBER;
+  l_hours   NUMBER;
 BEGIN
   INSERT INTO oc_rate_card (
     client_id, opportunity_name, opportunity_id,
@@ -332,16 +334,47 @@ BEGIN
         country            VARCHAR2(50)  PATH '$.country',
         uom                VARCHAR2(30)  PATH '$.uom',
         uom_bill_rate      NUMBER        PATH '$.uomBillRate',
-        bill_rate_per_hour NUMBER        PATH '$.billRatePerHour',
         eff_start_str      VARCHAR2(50)  PATH '$.effectiveStartDate',
         eff_end_str        VARCHAR2(50)  PATH '$.effectiveEndDate'))
     ) LOOP
+      l_bph := NULL; l_hours := NULL;
+      IF ln.uom_bill_rate IS NOT NULL THEN
+        IF    LOWER(ln.uom) = 'hourly'  THEN l_bph := ROUND(ln.uom_bill_rate, 2);
+        ELSIF LOWER(ln.uom) = 'daily'   THEN l_bph := ROUND(ln.uom_bill_rate / 8, 2);
+        ELSIF LOWER(ln.uom) = 'weekly'  THEN l_bph := ROUND(ln.uom_bill_rate / 40, 2);
+        ELSE
+          BEGIN
+            SELECT billable_hours INTO l_hours
+              FROM oc_rc_uom_billable
+             WHERE rate_card_id = l_rc_id
+               AND LOWER(country) = LOWER(ln.country)
+               AND ROWNUM = 1;
+          EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
+          IF l_hours IS NULL THEN
+            BEGIN
+              SELECT billable_hours INTO l_hours
+                FROM oc_billable_hours
+               WHERE LOWER(country) = LOWER(ln.country)
+                 AND LOWER(uom)     = LOWER(ln.uom)
+                 AND status         = 'Active'
+                 AND effective_from = (
+                       SELECT MAX(effective_from) FROM oc_billable_hours
+                        WHERE LOWER(country) = LOWER(ln.country)
+                          AND LOWER(uom)     = LOWER(ln.uom)
+                          AND status         = 'Active');
+            EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
+          END IF;
+          IF l_hours IS NOT NULL AND l_hours > 0 THEN
+            l_bph := ROUND(ln.uom_bill_rate / l_hours, 2);
+          END IF;
+        END IF;
+      END IF;
       INSERT INTO oc_rc_labor_line (
         rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
         country, uom, uom_bill_rate, bill_rate_per_hour,
         effective_start_date, effective_end_date, created_by, created_on)
       VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-              ln.country, ln.uom, ln.uom_bill_rate, ln.bill_rate_per_hour,
+              ln.country, ln.uom, ln.uom_bill_rate, l_bph,
               CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
               CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
               l_user, SYSTIMESTAMP);
@@ -423,6 +456,8 @@ DECLARE
   l_bump        VARCHAR2(1) := 'N';
   l_snapshot    CLOB;
   l_lines_json  CLOB;
+  l_bph         NUMBER;
+  l_hours       NUMBER;
 BEGIN
   SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
     INTO l_prev_status, l_prev_ver, l_model
@@ -612,16 +647,49 @@ BEGIN
         country            VARCHAR2(50)  PATH '$.country',
         uom                VARCHAR2(30)  PATH '$.uom',
         uom_bill_rate      NUMBER        PATH '$.uomBillRate',
-        bill_rate_per_hour NUMBER        PATH '$.billRatePerHour',
         eff_start_str      VARCHAR2(50)  PATH '$.effectiveStartDate',
         eff_end_str        VARCHAR2(50)  PATH '$.effectiveEndDate'))
     ) LOOP
+      -- Recalculate bill_rate_per_hour server-side using rate-card-specific
+      -- billable hours first, then falling back to global defaults.
+      l_bph := NULL; l_hours := NULL;
+      IF ln.uom_bill_rate IS NOT NULL THEN
+        IF    LOWER(ln.uom) = 'hourly'  THEN l_bph := ROUND(ln.uom_bill_rate, 2);
+        ELSIF LOWER(ln.uom) = 'daily'   THEN l_bph := ROUND(ln.uom_bill_rate / 8, 2);
+        ELSIF LOWER(ln.uom) = 'weekly'  THEN l_bph := ROUND(ln.uom_bill_rate / 40, 2);
+        ELSE
+          BEGIN
+            SELECT billable_hours INTO l_hours
+              FROM oc_rc_uom_billable
+             WHERE rate_card_id = l_rc_id
+               AND LOWER(country) = LOWER(ln.country)
+               AND ROWNUM = 1;
+          EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
+          IF l_hours IS NULL THEN
+            BEGIN
+              SELECT billable_hours INTO l_hours
+                FROM oc_billable_hours
+               WHERE LOWER(country) = LOWER(ln.country)
+                 AND LOWER(uom)     = LOWER(ln.uom)
+                 AND status         = 'Active'
+                 AND effective_from = (
+                       SELECT MAX(effective_from) FROM oc_billable_hours
+                        WHERE LOWER(country) = LOWER(ln.country)
+                          AND LOWER(uom)     = LOWER(ln.uom)
+                          AND status         = 'Active');
+            EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
+          END IF;
+          IF l_hours IS NOT NULL AND l_hours > 0 THEN
+            l_bph := ROUND(ln.uom_bill_rate / l_hours, 2);
+          END IF;
+        END IF;
+      END IF;
       INSERT INTO oc_rc_labor_line (
         rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
         country, uom, uom_bill_rate, bill_rate_per_hour,
         effective_start_date, effective_end_date, created_by, created_on)
       VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-              ln.country, ln.uom, ln.uom_bill_rate, ln.bill_rate_per_hour,
+              ln.country, ln.uom, ln.uom_bill_rate, l_bph,
               CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
               CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
               l_user, SYSTIMESTAMP);

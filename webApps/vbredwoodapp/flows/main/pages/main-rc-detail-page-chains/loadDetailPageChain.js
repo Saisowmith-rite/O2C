@@ -122,9 +122,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
           }
 
-          $page.variables.linesArray    = displayLines;
-          $page.variables.linesADP.data = displayLines;
-
           try {
             var billableResp = await Actions.callRest(context, {
               endpoint: 'oc_ratecard/getUomBillableHours',
@@ -134,6 +131,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.uomBillableEntries = billableResp.body.items;
             }
           } catch (e) { /* non-fatal */ }
+
+          $page.variables.linesArray    = displayLines;
+          $page.variables.linesADP.data = displayLines;
 
           $page.variables.isDirty       = false;
           setTimeout(function() { $page.variables.isDirty = false; }, 500);
