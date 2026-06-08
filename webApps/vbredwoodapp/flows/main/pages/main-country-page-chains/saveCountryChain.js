@@ -8,47 +8,100 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page, $variables } = context;
 
-      var continent   = $page.variables.newCountryRecord.continent;
-      var countryName = $page.variables.newCountryRecord.country_name;
-      var countryCode = $page.variables.newCountryRecord.country_code;
+      var continent   = ($page.variables.newCountryRecord.continent || '').trim();
+      var countryName = ($page.variables.newCountryRecord.country_name || '').trim();
+      var countryCode = ($page.variables.newCountryRecord.country_code || '').trim();
+      var editId      = $page.variables.editingCountryId;
 
-      if (!countryName || !countryName.trim() || !countryCode || !countryCode.trim()) {
+      // ── Required fields ──────────────────────────────────────────────────
+      if (!continent) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Country Name and Country Code are required.',
-          type: 'warning',
+          summary: 'Required Field Missing',
+          message: 'Please enter a Continent before saving.',
+          type: 'error',
           displayMode: 'transient'
         });
         return;
       }
 
+      if (!countryName) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Required Field Missing',
+          message: 'Please enter a Country Name before saving.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      if (!countryCode) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Required Field Missing',
+          message: 'Please enter a Country Code before saving.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      // ── Duplicate checks within the same continent (case-insensitive) ────
+      var allCountries = $page.variables.allCountries || [];
+      var continentLower = continent.toLowerCase();
+
+      // Records in the same continent, excluding the row being edited
+      var sameContinent = allCountries.filter(function(c) {
+        return c.continent &&
+               c.continent.trim().toLowerCase() === continentLower &&
+               (!editId || c.country_id !== editId);
+      });
+
+      var nameDup = sameContinent.find(function(c) {
+        return c.country_name &&
+               c.country_name.trim().toLowerCase() === countryName.toLowerCase();
+      });
+
+      if (nameDup) {
+        $page.variables.countryErrorMessage = '';
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate Country Name',
+          message: 'Country Name "' + countryName + '" already exists under continent "' + continent + '". Please use a unique name.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      var codeDup = sameContinent.find(function(c) {
+        return c.country_code &&
+               c.country_code.trim().toLowerCase() === countryCode.toLowerCase();
+      });
+
+      if (codeDup) {
+        $page.variables.countryErrorMessage = '';
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate Country Code',
+          message: 'Country Code "' + countryCode.toUpperCase() + '" already exists under continent "' + continent + '". Please use a unique code.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      // ── Save ─────────────────────────────────────────────────────────────
       try {
-        $variables.countryErrorMessage = '';
-        var editId  = $page.variables.editingCountryId;
-        var actor   = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
-        var oldRow  = editId ? ($page.variables.allCountries || []).find(function(c) { return c.country_id === editId; }) : null;
+        $page.variables.countryErrorMessage = '';
+        var actor  = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+        var oldRow = editId ? allCountries.find(function(c) { return c.country_id === editId; }) : null;
 
         if (editId) {
-          // var updateResp = await Actions.callRest(context, {
-          //   endpoint: 'oc_masters/updateCountry',
-          //   uriParams: { country_id: editId },
-          //   body: {
-          //     continent: continent ? continent.trim() : '',
-          //     country_name: countryName.trim(),
-          //     country_code: countryCode.trim().toUpperCase(),
-          //     status: 'Active'
-          //   }
-          // });
-
-
-                    var updateResp = await Actions.callRest(context, {
+          var updateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/updateExistingCountry',
             uriParams: { country_id: editId },
             body: {
-              continent: continent ? continent.trim() : '',
-              countryName: countryName.trim(),
-              countryCode: countryCode.trim().toUpperCase(),
-              status: 'Active'
+              continent:   continent,
+              countryName: countryName,
+              countryCode: countryCode.toUpperCase(),
+              status:      'Active'
             }
           });
 
@@ -59,44 +112,39 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var response = await Actions.callRest(context, {
             endpoint: 'oc_masters/createCountry',
             body: {
-              continent: continent ? continent.trim() : '',
-              countryName: countryName.trim(),
-              countryCode: countryCode.trim().toUpperCase(),
-              status: 'Active',
-              createdBy: 'VBCS_USER'
+              continent:   continent,
+              countryName: countryName,
+              countryCode: countryCode.toUpperCase(),
+              status:      'Active',
+              createdBy:   'VBCS_USER'
             }
           });
 
-if (!response.ok) {
-
-  let errorMessage = 'HTTP ' + response.status;
-
-  if (response.body) {
-
-    // Handle different response formats
-    errorMessage =
-      response.body.error ||
-      response.body.message ||
-      (response.body.errors && response.body.errors[0] && response.body.errors[0].message) ||
-      JSON.stringify(response.body);
-  }
-
-  throw new Error(errorMessage);
-}
+          if (!response.ok) {
+            let errorMessage = 'HTTP ' + response.status;
+            if (response.body) {
+              errorMessage =
+                response.body.error ||
+                response.body.message ||
+                (response.body.errors && response.body.errors[0] && response.body.errors[0].message) ||
+                JSON.stringify(response.body);
+            }
+            throw new Error(errorMessage);
+          }
         }
 
         document.getElementById('addCountryDialog').close();
         $page.variables.newCountryRecord = { continent: '', country_name: '', country_code: '' };
         $page.variables.editingCountryId = null;
 
-await Actions.fireNotificationEvent(context, {
-  summary: 'Success',
-  message: editId
-    ? `Country "${countryName.trim()}" updated successfully for continent "${continent}".`
-    : `Country "${countryName.trim()}" created successfully for continent "${continent}".`,
-  type: 'confirmation',
-  displayMode: 'transient'
-});
+        await Actions.fireNotificationEvent(context, {
+          summary: editId ? 'Country Updated' : 'Country Added',
+          message: editId
+            ? 'Country "' + countryName + '" (' + countryCode.toUpperCase() + ') updated successfully under "' + continent + '".'
+            : 'Country "' + countryName + '" (' + countryCode.toUpperCase() + ') added successfully under "' + continent + '".',
+          type: 'confirmation',
+          displayMode: 'transient'
+        });
 
         try {
           await Actions.callRest(context, {
@@ -104,27 +152,38 @@ await Actions.fireNotificationEvent(context, {
             body: {
               entityType:  'Country',
               entityId:    editId || (response && response.body && (response.body.countryId || response.body.country_id)) || 0,
-              entityName:  countryName.trim(),
+              entityName:  countryName,
               action:      editId ? 'Updated' : 'Created',
               oldValue:    oldRow ? 'Name: ' + oldRow.country_name + ' | Code: ' + oldRow.country_code + (oldRow.continent ? ' | Continent: ' + oldRow.continent : '') : null,
-              newValue:    'Name: ' + countryName.trim() + ' | Code: ' + countryCode.trim().toUpperCase() + (continent ? ' | Continent: ' + continent.trim() : ''),
+              newValue:    'Name: ' + countryName + ' | Code: ' + countryCode.toUpperCase() + ' | Continent: ' + continent,
               performedBy: actor
             }
           });
         } catch (e) { console.warn('[audit] Failed to log country save:', e); }
+
         await Actions.callChain(context, { chain: 'fetchCountriesChain' });
+
       } catch (err) {
- let errorMessage = err.message || 'Failed to save country.';
+        let errorMessage = err.message || 'Failed to save country.';
 
-  if (errorMessage.includes('ORA-00001')) {
+        if (errorMessage.includes('ORA-00001')) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Duplicate Entry',
+            message: 'Country "' + countryName + '" with code "' + countryCode.toUpperCase() + '" already exists in the system.',
+            type: 'error',
+            displayMode: 'transient'
+          });
+          $page.variables.countryErrorMessage = 'Country "' + countryName + '" already exists.';
+          return;
+        }
 
-    $page.variables.countryErrorMessage =
-      `Country "${countryName.trim()}" already exists.`;
-
-    return;
-  }
-
-  $page.variables.countryErrorMessage = errorMessage;
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Save Failed',
+          message: 'Unable to save country. ' + errorMessage,
+          type: 'error',
+          displayMode: 'transient'
+        });
+        $page.variables.countryErrorMessage = errorMessage;
       }
     }
   }
