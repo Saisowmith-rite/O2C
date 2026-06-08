@@ -18,7 +18,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if ($page.variables.rateCardId && entries.length > 0) {
         try {
-          await Actions.callRest(context, {
+          var saveResp = await Actions.callRest(context, {
             endpoint: 'oc_ratecard/saveUomBillableHours',
             uriParams: { id: $page.variables.rateCardId },
             body: {
@@ -28,7 +28,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               })
             }
           });
-        } catch (e) { /* non-fatal: sessionStorage draft is the fallback */ }
+          if (!saveResp.ok) {
+            throw new Error((saveResp.body && saveResp.body.error) || 'HTTP ' + saveResp.status);
+          }
+        } catch (e) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Error',
+            message: 'Failed to save UOM Billable Hours: ' + (e.message || 'Unknown error'),
+            type: 'error',
+            displayMode: 'transient'
+          });
+          return;
+        }
       }
 
       await Actions.fireNotificationEvent(context, {

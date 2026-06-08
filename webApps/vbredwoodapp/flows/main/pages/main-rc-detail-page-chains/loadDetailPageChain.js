@@ -128,7 +128,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               uriParams: { id: rcId }
             });
             if (billableResp.ok && billableResp.body && billableResp.body.items) {
-              $page.variables.uomBillableEntries = billableResp.body.items;
+              $page.variables.uomBillableEntries = billableResp.body.items.map(function(e, idx) {
+                return { entryNo: idx + 1, country: e.country, billableHours: e.billable_hours };
+              });
             }
           } catch (e) { /* non-fatal */ }
 
