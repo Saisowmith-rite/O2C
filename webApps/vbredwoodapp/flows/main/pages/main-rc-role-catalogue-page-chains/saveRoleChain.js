@@ -53,9 +53,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
 
         } else {
+          var resolvedClientId = $page.variables.newRoleClientId || $page.variables.clientId;
+          if (!resolvedClientId) {
+            $page.variables.dialogError = 'Client is required. Please choose a client.';
+            return;
+          }
+
           var createPayload = {
             role_name:   $page.variables.newRoleName.trim(),
-            client_id:   $page.variables.newRoleClientId || $page.variables.clientId,
+            client_id:   resolvedClientId,
             client_name: $page.variables.newRoleClientName || '',
             status:      $page.variables.newRoleStatus || 'Active'
           };
