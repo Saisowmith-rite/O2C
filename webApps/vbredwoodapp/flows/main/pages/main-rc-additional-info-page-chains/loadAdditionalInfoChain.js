@@ -82,23 +82,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
           $page.variables.volSlabEntries = d.volSlabEntries;
         }
-        console.log('[OC-COLA-LOAD] rcId:', rcId);
-        console.log('[OC-COLA-LOAD] API d.colaEntries:', JSON.stringify(d.colaEntries));
+        // Normalise COLA entries: DB stores country as a string, multi-select needs an array
+        function normaliseColaCountry(entries) {
+          return (entries || []).map(function(e) {
+            var country = e.country;
+            if (!Array.isArray(country)) {
+              country = (typeof country === 'string' && country.trim()) ? country.split(',') : [];
+            }
+            return Object.assign({}, e, { country: country });
+          });
+        }
+
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
-          $page.variables.colaEntries = d.colaEntries;
-          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
+          var normEntries = normaliseColaCountry(d.colaEntries);
+          $page.variables.colaEntries = normEntries;
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(normEntries)); } catch(e) {}
         } else {
           try {
             var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);
             var storedLS = localStorage.getItem('oc_colaEntries_' + rcId);
-            console.log('[OC-COLA-LOAD] sessionStorage:', storedSS);
-            console.log('[OC-COLA-LOAD] localStorage:', storedLS);
             var stored = storedSS || storedLS;
             if (stored !== null) {
               var parsed = JSON.parse(stored);
-              $page.variables.colaEntries = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [];
+              var normParsed = normaliseColaCountry(Array.isArray(parsed) ? parsed : []);
+              $page.variables.colaEntries = normParsed.length > 0 ? normParsed : [];
             }
-          } catch(e) { console.log('[OC-COLA-LOAD] storage error:', e); }
+          } catch(e) {}
         }
 
       } catch (err) {

@@ -181,7 +181,7 @@
                                         item-text="label"
                                         label-hint="Country" label-edge="none"
                                         placeholder="Select countries" style="width:100%;"
-                                        on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'country', evt.detail.value); } ]]"></oj-c-select-multiple>
+                                        on-oj-value-action="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'country', evt.detail.value); } ]]"></oj-c-select-multiple>
                 </div>
                 <div style="padding:8px 6px;">
                   <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
