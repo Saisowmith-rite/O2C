@@ -25,7 +25,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         console.log('[COLA DEBUG] colaEntries from page var:', JSON.stringify(liveEntries));
 
         colaRows = colaRows.map(function(row, idx) {
-          if (row.country) {
+          // Only skip if country is already a non-empty STRING (not {}, [], null, etc.)
+          if (typeof row.country === 'string' && row.country.trim()) {
             console.log('[COLA DEBUG] row', idx, 'already has country:', row.country);
             return row;
           }
@@ -33,18 +34,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var countryStr = '';
           var el = domSelects[idx];
           if (el) {
+            // Try el.value first
             var rawVal = el.value;
             var domVal;
-            try { domVal = Array.isArray(rawVal) ? rawVal : Array.from(rawVal || []); } catch(e2) { domVal = []; }
-            console.log('[COLA DEBUG] row', idx, 'el.value raw:', JSON.stringify(rawVal), 'as array:', JSON.stringify(domVal));
+            try {
+              if (Array.isArray(rawVal)) {
+                domVal = rawVal;
+              } else if (rawVal && typeof rawVal === 'object') {
+                domVal = [];  // VB may return {} proxy — use valueOptions below
+              } else {
+                domVal = [];
+              }
+            } catch(e2) { domVal = []; }
+            console.log('[COLA DEBUG] row', idx, 'el.value:', JSON.stringify(rawVal), 'domVal:', JSON.stringify(domVal));
             if (domVal.length > 0) { countryStr = domVal.join(','); }
 
+            // Fallback: el.valueOptions (not overridden by VB binding)
             if (!countryStr) {
-              var valOpts = el.valueOptions;
-              console.log('[COLA DEBUG] row', idx, 'el.valueOptions:', JSON.stringify(valOpts));
-              if (Array.isArray(valOpts) && valOpts.length > 0) {
-                countryStr = valOpts.map(function(o) { return o.key !== undefined ? o.key : (o.value || ''); }).join(',');
-              }
+              try {
+                var valOpts = el.valueOptions;
+                console.log('[COLA DEBUG] row', idx, 'el.valueOptions:', JSON.stringify(valOpts));
+                if (Array.isArray(valOpts) && valOpts.length > 0) {
+                  countryStr = valOpts.map(function(o) { return String(o.key !== undefined ? o.key : (o.value || '')); }).filter(Boolean).join(',');
+                }
+              } catch(e3) {}
             }
           } else {
             console.log('[COLA DEBUG] row', idx, 'no DOM element found');
@@ -54,7 +67,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var live = liveEntries[idx];
             if (live) {
               var c = live.country;
-              countryStr = Array.isArray(c) ? c.join(',') : (typeof c === 'string' ? c.trim() : '');
+              if (Array.isArray(c) && c.length > 0) { countryStr = c.join(','); }
+              else if (typeof c === 'string' && c.trim()) { countryStr = c.trim(); }
               console.log('[COLA DEBUG] row', idx, 'page variable country:', countryStr);
             }
           }

@@ -48,9 +48,14 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         var rows = base.map(function(e) {
           var patch = liveEdits[e.entryNo];
           var merged = patch ? Object.assign({}, e, patch) : Object.assign({}, e);
-          // DB stores country as VARCHAR2 string; convert array → comma-joined string
-          if (Array.isArray(merged.country)) {
-            merged.country = merged.country.join(',');
+          // Normalise country to a plain string (VB initialises type:any as {})
+          var c = merged.country;
+          if (Array.isArray(c)) {
+            merged.country = c.length > 0 ? c.join(',') : '';
+          } else if (typeof c === 'string') {
+            merged.country = c.trim();
+          } else {
+            merged.country = '';   // handles {}, null, undefined
           }
           return merged;
         });
