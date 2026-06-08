@@ -19,7 +19,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // reactive binding or ojValueAction in oj-bind-for-each templates.
       // Read the component's live DOM value directly — always authoritative when visible.
       try {
-        var domSelects = document.querySelectorAll('oj-c-select-multiple');
+        var domSelects = document.querySelectorAll('oj-select-many');
         var liveEntries = $page.variables.colaEntries || [];
 
         colaRows = colaRows.map(function(row, idx) {
