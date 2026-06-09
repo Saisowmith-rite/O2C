@@ -44,7 +44,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.volSlabEntries = pending.volSlabEntries;
             }
             if (pending.colaEntries && pending.colaEntries.length > 0) {
-              $page.variables.colaEntries = pending.colaEntries;
+              $page.variables.colaEntries = pending.colaEntries.map(function(e) {
+                var c = e.country;
+                if (!Array.isArray(c)) {
+                  c = (typeof c === 'string' && c.trim()) ? c.split(',') : [];
+                }
+                return Object.assign({}, e, { country: c });
+              });
             }
           } catch(e) {
             console.warn('[loadAdditionalInfoChain] Error restoring pending data:', e.message);
