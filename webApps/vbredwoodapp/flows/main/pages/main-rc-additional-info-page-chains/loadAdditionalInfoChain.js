@@ -33,9 +33,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (!entry) { return; }
         var val = (e.detail && e.detail.value !== undefined) ? e.detail.value : null;
         if (val === null) { return; }
+        var arr = Array.isArray(val) ? val : [val];
         window._colaLive = window._colaLive || {};
         window._colaLive[entry.entryNo] = window._colaLive[entry.entryNo] || {};
-        window._colaLive[entry.entryNo].country = Array.isArray(val) ? val : [val];
+        window._colaLive[entry.entryNo].country = arr;
+        window._colaDisplay = window._colaDisplay || {};
+        window._colaDisplay[entry.entryNo] = arr;
       };
       document.addEventListener('ojValueAction', window._colaCountryHandler, true);
 
@@ -46,18 +49,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return [];
       }
 
-      // ── helper: pre-populate _colaLive so getColaRowsForSave can read country ──
-      // VB wraps array values in reactive proxies; Array.isArray(proxy) === false,
-      // so JET components and JSON.stringify see {} instead of the array.
-      // _colaLive stores plain JS arrays that bypass the proxy entirely.
+      // ── helper: pre-populate _colaLive (save) and _colaDisplay (display) ────────
+      // _colaLive  → authoritative source for getColaRowsForSave
+      // _colaDisplay → authoritative source for getColaCountry display binding
+      // Both are plain JS objects — VB reactive proxies never touch them, so
+      // Array.isArray() always works and no JSON round-trip is needed.
       function seedColaLive(entries) {
-        window._colaLive = window._colaLive || {};
+        window._colaLive    = window._colaLive    || {};
+        window._colaDisplay = {};                        // reset on every page load
         (entries || []).forEach(function(e) {
           var arr = toCountryArr(e.country);
           if (arr.length > 0) {
             window._colaLive[e.entryNo] = window._colaLive[e.entryNo] || {};
             window._colaLive[e.entryNo].country = arr;
           }
+          window._colaDisplay[e.entryNo] = arr;          // store even empty arrays
         });
       }
 
