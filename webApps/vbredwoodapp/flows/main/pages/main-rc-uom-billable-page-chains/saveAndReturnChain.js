@@ -13,15 +13,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return e.country && e.billableHours > 0;
       });
 
+      var isDaily = ($page.variables.uom || '').toLowerCase() === 'daily';
+
       // Block save if any row is incomplete (has one field but not the other)
       var hasIncompleteRow = allEntries.some(function(e) {
         return !e.country || !(e.billableHours > 0);
       });
 
       if (hasIncompleteRow) {
+        var incompleteMsg = isDaily
+          ? 'Each row must have a country and billable hours between 1 and 24 (Daily UOM maximum). Correct the highlighted fields before saving.'
+          : 'Each row must have a country and billable hours greater than 0. Correct the highlighted fields before saving.';
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
-          message: 'Each row must have a country and billable hours greater than 0. Remove empty rows before saving.',
+          message: incompleteMsg,
           type: 'warning',
           displayMode: 'transient'
         });
@@ -29,7 +34,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // Daily UOM: billable hours cannot exceed 24
-      if (($page.variables.uom || '').toLowerCase() === 'daily') {
+      if (isDaily) {
         var exceedsDaily = allEntries.some(function(e) { return e.billableHours > 24; });
         if (exceedsDaily) {
           await Actions.fireNotificationEvent(context, {
