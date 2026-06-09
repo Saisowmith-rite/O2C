@@ -28,6 +28,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      // Daily UOM: billable hours cannot exceed 24
+      if (($page.variables.uom || '').toLowerCase() === 'daily') {
+        var exceedsDaily = allEntries.some(function(e) { return e.billableHours > 24; });
+        if (exceedsDaily) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Validation',
+            message: 'UOM Billable Hours cannot exceed 24 when UOM is Daily.',
+            type: 'warning',
+            displayMode: 'transient'
+          });
+          return;
+        }
+      }
+
       try {
         sessionStorage.setItem('rcUomBillableDraft', JSON.stringify(entries));
       } catch (e) { /* no-op */ }

@@ -87,6 +87,7 @@
                     label-hint="Billable Hours"
                     label-edge="none"
                     min="0"
+                    max="[[ ($variables.uom || '').toLowerCase() === 'daily' ? 24 : undefined ]]"
                     step="0.5"
                     placeholder="e.g. 176"
                     style="width:100%;">
