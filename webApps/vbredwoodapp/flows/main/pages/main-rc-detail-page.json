@@ -266,15 +266,7 @@
       "defaultValue": {
         "itemType": "lovLabelType",
         "keyAttributes": "value",
-        "data": [
-          { "value": "India",       "label": "India" },
-          { "value": "USA",         "label": "USA" },
-          { "value": "UK",          "label": "UK" },
-          { "value": "Australia",   "label": "Australia" },
-          { "value": "Singapore",   "label": "Singapore" },
-          { "value": "Germany",     "label": "Germany" },
-          { "value": "Canada",      "label": "Canada" }
-        ]
+        "data": []
       }
     },
     "deadbandTypesADP": {

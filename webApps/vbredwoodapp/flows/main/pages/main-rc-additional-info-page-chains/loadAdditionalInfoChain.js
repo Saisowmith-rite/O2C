@@ -8,6 +8,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      try {
+        var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
+        if (cResp.ok) {
+          $page.variables.colaCountriesADP.data = (cResp.body.items || []).map(function(c) {
+            return { value: c.country_name, label: c.country_name };
+          });
+        }
+      } catch (e) { /* no-op */ }
+
       var rcId = $page.variables.rateCardId;
       if (!rcId) {
         var pending = window._pendingAdditionalInfo;

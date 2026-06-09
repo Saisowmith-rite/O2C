@@ -47,6 +47,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.unitsADP.data = unitResp.body.items || [];
         }
 
+        var countryResp = await Actions.callRest(context, {
+          endpoint: 'oc_lov/lovActiveCountries'
+        });
+        if (countryResp.ok) {
+          $page.variables.countriesADP.data = (countryResp.body.items || []).map(function(c) {
+            return { value: c.country_name, label: c.country_name };
+          });
+        }
+
         $page.variables.revenueModelsADP.data = [
           { model_code: 'Volume',      display_name: 'Volume' },
           { model_code: 'Labor / T&M', display_name: 'Labor / T&M' },

@@ -11,6 +11,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
+        var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
+        if (cResp.ok) {
+          $page.variables.countriesADP.data = (cResp.body.items || []).map(function(c) {
+            return { value: c.country_name, label: c.country_name };
+          });
+        }
+      } catch (e) { /* no-op */ }
+
+      try {
         var rcId = $page.variables.rateCardId;
         if (!rcId) {
           try {
