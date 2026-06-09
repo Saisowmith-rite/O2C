@@ -8,7 +8,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      // ── 1. Fetch active countries (always, before rendering any select) ───────
       try {
         var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
         if (cResp.ok) {
@@ -18,60 +17,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } catch (e) { /* no-op */ }
 
-      // ── 2. Register ojValueAction listener (always — new AND existing rate cards) ─
-      // VB Studio lowercases event names in templates, so on-oj-value-action never fires.
-      // Attach a native capture-phase document listener with the correct camelCase event name.
-      if (window._colaCountryHandler) {
-        document.removeEventListener('ojValueAction', window._colaCountryHandler, true);
-      }
-      window._colaCountryHandler = function(e) {
-        if (!e.target || e.target.tagName !== 'OJ-C-SELECT-MULTIPLE') { return; }
-        var allSelects = document.querySelectorAll('oj-c-select-multiple');
-        var idx = Array.prototype.indexOf.call(allSelects, e.target);
-        var entries = $page.variables.colaEntries || [];
-        var entry = entries[idx];
-        if (!entry) { return; }
-        var val = (e.detail && e.detail.value !== undefined) ? e.detail.value : null;
-        if (val === null) { return; }
-        var arr = Array.isArray(val) ? val : [val];
-        window._colaLive = window._colaLive || {};
-        window._colaLive[entry.entryNo] = window._colaLive[entry.entryNo] || {};
-        window._colaLive[entry.entryNo].country = arr;
-        window._colaDisplay = window._colaDisplay || {};
-        window._colaDisplay[entry.entryNo] = arr;
-      };
-      document.addEventListener('ojValueAction', window._colaCountryHandler, true);
-
-      // ── helper: normalise country string → array ──────────────────────────────
-      function toCountryArr(c) {
-        if (Array.isArray(c) && c.length > 0) return c;
-        if (typeof c === 'string' && c.trim()) return c.split(',');
-        return [];
-      }
-
-      // ── helper: pre-populate _colaLive (save) and _colaDisplay (display) ────────
-      // _colaLive  → authoritative source for getColaRowsForSave
-      // _colaDisplay → authoritative source for getColaCountry display binding
-      // Both are plain JS objects — VB reactive proxies never touch them, so
-      // Array.isArray() always works and no JSON round-trip is needed.
-      function seedColaLive(entries) {
-        window._colaLive    = window._colaLive    || {};
-        window._colaDisplay = {};                        // reset on every page load
-        (entries || []).forEach(function(e) {
-          var arr = toCountryArr(e.country);
-          if (arr.length > 0) {
-            window._colaLive[e.entryNo] = window._colaLive[e.entryNo] || {};
-            window._colaLive[e.entryNo].country = arr;
-          }
-          window._colaDisplay[e.entryNo] = arr;          // store even empty arrays
-        });
-      }
-
-      // ── 3a. New rate card — restore from _pendingAdditionalInfo ───────────────
       var rcId = $page.variables.rateCardId;
       if (!rcId) {
         var pending = window._pendingAdditionalInfo;
         if (pending) {
+          // Wrap in try-catch: pending values may be VB reactive proxies if deep-copy failed
           try {
             $page.variables.flatDiscountOnsite     = pending.flatDiscountOnsite     !== undefined ? pending.flatDiscountOnsite     : null;
             $page.variables.flatDiscountOffshore   = pending.flatDiscountOffshore   !== undefined ? pending.flatDiscountOffshore   : null;
@@ -94,24 +44,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.volSlabEntries = pending.volSlabEntries;
             }
             if (pending.colaEntries && pending.colaEntries.length > 0) {
-              var restored = pending.colaEntries.map(function(e) {
-                return Object.assign({}, e, { country: toCountryArr(e.country) });
-              });
-              // Seed _colaLive BEFORE setting colaEntries so the value is available
-              // immediately when the oj-c-select-multiple components are created.
-              seedColaLive(restored);
-              $page.variables.colaEntries = restored;
+              $page.variables.colaEntries = pending.colaEntries;
             }
           } catch(e) {
             console.warn('[loadAdditionalInfoChain] Error restoring pending data:', e.message);
           }
         }
-        // Reveal COLA rows only after countries ADP and entries are both ready.
-        $page.variables.isColaCountriesLoaded = true;
         return;
       }
 
-      // ── 3b. Existing rate card — load from API ────────────────────────────────
       try {
         var response = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/getAdditionalInfo',
@@ -146,19 +87,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.shiftApplicable        = d.shiftApplicable        || 'No';
         $page.variables.leaveLossCoverage      = d.leaveLossCoverage      || 'No';
 
+        // Arrays: use returned values if non-empty, otherwise keep defaults
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
           $page.variables.volSlabEntries = d.volSlabEntries;
         }
-
+        // Normalise COLA entries: DB stores country as a string, multi-select needs an array
         function normaliseColaCountry(entries) {
           return (entries || []).map(function(e) {
-            return Object.assign({}, e, { country: toCountryArr(e.country) });
+            var country = e.country;
+            if (!Array.isArray(country)) {
+              country = (typeof country === 'string' && country.trim()) ? country.split(',') : [];
+            }
+            return Object.assign({}, e, { country: country });
           });
         }
 
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
           var normEntries = normaliseColaCountry(d.colaEntries);
-          seedColaLive(normEntries);
           $page.variables.colaEntries = normEntries;
           try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(normEntries)); } catch(e) {}
         } else {
@@ -169,10 +114,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             if (stored !== null) {
               var parsed = JSON.parse(stored);
               var normParsed = normaliseColaCountry(Array.isArray(parsed) ? parsed : []);
-              if (normParsed.length > 0) {
-                seedColaLive(normParsed);
-                $page.variables.colaEntries = normParsed;
-              }
+              $page.variables.colaEntries = normParsed.length > 0 ? normParsed : [];
             }
           } catch(e) {}
         }
@@ -181,8 +123,29 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         console.warn('[loadAdditionalInfoChain] Could not load additional info:', err.message);
       }
 
-      // Reveal COLA rows only after countries ADP and entries are both ready.
-      $page.variables.isColaCountriesLoaded = true;
+      // VB Studio lowercases event names in templates (on-oj-value-action → 'ojvalueaction'),
+      // but JET Core fires 'ojValueAction' (camelCase). They never match.
+      // Fix: attach a native document listener with the correct casing, capture phase.
+      if (window._colaCountryHandler) {
+        document.removeEventListener('ojValueAction', window._colaCountryHandler, true);
+      }
+      window._colaCountryHandler = function(e) {
+        if (!e.target || e.target.tagName !== 'OJ-C-SELECT-MULTIPLE') { return; }
+        console.log('[COLA DEBUG] ojValueAction fired! detail:', JSON.stringify(e.detail));
+        var allSelects = document.querySelectorAll('oj-c-select-multiple');
+        var idx = Array.prototype.indexOf.call(allSelects, e.target);
+        var entries = $page.variables.colaEntries || [];
+        var entry = entries[idx];
+        if (!entry) { console.log('[COLA DEBUG] no entry at idx', idx); return; }
+        var val = (e.detail && e.detail.value !== undefined) ? e.detail.value : null;
+        if (val === null) { console.log('[COLA DEBUG] val is null, skipping'); return; }
+        window._colaLive = window._colaLive || {};
+        window._colaLive[entry.entryNo] = window._colaLive[entry.entryNo] || {};
+        window._colaLive[entry.entryNo].country = Array.isArray(val) ? val : [val];
+        console.log('[COLA DEBUG] stored country in _colaLive:', JSON.stringify(window._colaLive[entry.entryNo].country));
+      };
+      document.addEventListener('ojValueAction', window._colaCountryHandler, true);
+      console.log('[COLA DEBUG] ojValueAction listener registered');
     }
   }
 

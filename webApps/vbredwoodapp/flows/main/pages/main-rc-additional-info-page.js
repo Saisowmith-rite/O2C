@@ -9,27 +9,6 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }
 
-    // Returns a plain JS array for the country value binding.
-    // _colaLive and _colaDisplay are plain JS globals — VB's reactive system never
-    // touches them, so Array.isArray() always works and the value survives any
-    // VB immutable-clone of colaEntries (which resets the `any`-typed country field).
-    getColaCountry(page, entryNo) {
-      // Fast path: most-recent user selection (or seeded value)
-      if (window._colaLive && window._colaLive[entryNo] && window._colaLive[entryNo].country) {
-        var c = window._colaLive[entryNo].country;
-        if (Array.isArray(c) && c.length > 0) return c;
-        if (typeof c === 'string' && c.trim()) return c.split(',');
-      }
-      // Fallback: initial seed value (set once on page load, never reset by VB)
-      if (window._colaDisplay && window._colaDisplay[entryNo] !== undefined) {
-        var d = window._colaDisplay[entryNo];
-        if (Array.isArray(d) && d.length > 0) return d;
-        if (typeof d === 'string' && d.trim()) return d.split(',');
-        return [];
-      }
-      return [];
-    }
-
     updateColaCountry(page, entryNo, newValue) {
       var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
       var entry = entries.find(function(e) { return e.entryNo === entryNo; });
