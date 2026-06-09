@@ -72,6 +72,10 @@
       "type": "any",
       "defaultValue": []
     },
+    "isColaCountriesLoaded": {
+      "type": "boolean",
+      "defaultValue": false
+    },
     "colaCountriesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
