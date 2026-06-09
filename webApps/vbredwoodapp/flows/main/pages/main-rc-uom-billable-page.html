@@ -28,6 +28,10 @@
 
       <!-- Info Banner -->
       <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-top:14px; font-size:13px; color:#1E40AF;">
+        <oj-bind-if test="[[ !!$variables.rateCardNumber ]]">
+          <strong>Rate Card:</strong> <oj-bind-text value="[[ $variables.rateCardNumber ]]"></oj-bind-text>
+          &nbsp;|&nbsp;
+        </oj-bind-if>
         <strong>UOM:</strong> <oj-bind-text value="[[ $variables.uom || '—' ]]"></oj-bind-text>
         &nbsp;|&nbsp;
         Enter the number of billable hours per UOM period for each country. These are used to convert
