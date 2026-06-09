@@ -9,23 +9,26 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }
 
-    // Returns a plain JS array for the country binding — reads from _colaLive (not the
-    // VB reactive proxy) so the display is correct on every tab re-entry.
+    // Returns a plain JS array for the country binding.
+    // Priority: _colaLive (plain JS, no proxy) → JSON round-trip of colaEntries (bypasses VB proxy).
     getColaCountry(page, entryNo) {
       if (window._colaLive && window._colaLive[entryNo] && window._colaLive[entryNo].country) {
         var c = window._colaLive[entryNo].country;
         if (Array.isArray(c) && c.length > 0) return c;
         if (typeof c === 'string' && c.trim()) return c.split(',');
       }
-      var entries = page.variables.colaEntries || [];
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i] && entries[i].entryNo === entryNo) {
-          var v = entries[i].country;
-          if (Array.isArray(v) && v.length > 0) return v;
-          if (typeof v === 'string' && v.trim()) return v.split(',');
-          return [];
+      // JSON round-trip strips the VB reactive proxy — Array.isArray works on the result.
+      try {
+        var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i] && entries[i].entryNo === entryNo) {
+            var v = entries[i].country;
+            if (Array.isArray(v) && v.length > 0) return v;
+            if (typeof v === 'string' && v.trim()) return v.split(',');
+            return [];
+          }
         }
-      }
+      } catch(e) {}
       return [];
     }
 
