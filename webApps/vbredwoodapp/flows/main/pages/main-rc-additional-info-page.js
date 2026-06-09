@@ -9,6 +9,26 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
     }
 
+    // Returns a plain JS array for the country binding — reads from _colaLive (not the
+    // VB reactive proxy) so the display is correct on every tab re-entry.
+    getColaCountry(page, entryNo) {
+      if (window._colaLive && window._colaLive[entryNo] && window._colaLive[entryNo].country) {
+        var c = window._colaLive[entryNo].country;
+        if (Array.isArray(c) && c.length > 0) return c;
+        if (typeof c === 'string' && c.trim()) return c.split(',');
+      }
+      var entries = page.variables.colaEntries || [];
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i] && entries[i].entryNo === entryNo) {
+          var v = entries[i].country;
+          if (Array.isArray(v) && v.length > 0) return v;
+          if (typeof v === 'string' && v.trim()) return v.split(',');
+          return [];
+        }
+      }
+      return [];
+    }
+
     updateColaCountry(page, entryNo, newValue) {
       var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
       var entry = entries.find(function(e) { return e.entryNo === entryNo; });
