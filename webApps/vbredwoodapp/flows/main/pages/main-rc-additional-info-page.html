@@ -158,8 +158,7 @@
       </oj-bind-if>
 
       <!-- ===== COLA ===== -->
-      <oj-bind-if test="[[ $variables.activeTab === 'cola' ]]">
-        <div>
+      <div style="[[ $variables.activeTab !== 'cola' ? 'display:none;' : '' ]]">
           <p style="font-size:13px; color:#64748B; margin:0 0 12px 0;">Define Cost of Living Adjustments per country. Enter COLA % and validity period.</p>
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]"></oj-button>
@@ -221,8 +220,7 @@
             </template>
           </oj-bind-for-each>
           </oj-bind-if>
-        </div>
-      </oj-bind-if>
+      </div>
 
       <!-- ===== Overtime & Shift ===== -->
       <oj-bind-if test="[[ $variables.activeTab === 'overtime' ]]">
