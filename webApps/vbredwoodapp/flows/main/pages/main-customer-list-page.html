@@ -39,8 +39,13 @@
       <div class="page-floating-card">
         <div class="tbl-wrap">
           <oj-table id="customersTable" aria-label="Customers Table" data="[[ $variables.customersDPV.instance ]]"
-            columns='[{"headerText":"Customer Name","field":"customer_name","width":"27%"},{"headerText":"Group","field":"group_name","width":"21%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"16%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"13%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"23%","sortable":"disabled"}]'
+            columns='[{"headerText":"Customer Name","field":"customer_name","width":"22%"},{"headerText":"Group","field":"group_name","width":"16%"},{"headerText":"Effective Date","field":"effective_date","template":"custEffDateTemplate","width":"13%","sortable":"disabled"},{"headerText":"Effective End Date","field":"effective_end_date","template":"custEffEndDateTemplate","width":"13%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"12%"},{"headerText":"Actions","template":"customerActionsTemplate","width":"24%","sortable":"disabled"}]'
             style="width:100%;">
+            <template slot="custEffEndDateTemplate" data-oj-as="cell">
+              <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
+              </span>
+            </template>
             <template slot="custEffDateTemplate" data-oj-as="cell">
               <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <oj-bind-text value="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]"></oj-bind-text>
@@ -60,7 +65,7 @@
                            if (!row) return;
                            $page.variables.auditOldRecord = { entity_type:'Customer', entity_id:row.customer_id, entity_name:row.customer_name, old_value:'Name: '+row.customer_name+' | Group: '+(row.group_name||row.group_id) };
                            $page.variables.editingCustomerId = cid;
-                           $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, customer_code:row.customer_code||'', effective_date:row.effective_date||null };
+                           $page.variables.newCustomerRecord = { group_id:row.group_id, customer_name:row.customer_name, customer_code:row.customer_code||'', effective_date:row.effective_date||null, effective_end_date:row.effective_end_date||null };
                            document.getElementById('addCustomerDialog').open();
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -124,6 +129,11 @@
                      required placeholder="e.g. TATA" style="text-transform:uppercase;"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newCustomerRecord.effective_date }}"
+                     converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                     converter-hint="none" user-assistance-density="compact"
+                     placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
+      <oj-input-date label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
+                     value="{{ $variables.newCustomerRecord.effective_end_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                      converter-hint="none" user-assistance-density="compact"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>

@@ -144,7 +144,8 @@
         "group_id": null,
         "customer_name": "",
         "customer_code": "",
-        "effective_date": null
+        "effective_date": null,
+        "effective_end_date": null
       }
     },
     "editingCustomerId": {
@@ -230,7 +231,8 @@
       "customer_name": "string",
       "group_name": "string",
       "status": "string",
-      "effective_date": "string"
+      "effective_date": "string",
+      "effective_end_date": "string"
     },
     "lovOptionType": {
       "value": "string",

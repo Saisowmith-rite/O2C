@@ -16,10 +16,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      var groupId       = $page.variables.newCustomerRecord.group_id;
-      var customerName  = $page.variables.newCustomerRecord.customer_name;
-      var customerCode  = ($page.variables.newCustomerRecord.customer_code || '').trim().toUpperCase();
-      var effectiveDate = ($page.variables.newCustomerRecord.effective_date || '').substring(0, 10) || null;
+      var groupId          = $page.variables.newCustomerRecord.group_id;
+      var customerName     = $page.variables.newCustomerRecord.customer_name;
+      var customerCode     = ($page.variables.newCustomerRecord.customer_code || '').trim().toUpperCase();
+      var effectiveDate    = ($page.variables.newCustomerRecord.effective_date    || '').substring(0, 10) || null;
+      var effectiveEndDate = ($page.variables.newCustomerRecord.effective_end_date || '').substring(0, 10) || null;
 
       if (!groupId || !customerName || !customerName.trim() || !customerCode) {
         await Actions.fireNotificationEvent(context, {
@@ -43,7 +44,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var updateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/patchCustomer',
             uriParams: { customer_id: editId },
-            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, updatedBy: actor }
+            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, effectiveEndDate: effectiveEndDate, updatedBy: actor }
           });
           if (!updateResp.ok) throw new Error(_saveError(updateResp));
 
@@ -65,7 +66,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } else {
           var createResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/createCustomer',
-            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, status: 'Active', createdBy: actor }
+            body: { groupId: groupId, customerName: customerName.trim(), customerCode: customerCode, effectiveDate: effectiveDate, effectiveEndDate: effectiveEndDate, status: 'Active', createdBy: actor }
           });
           if (!createResp.ok) throw new Error(_saveError(createResp));
           var _rb = createResp.body;
@@ -89,7 +90,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         document.getElementById('addCustomerDialog').close();
-        $page.variables.newCustomerRecord = { group_id: null, customer_name: '', customer_code: '' };
+        $page.variables.newCustomerRecord = { group_id: null, customer_name: '', customer_code: '', effective_date: null, effective_end_date: null };
         $page.variables.editingCustomerId = null;
         $page.variables.auditOldRecord    = { entity_type: '', entity_id: null, entity_name: '', old_value: '' };
 
