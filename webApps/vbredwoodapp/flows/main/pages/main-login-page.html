@@ -76,7 +76,7 @@
           <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
         </div>
 
-        <div onkeyup="if(event.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); }">
+        <form onsubmit="event.preventDefault(); var btn=document.getElementById('btnSignIn'); if(btn) btn.click();">
 
           <div class="login-field">
             <label class="form-label">Email Address <span class="required">*</span></label>
@@ -94,7 +94,7 @@
             </oj-input-password>
           </div>
 
-        </div>
+        </form>
 
         <oj-bind-if test="[[ $variables.isLoggingIn ]]">
           <button class="btn-login" style="width:100%;" disabled>
