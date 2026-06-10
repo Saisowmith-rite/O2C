@@ -9,18 +9,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       if (window.__loginKeyHandler) {
-        document.removeEventListener('keydown', window.__loginKeyHandler, true);
+        document.removeEventListener('keyup', window.__loginKeyHandler);
       }
 
       window.__loginKeyHandler = function (e) {
         if (e.key !== 'Enter') { return; }
-        // Always-present hidden button — VB listener is always attached
+        // keyup fires after JET has committed the input value to the bound variable
         var trigger = document.getElementById('btnEnterTrigger');
         if (trigger) { trigger.click(); }
       };
 
-      // capture:true fires before JET processes the event
-      document.addEventListener('keydown', window.__loginKeyHandler, true);
+      // bubble phase, keyup — fires after JET commits value to $page.variables
+      document.addEventListener('keyup', window.__loginKeyHandler);
     }
   }
 
