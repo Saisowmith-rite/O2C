@@ -81,7 +81,7 @@
           <oj-input-text id="loginEmail"
             value="{{ $variables.email }}"
             placeholder="you@company.com"
-            on-keyup="[[ function(e){ if(e.key==='Enter') $listeners.doLogin(e) } ]]">
+            on-keyup="[[ function(e){ if(e.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); } } ]]">
           </oj-input-text>
         </div>
 
@@ -90,7 +90,7 @@
           <oj-input-password id="loginPassword"
             value="{{ $variables.password }}"
             placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-            on-keyup="[[ function(e){ if(e.key==='Enter') $listeners.doLogin(e) } ]]">
+            on-keyup="[[ function(e){ if(e.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); } } ]]">
           </oj-input-password>
         </div>
 
@@ -100,7 +100,7 @@
           </button>
         </oj-bind-if>
         <oj-bind-if test="[[ !$variables.isLoggingIn ]]">
-          <button class="btn-login" style="width:100%;"
+          <button id="btnSignIn" class="btn-login" style="width:100%;"
                   on-click="[[$listeners.doLogin]]">
             Sign In
           </button>
