@@ -4,6 +4,13 @@
   "variables": {},
   "types": {},
   "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "fixSubtitleChain"
+        }
+      ]
+    },
     "goConfiguration": {
       "chains": [
         {
