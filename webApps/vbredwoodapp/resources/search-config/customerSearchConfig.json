@@ -31,6 +31,16 @@
       },
       "data": {}
     },
+    "EffectiveEndDateFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Effective End Date",
+      "options": {
+        "field": "effective_end_date",
+        "optionsData": "[[ $search.filters.EffectiveEndDateFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffectiveEndDateFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
     "StatusFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Status",

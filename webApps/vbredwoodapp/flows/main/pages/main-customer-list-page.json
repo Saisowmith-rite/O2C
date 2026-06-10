@@ -71,6 +71,14 @@
         "data": []
       }
     },
+    "effectiveEndDateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
     "customerNamesOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -107,6 +115,13 @@
               "label": "Effective Date",
               "options": {
                 "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "EffectiveEndDateFilter": {
+              "label": "Effective End Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveEndDateOptionsADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
             },
