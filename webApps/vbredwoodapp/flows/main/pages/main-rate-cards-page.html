@@ -36,7 +36,9 @@
         </button>
       </oj-bind-if>
       <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-        <oj-button label="+ New Rate Card" chroming="outlined" on-oj-action="[[$listeners.openNewRateCard]]"></oj-button>
+        <oj-button label="New Rate Card" chroming="outlined" on-oj-action="[[$listeners.openNewRateCard]]">
+          <span class="oj-ux-ico-plus" slot="startIcon"></span>
+        </oj-button>
       </oj-bind-if>
     </div>
 
