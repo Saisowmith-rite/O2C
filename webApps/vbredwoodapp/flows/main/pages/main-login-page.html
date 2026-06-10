@@ -76,22 +76,24 @@
           <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
         </div>
 
-        <div class="login-field">
-          <label class="form-label">Email Address <span class="required">*</span></label>
-          <oj-input-text id="loginEmail"
-            value="{{ $variables.email }}"
-            placeholder="you@company.com"
-            on-keyup="[[ function(e){ if(e.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); } } ]]">
-          </oj-input-text>
-        </div>
+        <div onkeyup="if(event.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); }">
 
-        <div class="login-field" style="margin-bottom:24px;">
-          <label class="form-label">Password <span class="required">*</span></label>
-          <oj-input-password id="loginPassword"
-            value="{{ $variables.password }}"
-            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-            on-keyup="[[ function(e){ if(e.key==='Enter'){ var btn=document.getElementById('btnSignIn'); if(btn) btn.click(); } } ]]">
-          </oj-input-password>
+          <div class="login-field">
+            <label class="form-label">Email Address <span class="required">*</span></label>
+            <oj-input-text id="loginEmail"
+              value="{{ $variables.email }}"
+              placeholder="you@company.com">
+            </oj-input-text>
+          </div>
+
+          <div class="login-field" style="margin-bottom:24px;">
+            <label class="form-label">Password <span class="required">*</span></label>
+            <oj-input-password id="loginPassword"
+              value="{{ $variables.password }}"
+              placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+            </oj-input-password>
+          </div>
+
         </div>
 
         <oj-bind-if test="[[ $variables.isLoggingIn ]]">
