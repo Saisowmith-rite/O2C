@@ -20,6 +20,13 @@
   },
   "types": {},
   "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "initLoginChain"
+        }
+      ]
+    },
     "doLogin": {
       "chains": [
         {

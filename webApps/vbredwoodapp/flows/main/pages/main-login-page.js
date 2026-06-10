@@ -7,6 +7,19 @@ define([], () => {
 
   var PageModule = {
 
+    initEnterKey: function () {
+      if (window.__loginKeyHandler) {
+        document.removeEventListener('keydown', window.__loginKeyHandler);
+      }
+      window.__loginKeyHandler = function (e) {
+        if (e.key === 'Enter') {
+          var btn = document.getElementById('btnSignIn');
+          if (btn && !btn.disabled) { btn.click(); }
+        }
+      };
+      document.addEventListener('keydown', window.__loginKeyHandler);
+    },
+
     loginUser: async function (email, password) {
       var resp = await fetch(BASE_URL + '/oc/auth/login', {
         method: 'POST',

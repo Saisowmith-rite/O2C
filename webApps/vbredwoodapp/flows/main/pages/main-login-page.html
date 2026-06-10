@@ -76,25 +76,21 @@
           <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
         </div>
 
-        <form onsubmit="event.preventDefault(); var btn=document.getElementById('btnSignIn'); if(btn) btn.click();">
+        <div class="login-field">
+          <label class="form-label">Email Address <span class="required">*</span></label>
+          <oj-input-text id="loginEmail"
+            value="{{ $variables.email }}"
+            placeholder="you@company.com">
+          </oj-input-text>
+        </div>
 
-          <div class="login-field">
-            <label class="form-label">Email Address <span class="required">*</span></label>
-            <oj-input-text id="loginEmail"
-              value="{{ $variables.email }}"
-              placeholder="you@company.com">
-            </oj-input-text>
-          </div>
-
-          <div class="login-field" style="margin-bottom:24px;">
-            <label class="form-label">Password <span class="required">*</span></label>
-            <oj-input-password id="loginPassword"
-              value="{{ $variables.password }}"
-              placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
-            </oj-input-password>
-          </div>
-
-        </form>
+        <div class="login-field" style="margin-bottom:24px;">
+          <label class="form-label">Password <span class="required">*</span></label>
+          <oj-input-password id="loginPassword"
+            value="{{ $variables.password }}"
+            placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+          </oj-input-password>
+        </div>
 
         <oj-bind-if test="[[ $variables.isLoggingIn ]]">
           <button class="btn-login" style="width:100%;" disabled>
