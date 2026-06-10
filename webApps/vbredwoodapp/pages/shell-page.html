@@ -337,29 +337,29 @@
     margin: -20px -24px;
   }
 
-  /* Top logo bar */
+  /* Top logo bar — matches app topbar */
   .login-topbar {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 14px 24px;
-    background: #fff;
-    border-bottom: 1px solid #eaeaea;
+    background: #3a3530;
+    border-bottom: 3px solid #a23541;
     flex-shrink: 0;
     z-index: 10;
   }
   .login-brand-mark { flex-shrink: 0; display: flex; align-items: center; }
   .login-brand-texts { display: flex; flex-direction: column; line-height: 1; }
-  .login-brand-title { font-size: 15px; font-weight: 700; color: #1a1c22; letter-spacing: -0.1px; }
-  .login-brand-sub   { font-size: 10px; color: #5b5d65; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
+  .login-brand-title { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.1px; }
+  .login-brand-sub   { font-size: 10px; color: rgba(255,255,255,0.60); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
 
   /* Split layout */
   .login-split { flex: 1; display: flex; min-height: 0; }
 
-  /* Left hero panel */
+  /* Left hero panel — matches app page banner palette */
   .login-hero {
     flex: 1;
-    background: linear-gradient(145deg, #1a1c22 0%, #2d3748 55%, #3a3530 100%);
+    background: linear-gradient(145deg, #2a2520 0%, #3a3530 55%, #4b3028 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -372,8 +372,8 @@
     position: absolute;
     inset: 0;
     background:
-      repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 28px),
-      repeating-linear-gradient(0deg,   rgba(255,255,255,0.015) 0 1px, transparent 1px 16px);
+      repeating-linear-gradient(0deg,   rgba(255,255,255,0.025) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(115deg, rgba(0,0,0,0.05)        0 1px, transparent 1px 28px);
     pointer-events: none;
   }
   .login-hero-inner { position: relative; z-index: 1; max-width: 420px; }
@@ -404,13 +404,13 @@
   .login-feature-check {
     width: 20px;
     height: 20px;
-    background: rgba(255,255,255,0.12);
+    background: rgba(162,53,65,0.30);
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    color: #42A5F5;
+    color: #f4a7ae;
     flex-shrink: 0;
     font-weight: 700;
   }
@@ -436,7 +436,7 @@
   .login-form-icon {
     width: 48px;
     height: 48px;
-    background: #EEF4FC;
+    background: #f6f6f4;
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -464,7 +464,7 @@
     align-items: center;
     justify-content: center;
     height: 44px;
-    background: #1565C0;
+    background: #a23541;
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -475,8 +475,8 @@
     letter-spacing: 0.01em;
     font-family: inherit;
   }
-  .btn-login:hover    { background: #0d47a1; }
-  .btn-login:disabled { background: #90a4c8; cursor: not-allowed; }
+  .btn-login:hover    { background: #8b2a37; }
+  .btn-login:disabled { background: #c99098; cursor: not-allowed; }
 
   /* ── Stat cards (home page) ── */
   .stat-card  { background:#fff; border:1px solid var(--rw-border); border-radius:4px; padding:16px 18px; }

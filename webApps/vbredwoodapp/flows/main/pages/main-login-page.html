@@ -63,7 +63,7 @@
           <div class="login-form-icon">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2C9.24 2 7 4.24 7 7s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"
-                    fill="#1565C0"/>
+                    fill="#a23541"/>
             </svg>
           </div>
           <div>
@@ -81,7 +81,7 @@
           <oj-input-text id="loginEmail"
             value="{{ $variables.email }}"
             placeholder="you@company.com"
-            on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+            on-keyup="[[ function(e){ if(e.key==='Enter') $listeners.doLogin(e) } ]]">
           </oj-input-text>
         </div>
 
@@ -90,7 +90,7 @@
           <oj-input-password id="loginPassword"
             value="{{ $variables.password }}"
             placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-            on-keyup="[[ function(e){ if(e.key==='Enter') $page.actionChains.loginChain() } ]]">
+            on-keyup="[[ function(e){ if(e.key==='Enter') $listeners.doLogin(e) } ]]">
           </oj-input-password>
         </div>
 
@@ -108,7 +108,7 @@
 
         <div style="margin-top:20px; text-align:center; font-size:13px; color:var(--rw-slate);">
           Received an invite?
-          <span style="color:#1565C0; font-weight:600; cursor:pointer;"
+          <span style="color:#a23541; font-weight:600; cursor:pointer;"
                 on-click="[[$listeners.goToSetPassword]]">Set your password</span>
         </div>
 
