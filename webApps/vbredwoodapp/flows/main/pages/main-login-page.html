@@ -72,6 +72,13 @@
           </div>
         </div>
 
+        <!-- Hidden trigger: always in DOM so VB listener is always attached -->
+        <button id="btnEnterTrigger"
+                style="position:absolute;width:0;height:0;opacity:0;pointer-events:none;overflow:hidden;border:none;padding:0;"
+                tabindex="-1"
+                on-click="[[$listeners.doLogin]]">
+        </button>
+
         <div id="loginError" class="login-error">
           <oj-bind-text value="[[ $variables.errorMessage ]]"></oj-bind-text>
         </div>
