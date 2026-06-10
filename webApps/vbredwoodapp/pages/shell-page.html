@@ -1038,7 +1038,11 @@
       </div>
     </header>
 
-    <div class="rw-main">
+    <div class="rw-main"
+         on-click="[[ function(){
+           var s = document.querySelector('.rw-sidebar');
+           if (s && !s.classList.contains('collapsed')) { s.classList.add('collapsed'); }
+         } ]]">
       <oj-vb-content id="vbRouterContent" config="[[vbRouterFlow]]">
       </oj-vb-content>
       <oj-sp-messages-banner data="[[ $variables.messagesBannerADP ]]"
