@@ -136,12 +136,14 @@ DECLARE
   l_body  CLOB := :body_text;
   l_id    NUMBER;
 BEGIN
-  INSERT INTO oc_customer (group_id, customer_name, customer_code, effective_date, status, created_by)
+  INSERT INTO oc_customer (group_id, customer_name, customer_code,
+                           effective_date, effective_end_date, status, created_by)
   VALUES (
     TO_NUMBER(JSON_VALUE(l_body,'$.groupId')),
     JSON_VALUE(l_body,'$.customerName'),
     JSON_VALUE(l_body,'$.customerCode'),
-    TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD'),
+    TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),    'YYYY-MM-DD'),
+    TO_DATE(JSON_VALUE(l_body,'$.effectiveEndDate'), 'YYYY-MM-DD'),
     NVL(JSON_VALUE(l_body,'$.status'),'Active'),
     JSON_VALUE(l_body,'$.createdBy'))
   RETURNING customer_id INTO l_id;
@@ -179,18 +181,20 @@ DECLARE
   l_cust_name  VARCHAR2(200) := JSON_VALUE(l_body,'$.customerName');
   l_cust_code  VARCHAR2(20)  := JSON_VALUE(l_body,'$.customerCode');
   l_group_id   NUMBER        := TO_NUMBER(JSON_VALUE(l_body,'$.groupId'));
-  l_eff_date   DATE          := TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD');
-  l_updated_by VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.updatedBy'), 'VBCS_USER');
+  l_eff_date       DATE          := TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),    'YYYY-MM-DD');
+  l_eff_end_date   DATE          := TO_DATE(JSON_VALUE(l_body,'$.effectiveEndDate'), 'YYYY-MM-DD');
+  l_updated_by     VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.updatedBy'), 'VBCS_USER');
 BEGIN
   UPDATE oc_customer
-     SET status         = NVL(l_status, status),
-         customer_name  = NVL(l_cust_name, customer_name),
-         customer_code  = NVL(l_cust_code, customer_code),
-         group_id       = NVL(l_group_id, group_id),
-         effective_date = l_eff_date,
-         updated_by     = l_updated_by,
-         updated_on     = SYSTIMESTAMP
-   WHERE customer_id    = :customer_id;
+     SET status              = NVL(l_status, status),
+         customer_name       = NVL(l_cust_name, customer_name),
+         customer_code       = NVL(l_cust_code, customer_code),
+         group_id            = NVL(l_group_id, group_id),
+         effective_date      = l_eff_date,
+         effective_end_date  = l_eff_end_date,
+         updated_by          = l_updated_by,
+         updated_on          = SYSTIMESTAMP
+   WHERE customer_id         = :customer_id;
   IF SQL%ROWCOUNT = 0 THEN
     :status_code := 404;
     HTP.P('{"error":"Customer not found"}');
