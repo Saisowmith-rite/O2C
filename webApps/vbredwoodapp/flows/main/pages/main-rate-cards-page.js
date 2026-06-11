@@ -140,6 +140,28 @@ define([], () => {
     setTimeout(tryFix, 300);
   };
 
+  MainRateCardsPage.prototype.clearSmartSearchChips = function() {
+    var ssEl = document.getElementById('rateCardsSmartSearch') || document.querySelector('oj-sp-smart-search');
+    if (!ssEl) return;
+    ssEl.filterCriterion = null;
+    function walk(root, depth) {
+      if (!root || depth > 20) return;
+      try {
+        root.querySelectorAll('oj-sp-filter-pill, oj-chip, oj-c-chip-item').forEach(function(chip) {
+          if (chip.shadowRoot) {
+            chip.shadowRoot.querySelectorAll('button, [role=button]').forEach(function(btn) {
+              try { btn.click(); } catch(e) {}
+            });
+          }
+        });
+        root.querySelectorAll('*').forEach(function(el) {
+          if (el.shadowRoot) walk(el.shadowRoot, depth + 1);
+        });
+      } catch(e) {}
+    }
+    walk(ssEl, 0);
+  };
+
   MainRateCardsPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {
     var attempt = 0;
     var maxAttempts = 30;
