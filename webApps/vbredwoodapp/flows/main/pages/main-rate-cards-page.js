@@ -143,15 +143,19 @@ define([], () => {
   MainRateCardsPage.prototype.clearSmartSearchChips = function() {
     var ssEl = document.getElementById('rateCardsSmartSearch') || document.querySelector('oj-sp-smart-search');
     if (!ssEl) return;
-    ssEl.filterCriterion = null;
+    var chipSel = 'oj-sp-filter-pill,oj-sp-filter-token,oj-chip,oj-c-chip,oj-c-chip-item,[class*="chip"],[class*="token"],[class*="filter-pill"],[class*="filter-token"]';
     function walk(root, depth) {
       if (!root || depth > 20) return;
       try {
-        root.querySelectorAll('oj-sp-filter-pill, oj-chip, oj-c-chip-item').forEach(function(chip) {
-          if (chip.shadowRoot) {
-            chip.shadowRoot.querySelectorAll('button, [role=button]').forEach(function(btn) {
-              try { btn.click(); } catch(e) {}
-            });
+        root.querySelectorAll(chipSel).forEach(function(el) {
+          var btns = Array.from(el.querySelectorAll('button,[role=button]'));
+          if (el.shadowRoot) btns = btns.concat(Array.from(el.shadowRoot.querySelectorAll('button,[role=button]')));
+          btns.forEach(function(btn) { try { btn.click(); } catch(e) {} });
+        });
+        root.querySelectorAll('button,[role=button]').forEach(function(btn) {
+          var info = ((btn.className || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '')).toLowerCase();
+          if (info.indexOf('remov') > -1 || info.indexOf('delet') > -1 || info.indexOf('dismiss') > -1 || info.indexOf('close') > -1) {
+            try { btn.click(); } catch(e) {}
           }
         });
         root.querySelectorAll('*').forEach(function(el) {
