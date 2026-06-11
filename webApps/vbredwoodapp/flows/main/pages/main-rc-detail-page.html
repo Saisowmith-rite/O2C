@@ -304,41 +304,6 @@
         </div>
       </oj-bind-if>
 
-      <!-- Milestone: Contract Start / End Dates -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
-          <div>
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              <oj-bind-text value="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
-            </div>
-            <oj-input-date
-              label-hint="[[ 'Contract Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-              value="{{ $variables.headerRecord.contractStartDate }}"
-              converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-              converter-hint="none"
-              user-assistance-density="compact"
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="[[ $application.variables.appDateDisplay ]]"
-              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-            </oj-input-date>
-          </div>
-          <div>
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              <oj-bind-text value="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
-            </div>
-            <oj-input-date
-              label-hint="[[ 'Contract End Date (' + $application.variables.appDateDisplay + ')' ]]"
-              value="{{ $variables.headerRecord.contractEndDate }}"
-              converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-              converter-hint="none"
-              user-assistance-density="compact"
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-              placeholder="[[ $application.variables.appDateDisplay ]]"
-              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-            </oj-input-date>
-          </div>
-        </div>
-      </oj-bind-if>
 
     </div>
 
@@ -682,7 +647,6 @@
                 {"headerText": "Sign Off Definition", "field": "signOffDefinition", "template": "msSignOffTemplate",    "width": "180px", "sortable": "disabled"},
                 {"headerText": "Value",               "template": "msValueTemplate",                                    "width": "110px", "sortable": "disabled"},
                 {"headerText": "% of Total",          "template": "msPctTemplate",                                      "width": "90px",  "sortable": "disabled"},
-                {"headerText": "Impact",              "field": "impact",            "template": "msImpactTemplate",     "width": "140px", "sortable": "disabled"},
                 {"headerText": "Accrual Status",      "template": "msAccrualTemplate",                                  "width": "120px", "sortable": "disabled"},
                 {"headerText": "Actions",             "template": "msActionsTemplate",                                  "width": "140px", "sortable": "disabled"}
               ]'
@@ -1005,21 +969,14 @@
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Sign Off + Impact: Milestone (FPP) only, 2-column -->
+    <!-- Sign Off: Milestone (FPP) only -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
-      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      <oj-form-layout max-columns="1" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-text
           label-hint="Sign Off Definition"
           value="{{ $variables.currentLine.signOffDefinition }}"
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
           placeholder="e.g. Signed acceptance certificate from client"
-          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
-        </oj-input-text>
-        <oj-input-text
-          label-hint="Impact"
-          value="{{ $variables.currentLine.impact }}"
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-          placeholder="e.g. Revenue recognition unlocked for this phase"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
       </oj-form-layout>
