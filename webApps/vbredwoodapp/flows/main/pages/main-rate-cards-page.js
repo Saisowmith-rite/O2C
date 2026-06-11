@@ -163,7 +163,7 @@ define([], () => {
         });
       } catch(e) {}
     }
-    walk(ssEl, 0);
+    walk(ssEl.shadowRoot || ssEl, 0);
   };
 
   MainRateCardsPage.prototype.fixSmartSearchPlaceholder = function(placeholderText) {

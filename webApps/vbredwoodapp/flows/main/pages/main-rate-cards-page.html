@@ -42,7 +42,7 @@
                       });
                       root.querySelectorAll('*').forEach(function(el) { if (el.shadowRoot) walk(el.shadowRoot, d + 1); });
                     } catch(e) {}
-                  })(ssEl, 0);
+                  })(ssEl.shadowRoot || ssEl, 0);
                 } ]]">
           <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
           Clear Filters
