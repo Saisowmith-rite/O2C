@@ -25,24 +25,21 @@
                   $page.variables.filterCriterion = null;
                   var ssEl = document.getElementById('rateCardsSmartSearch');
                   if (!ssEl) return;
+                  var clicks = 0;
                   (function walk(root, d) {
                     if (!root || d > 20) return;
                     try {
-                      var chipSel = 'oj-sp-filter-pill,oj-sp-filter-token,oj-chip,oj-c-chip,oj-c-chip-item,[class*=chip],[class*=token],[class*=filter-pill],[class*=filter-token]';
-                      root.querySelectorAll(chipSel).forEach(function(el) {
-                        var btns = Array.from(el.querySelectorAll('button,[role=button]'));
-                        if (el.shadowRoot) btns = btns.concat(Array.from(el.shadowRoot.querySelectorAll('button,[role=button]')));
-                        btns.forEach(function(b) { try { b.click(); } catch(e) {} });
-                      });
-                      root.querySelectorAll('button,[role=button]').forEach(function(btn) {
-                        var info = ((btn.className || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '')).toLowerCase();
-                        if (info.indexOf('remov') > -1 || info.indexOf('delet') > -1 || info.indexOf('dismiss') > -1 || info.indexOf('close') > -1) {
-                          try { btn.click(); } catch(e) {}
-                        }
+                      root.querySelectorAll('button,a,[role=button]').forEach(function(btn) {
+                        var lbl = (btn.getAttribute('aria-label') || '');
+                        var cls = (btn.className || '');
+                        var txt = (btn.textContent || '').trim().substring(0, 30);
+                        console.log('[CF] d=' + d + ' tag=' + btn.tagName + ' cls=' + cls + ' lbl=' + lbl + ' txt=' + txt);
+                        try { btn.click(); clicks++; } catch(e) {}
                       });
                       root.querySelectorAll('*').forEach(function(el) { if (el.shadowRoot) walk(el.shadowRoot, d + 1); });
                     } catch(e) {}
                   })(ssEl.shadowRoot || ssEl, 0);
+                  console.log('[CF] total clicks=' + clicks);
                 } ]]">
           <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
           Clear Filters
