@@ -6,13 +6,56 @@
   page-subtitle="Manage customer group categories"
   display-mode="mixed">
 
-  <oj-sp-smart-search
-    filter-criterion="{{ $variables.filterCriterionGroups }}"
-    search-context="[[ $variables.searchContextGroups ]]"
-    search-config="[[ $variables.searchConfigurationGroups.provider ]]"
-    ask-hint="Search..."
-    slot="search">
-  </oj-sp-smart-search>
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="customerGroupsSmartSearch"
+      filter-criterion="{{ $variables.filterCriterionGroups }}"
+      search-context="[[ $variables.searchContextGroups ]]"
+      search-config="[[ $variables.searchConfigurationGroups.provider ]]"
+      ask-hint="Search..."
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterionGroups !== null && $variables.filterCriterionGroups !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,0.6) !important; border-width:1px; border-style:solid; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){
+                $page.variables.filterCriterionGroups = null;
+                function _doWalk() {
+                  var _el = document.getElementById('customerGroupsSmartSearch');
+                  if (!_el) return;
+                  (function _w(r, d) {
+                    if (!r || d > 20) return;
+                    try {
+                      r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                      r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                    } catch(e) {}
+                  })(_el.shadowRoot || _el, 0);
+                }
+                function _openOverflow() {
+                  var _el = document.getElementById('customerGroupsSmartSearch');
+                  if (!_el) return;
+                  (function _o(r, d) {
+                    if (!r || d > 20) return;
+                    r.querySelectorAll('*').forEach(function(c) {
+                      try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
+                      if (c.shadowRoot) _o(c.shadowRoot, d+1);
+                    });
+                  })(_el.shadowRoot || _el, 0);
+                }
+                var _t = 0;
+                for (var _i = 0; _i < 20; _i++) {
+                  (function(t) {
+                    setTimeout(_openOverflow, t);
+                    setTimeout(_doWalk, t + 60);
+                  })(_t);
+                  _t += 150;
+                }
+              } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
 
   <div style="padding:0 24px 36px;">
 
