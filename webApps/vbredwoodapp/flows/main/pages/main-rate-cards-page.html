@@ -28,7 +28,7 @@
                   (function walk(root, d) {
                     if (!root || d > 20) return;
                     try {
-                      var chipSel = 'oj-sp-filter-pill,oj-sp-filter-token,oj-chip,oj-c-chip,oj-c-chip-item,[class*="chip"],[class*="token"],[class*="filter-pill"],[class*="filter-token"]';
+                      var chipSel = 'oj-sp-filter-pill,oj-sp-filter-token,oj-chip,oj-c-chip,oj-c-chip-item,[class*=chip],[class*=token],[class*=filter-pill],[class*=filter-token]';
                       root.querySelectorAll(chipSel).forEach(function(el) {
                         var btns = Array.from(el.querySelectorAll('button,[role=button]'));
                         if (el.shadowRoot) btns = btns.concat(Array.from(el.shadowRoot.querySelectorAll('button,[role=button]')));
