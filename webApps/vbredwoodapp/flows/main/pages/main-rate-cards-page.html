@@ -22,34 +22,37 @@
       <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
         <button class="btn btn-outline btn-sm"
                 on-click="[[ function(){
-                  function _round() {
-                    $page.variables.filterCriterion = null;
-                    var _n = 0;
-                    function _pass() {
-                      var _el = document.getElementById('rateCardsSmartSearch');
-                      if (_el) {
-                        (function _s(r, d) {
-                          if (!r || d > 20) return;
-                          r.querySelectorAll('*').forEach(function(c) {
-                            try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
-                            if (c.shadowRoot) _s(c.shadowRoot, d+1);
-                          });
-                        })(_el.shadowRoot || _el, 0);
-                        (function _w(r, d) {
-                          if (!r || d > 20) return;
-                          try {
-                            r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
-                            r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
-                          } catch(e) {}
-                        })(_el.shadowRoot || _el, 0);
-                      }
-                      if (++_n < 8) setTimeout(_pass, 100);
-                    }
-                    _pass();
+                  $page.variables.filterCriterion = null;
+                  function _doWalk() {
+                    var _el = document.getElementById('rateCardsSmartSearch');
+                    if (!_el) return;
+                    (function _w(r, d) {
+                      if (!r || d > 20) return;
+                      try {
+                        r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                        r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                      } catch(e) {}
+                    })(_el.shadowRoot || _el, 0);
                   }
-                  _round();
-                  setTimeout(_round, 900);
-                  setTimeout(_round, 1800);
+                  function _openOverflow() {
+                    var _el = document.getElementById('rateCardsSmartSearch');
+                    if (!_el) return;
+                    (function _o(r, d) {
+                      if (!r || d > 20) return;
+                      r.querySelectorAll('*').forEach(function(c) {
+                        try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
+                        if (c.shadowRoot) _o(c.shadowRoot, d+1);
+                      });
+                    })(_el.shadowRoot || _el, 0);
+                  }
+                  var _t = 0;
+                  for (var _i = 0; _i < 20; _i++) {
+                    (function(t) {
+                      setTimeout(_openOverflow, t);
+                      setTimeout(_doWalk, t + 60);
+                    })(_t);
+                    _t += 150;
+                  }
                 } ]]">
           <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
           Clear Filters
