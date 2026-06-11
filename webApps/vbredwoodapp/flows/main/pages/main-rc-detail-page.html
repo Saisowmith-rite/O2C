@@ -878,7 +878,22 @@
           readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
           placeholder="e.g. 5000.00"
           step="0.01" min="0"
-          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+          on-value-changed="[[ function(){
+            if ($page.variables.lineDialogReady) $page.variables.isDirty = true;
+            var val = $page.variables.currentLine.fixedAmount;
+            var total = $page.variables.headerRecord.estimatedRevenue;
+            $page.variables.currentLine.percentOfTotal = (total > 0 && val != null) ? Math.round((val / total) * 10000) / 100 : null;
+          } ]]">
+        </oj-input-number>
+      </oj-bind-if>
+      <!-- % of Total: auto-calculated for Milestone only -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-input-number
+          label-hint="% of Total (auto-calculated)"
+          value="[[ $variables.currentLine.percentOfTotal ]]"
+          readonly="true"
+          placeholder="—"
+          step="0.01">
         </oj-input-number>
       </oj-bind-if>
     </oj-form-layout>
