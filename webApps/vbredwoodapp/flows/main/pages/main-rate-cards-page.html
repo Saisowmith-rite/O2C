@@ -23,9 +23,20 @@
         <button class="btn btn-outline btn-sm"
                 on-click="[[ function(){
                   $page.variables.filterCriterion = null;
-                  for (var _i = 0; _i < 8; _i++) {
-                    (function(ms){ setTimeout(function(){ $page.functions.clearSmartSearchChips(); }, ms); })(_i * 60);
+                  var _n = 0;
+                  function _pass() {
+                    var _el = document.getElementById('rateCardsSmartSearch');
+                    if (!_el) return;
+                    (function _w(r, d) {
+                      if (!r || d > 20) return;
+                      try {
+                        r.querySelectorAll('button,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                        r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                      } catch(e) {}
+                    })(_el.shadowRoot || _el, 0);
+                    if (++_n < 8) setTimeout(_pass, 60);
                   }
+                  _pass();
                 } ]]">
           <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
           Clear Filters
