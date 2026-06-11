@@ -6,13 +6,15 @@
   page-subtitle="Manage all rate card configurations and approvals"
   display-mode="mixed">
 
-  <oj-sp-smart-search
-  ask-disabled="true"
-    filter-criterion="{{ $variables.filterCriterion }}"
-    search-context="[[ $variables.searchContext ]]"
-    search-config="[[ $variables.searchConfiguration.provider ]]"
-    slot="search">
-  </oj-sp-smart-search>
+  <oj-bind-if test="[[ $variables.searchVisible !== false ]]">
+    <oj-sp-smart-search
+      ask-disabled="true"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      slot="search">
+    </oj-sp-smart-search>
+  </oj-bind-if>
 
   <div style="padding:0 24px 36px;">
 
@@ -22,12 +24,6 @@
         <button class="btn btn-outline btn-sm"
                 on-click="[[ function(){
                   $page.variables.filterCriterion = null;
-                  var el = document.querySelector('oj-sp-smart-search');
-                  if (el) {
-                    el.filterCriterion = null;
-                    if (typeof el.reset === 'function') el.reset();
-                    if (typeof el.clearSearch === 'function') el.clearSearch();
-                  }
                   $page.variables.searchVisible = false;
                   setTimeout(function(){ $page.variables.searchVisible = true; }, 150);
                 } ]]">
