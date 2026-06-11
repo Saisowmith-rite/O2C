@@ -27,6 +27,13 @@
                   function _pass() {
                     var _el = document.getElementById('rateCardsSmartSearch');
                     if (!_el) return;
+                    (function _s(r, d) {
+                      if (!r || d > 20) return;
+                      r.querySelectorAll('*').forEach(function(c) {
+                        try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
+                        if (c.shadowRoot) _s(c.shadowRoot, d+1);
+                      });
+                    })(_el.shadowRoot || _el, 0);
                     (function _w(r, d) {
                       if (!r || d > 20) return;
                       try {
@@ -34,7 +41,7 @@
                         r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
                       } catch(e) {}
                     })(_el.shadowRoot || _el, 0);
-                    if (++_n < 8) setTimeout(_pass, 60);
+                    if (++_n < 12) setTimeout(_pass, 100);
                   }
                   _pass();
                 } ]]">
