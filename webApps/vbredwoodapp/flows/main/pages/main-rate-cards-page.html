@@ -22,20 +22,19 @@
       <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
         <button class="btn btn-outline btn-sm"
                 on-click="[[ function(){
+                  $page.variables.filterCriterion = null;
                   var _n = 0;
                   function _pass() {
                     var _el = document.getElementById('rateCardsSmartSearch');
-                    if (_el) {
-                      (function _w(r, d) {
-                        if (!r || d > 20) return;
-                        try {
-                          r.querySelectorAll('button,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
-                          r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
-                        } catch(e) {}
-                      })(_el.shadowRoot || _el, 0);
-                    }
-                    if (++_n < 8) { setTimeout(_pass, 60); }
-                    else { $page.variables.filterCriterion = null; }
+                    if (!_el) return;
+                    (function _w(r, d) {
+                      if (!r || d > 20) return;
+                      try {
+                        r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                        r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                      } catch(e) {}
+                    })(_el.shadowRoot || _el, 0);
+                    if (++_n < 8) setTimeout(_pass, 60);
                   }
                   _pass();
                 } ]]">
