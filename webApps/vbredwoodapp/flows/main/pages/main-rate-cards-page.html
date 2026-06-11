@@ -17,7 +17,7 @@
     </oj-sp-smart-search>
     <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
       <button class="btn btn-outline btn-sm"
-              style="white-space:nowrap; flex-shrink:0; color:#fff; border-color:rgba(255,255,255,0.6);"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,0.6) !important; border-width:1px; border-style:solid; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
               on-click="[[ function(){
                 $page.variables.filterCriterion = null;
                 function _doWalk() {
