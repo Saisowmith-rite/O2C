@@ -10,15 +10,15 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
 
     // Called by on-oj-value-changed on each COLA field.
-    // Updates colaEntries (source of truth) and colaEntriesADP.data (oj-table display).
+    // Updates only colaEntries (source of truth). The ADP is NOT touched here — updating it
+    // would trigger an oj-table re-render that resets component displays back to stale ADP data.
+    // The ADP is refreshed from colaEntries only on tab-switch (tabChangedChain) and load.
     captureColaField(page, entryNo, fieldName, value) {
       var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
       var entry = entries.find(function(e) { return e.entryNo === entryNo; });
       if (!entry) { return; }
       entry[fieldName] = value;
       page.variables.colaEntries = entries;
-      // Setting .data (not a row property) is permitted by VB state management
-      try { page.variables.colaEntriesADP.data = entries; } catch(ex) {}
     }
 
     // Called by saveAndReturnChain to get the definitive COLA rows.
