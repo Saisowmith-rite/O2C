@@ -45,6 +45,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
             if (pending.colaEntries && pending.colaEntries.length > 0) {
               $page.variables.colaEntries = pending.colaEntries;
+              $page.variables.colaEntriesADP.data = pending.colaEntries;
             }
           } catch(e) {
             console.warn('[loadAdditionalInfoChain] Error restoring pending data:', e.message);
@@ -109,6 +110,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
           var normEntries = normaliseColaCountry(d.colaEntries);
           $page.variables.colaEntries = normEntries;
+          $page.variables.colaEntriesADP.data = normEntries;
           try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(normEntries)); } catch(e) {}
         } else {
           try {
@@ -118,7 +120,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             if (stored !== null) {
               var parsed = JSON.parse(stored);
               var normParsed = normaliseColaCountry(Array.isArray(parsed) ? parsed : []);
-              $page.variables.colaEntries = normParsed.length > 0 ? normParsed : [];
+              if (normParsed.length > 0) {
+                $page.variables.colaEntries = normParsed;
+                $page.variables.colaEntriesADP.data = normParsed;
+              }
             }
           } catch(e) {}
         }

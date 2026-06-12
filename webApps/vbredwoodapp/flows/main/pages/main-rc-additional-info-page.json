@@ -72,6 +72,14 @@
       "type": "any",
       "defaultValue": []
     },
+    "colaEntriesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "colaEntryType",
+        "keyAttributes": "entryNo",
+        "data": []
+      }
+    },
     "colaCountriesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -213,6 +221,9 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
       },
       "oj-checkboxset": {
         "path": "ojs/ojcheckboxset"

@@ -164,59 +164,63 @@
           <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
             <oj-button label="+ Add COLA" chroming="outlined" on-oj-action="[[$listeners.addColaEntry]]"></oj-button>
           </div>
-          <div style="display:grid; grid-template-columns:1.4fr 140px 1.4fr 160px 160px 44px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px 6px 0 0; border-bottom:2px solid #E2E8F0;">
-            <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Country</div>
-            <div style="padding:10px 8px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">COLA %</div>
-            <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
-            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
-            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">To Date</div>
-            <div style="padding:10px 10px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Actions</div>
+          <div class="tbl-wrap" style="overflow-x:auto;">
+            <oj-table
+              id="colaTable"
+              aria-label="COLA Table"
+              data="[[ $variables.colaEntriesADP ]]"
+              columns='[
+                {"headerText": "Country",     "field": "country",     "template": "colaCountryTemplate",  "sortable": "disabled"},
+                {"headerText": "COLA %",      "field": "colaPercent", "template": "colaPercentTemplate",  "width": "140px", "sortable": "disabled"},
+                {"headerText": "Description", "field": "description", "template": "colaDescTemplate",     "sortable": "disabled"},
+                {"headerText": "From Date",   "field": "fromDate",    "template": "colaFromDateTemplate", "width": "160px", "sortable": "disabled"},
+                {"headerText": "To Date",     "field": "toDate",      "template": "colaToDateTemplate",   "width": "160px", "sortable": "disabled"},
+                {"headerText": "Actions",     "template": "colaActionsTemplate",                          "width": "60px",  "sortable": "disabled"}
+              ]'
+              style="width:100%;">
+              <template slot="colaCountryTemplate" data-oj-as="cell">
+                <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ cell.row.country }}"
+                                  label-hint="Country" label-edge="none" item-text="label"
+                                  placeholder="Select country" style="width:100%;"
+                                  on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'country', evt.detail.value); } ]]"></oj-select-single>
+              </template>
+              <template slot="colaPercentTemplate" data-oj-as="cell">
+                <oj-input-number value="{{ cell.row.colaPercent }}" label-hint="COLA %" label-edge="none"
+                                 min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"
+                                 on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'colaPercent', evt.detail.value); } ]]"></oj-input-number>
+              </template>
+              <template slot="colaDescTemplate" data-oj-as="cell">
+                <oj-input-text value="{{ cell.row.description }}" label-hint="Description" label-edge="none"
+                               placeholder="e.g. Annual CPI" style="width:100%;"
+                               on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'description', evt.detail.value); } ]]"></oj-input-text>
+              </template>
+              <template slot="colaFromDateTemplate" data-oj-as="cell">
+                <oj-input-date value="{{ cell.row.fromDate }}" label-hint="From Date" label-edge="none"
+                               converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                               converter-hint="none" user-assistance-density="compact"
+                               placeholder="[[ $application.variables.appDateDisplay ]]"
+                               style="width:100%;"
+                               on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'fromDate', evt.detail.value); } ]]"></oj-input-date>
+              </template>
+              <template slot="colaToDateTemplate" data-oj-as="cell">
+                <oj-input-date value="{{ cell.row.toDate }}" label-hint="To Date" label-edge="none"
+                               converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                               converter-hint="none" user-assistance-density="compact"
+                               placeholder="[[ $application.variables.appDateDisplay ]]"
+                               style="width:100%;"
+                               on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'toDate', evt.detail.value); } ]]"></oj-input-date>
+              </template>
+              <template slot="colaActionsTemplate" data-oj-as="cell">
+                <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;" title="Remove"
+                        on-click="[[ function(){
+                          var no = cell.row.entryNo;
+                          var newEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
+                          $page.variables.colaEntries = newEntries;
+                          $page.variables.colaEntriesADP.data = newEntries;
+                        } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
+              </template>
+            </oj-table>
           </div>
-          <oj-bind-for-each data="[[ $variables.colaEntries ]]">
-            <template data-oj-as="colaEntry">
-              <div style="display:grid; grid-template-columns:1.4fr 140px 1.4fr 160px 160px 44px; border-left:1px solid #E2E8F0; border-right:1px solid #E2E8F0; border-bottom:1px solid #F1F5F9; align-items:center;">
-                <div style="padding:8px 14px;">
-                  <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ colaEntry.data.country }}"
-                                    label-hint="Country" label-edge="none" item-text="label"
-                                    placeholder="Select country" style="width:100%;"
-                                    on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'country', evt.detail.value); } ]]"></oj-select-single>
-                </div>
-                <div style="padding:8px 6px;">
-                  <oj-input-number value="{{ colaEntry.data.colaPercent }}" label-hint="COLA %" label-edge="none"
-                                   min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"
-                                   on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'colaPercent', evt.detail.value); } ]]"></oj-input-number>
-                </div>
-                <div style="padding:8px 14px;">
-                  <oj-input-text value="{{ colaEntry.data.description }}" label-hint="Description" label-edge="none"
-                                 placeholder="e.g. Annual CPI" style="width:100%;"
-                                 on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'description', evt.detail.value); } ]]"></oj-input-text>
-                </div>
-                <div style="padding:8px 10px;">
-                  <oj-input-date value="{{ colaEntry.data.fromDate }}" label-hint="From Date" label-edge="none"
-                                 converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                 converter-hint="none" user-assistance-density="compact"
-                                 placeholder="[[ $application.variables.appDateDisplay ]]"
-                                 style="width:100%;"
-                                 on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'fromDate', evt.detail.value); } ]]"></oj-input-date>
-                </div>
-                <div style="padding:8px 10px;">
-                  <oj-input-date value="{{ colaEntry.data.toDate }}" label-hint="To Date" label-edge="none"
-                                 converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                                 converter-hint="none" user-assistance-density="compact"
-                                 placeholder="[[ $application.variables.appDateDisplay ]]"
-                                 style="width:100%;"
-                                 on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, colaEntry.data.entryNo, 'toDate', evt.detail.value); } ]]"></oj-input-date>
-                </div>
-                <div style="padding:8px 10px; text-align:center;">
-                  <button style="background:none; border:none; cursor:pointer; color:#C74634; padding:4px 6px;" title="Remove"
-                          on-click="[[ function(){
-                            var no = colaEntry.data.entryNo;
-                            $page.variables.colaEntries = ($page.variables.colaEntries || []).filter(function(e){ return e.entryNo !== no; });
-                          } ]]"><span class="oj-ux-ico-trash" style="font-size:16px;"></span></button>
-                </div>
-              </div>
-            </template>
-          </oj-bind-for-each>
         </div>
       </oj-bind-if>
 
