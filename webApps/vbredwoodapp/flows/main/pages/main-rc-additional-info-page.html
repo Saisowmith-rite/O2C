@@ -179,23 +179,23 @@
               ]'
               style="width:100%;">
               <template slot="colaCountryTemplate" data-oj-as="cell">
-                <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ cell.row.country }}"
+                <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="[[ cell.row.country ]]"
                                   label-hint="Country" label-edge="none" item-text="label"
                                   placeholder="Select country" style="width:100%;"
                                   on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'country', evt.detail.value); } ]]"></oj-select-single>
               </template>
               <template slot="colaPercentTemplate" data-oj-as="cell">
-                <oj-input-number value="{{ cell.row.colaPercent }}" label-hint="COLA %" label-edge="none"
+                <oj-input-number value="[[ cell.row.colaPercent ]]" label-hint="COLA %" label-edge="none"
                                  min="0" max="100" step="0.01" placeholder="3.5" style="width:100%;"
                                  on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'colaPercent', evt.detail.value); } ]]"></oj-input-number>
               </template>
               <template slot="colaDescTemplate" data-oj-as="cell">
-                <oj-input-text value="{{ cell.row.description }}" label-hint="Description" label-edge="none"
+                <oj-input-text value="[[ cell.row.description ]]" label-hint="Description" label-edge="none"
                                placeholder="e.g. Annual CPI" style="width:100%;"
                                on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'description', evt.detail.value); } ]]"></oj-input-text>
               </template>
               <template slot="colaFromDateTemplate" data-oj-as="cell">
-                <oj-input-date value="{{ cell.row.fromDate }}" label-hint="From Date" label-edge="none"
+                <oj-input-date value="[[ cell.row.fromDate ]]" label-hint="From Date" label-edge="none"
                                converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                                converter-hint="none" user-assistance-density="compact"
                                placeholder="[[ $application.variables.appDateDisplay ]]"
@@ -203,7 +203,7 @@
                                on-oj-value-changed="[[ function(evt){ $page.functions.captureColaField($page, cell.row.entryNo, 'fromDate', evt.detail.value); } ]]"></oj-input-date>
               </template>
               <template slot="colaToDateTemplate" data-oj-as="cell">
-                <oj-input-date value="{{ cell.row.toDate }}" label-hint="To Date" label-edge="none"
+                <oj-input-date value="[[ cell.row.toDate ]]" label-hint="To Date" label-edge="none"
                                converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                                converter-hint="none" user-assistance-density="compact"
                                placeholder="[[ $application.variables.appDateDisplay ]]"
