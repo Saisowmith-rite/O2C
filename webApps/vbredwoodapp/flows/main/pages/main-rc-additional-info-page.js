@@ -48,14 +48,11 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         var rows = base.map(function(e) {
           var patch = liveEdits[e.entryNo];
           var merged = patch ? Object.assign({}, e, patch) : Object.assign({}, e);
-          // Normalise country to a plain string (VB initialises type:any as {})
           var c = merged.country;
-          if (Array.isArray(c)) {
-            merged.country = c.length > 0 ? c.join(',') : '';
-          } else if (typeof c === 'string') {
+          if (typeof c === 'string') {
             merged.country = c.trim();
           } else {
-            merged.country = '';   // handles {}, null, undefined
+            merged.country = '';
           }
           return merged;
         });
@@ -67,7 +64,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
         return (page.variables.colaEntries || []).map(function(entry) {
           var c = entry.country;
           return Object.assign({}, entry, {
-            country: Array.isArray(c) ? c.join(',') : (c || '')
+            country: typeof c === 'string' ? c.trim() : ''
           });
         });
       }
