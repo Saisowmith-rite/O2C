@@ -8,12 +8,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
       if ($page.variables.activeTab === 'cola') {
-        // Refresh the ADP from colaEntries so edits made before switching away are visible
-        var current = ($page.variables.colaEntries || []).slice();
-        $page.variables.colaEntriesADP.data = current;
-        $page.variables.colaEntriesDisplay = current;
-      } else {
-        $page.variables.colaEntriesDisplay = [];
+        $page.variables.colaEntriesADP.data = ($page.variables.colaEntries || []).slice();
       }
     }
   }
