@@ -20,19 +20,22 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
 
     // Called by on-oj-value-changed on each COLA field.
-    // Accumulates changes in window._colaLive and writes a full snapshot to sessionStorage.
+    // Updates colaEntries directly so data survives tab switches, and keeps _colaLive as a safety net.
     captureColaField(page, entryNo, fieldName, value) {
       window._colaLive = window._colaLive || {};
       window._colaLive[entryNo] = window._colaLive[entryNo] || {};
       window._colaLive[entryNo][fieldName] = value;
-      var base = page.variables.colaEntries || [];
-      var live = window._colaLive;
-      var snap = base.map(function(e) {
-        var p = live[e.entryNo];
-        return p ? Object.assign({}, e, p) : e;
-      });
+
+      // Persist into colaEntries so the value survives tab switch / oj-bind-if re-render
+      var entries = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
+      var entry = entries.find(function(e) { return e.entryNo === entryNo; });
+      if (entry) {
+        entry[fieldName] = value;
+        page.variables.colaEntries = entries;
+      }
+
       try {
-        sessionStorage.setItem('oc_colaSnap_' + (page.variables.rateCardId || 'new'), JSON.stringify(snap));
+        sessionStorage.setItem('oc_colaSnap_' + (page.variables.rateCardId || 'new'), JSON.stringify(entries));
       } catch(ex) {}
     }
 
