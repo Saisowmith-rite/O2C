@@ -18,9 +18,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           uriParams: { id: $page.variables.estimationId }
         });
         if (resp.ok && resp.body) {
-          startRaw = resp.body.start_date          || startRaw;
-          endRaw   = resp.body.end_date            || endRaw;
-          transRaw = resp.body.transition_end_date || transRaw;
+          var b = resp.body;
+          startRaw = b.start_date          || b.startDate          || startRaw;
+          endRaw   = b.end_date            || b.endDate            || endRaw;
+          transRaw = b.transition_end_date || b.transitionEndDate  || b.trans_end_date || transRaw;
         }
       } catch (e) { /* silently fall back to nav param dates */ }
 
