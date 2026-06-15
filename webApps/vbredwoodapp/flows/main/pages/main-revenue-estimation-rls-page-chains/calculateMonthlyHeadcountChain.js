@@ -17,12 +17,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var billRate = parseFloat($page.variables.newRls_billRate)  || 0;
       var billHrs  = parseFloat($page.variables.newRls_billHrsDay)|| 8;
 
-      if (!startRaw || !endRaw) {
-        $page.variables.newRls_yearGroups   = [];
-        $page.variables.newRls_totalCost    = '';
-        $page.variables.newRls_totalRevenue = '';
-        return;
+      function clear() {
+        $page.variables.newRls_hasHeadcount  = false;
+        $page.variables.newRls_totalCost     = '';
+        $page.variables.newRls_totalRevenue  = '';
+        $page.variables.newRls_headcountADP.data    = [];
+        $page.variables.newRls_headcountColumns     = [];
       }
+
+      if (!startRaw || !endRaw) { clear(); return; }
 
       function parseDate(raw) {
         var s = raw.substring(0, 10).split('-');
@@ -40,19 +43,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return names[month] + ' ' + String(year).slice(2);
       }
 
+      function fieldKey(year, month) {
+        return 'hc_' + year + '_' + (month < 10 ? '0' : '') + month;
+      }
+
       var start    = parseDate(startRaw);
       var end      = parseDate(endRaw);
       var transEnd = transRaw ? parseDate(transRaw) : null;
 
-      /* Bail if date range is invalid */
       if (end.year < start.year || (end.year === start.year && end.month < start.month)) {
-        $page.variables.newRls_yearGroups   = [];
-        $page.variables.newRls_totalCost    = '';
-        $page.variables.newRls_totalRevenue = '';
-        return;
+        clear(); return;
       }
 
-      /* Build flat months list with headcount per month */
+      /* Build flat list of all months with per-month headcount */
       var months = [];
       var cy = start.year, cm = start.month;
 
@@ -61,13 +64,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var hc;
 
         if (cy === start.year && cm === start.month && cy === end.year && cm === end.month) {
-          /* Single month span */
           hc = ((end.day - start.day + 1) / dim) * resCount * (allocPct / 100);
         } else if (cy === start.year && cm === start.month) {
-          /* First partial month */
           hc = ((dim - start.day + 1) / dim) * resCount * (allocPct / 100);
         } else if (cy === end.year && cm === end.month) {
-          /* Last partial month */
           hc = (end.day / dim) * resCount * (allocPct / 100);
         } else {
           hc = resCount * (allocPct / 100);
@@ -76,53 +76,61 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         hc = Math.round(hc * 100) / 100;
 
         months.push({
-          key:   cy + '-' + (cm < 10 ? '0' : '') + cm,
+          key:   fieldKey(cy, cm),
           label: monthLabel(cy, cm),
+          hcRaw: hc,
           value: String(hc),
-          hcRaw: hc
+          year:  cy,
+          month: cm,
+          isTransition: transEnd
+            ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
+            : false
         });
 
         cm++;
         if (cm > 12) { cm = 1; cy++; }
       }
 
-      /* Group months: Year 0 (Transition) up to transEnd, then Year 1, Year 2 … */
-      var yearGroups   = [];
-      var transMonths  = [];
-      var normalMonths = months;
+      if (months.length === 0) { clear(); return; }
 
-      if (transEnd) {
-        transMonths = months.filter(function(m) {
-          var p  = m.key.split('-');
-          var y  = parseInt(p[0], 10);
-          var mo = parseInt(p[1], 10);
-          return y < transEnd.year || (y === transEnd.year && mo <= transEnd.month);
-        });
-        normalMonths = months.filter(function(m) {
-          var p  = m.key.split('-');
-          var y  = parseInt(p[0], 10);
-          var mo = parseInt(p[1], 10);
-          return !(y < transEnd.year || (y === transEnd.year && mo <= transEnd.month));
-        });
-        if (transMonths.length > 0) {
-          yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
-        }
+      /* Group months into year rows */
+      var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition; }) : [];
+      var normalMonths = transEnd ? months.filter(function(m) { return !m.isTransition; }) : months;
+
+      var yearGroups = [];
+      if (transMonths.length > 0) {
+        yearGroups.push({ rowId: 'yr0', yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
       }
-
       var idx = 0, yn = 1;
       while (idx < normalMonths.length) {
-        yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
-        idx += 12;
-        yn++;
+        yearGroups.push({ rowId: 'yr' + yn, yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
+        idx += 12; yn++;
       }
 
-      $page.variables.newRls_yearGroups = yearGroups;
+      /* Build oj-table columns: first col = Year Group, then one col per month */
+      var cols = [{ headerText: 'Year Group', field: 'yearLabel', width: '160px', style: 'font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; color:#6366F1;' }];
+      months.forEach(function(m) {
+        cols.push({ headerText: m.label, field: m.key, width: '72px', style: 'text-align:center; font-size:12px;', headerStyle: 'text-align:center; font-size:11px;' });
+      });
 
-      /* Cost / Revenue totals: sum(headcount × bill_hrs_day × 21 working days × rate) */
-      var totalHCMonths = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
-      var workDays   = 21;
-      var totalCost    = totalHCMonths * billHrs * workDays * corpRate;
-      var totalRevenue = totalHCMonths * billHrs * workDays * billRate;
+      /* Build oj-table rows: one per year group, month values as properties */
+      var rows = yearGroups.map(function(yg) {
+        var row = { rowId: yg.rowId, yearLabel: yg.yearLabel };
+        yg.months.forEach(function(m) {
+          row[m.key] = m.value;
+        });
+        return row;
+      });
+
+      $page.variables.newRls_headcountColumns  = cols;
+      $page.variables.newRls_headcountADP.data = rows;
+      $page.variables.newRls_hasHeadcount      = true;
+
+      /* Cost / Revenue totals: sum of monthly headcount × bill_hrs_day × 21 working days × rate */
+      var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
+      var workDays     = 21;
+      var totalCost    = totalHC * billHrs * workDays * corpRate;
+      var totalRevenue = totalHC * billHrs * workDays * billRate;
 
       $page.variables.newRls_totalCost    = totalCost    > 0
         ? totalCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })
