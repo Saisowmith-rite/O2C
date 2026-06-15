@@ -27,10 +27,12 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estimation = est;
 
         var rlsItems = Array.isArray(est.rls) ? est.rls : [];
-        $page.variables.rlsADP.data = rlsItems;
+        $page.variables.rlsADP.data  = rlsItems;
+        $page.variables.rlsCount     = rlsItems.length;
 
         var otherItems = Array.isArray(est.other_costs) ? est.other_costs : [];
         $page.variables.otherCostsADP.data = otherItems;
+        $page.variables.otherCostCount     = otherItems.length;
 
         var volItems = Array.isArray(est.volume_lines) ? est.volume_lines : [];
         $page.variables.volumeLinesADP.data = volItems;

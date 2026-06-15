@@ -4,222 +4,278 @@
   id="revenueEstimationDetailPage"
   display-mode="mixed">
 
-  <!-- HEADER SLOT -->
-  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%; padding:0 4px;">
-    <oj-button label="Back to Estimations" chroming="borderless"
+  <!-- HEADER: back arrow + title + chips + action buttons -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back"
+               title="Back to Estimations"
                on-oj-action="[[ function(){ history.back(); } ]]">
-      <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
     </oj-button>
-    <div style="flex:1; display:flex; align-items:center; gap:12px; min-width:0; flex-wrap:wrap;">
-      <h2 style="margin:0; font-size:18px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-        <oj-bind-text value="[[ ($variables.estimation && $variables.estimation.estimation_number) ? $variables.estimation.estimation_number + ' — ' + ($variables.estimation.opportunity_name || '') : 'Loading…' ]]"></oj-bind-text>
-      </h2>
-      <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status ]]">
-        <oj-bind-if test="[[ $variables.estimation.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
-        <oj-bind-if test="[[ $variables.estimation.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
-        <oj-bind-if test="[[ $variables.estimation.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
-        <oj-bind-if test="[[ $variables.estimation.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
-        <oj-bind-if test="[[ $variables.estimation.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
-        <oj-bind-if test="[[ $variables.estimation.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
-      </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation && $variables.estimation.version_no ]]">
-        <span style="display:inline-block; background:#0F172A; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px;">
-          v<oj-bind-text value="[[ $variables.estimation.version_no ]]"></oj-bind-text>
+
+    <span style="font-size:20px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
+      <oj-bind-text value="[[ ($variables.estimation ? ($variables.estimation.estimation_number || '') + ' — ' + ($variables.estimation.opportunity_name || '') : 'Loading…') ]]"></oj-bind-text>
+    </span>
+
+    <!-- Status chip -->
+    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status ]]">
+      <oj-bind-if test="[[ $variables.estimation.status === 'Draft' || $variables.estimation.status === 'Not Yet Submitted' ]]">
+        <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+          <oj-bind-text value="[[ $variables.estimation.status ]]"></oj-bind-text>
         </span>
       </oj-bind-if>
-    </div>
-    <!-- Header Action Buttons -->
-    <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
-      <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'Draft' ]]">
-        <oj-button label="Edit" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.editDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-edit"></span>
-        </oj-button>
-        <oj-button label="Submit for Approval" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit this estimation for L1 approval?'; $page.variables.confirmDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
-        </oj-button>
+      <oj-bind-if test="[[ $variables.estimation.status === 'PendingL1' ]]">
+        <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Pending L1</span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
-        <oj-button label="Approve L1" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve this estimation at L1?'; $page.variables.confirmDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-        </oj-button>
-        <oj-button label="Reject" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-        </oj-button>
+      <oj-bind-if test="[[ $variables.estimation.status === 'PendingL2' ]]">
+        <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Pending L2</span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
-        <oj-button label="Final Approval (L2)" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to this estimation?'; $page.variables.confirmDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
-        </oj-button>
-        <oj-button label="Reject" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
-          <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
-        </oj-button>
+      <oj-bind-if test="[[ $variables.estimation.status === 'Approved' ]]">
+        <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Approved</span>
       </oj-bind-if>
-    </div>
+      <oj-bind-if test="[[ $variables.estimation.status === 'Rejected' ]]">
+        <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Rejected</span>
+      </oj-bind-if>
+    </oj-bind-if>
+
+    <!-- Version chip -->
+    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.version_no ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:700; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimation.version_no ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <div style="flex:1;"></div>
+
+    <!-- Action buttons — always visible for layout; individual chains handle role checks -->
+    <oj-button label="Revenue Model Definition" chroming="outlined"
+               style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+               on-oj-action="[[ function(){ /* TODO: navigate to rate card definition */ } ]]"></oj-button>
+
+    <oj-bind-if test="[[ !$variables.estimation || $variables.estimation.status === 'Draft' || $variables.estimation.status === 'Not Yet Submitted' ]]">
+      <oj-button label="Save Draft" chroming="outlined"
+                 style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+                 on-oj-action="[[ function(){
+                   $page.variables.workflowAction = 'saveDraft';
+                   $page.variables.workflowTrigger = ($page.variables.workflowTrigger || 0) + 1;
+                 } ]]"></oj-button>
+      <oj-button label="Submit for Approval" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.confirmDialogAction  = 'submit';
+                   $page.variables.confirmDialogTitle   = 'Submit for Approval';
+                   $page.variables.confirmDialogMessage = 'Submit this estimation for L1 approval?';
+                   $page.variables.confirmDialogOpen    = true;
+                 } ]]"></oj-button>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL1' ]]">
+      <oj-button label="Approve L1" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.confirmDialogAction  = 'approveL1';
+                   $page.variables.confirmDialogTitle   = 'Approve L1';
+                   $page.variables.confirmDialogMessage = 'Approve this estimation at L1?';
+                   $page.variables.confirmDialogOpen    = true;
+                 } ]]"></oj-button>
+      <oj-button label="Reject" chroming="outlined"
+                 style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+                 on-oj-action="[[ function(){ $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]"></oj-button>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL2' ]]">
+      <oj-button label="Final Approval (L2)" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.confirmDialogAction  = 'approveL2';
+                   $page.variables.confirmDialogTitle   = 'Final Approval (L2)';
+                   $page.variables.confirmDialogMessage = 'Give final Finance approval to this estimation?';
+                   $page.variables.confirmDialogOpen    = true;
+                 } ]]"></oj-button>
+      <oj-button label="Reject" chroming="outlined"
+                 style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+                 on-oj-action="[[ function(){ $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]"></oj-button>
+    </oj-bind-if>
+
+    <oj-button label="Copy" chroming="outlined"
+               style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+               on-oj-action="[[ function(){
+                 $page.variables.confirmDialogAction  = 'copy';
+                 $page.variables.confirmDialogTitle   = 'Copy Estimation';
+                 $page.variables.confirmDialogMessage = 'Copy this estimation to a new Draft?';
+                 $page.variables.confirmDialogOpen    = true;
+               } ]]"></oj-button>
+
   </div>
 
   <!-- PAGE BODY -->
   <div style="padding:0 24px 48px;">
 
-    <!-- Loading Spinner -->
+    <!-- Loading -->
     <oj-bind-if test="[[ $variables.isFetching ]]">
       <div style="display:flex; justify-content:center; padding:80px;">
         <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
       </div>
     </oj-bind-if>
 
-    <oj-bind-if test="[[ !$variables.isFetching && $variables.estimation ]]">
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
 
-      <!-- KPI Summary Cards -->
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 24px;">
+      <!-- KPI CARDS -->
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
 
-        <div class="page-floating-card" style="text-align:center; padding:20px 16px;">
+        <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
           <div style="font-size:26px; font-weight:700; color:#1E293B;">
-            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation.total_cost, $variables.estimation.currency_code) ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.total_cost, $variables.estimation && $variables.estimation.currency_code) ]]"></oj-bind-text>
           </div>
         </div>
 
-        <div class="page-floating-card" style="text-align:center; padding:20px 16px;">
+        <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
           <div style="font-size:26px; font-weight:700; color:#1E293B;">
-            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation.gross_revenue, $variables.estimation.currency_code) ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_revenue, $variables.estimation && $variables.estimation.currency_code) ]]"></oj-bind-text>
           </div>
         </div>
 
-        <div class="page-floating-card" style="text-align:center; padding:20px 16px;">
+        <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
-          <div style="font-size:26px; font-weight:700;"
-               :class="[[ $variables.estimation.gross_margin_pct >= 0 ? 'kpi-positive' : 'kpi-negative' ]]">
-            <oj-bind-text value="[[ ($variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(1) + '%' : '—') ]]"></oj-bind-text>
+          <div style="font-size:26px; font-weight:700; color:[[ ($variables.estimation && $variables.estimation.gross_margin_pct >= 0) ? '#16A34A' : '#DC2626' ]];">
+            <oj-bind-text value="[[ $variables.estimation && $variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(2) + '%' : '—' ]]"></oj-bind-text>
           </div>
         </div>
 
       </div>
 
-      <!-- Header Details Card -->
-      <div class="page-floating-card" style="margin-bottom:24px;">
-        <div class="card-section-title" style="padding:16px 20px 4px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B; border-bottom:1px solid #F1F5F9; margin-bottom:12px;">
-          Header Details
-        </div>
-        <div style="padding:8px 20px 20px;">
-          <oj-form-layout max-columns="3" label-edge="top" readonly="true">
-            <oj-input-text label-hint="Estimation #"   value="[[ $variables.estimation.estimation_number ]]"></oj-input-text>
-            <oj-input-text label-hint="Client"         value="[[ $variables.estimation.client_name ]]"></oj-input-text>
-            <oj-input-text label-hint="Opportunity"    value="[[ $variables.estimation.opportunity_name ]]"></oj-input-text>
-            <oj-input-text label-hint="Revenue Model"  value="[[ $variables.estimation.revenue_model ]]"></oj-input-text>
-            <oj-input-text label-hint="Currency"       value="[[ $variables.estimation.currency_code ]]"></oj-input-text>
-            <oj-input-text label-hint="Contract #"     value="[[ $variables.estimation.contract_number ]]"></oj-input-text>
-            <oj-input-text label-hint="Project #"      value="[[ $variables.estimation.project_number ]]"></oj-input-text>
-            <oj-input-text label-hint="Start Date"     value="[[ $variables.estimation.start_date ]]"></oj-input-text>
-            <oj-input-text label-hint="End Date"       value="[[ $variables.estimation.end_date ]]"></oj-input-text>
-            <oj-input-text label-hint="Transition End" value="[[ $variables.estimation.transition_end_date ]]"></oj-input-text>
-            <oj-input-text label-hint="Created By"     value="[[ $variables.estimation.created_by ]]"></oj-input-text>
-            <oj-input-text label-hint="Created On"     value="[[ $variables.estimation.created_on ]]"></oj-input-text>
-          </oj-form-layout>
-        </div>
+      <!-- HEADER DETAILS CARD -->
+      <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Header Details</div>
+
+        <!-- Row 1: Client Name | Opportunity Name -->
+        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+          <oj-input-text label-hint="Client Name *"
+                         value="[[ $variables.estimation && $variables.estimation.client_name ]]"
+                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Opportunity Name *"
+                         value="[[ $variables.estimation && $variables.estimation.opportunity_name ]]"
+                         readonly="true"></oj-input-text>
+        </oj-form-layout>
+
+        <!-- Row 2: Revenue Model | Rate Card Currency -->
+        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+          <oj-input-text label-hint="Revenue Model"
+                         value="[[ $variables.estimation && $variables.estimation.revenue_model ]]"
+                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Rate Card Currency *"
+                         value="[[ $variables.estimation && $variables.estimation.currency_code ]]"
+                         readonly="true"></oj-input-text>
+        </oj-form-layout>
+
+        <!-- Row 3: Contract Number | Project Number -->
+        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+          <oj-input-text label-hint="Contract Number"
+                         value="[[ $variables.estimation && $variables.estimation.contract_number ]]"
+                         readonly="true"
+                         placeholder="Optional"></oj-input-text>
+          <oj-input-text label-hint="Project Number"
+                         value="[[ $variables.estimation && $variables.estimation.project_number ]]"
+                         readonly="true"
+                         placeholder="Optional"></oj-input-text>
+        </oj-form-layout>
+
+        <!-- Row 4: Start Date | End Date | Transition End | Duration -->
+        <oj-form-layout max-columns="4" label-edge="top">
+          <oj-input-text label-hint="Project Start Date *"
+                         value="[[ $variables.estimation && $variables.estimation.start_date ]]"
+                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project End Date *"
+                         value="[[ $variables.estimation && $variables.estimation.end_date ]]"
+                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Transition End Date"
+                         value="[[ $variables.estimation && $variables.estimation.transition_end_date ]]"
+                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Duration (Months)"
+                         value="[[ $variables.estimation && $variables.estimation.duration_months ]]"
+                         readonly="true"></oj-input-text>
+        </oj-form-layout>
       </div>
 
-      <!-- Section Navigation Grid -->
-      <div class="page-floating-card" style="margin-bottom:24px;">
-        <div style="padding:16px 20px 4px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B; border-bottom:1px solid #F1F5F9; margin-bottom:16px;">
-          Estimation Sections
+      <!-- SECTION NAVIGATION — 4 horizontal cards matching prototype -->
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
+
+        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ $page.variables.activeSectionTab = 'rls'; } ]]">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+              <span class="oj-ux-ico-user-group" style="font-size:18px; color:#64748B;"></span>
+              <span style="font-weight:600; color:#1E293B; font-size:14px;">Resource Loading Sheet</span>
+            </div>
+            <div style="font-size:12px; color:#64748B; padding-left:28px;"><oj-bind-text value="[[ ($variables.rlsCount || '0') + ' resource' + ($variables.rlsCount === 1 ? '' : 's') ]]"></oj-bind-text></div>
+          </div>
+          <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:0 20px 20px;">
 
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'rls'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-table"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">Resource Loading Sheet</div>
-            <div style="font-size:12px; color:#64748B;">Staff allocation &amp; hours by role</div>
+        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ $page.variables.activeSectionTab = 'otherCost'; } ]]">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+              <span class="oj-ux-ico-add" style="font-size:18px; color:#64748B;"></span>
+              <span style="font-weight:600; color:#1E293B; font-size:14px;">Other Cost and Revenue</span>
+            </div>
+            <div style="font-size:12px; color:#64748B; padding-left:28px;"><oj-bind-text value="[[ ($variables.otherCostCount || '0') + ' line' + ($variables.otherCostCount === 1 ? '' : 's') ]]"></oj-bind-text></div>
           </div>
-
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'otherCost'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-add"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">Other Cost &amp; Revenue</div>
-            <div style="font-size:12px; color:#64748B;">One-time and recurring items</div>
-          </div>
-
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'generalInputs'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-settings"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">General Inputs</div>
-            <div style="font-size:12px; color:#64748B;">Overhead, incentives &amp; overrides</div>
-          </div>
-
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'adjustRevenue'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-edit"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">Adjust Revenue</div>
-            <div style="font-size:12px; color:#64748B;">Discounts &amp; override lines</div>
-          </div>
-
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'volumeBased'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-calculator"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">Volume Based Revenue</div>
-            <div style="font-size:12px; color:#64748B;">Tiered transaction pricing</div>
-          </div>
-
-          <div class="section-nav-card"
-               style="border:1px solid #E2E8F0; border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s ease; background:#fff;"
-               on-click="[[ function(){ $page.variables.activeSectionTab = 'financialSummary'; } ]]">
-            <div style="font-size:22px; margin-bottom:8px;"><span class="oj-ux-ico-report"></span></div>
-            <div style="font-weight:600; color:#1E293B; margin-bottom:4px;">Financial Summary</div>
-            <div style="font-size:12px; color:#64748B;">Full P&amp;L view</div>
-          </div>
-
+          <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
+
+        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ $page.variables.activeSectionTab = 'generalInputs'; } ]]">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+              <span class="oj-ux-ico-settings" style="font-size:18px; color:#64748B;"></span>
+              <span style="font-weight:600; color:#1E293B; font-size:14px;">General Inputs</span>
+            </div>
+            <div style="font-size:12px; color:#64748B; padding-left:28px;">COLA, discount &amp; rate adjustments</div>
+          </div>
+          <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
+        </div>
+
+        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ $page.variables.activeSectionTab = 'financialSummary'; } ]]">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+              <span class="oj-ux-ico-report" style="font-size:18px; color:#64748B;"></span>
+              <span style="font-weight:600; color:#1E293B; font-size:14px;">Financial Summary</span>
+            </div>
+            <div style="font-size:12px; color:#64748B; padding-left:28px;">P&amp;L summary &amp; resource info</div>
+          </div>
+          <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
+        </div>
+
       </div>
 
-      <!-- Section Panels (toggled by activeSectionTab) -->
+      <!-- SECTION PANELS (toggled) -->
 
       <!-- Resource Loading Sheet -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'rls' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
+        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
           <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">Resource Loading Sheet</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Resource Loading Sheet</span>
+            <oj-button label="Close" chroming="borderless"
+                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
           </div>
-          <div style="padding:16px 20px 20px;">
+          <div style="padding:16px 20px 20px; overflow-x:auto;">
             <oj-table id="rlsTable" aria-label="Resource Loading Sheet"
               data="[[ $variables.rlsADP ]]"
               scroll-policy="loadMoreOnScroll"
               columns='[
-                {"headerText":"Role",          "field":"role",          "width":"200px"},
-                {"headerText":"Resource",      "field":"resource_name", "width":"200px"},
-                {"headerText":"Grade",         "field":"grade",         "width":"100px"},
-                {"headerText":"Location",      "field":"location",      "width":"130px"},
-                {"headerText":"Apr",           "field":"hours_apr",     "width":"70px"},
-                {"headerText":"May",           "field":"hours_may",     "width":"70px"},
-                {"headerText":"Jun",           "field":"hours_jun",     "width":"70px"},
-                {"headerText":"Jul",           "field":"hours_jul",     "width":"70px"},
-                {"headerText":"Aug",           "field":"hours_aug",     "width":"70px"},
-                {"headerText":"Sep",           "field":"hours_sep",     "width":"70px"},
-                {"headerText":"Oct",           "field":"hours_oct",     "width":"70px"},
-                {"headerText":"Nov",           "field":"hours_nov",     "width":"70px"},
-                {"headerText":"Dec",           "field":"hours_dec",     "width":"70px"},
-                {"headerText":"Jan",           "field":"hours_jan",     "width":"70px"},
-                {"headerText":"Feb",           "field":"hours_feb",     "width":"70px"},
-                {"headerText":"Mar",           "field":"hours_mar",     "width":"70px"},
-                {"headerText":"Total Hrs",     "field":"total_hours",   "width":"100px"},
-                {"headerText":"Bill Rate",     "field":"bill_rate",     "width":"100px"},
-                {"headerText":"Cost Rate",     "field":"cost_rate",     "width":"100px"},
-                {"headerText":"Revenue",       "field":"revenue",       "width":"120px"},
-                {"headerText":"Cost",          "field":"cost",          "width":"120px"}
+                {"headerText":"Role",         "field":"role",          "width":"180px"},
+                {"headerText":"Resource",     "field":"resource_name", "width":"180px"},
+                {"headerText":"Grade",        "field":"grade",         "width":"90px"},
+                {"headerText":"Location",     "field":"location",      "width":"120px"},
+                {"headerText":"Total Hrs",    "field":"total_hours",   "width":"90px"},
+                {"headerText":"Bill Rate",    "field":"bill_rate",     "width":"100px"},
+                {"headerText":"Cost Rate",    "field":"cost_rate",     "width":"100px"},
+                {"headerText":"Revenue",      "field":"revenue",       "width":"120px"},
+                {"headerText":"Cost",         "field":"cost",          "width":"120px"}
               ]'
-              style="width:100%; max-height:400px;">
+              style="width:100%; max-height:380px;">
             </oj-table>
           </div>
         </div>
@@ -227,25 +283,26 @@
 
       <!-- Other Cost and Revenue -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'otherCost' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
+        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
           <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">Other Cost &amp; Revenue</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Other Cost and Revenue</span>
+            <oj-button label="Close" chroming="borderless"
+                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
           </div>
-          <div style="padding:16px 20px 20px;">
+          <div style="padding:16px 20px 20px; overflow-x:auto;">
             <oj-table id="otherCostTable" aria-label="Other Cost and Revenue"
               data="[[ $variables.otherCostsADP ]]"
               scroll-policy="loadMoreOnScroll"
               columns='[
                 {"headerText":"Description",    "field":"description",    "width":"250px"},
-                {"headerText":"Category",       "field":"category",       "width":"160px"},
-                {"headerText":"Type",           "field":"cost_type",      "width":"130px"},
-                {"headerText":"Frequency",      "field":"frequency",      "width":"130px"},
-                {"headerText":"Amount",         "field":"amount",         "width":"140px"},
-                {"headerText":"Revenue Amount", "field":"revenue_amount", "width":"140px"},
-                {"headerText":"Notes",          "field":"notes",          "width":"220px"}
+                {"headerText":"Category",       "field":"category",       "width":"150px"},
+                {"headerText":"Type",           "field":"cost_type",      "width":"120px"},
+                {"headerText":"Frequency",      "field":"frequency",      "width":"120px"},
+                {"headerText":"Amount",         "field":"amount",         "width":"130px"},
+                {"headerText":"Revenue Amount", "field":"revenue_amount", "width":"130px"},
+                {"headerText":"Notes",          "field":"notes",          "width":"200px"}
               ]'
-              style="width:100%; max-height:400px;">
+              style="width:100%; max-height:380px;">
             </oj-table>
           </div>
         </div>
@@ -253,86 +310,43 @@
 
       <!-- General Inputs -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'generalInputs' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
+        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
           <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">General Inputs</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">General Inputs</span>
+            <oj-button label="Close" chroming="borderless"
+                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
           </div>
           <div style="padding:16px 20px 20px;">
-            <oj-form-layout max-columns="3" label-edge="top" readonly="true">
-              <oj-input-text label-hint="Overhead %"            value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.overhead_pct ]]"></oj-input-text>
-              <oj-input-text label-hint="Sales Commission %"    value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.sales_commission_pct ]]"></oj-input-text>
-              <oj-input-text label-hint="Incentive %"          value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.incentive_pct ]]"></oj-input-text>
-              <oj-input-text label-hint="Risk Buffer %"        value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.risk_buffer_pct ]]"></oj-input-text>
-              <oj-input-text label-hint="FX Rate"              value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.fx_rate ]]"></oj-input-text>
-              <oj-input-text label-hint="Blended Cost Rate"    value="[[ $variables.estimation.general_inputs && $variables.estimation.general_inputs.blended_cost_rate ]]"></oj-input-text>
+            <oj-form-layout max-columns="3" label-edge="top">
+              <oj-input-text label-hint="Overhead %"         value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.overhead_pct ]]"         readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Sales Commission %" value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.sales_commission_pct ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Incentive %"        value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.incentive_pct ]]"        readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Risk Buffer %"      value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.risk_buffer_pct ]]"      readonly="true"></oj-input-text>
+              <oj-input-text label-hint="FX Rate"            value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.fx_rate ]]"            readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Blended Cost Rate"  value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.blended_cost_rate ]]"  readonly="true"></oj-input-text>
             </oj-form-layout>
-          </div>
-        </div>
-      </oj-bind-if>
-
-      <!-- Adjust Revenue -->
-      <oj-bind-if test="[[ $variables.activeSectionTab === 'adjustRevenue' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
-          <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">Adjust Revenue</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
-          </div>
-          <div style="padding:16px 20px 20px;">
-            <oj-form-layout max-columns="2" label-edge="top" readonly="true">
-              <oj-input-text label-hint="Discount %"           value="[[ $variables.estimation.adjust_revenue && $variables.estimation.adjust_revenue.discount_pct ]]"></oj-input-text>
-              <oj-input-text label-hint="Discount Amount"      value="[[ $variables.estimation.adjust_revenue && $variables.estimation.adjust_revenue.discount_amount ]]"></oj-input-text>
-              <oj-input-text label-hint="Override Revenue"     value="[[ $variables.estimation.adjust_revenue && $variables.estimation.adjust_revenue.override_revenue ]]"></oj-input-text>
-              <oj-input-text label-hint="Override Notes"       value="[[ $variables.estimation.adjust_revenue && $variables.estimation.adjust_revenue.override_notes ]]"></oj-input-text>
-            </oj-form-layout>
-          </div>
-        </div>
-      </oj-bind-if>
-
-      <!-- Volume Based Revenue -->
-      <oj-bind-if test="[[ $variables.activeSectionTab === 'volumeBased' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
-          <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">Volume Based Revenue Calculation</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
-          </div>
-          <div style="padding:16px 20px 20px;">
-            <oj-table id="volumeTable" aria-label="Volume Based Revenue"
-              data="[[ $variables.volumeLinesADP ]]"
-              scroll-policy="loadMoreOnScroll"
-              columns='[
-                {"headerText":"Process",         "field":"process_name",    "width":"200px"},
-                {"headerText":"Sub-Process",     "field":"sub_process",     "width":"180px"},
-                {"headerText":"Transaction Type","field":"transaction_type","width":"160px"},
-                {"headerText":"Volume",          "field":"volume",          "width":"100px"},
-                {"headerText":"Unit Price",      "field":"unit_price",      "width":"120px"},
-                {"headerText":"Revenue",         "field":"revenue",         "width":"120px"},
-                {"headerText":"Cost",            "field":"cost",            "width":"120px"},
-                {"headerText":"Notes",           "field":"notes",           "width":"200px"}
-              ]'
-              style="width:100%; max-height:400px;">
-            </oj-table>
           </div>
         </div>
       </oj-bind-if>
 
       <!-- Financial Summary -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'financialSummary' ]]">
-        <div class="page-floating-card" style="margin-bottom:24px;">
+        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
           <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:#64748B;">Financial Summary</span>
-            <oj-button label="Close" chroming="borderless" on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Financial Summary</span>
+            <oj-button label="Close" chroming="borderless"
+                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
           </div>
           <div style="padding:16px 20px 20px;">
-            <oj-form-layout max-columns="2" label-edge="top" readonly="true">
-              <oj-input-text label-hint="Total RLS Revenue"    value="[[ $page.functions.formatCurrency($variables.estimation.rls_revenue, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Total RLS Cost"       value="[[ $page.functions.formatCurrency($variables.estimation.rls_cost, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Other Revenue"        value="[[ $page.functions.formatCurrency($variables.estimation.other_revenue, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Other Cost"           value="[[ $page.functions.formatCurrency($variables.estimation.other_cost, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Gross Revenue"        value="[[ $page.functions.formatCurrency($variables.estimation.gross_revenue, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Total Cost"           value="[[ $page.functions.formatCurrency($variables.estimation.total_cost, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Gross Margin"         value="[[ $page.functions.formatCurrency($variables.estimation.gross_margin, $variables.estimation.currency_code) ]]"></oj-input-text>
-              <oj-input-text label-hint="Gross Margin %"       value="[[ ($variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(2) + '%' : '—') ]]"></oj-input-text>
+            <oj-form-layout max-columns="2" label-edge="top">
+              <oj-input-text label-hint="RLS Revenue"  value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.rls_revenue,  $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="RLS Cost"     value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.rls_cost,     $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Other Revenue" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.other_revenue, $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Other Cost"   value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.other_cost,    $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Gross Revenue" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_revenue, $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Total Cost"   value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.total_cost,    $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Gross Margin" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_margin,  $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
+              <oj-input-text label-hint="Gross Margin %" value="[[ $variables.estimation && $variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(2) + '%' : '—' ]]"               readonly="true"></oj-input-text>
             </oj-form-layout>
           </div>
         </div>
@@ -344,7 +358,7 @@
 
 </oj-sp-smart-search-page>
 
-<!-- Confirm Dialog (Submit / Approve L1 / Approve L2) -->
+<!-- Confirm Dialog -->
 <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
   <oj-dialog initial-visibility="show" style="min-width:420px;"
              cancel-behavior="icon"
@@ -352,7 +366,7 @@
     <div slot="header">
       <h4 style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogTitle ]]"></oj-bind-text></h4>
     </div>
-    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+    <div slot="body" style="padding:8px 16px; color:#475569;">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogMessage ]]"></oj-bind-text></p>
     </div>
     <div slot="footer">
@@ -361,9 +375,10 @@
                  on-oj-action="[[ function(){
                    $page.variables.confirmDialogOpen = false;
                    var a = $page.variables.confirmDialogAction;
-                   if (a === 'submit')    { $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; $page.variables.workflowAction='submit'; }
-                   if (a === 'approveL1'){ $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; $page.variables.workflowAction='approveL1'; }
-                   if (a === 'approveL2'){ $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; $page.variables.workflowAction='approveL2'; }
+                   if (a === 'submit')    { $page.variables.workflowAction = 'submit';    $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
+                   if (a === 'approveL1'){ $page.variables.workflowAction = 'approveL1'; $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
+                   if (a === 'approveL2'){ $page.variables.workflowAction = 'approveL2'; $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
+                   if (a === 'copy')     { $page.variables.workflowAction = 'copy';      $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
                  } ]]"></oj-button>
     </div>
   </oj-dialog>
@@ -388,8 +403,8 @@
                  on-oj-action="[[ function(){
                    if (!$page.variables.rejectComments) return;
                    $page.variables.rejectDialogOpen = false;
-                   $page.variables.workflowAction = 'reject';
-                   $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1;
+                   $page.variables.workflowAction   = 'reject';
+                   $page.variables.workflowTrigger  = ($page.variables.workflowTrigger||0)+1;
                  } ]]"></oj-button>
     </div>
   </oj-dialog>

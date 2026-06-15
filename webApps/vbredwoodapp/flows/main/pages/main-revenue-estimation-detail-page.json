@@ -30,6 +30,8 @@
         "chains": [{ "chain": "handleWorkflowActionChain" }]
       }
     },
+    "rlsCount":         { "type": "number",  "defaultValue": 0,  "input": "none" },
+    "otherCostCount":   { "type": "number",  "defaultValue": 0,  "input": "none" },
     "rejectComments":   { "type": "string",  "defaultValue": "" },
     "confirmDialogOpen":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },
