@@ -1,0 +1,306 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Revenue Estimation Service",
+    "description": "ORDS module oc.estimation — CRUD, state transitions, copy for Revenue Estimations",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_estimation",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/estimations/list": {
+      "get": {
+        "operationId": "listEstimations",
+        "summary": "List estimations (summary view)",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Estimation summary list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EstimationSummaryCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}": {
+      "get": {
+        "operationId": "getEstimationById",
+        "summary": "Get estimation detail (header + computed totals)",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estimation detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EstimationDetail" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/estimations/create": {
+      "post": {
+        "operationId": "createEstimation",
+        "summary": "Create a new estimation",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EstimationCreatePayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created estimation IDs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EstimationCreatedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/update": {
+      "post": {
+        "operationId": "updateEstimation",
+        "summary": "Update estimation header fields",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EstimationUpdatePayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/submit": {
+      "post": {
+        "operationId": "submitEstimation",
+        "summary": "Submit estimation for L1 approval",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/approve-l1": {
+      "post": {
+        "operationId": "approveL1Estimation",
+        "summary": "L1 approve estimation (moves to Pending L2)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/approve-l2": {
+      "post": {
+        "operationId": "approveL2Estimation",
+        "summary": "L2 final Finance approval",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/reject": {
+      "post": {
+        "operationId": "rejectEstimation",
+        "summary": "Reject estimation with comments",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/cancel": {
+      "post": {
+        "operationId": "cancelEstimation",
+        "summary": "Cancel estimation",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/copy": {
+      "post": {
+        "operationId": "copyEstimation",
+        "summary": "Copy estimation to a new Draft",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Copied estimation IDs",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationCreatedResponse" } } }
+          }
+        }
+      }
+    }
+
+  },
+  "components": {
+    "schemas": {
+      "EstimationSummaryCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/EstimationSummary" } }
+        }
+      },
+      "EstimationSummary": {
+        "type": "object",
+        "properties": {
+          "estimation_id":     { "type": "integer" },
+          "estimation_number": { "type": "string" },
+          "client_name":       { "type": "string" },
+          "opportunity_name":  { "type": "string" },
+          "revenue_model":     { "type": "string" },
+          "contract_number":   { "type": "string" },
+          "project_number":    { "type": "string" },
+          "currency_code":     { "type": "string" },
+          "status":            { "type": "string" },
+          "version_no":        { "type": "string" },
+          "created_by":        { "type": "string" },
+          "created_on":        { "type": "string" }
+        }
+      },
+      "EstimationDetail": {
+        "type": "object",
+        "properties": {
+          "estimation_id":     { "type": "integer" },
+          "estimation_number": { "type": "string" },
+          "client_name":       { "type": "string" },
+          "opportunity_name":  { "type": "string" },
+          "revenue_model":     { "type": "string" },
+          "currency_code":     { "type": "string" },
+          "contract_number":   { "type": "string" },
+          "project_number":    { "type": "string" },
+          "start_date":        { "type": "string" },
+          "end_date":          { "type": "string" },
+          "transition_end":    { "type": "string" },
+          "duration_months":   { "type": "number" },
+          "status":            { "type": "string" },
+          "version_no":        { "type": "string" },
+          "reject_comments":   { "type": "string" },
+          "total_cost":        { "type": "number" },
+          "gross_revenue":     { "type": "number" },
+          "gross_margin_pct":  { "type": "number" }
+        }
+      },
+      "EstimationCreatePayload": {
+        "type": "object",
+        "required": ["client_name", "opportunity_name", "revenue_model", "currency_code"],
+        "properties": {
+          "client_name":       { "type": "string" },
+          "opportunity_name":  { "type": "string" },
+          "revenue_model":     { "type": "string" },
+          "currency_code":     { "type": "string" },
+          "created_by":        { "type": "string" }
+        }
+      },
+      "EstimationUpdatePayload": {
+        "type": "object",
+        "properties": {
+          "client_name":       { "type": "string" },
+          "opportunity_name":  { "type": "string" },
+          "currency_code":     { "type": "string" },
+          "contract_number":   { "type": "string" },
+          "project_number":    { "type": "string" },
+          "start_date":        { "type": "string" },
+          "end_date":          { "type": "string" },
+          "transition_end":    { "type": "string" }
+        }
+      },
+      "EstimationCreatedResponse": {
+        "type": "object",
+        "properties": {
+          "estimation_id":     { "type": "integer" },
+          "estimation_number": { "type": "string" }
+        }
+      },
+      "WorkflowPayload": {
+        "type": "object",
+        "properties": {
+          "actor":    { "type": "string" },
+          "comments": { "type": "string" }
+        }
+      },
+      "ActionResponse": {
+        "type": "object",
+        "properties": {
+          "status":  { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

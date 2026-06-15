@@ -1,13 +1,340 @@
 {
   "description": "Revenue Estimations list page",
-  "variables": {},
-  "types": {},
-  "eventListeners": {},
+  "variables": {
+    "isFetching": { "type": "boolean", "defaultValue": false },
+    "allEstimations": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [{ "chain": "buildSmartFilterOptionsChain" }]
+      }
+    },
+    "estimationsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "estimationSummaryType",
+        "keyAttributes": "estimation_id",
+        "data": []
+      }
+    },
+    "filterCriterion": { "type": "any", "defaultValue": null },
+    "searchVisible": { "type": "boolean", "defaultValue": true, "input": "none" },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/estimationsSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "EstimationNumberFilter": {
+              "label": "Estimation #",
+              "options": {
+                "optionsData": "[[ $page.variables.estimationNumberOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ClientFilter": {
+              "label": "Client",
+              "options": {
+                "optionsData": "[[ $page.variables.clientOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "RevenueModelFilter": {
+              "label": "Revenue Model",
+              "options": {
+                "optionsData": "[[ $page.variables.revenueModelOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "OpportunityFilter": {
+              "label": "Opportunity",
+              "options": {
+                "optionsData": "[[ $page.variables.opportunityOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CurrencyFilter": {
+              "label": "Currency",
+              "options": {
+                "optionsData": "[[ $page.variables.currencyOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CreatedByFilter": {
+              "label": "Created By",
+              "options": {
+                "optionsData": "[[ $page.variables.createdByOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["estimation_number", "client_name", "opportunity_name"],
+      "input": "none"
+    },
+    "estimationsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.estimationsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "estimationNumberOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "clientOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "revenueModelOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "T&M",            "label": "T&M" },
+          { "value": "Fixed Capacity", "label": "Fixed Capacity" },
+          { "value": "Milestone",      "label": "Milestone" },
+          { "value": "Volume",         "label": "Volume" }
+        ]
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Draft",      "label": "Draft" },
+          { "value": "PendingL1",  "label": "Pending L1" },
+          { "value": "PendingL2",  "label": "Pending L2" },
+          { "value": "Approved",   "label": "Approved" },
+          { "value": "Rejected",   "label": "Rejected" },
+          { "value": "Cancelled",  "label": "Cancelled" }
+        ]
+      }
+    },
+    "opportunityOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "currencyOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "createdByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "pendingViewEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingViewEstimationId }}" },
+          "chain": "navigateToDetailChain"
+        }]
+      }
+    },
+    "pendingSubmitEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingSubmitEstimationId }}" },
+          "chain": "submitEstimationChain"
+        }]
+      }
+    },
+    "pendingApproveL1Id": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingApproveL1Id }}" },
+          "chain": "approveL1Chain"
+        }]
+      }
+    },
+    "pendingApproveL2Id": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingApproveL2Id }}" },
+          "chain": "approveL2Chain"
+        }]
+      }
+    },
+    "pendingCancelEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "cancelTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingCancelEstimationId }}" },
+          "chain": "cancelEstimationChain"
+        }]
+      }
+    },
+    "pendingCopyEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingCopyEstimationId }}" },
+          "chain": "copyEstimationChain"
+        }]
+      }
+    },
+    "rejectTargetId":           { "type": "any",     "defaultValue": null,  "input": "none" },
+    "rejectComments":           { "type": "string",  "defaultValue": "" },
+    "rejectSuccessMsg":         { "type": "string",  "defaultValue": "",    "input": "none" },
+    "cancelComments":           { "type": "string",  "defaultValue": "",    "input": "none" },
+    "cancelSuccessMsg":         { "type": "string",  "defaultValue": "",    "input": "none" },
+    "rejectDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
+    "rejectSuccessDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "cancelConfirmDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "cancelSuccessDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "confirmDialogOpen":        { "type": "boolean", "defaultValue": false, "input": "none" },
+    "confirmDialogTitle":       { "type": "string",  "defaultValue": "",    "input": "none" },
+    "confirmDialogMessage":     { "type": "string",  "defaultValue": "",    "input": "none" },
+    "confirmDialogAction":      { "type": "string",  "defaultValue": "",    "input": "none" },
+    "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
+    "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
+    "newEst_client":              { "type": "string",  "defaultValue": "" },
+    "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
+    "newEst_model":               { "type": "any",     "defaultValue": null },
+    "newEst_currency":            { "type": "any",     "defaultValue": null },
+    "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
+    "newEst_projectNumber":       { "type": "string",  "defaultValue": "" },
+    "newEst_startDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateDurationChain" }]
+      }
+    },
+    "newEst_endDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateDurationChain" }]
+      }
+    },
+    "newEst_transitionEndDate":   { "type": "string",  "defaultValue": "" },
+    "newEst_durationMonths":      { "type": "string",  "defaultValue": "" },
+    "createEstTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "createEstimationChain" }]
+      }
+    },
+    "revenueModelOptionsForNew": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "T&M",            "label": "T&M" },
+          { "value": "Fixed Capacity", "label": "Fixed Capacity" },
+          { "value": "Milestone",      "label": "Milestone" },
+          { "value": "Volume",         "label": "Volume" }
+        ]
+      }
+    },
+    "currencyOptionsForNew": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "INR", "label": "INR" },
+          { "value": "USD", "label": "USD" },
+          { "value": "EUR", "label": "EUR" },
+          { "value": "GBP", "label": "GBP" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" },
+    "estimationSummaryType": {
+      "estimation_id":     "number",
+      "estimation_number": "string",
+      "client_name":       "string",
+      "opportunity_name":  "string",
+      "revenue_model":     "string",
+      "contract_number":   "string",
+      "project_number":    "string",
+      "currency_code":     "string",
+      "status":            "string",
+      "version_no":        "string",
+      "created_by":        "string",
+      "created_on":        "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadEstimationsChain" }]
+    },
+    "confirmReject": {
+      "chains": [{ "chain": "rejectEstimationChain" }]
+    }
+  },
   "imports": {
     "components": {
-      "oj-sp-smart-search-page": {
-        "path": "oj-sp/smart-search-page/loader"
-      }
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-text-area":            { "path": "ojs/ojinputtextarea" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-input-date":            { "path": "ojs/ojdatetimepicker" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search":      { "path": "oj-sp/smart-search/loader" }
     }
   }
 }

@@ -1,0 +1,89 @@
+{
+  "description": "Revenue Estimation detail page",
+  "variables": {
+    "estimationId": {
+      "type": "number",
+      "input": "fromCaller",
+      "required": true
+    },
+    "isFetching": { "type": "boolean", "defaultValue": false },
+    "estimation":  { "type": "any",     "defaultValue": null },
+    "activeSectionTab": { "type": "string", "defaultValue": "" },
+    "rlsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "rls_id", "data": [] }
+    },
+    "otherCostsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "cost_id", "data": [] }
+    },
+    "volumeLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    },
+    "workflowAction":  { "type": "string",  "defaultValue": "",    "input": "none" },
+    "workflowTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "handleWorkflowActionChain" }]
+      }
+    },
+    "rejectComments":   { "type": "string",  "defaultValue": "" },
+    "confirmDialogOpen":    { "type": "boolean", "defaultValue": false, "input": "none" },
+    "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },
+    "confirmDialogMessage": { "type": "string",  "defaultValue": "",    "input": "none" },
+    "confirmDialogAction":  { "type": "string",  "defaultValue": "",    "input": "none" },
+    "rejectDialogOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editDialogOpen":       { "type": "boolean", "defaultValue": false, "input": "none" }
+  },
+  "types": {
+    "estimationDetailType": {
+      "estimation_id":         "number",
+      "estimation_number":     "string",
+      "client_name":           "string",
+      "opportunity_name":      "string",
+      "revenue_model":         "string",
+      "currency_code":         "string",
+      "contract_number":       "string",
+      "project_number":        "string",
+      "start_date":            "string",
+      "end_date":              "string",
+      "transition_end_date":   "string",
+      "status":                "string",
+      "version_no":            "string",
+      "created_by":            "string",
+      "created_on":            "string",
+      "total_cost":            "number",
+      "gross_revenue":         "number",
+      "gross_margin":          "number",
+      "gross_margin_pct":      "number",
+      "rls_revenue":           "number",
+      "rls_cost":              "number",
+      "other_revenue":         "number",
+      "other_cost":            "number",
+      "general_inputs":        "any",
+      "adjust_revenue":        "any"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadEstimationDetailChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-text-area":            { "path": "ojs/ojinputtextarea" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}
