@@ -1157,7 +1157,7 @@
              :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
           <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
-          Billing
+          Revenue Definitions
           <span class="rw-nav-arrow"></span>
         </div>
         <div class="rw-nav-sub-group">
@@ -1181,13 +1181,6 @@
            on-click="[[$listeners.navRevenueCalculations]]">
         <span class="oj-ux-ico-calculator" style="font-size:14px;"></span>
         Revenue Calculations
-      </div>
-
-      <div class="rw-nav-item"
-           :class="[[ $application.variables.activeNav === 'main-revenue-calc' ? 'active' : '' ]]"
-           on-click="[[$listeners.navRevenueCalc]]">
-        <span class="oj-ux-ico-calculator" style="font-size:14px;"></span>
-        Revenue Calc
       </div>
 
       <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
