@@ -29,7 +29,7 @@
     },
 
     "newOcr_category": {
-      "type": "any", "defaultValue": null,
+      "type": "any", "defaultValue": "Other Cost - Labor",
       "onValueChanged": { "chains": [{ "chain": "updateCostTypeOptionsChain" }] }
     },
     "newOcr_costType":    { "type": "any",    "defaultValue": null },
@@ -60,7 +60,8 @@
     "vbEnter": {
       "chains": [
         { "chain": "loadOcrChain" },
-        { "chain": "computeMonthSlotsChain" }
+        { "chain": "computeMonthSlotsChain" },
+        { "chain": "updateCostTypeOptionsChain" }
       ]
     }
   },

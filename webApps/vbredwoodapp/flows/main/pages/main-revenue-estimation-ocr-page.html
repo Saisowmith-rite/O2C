@@ -42,7 +42,7 @@
                    var amounts = {};
                    flatMonths.forEach(function(m){ amounts[String(m.slot)] = '0'; });
                    $page.variables.editOcrId          = null;
-                   $page.variables.newOcr_category    = null;
+                   $page.variables.newOcr_category    = 'Other Cost - Labor';
                    $page.variables.newOcr_costType    = null;
                    $page.variables.newOcr_vendorName  = '';
                    $page.variables.newOcr_description = '';
@@ -169,11 +169,12 @@
                        placeholder="Optional"></oj-input-text>
       </oj-form-layout>
 
-      <!-- Monthly Cost Section -->
-      <oj-bind-if test="[[ $variables.newOcr_flatMonths && $variables.newOcr_flatMonths.length > 0 ]]">
-        <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:12px; background:#FAFAFA;">
-          <div style="font-weight:700; font-size:13px; color:#1E293B; margin-bottom:12px;">Monthly Cost</div>
+      <!-- Monthly Cost Section — always visible -->
+      <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:12px; background:#FAFAFA;">
+        <div style="font-weight:700; font-size:13px; color:#1E293B; margin-bottom:12px;">Monthly Cost</div>
 
+        <!-- Months available -->
+        <oj-bind-if test="[[ $variables.newOcr_flatMonths && $variables.newOcr_flatMonths.length > 0 ]]">
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start;">
             <oj-bind-for-each data="[[ $variables.newOcr_flatMonths ]]">
               <template data-oj-as="item">
@@ -213,8 +214,15 @@
           <div style="border-top:1px solid #E2E8F0; margin-top:14px; padding-top:10px; font-size:13px; color:#374151;">
             Total: <strong><oj-bind-text value="[[ ($variables.newOcr_monthTotal || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }) ]]"></oj-bind-text></strong>
           </div>
-        </div>
-      </oj-bind-if>
+        </oj-bind-if>
+
+        <!-- Fallback when dates are not yet loaded -->
+        <oj-bind-if test="[[ !$variables.newOcr_flatMonths || $variables.newOcr_flatMonths.length === 0 ]]">
+          <div style="color:#94A3B8; font-size:12px; text-align:center; padding:12px 0;">
+            Loading monthly periods…
+          </div>
+        </oj-bind-if>
+      </div>
 
     </div>
     <div slot="footer">

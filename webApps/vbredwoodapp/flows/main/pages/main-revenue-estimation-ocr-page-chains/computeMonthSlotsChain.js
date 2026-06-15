@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['vb/action/actionChain'], (ActionChain) => {
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
   class computeMonthSlotsChain extends ActionChain {
@@ -10,6 +10,22 @@ define(['vb/action/actionChain'], (ActionChain) => {
       var startRaw = $page.variables.startDate;
       var endRaw   = $page.variables.endDate;
       var transRaw = $page.variables.transEndDate;
+
+      /* If dates were not passed as nav params, fetch from backend */
+      if (!startRaw || !endRaw) {
+        try {
+          var response = await Actions.callRest(context, {
+            endpoint: 'oc_estimation/getEstimationById',
+            uriParams: { id: $page.variables.estimationId }
+          });
+          if (response.ok && response.body) {
+            var est = response.body;
+            startRaw = est.start_date          || '';
+            endRaw   = est.end_date            || '';
+            transRaw = est.transition_end_date || '';
+          }
+        } catch (e) { /* silently continue */ }
+      }
 
       if (!startRaw || !endRaw) {
         $page.variables.newOcr_flatMonths = [];
