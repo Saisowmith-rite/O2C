@@ -8,22 +8,34 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page, $application } = context;
 
-      var client      = $page.variables.newEst_client;
-      var opportunity = $page.variables.newEst_opportunity;
-      var model       = $page.variables.newEst_model;
-      var currency    = $page.variables.newEst_currency;
+      var client          = $page.variables.newEst_client;
+      var opportunity     = $page.variables.newEst_opportunity;
+      var model           = $page.variables.newEst_model;
+      var currency        = $page.variables.newEst_currency;
+      var startDate       = $page.variables.newEst_startDate;
+      var endDate         = $page.variables.newEst_endDate;
+      var contractNumber  = $page.variables.newEst_contractNumber;
+      var projectNumber   = $page.variables.newEst_projectNumber;
+      var transitionEnd   = $page.variables.newEst_transitionEndDate;
+      var duration        = $page.variables.newEst_durationMonths;
 
-      if (!client || !opportunity || !model || !currency) return;
+      if (!client || !opportunity || !model || !currency || !startDate || !endDate) return;
 
       try {
         var response = await Actions.callRest(context, {
           endpoint: 'oc_estimation/createEstimation',
           body: {
-            client_name:      client,
-            opportunity_name: opportunity,
-            revenue_model:    model,
-            currency_code:    currency,
-            created_by:       $application.variables.currentEmail || $application.variables.userName || ''
+            client_name:         client,
+            opportunity_name:    opportunity,
+            revenue_model:       model,
+            currency_code:       currency,
+            contract_number:     contractNumber || null,
+            project_number:      projectNumber  || null,
+            start_date:          startDate      || null,
+            end_date:            endDate        || null,
+            transition_end_date: transitionEnd  || null,
+            duration_months:     duration       ? Number(duration) : null,
+            created_by:          $application.variables.currentEmail || $application.variables.userName || ''
           }
         });
 
@@ -33,10 +45,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var newId = response.body && response.body.estimation_id;
 
-        $page.variables.newEst_client      = '';
-        $page.variables.newEst_opportunity = '';
-        $page.variables.newEst_model       = null;
-        $page.variables.newEst_currency    = null;
+        /* Reset all new-estimation form fields */
+        $page.variables.newEst_client            = '';
+        $page.variables.newEst_opportunity       = '';
+        $page.variables.newEst_model             = null;
+        $page.variables.newEst_currency          = null;
+        $page.variables.newEst_contractNumber    = '';
+        $page.variables.newEst_projectNumber     = '';
+        $page.variables.newEst_startDate         = '';
+        $page.variables.newEst_endDate           = '';
+        $page.variables.newEst_transitionEndDate = '';
+        $page.variables.newEst_durationMonths    = '';
 
         if (newId) {
           await Actions.navigateToPage(context, {

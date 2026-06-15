@@ -307,25 +307,31 @@
 
 <!-- New Estimation Dialog -->
 <oj-bind-if test="[[ $variables.newEstDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="New Estimation" style="min-width:540px;"
+  <oj-dialog initial-visibility="show" dialog-title="New Estimation" style="min-width:680px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
-      <oj-form-layout max-columns="2" label-edge="top">
-        <oj-input-text label-hint="Client Name *"
-                       value="{{ $variables.newEst_client }}"
-                       placeholder="Enter client name"
-                       required></oj-input-text>
-        <oj-input-text label-hint="Opportunity Name *"
-                       value="{{ $variables.newEst_opportunity }}"
-                       placeholder="Enter opportunity name"
-                       required></oj-input-text>
+
+      <!-- Row 1: Revenue Model | Client Name -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
         <oj-select-single label-hint="Revenue Model *"
                           data="[[ $variables.revenueModelOptionsForNew ]]"
                           value="{{ $variables.newEst_model }}"
                           item-text="label"
                           required
                           placeholder="Select revenue model"></oj-select-single>
+        <oj-input-text label-hint="Client Name *"
+                       value="{{ $variables.newEst_client }}"
+                       placeholder="e.g. Rite Digital"
+                       required></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 2: Opportunity Name | Rate Card Currency -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Opportunity Name *"
+                       value="{{ $variables.newEst_opportunity }}"
+                       placeholder="e.g. Opportunity1"
+                       required></oj-input-text>
         <oj-select-single label-hint="Rate Card Currency *"
                           data="[[ $variables.currencyOptionsForNew ]]"
                           value="{{ $variables.newEst_currency }}"
@@ -333,14 +339,51 @@
                           required
                           placeholder="Select currency"></oj-select-single>
       </oj-form-layout>
+
+      <!-- Row 3: Contract Number | Project Number -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Contract Number"
+                       value="{{ $variables.newEst_contractNumber }}"
+                       placeholder="Optional"></oj-input-text>
+        <oj-input-text label-hint="Project Number"
+                       value="{{ $variables.newEst_projectNumber }}"
+                       placeholder="Optional"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 4: Project Start Date | Project End Date | Transition End Date -->
+      <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-date label-hint="Project Start Date *"
+                       value="{{ $variables.newEst_startDate }}"
+                       required
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Project End Date *"
+                       value="{{ $variables.newEst_endDate }}"
+                       required
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Transition End Date"
+                       value="{{ $variables.newEst_transitionEndDate }}"
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      </oj-form-layout>
+
+      <!-- Row 5: Duration (auto-calc display only) -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Duration (Months)"
+                       value="{{ $variables.newEst_durationMonths }}"
+                       placeholder="Auto-calculated or enter manually"></oj-input-text>
+      </oj-form-layout>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Create Estimation" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.newEst_client || !$page.variables.newEst_opportunity ||
-                       !$page.variables.newEst_model  || !$page.variables.newEst_currency) return;
+                   if (!$page.variables.newEst_client       || !$page.variables.newEst_opportunity ||
+                       !$page.variables.newEst_model        || !$page.variables.newEst_currency    ||
+                       !$page.variables.newEst_startDate    || !$page.variables.newEst_endDate) return;
                    $page.variables.newEstDialogOpen = false;
                    $page.variables.createEstTrigger = ($page.variables.createEstTrigger || 0) + 1;
                  } ]]"></oj-button>

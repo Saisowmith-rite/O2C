@@ -234,10 +234,16 @@
     "confirmDialogAction":      { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
-    "newEst_client":            { "type": "string",  "defaultValue": "" },
-    "newEst_opportunity":       { "type": "string",  "defaultValue": "" },
-    "newEst_model":             { "type": "any",     "defaultValue": null },
-    "newEst_currency":          { "type": "any",     "defaultValue": null },
+    "newEst_client":              { "type": "string",  "defaultValue": "" },
+    "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
+    "newEst_model":               { "type": "any",     "defaultValue": null },
+    "newEst_currency":            { "type": "any",     "defaultValue": null },
+    "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
+    "newEst_projectNumber":       { "type": "string",  "defaultValue": "" },
+    "newEst_startDate":           { "type": "string",  "defaultValue": "" },
+    "newEst_endDate":             { "type": "string",  "defaultValue": "" },
+    "newEst_transitionEndDate":   { "type": "string",  "defaultValue": "" },
+    "newEst_durationMonths":      { "type": "string",  "defaultValue": "" },
     "createEstTrigger": {
       "type": "number",
       "defaultValue": 0,
@@ -314,6 +320,7 @@
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-input-date":            { "path": "ojs/ojdatetimepicker" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-sp-smart-search":      { "path": "oj-sp/smart-search/loader" }
     }
