@@ -76,6 +76,7 @@
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
