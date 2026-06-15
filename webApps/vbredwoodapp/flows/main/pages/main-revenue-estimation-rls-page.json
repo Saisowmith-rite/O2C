@@ -79,10 +79,14 @@
     },
     "newRls_utilizationPct":  { "type": "string", "defaultValue": "100" },
 
-    "newRls_hasHeadcount":    { "type": "boolean", "defaultValue": false, "input": "none" },
-    "newRls_headcountRows":   { "type": "any",     "defaultValue": [],    "input": "none" },
-    "newRls_totalCost":       { "type": "string",  "defaultValue": "",    "input": "none" },
-    "newRls_totalRevenue":    { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_headcountADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "rowId", "data": [] }
+    },
+    "newRls_headcountColumns": { "type": "any", "defaultValue": [], "input": "none" },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",

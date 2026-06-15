@@ -18,121 +18,138 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var billHrs  = parseFloat($page.variables.newRls_billHrsDay)|| 8;
 
       function clear() {
-        $page.variables.newRls_headcountRows = [];
-        $page.variables.newRls_hasHeadcount  = false;
-        $page.variables.newRls_totalCost     = '';
-        $page.variables.newRls_totalRevenue  = '';
+        $page.variables.newRls_headcountADP.data = [];
+        $page.variables.newRls_headcountColumns  = [];
+        $page.variables.newRls_hasHeadcount      = false;
+        $page.variables.newRls_totalCost         = '';
+        $page.variables.newRls_totalRevenue      = '';
       }
 
       if (!startRaw || !endRaw) { clear(); return; }
 
-      function parseDate(raw) {
-        var s = raw.substring(0, 10).split('-');
-        return { year: parseInt(s[0], 10), month: parseInt(s[1], 10), day: parseInt(s[2], 10) };
-      }
+      try {
 
-      function daysInMonth(year, month) {
-        var dim = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        if (month === 2 && ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0)) return 29;
-        return dim[month];
-      }
-
-      function monthLabel(year, month) {
-        var names = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-        return names[month] + ' ' + String(year).slice(2);
-      }
-
-      var start    = parseDate(startRaw);
-      var end      = parseDate(endRaw);
-      var transEnd = transRaw ? parseDate(transRaw) : null;
-
-      if (end.year < start.year || (end.year === start.year && end.month < start.month)) {
-        clear(); return;
-      }
-
-      /* Build flat list of all months with per-month headcount */
-      var months = [];
-      var cy = start.year, cm = start.month;
-
-      while (cy < end.year || (cy === end.year && cm <= end.month)) {
-        var dim = daysInMonth(cy, cm);
-        var hc;
-
-        if (cy === start.year && cm === start.month && cy === end.year && cm === end.month) {
-          hc = ((end.day - start.day + 1) / dim) * resCount * (allocPct / 100);
-        } else if (cy === start.year && cm === start.month) {
-          hc = ((dim - start.day + 1) / dim) * resCount * (allocPct / 100);
-        } else if (cy === end.year && cm === end.month) {
-          hc = (end.day / dim) * resCount * (allocPct / 100);
-        } else {
-          hc = resCount * (allocPct / 100);
+        function parseDate(raw) {
+          var s = raw.substring(0, 10).split('-');
+          return { year: parseInt(s[0], 10), month: parseInt(s[1], 10), day: parseInt(s[2], 10) };
         }
 
-        hc = Math.round(hc * 100) / 100;
+        function daysInMonth(year, month) {
+          var dim = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+          if (month === 2 && ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0)) return 29;
+          return dim[month];
+        }
 
-        months.push({
-          label:        monthLabel(cy, cm),
-          value:        String(hc),
-          hcRaw:        hc,
-          isTransition: transEnd
-            ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
-            : false
+        function monthLabel(year, month) {
+          var names = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+          return names[month] + ' ' + String(year).slice(2);
+        }
+
+        function fieldName(label) {
+          return label.toLowerCase().replace(' ', '_');
+        }
+
+        var start    = parseDate(startRaw);
+        var end      = parseDate(endRaw);
+        var transEnd = transRaw ? parseDate(transRaw) : null;
+
+        if (end.year < start.year || (end.year === start.year && end.month < start.month)) {
+          clear(); return;
+        }
+
+        /* Build flat list of all months */
+        var months = [];
+        var cy = start.year, cm = start.month;
+
+        while (cy < end.year || (cy === end.year && cm <= end.month)) {
+          var dim = daysInMonth(cy, cm);
+          var hc;
+
+          if (cy === start.year && cm === start.month && cy === end.year && cm === end.month) {
+            hc = ((end.day - start.day + 1) / dim) * resCount * (allocPct / 100);
+          } else if (cy === start.year && cm === start.month) {
+            hc = ((dim - start.day + 1) / dim) * resCount * (allocPct / 100);
+          } else if (cy === end.year && cm === end.month) {
+            hc = (end.day / dim) * resCount * (allocPct / 100);
+          } else {
+            hc = resCount * (allocPct / 100);
+          }
+
+          hc = Math.round(hc * 100) / 100;
+          var lbl = monthLabel(cy, cm);
+
+          months.push({
+            label:        lbl,
+            field:        fieldName(lbl),
+            value:        String(hc),
+            hcRaw:        hc,
+            isTransition: transEnd
+              ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
+              : false
+          });
+
+          cm++;
+          if (cm > 12) { cm = 1; cy++; }
+        }
+
+        if (months.length === 0) { clear(); return; }
+
+        /* Group into year bands */
+        var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition;  }) : [];
+        var normalMonths = transEnd ? months.filter(function(m) { return !m.isTransition; }) : months;
+
+        var yearGroups = [];
+        if (transMonths.length > 0) {
+          yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
+        }
+        var idx = 0, yn = 1;
+        while (idx < normalMonths.length) {
+          yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
+          idx += 12; yn++;
+        }
+
+        /* Build oj-table columns: first col = Year Group, then one per month */
+        var cols = [{ headerText: 'Year Group', field: 'yearLabel', width: '180px' }];
+        months.forEach(function(m) {
+          cols.push({ headerText: m.label, field: m.field, width: '78px' });
         });
 
-        cm++;
-        if (cm > 12) { cm = 1; cy++; }
-      }
-
-      if (months.length === 0) { clear(); return; }
-
-      /* Group months into year bands */
-      var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition;  }) : [];
-      var normalMonths = transEnd ? months.filter(function(m) { return !m.isTransition; }) : months;
-
-      var yearGroups = [];
-      if (transMonths.length > 0) {
-        yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
-      }
-      var idx = 0, yn = 1;
-      while (idx < normalMonths.length) {
-        yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
-        idx += 12; yn++;
-      }
-
-      /*
-       * Build headcountRows: ONE flat object per year group.
-       * Month values stored as m0…m11 properties (null = slot unused).
-       * Template uses individual oj-bind-if per slot — no nested oj-bind-for-each.
-       */
-      var rows = yearGroups.map(function(yg, gi) {
-        var row = {
-          rowId: 'yr' + gi,
-          yearLabel: yg.yearLabel,
-          m0: null, m1: null, m2: null, m3: null,
-          m4: null, m5: null, m6: null, m7: null,
-          m8: null, m9: null, m10: null, m11: null
-        };
-        yg.months.forEach(function(m, mi) {
-          if (mi < 12) { row['m' + mi] = { label: m.label, value: m.value }; }
+        /* Build oj-table rows: one per year group */
+        var rows = yearGroups.map(function(yg, gi) {
+          var row = { rowId: 'yr' + gi, yearLabel: yg.yearLabel };
+          yg.months.forEach(function(m) {
+            row[m.field] = m.value;
+          });
+          return row;
         });
-        return row;
-      });
 
-      $page.variables.newRls_headcountRows = rows;
-      $page.variables.newRls_hasHeadcount  = true;
+        /* Set table data BEFORE setting hasHeadcount so table is ready when it renders */
+        $page.variables.newRls_headcountColumns  = cols;
+        $page.variables.newRls_headcountADP.data = rows;
+        $page.variables.newRls_hasHeadcount      = true;
 
-      /* Cost / Revenue totals: sum(hc × bill_hrs_day × 21 working days × rate) */
-      var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
-      var workDays     = 21;
-      var totalCost    = totalHC * billHrs * workDays * corpRate;
-      var totalRevenue = totalHC * billHrs * workDays * billRate;
+        /* Totals: sum(hc × bill_hrs/day × 21 working days × rate) */
+        var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
+        var workDays     = 21;
+        var totalCost    = totalHC * billHrs * workDays * corpRate;
+        var totalRevenue = totalHC * billHrs * workDays * billRate;
 
-      $page.variables.newRls_totalCost    = totalCost    > 0
-        ? totalCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-        : '—';
-      $page.variables.newRls_totalRevenue = totalRevenue > 0
-        ? totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-        : '—';
+        $page.variables.newRls_totalCost    = totalCost    > 0
+          ? totalCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })
+          : '—';
+        $page.variables.newRls_totalRevenue = totalRevenue > 0
+          ? totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })
+          : '—';
+
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Head Count Error',
+          message: err.message || 'Failed to calculate headcount breakdown.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+        clear();
+      }
     }
   }
 
