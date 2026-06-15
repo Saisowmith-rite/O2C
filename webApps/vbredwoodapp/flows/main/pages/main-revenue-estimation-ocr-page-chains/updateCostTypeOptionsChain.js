@@ -21,8 +21,11 @@ define(['vb/action/actionChain'], (ActionChain) => {
       $page.variables.costTypeOptions.data = newData;
 
       var current = $page.variables.newOcr_costType;
-      if (current && !newData.some(function(o) { return o.value === current; })) {
-        $page.variables.newOcr_costType = null;
+      var stillValid = current && newData.some(function(o) { return o.value === current; });
+
+      if (!stillValid) {
+        /* Auto-select if only one option; otherwise clear */
+        $page.variables.newOcr_costType = newData.length === 1 ? newData[0].value : null;
       }
     }
   }

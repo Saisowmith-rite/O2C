@@ -7,6 +7,7 @@
     "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "ocrADP": {
@@ -14,10 +15,10 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "ocr_id", "data": [] }
     },
 
-    "addLineDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
-    "deleteConfirmOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
-    "editOcrId":         { "type": "any",     "defaultValue": null,  "input": "none" },
-    "pendingDeleteOcrId":{ "type": "any",     "defaultValue": null,  "input": "none" },
+    "addLineDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "deleteConfirmOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editOcrId":          { "type": "any",     "defaultValue": null,  "input": "none" },
+    "pendingDeleteOcrId": { "type": "any",     "defaultValue": null,  "input": "none" },
 
     "deleteTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -36,9 +37,9 @@
     "newOcr_vendorName":  { "type": "string", "defaultValue": "" },
     "newOcr_description": { "type": "string", "defaultValue": "" },
 
-    "newOcr_flatMonths":  { "type": "any",    "defaultValue": [],  "input": "none" },
-    "newOcr_amounts":     { "type": "any",    "defaultValue": {},  "input": "none" },
-    "newOcr_monthTotal":  { "type": "number", "defaultValue": 0,   "input": "none" },
+    "newOcr_flatMonths":  { "type": "any", "defaultValue": [], "input": "none" },
+    "newOcr_amounts":     { "type": "any", "defaultValue": {}, "input": "none" },
+    "newOcr_monthTotal":  { "type": "number", "defaultValue": 0, "input": "none" },
 
     "categoryOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -56,6 +57,7 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     }
   },
+
   "eventListeners": {
     "vbEnter": {
       "chains": [
@@ -65,11 +67,12 @@
       ]
     }
   },
+
   "imports": {
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
-      "oj-text-area":            { "path": "ojs/ojinputtext" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
@@ -77,7 +80,6 @@
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
-      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
