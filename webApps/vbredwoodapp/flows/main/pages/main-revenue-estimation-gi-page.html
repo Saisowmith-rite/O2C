@@ -98,7 +98,7 @@
                 </div>
               </oj-bind-if>
 
-              <div style="flex:1; min-width:200px; padding:10px 12px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 12px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center;">
                 Applicable Countries
               </div>
             </div>
@@ -135,7 +135,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: Contingency % ── -->
@@ -169,7 +169,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: Commissions % ── -->
@@ -203,7 +203,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: Innovation Funds % ── -->
@@ -237,7 +237,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: Management Overheads % ── -->
@@ -271,7 +271,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: SG&A Costs % ── -->
@@ -305,7 +305,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <div style="flex:1; min-width:200px; padding:5px 12px;"></div>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
             </div>
 
             <!-- ── DATA ROW: Annual Rate Discount % (country-specific) ── -->
@@ -340,7 +340,7 @@
                 </div>
               </oj-bind-if>
               <!-- Countries — oj-select-single matching prototype -->
-              <div style="flex:1; min-width:200px; padding:4px 8px;">
+              <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
                 <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
                   <oj-option value="India">India</oj-option>
                   <oj-option value="USA">USA</oj-option>
@@ -381,7 +381,7 @@
                 </div>
               </oj-bind-if>
               <!-- Countries — same oj-select-single as Annual Rate Discount -->
-              <div style="flex:1; min-width:200px; padding:4px 8px;">
+              <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
                 <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
                   <oj-option value="India">India</oj-option>
                   <oj-option value="USA">USA</oj-option>

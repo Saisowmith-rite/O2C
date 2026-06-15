@@ -2,14 +2,188 @@
 
 <oj-sp-smart-search-page
   id="revenueCalculationsHome"
-  page-title="Revenue Calculations"
-  page-subtitle="Manage and track revenue calculation records"
+  page-title="Volume Based Revenue Calculation"
+  page-subtitle="Enter calculation details and actual volumes"
   display-mode="mixed">
 
   <div style="padding:20px 24px 36px;">
-    <div style="display:flex; align-items:center; justify-content:center; padding:80px 0; color:#6b7280; font-size:15px;">
-      Revenue Calculations — coming soon.
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <div style="flex:1;"></div>
+      <oj-button label="Save" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.saveSuccessDialogOpen = true; } ]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
     </div>
+
+    <!-- Calculation Header -->
+    <div class="detail-section" style="margin-top:16px;">
+      <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Header</h2>
+      <oj-form-layout max-columns="3" label-edge="top">
+
+        <oj-input-text
+          label-hint="Revenue Model"
+          value="[[ $variables.calcHeader_revenueModel ]]"
+          readonly="true">
+        </oj-input-text>
+
+        <oj-select-single
+          label-hint="Client Name *"
+          data="[[ $variables.clientOptions ]]"
+          value="{{ $variables.calcHeader_clientName }}"
+          item-text="label"
+          required
+          placeholder="Select client">
+        </oj-select-single>
+
+        <oj-select-single
+          label-hint="Opportunity Name"
+          data="[[ $variables.opportunityOptions ]]"
+          value="{{ $variables.calcHeader_opportunityName }}"
+          item-text="label"
+          placeholder="Select opportunity">
+        </oj-select-single>
+
+        <oj-select-single
+          label-hint="Currency"
+          data="[[ $variables.currencyOptions ]]"
+          value="{{ $variables.calcHeader_currency }}"
+          item-text="label"
+          placeholder="Select currency">
+        </oj-select-single>
+
+        <oj-input-text
+          label-hint="Contract Number"
+          value="{{ $variables.calcHeader_contractNumber }}"
+          placeholder="e.g. CON-2026-001">
+        </oj-input-text>
+
+        <oj-input-text
+          label-hint="Project Number"
+          value="{{ $variables.calcHeader_projectNumber }}"
+          placeholder="e.g. PRJ-2026-001">
+        </oj-input-text>
+
+      </oj-form-layout>
+    </div>
+
+    <!-- Period -->
+    <div class="detail-section">
+      <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Period</h2>
+      <oj-form-layout max-columns="4" label-edge="top">
+
+        <oj-input-date
+          label-hint="Project Start Date"
+          value="{{ $variables.period_startDate }}"
+          placeholder="dd-mm-yyyy"
+          date-picker='{"changeMonth":"select","changeYear":"select"}'>
+        </oj-input-date>
+
+        <oj-input-date
+          label-hint="Project End Date"
+          value="{{ $variables.period_endDate }}"
+          placeholder="dd-mm-yyyy"
+          date-picker='{"changeMonth":"select","changeYear":"select"}'>
+        </oj-input-date>
+
+        <oj-input-date
+          label-hint="Transition End Date"
+          value="{{ $variables.period_transitionEndDate }}"
+          placeholder="dd-mm-yyyy"
+          date-picker='{"changeMonth":"select","changeYear":"select"}'>
+        </oj-input-date>
+
+        <oj-select-single
+          label-hint="Calculation Month *"
+          data="[[ $variables.calcMonthOptions ]]"
+          value="{{ $variables.period_calcMonth }}"
+          item-text="label"
+          required
+          placeholder="Select month">
+        </oj-select-single>
+
+      </oj-form-layout>
+    </div>
+
+    <!-- Calculation Lines -->
+    <div class="page-floating-card">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+        <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Lines</h2>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:var(--rw-oyster,#F8F7F6); border-bottom:2px solid var(--rw-border,#E5E3E0);">
+              <th style="padding:10px 14px; text-align:left; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Item</th>
+              <th style="padding:10px 14px; text-align:left; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Unit</th>
+              <th style="padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Baseline Volume</th>
+              <th style="padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Volume</th>
+              <th style="padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Revenue</th>
+              <th style="padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Volume</th>
+              <th style="padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <oj-bind-for-each data="[[ $variables.linesArray ]]">
+              <template data-oj-as="item">
+                <tr style="border-bottom:1px solid var(--rw-border,#E5E3E0);">
+                  <td style="padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
+                    <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
+                  </td>
+                  <td style="padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
+                    <oj-bind-text value="[[ item.data.unitName ]]"></oj-bind-text>
+                  </td>
+                  <td style="padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
+                    <oj-bind-text value="[[ Number(item.data.baselineVolume).toLocaleString() ]]"></oj-bind-text>
+                  </td>
+                  <td style="padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
+                    <oj-bind-text value="[[ Number(item.data.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
+                  </td>
+                  <td style="padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
+                    <oj-bind-text value="[[ '$' + Number(item.data.estimatedRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
+                  </td>
+                  <td style="padding:6px 14px; text-align:right;">
+                    <oj-input-number
+                      value="{{ $variables.linesArray[item.index].actualVolume }}"
+                      min="0"
+                      step="1"
+                      style="max-width:120px;"
+                      on-value-changed="[[ function(e) {
+                        var i = item.index;
+                        var av = (e.detail.value !== null && e.detail.value !== undefined) ? e.detail.value : 0;
+                        var arr = $page.variables.linesArray.slice();
+                        arr[i] = Object.assign({}, arr[i], { actualVolume: av, actualRevenue: av * arr[i].rate });
+                        $page.variables.linesArray = arr;
+                      } ]]">
+                    </oj-input-number>
+                  </td>
+                  <td style="padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
+                    <oj-bind-text value="[[ (item.data.actualRevenue !== null && item.data.actualRevenue !== undefined) ? '$' + Number(item.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+                  </td>
+                </tr>
+              </template>
+            </oj-bind-for-each>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
 </oj-sp-smart-search-page>
+
+<!-- Save Success Dialog -->
+<oj-bind-if test="[[ $variables.saveSuccessDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Saved" style="min-width:380px;"
+             cancel-behavior="none">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+      <p style="margin:0;">Revenue calculation has been saved successfully.</p>
+    </div>
+    <div slot="footer">
+      <oj-button label="OK" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.saveSuccessDialogOpen = false; } ]]">
+      </oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>

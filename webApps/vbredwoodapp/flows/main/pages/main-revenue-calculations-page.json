@@ -1,13 +1,169 @@
 {
-  "description": "Revenue Calculations list page",
-  "variables": {},
+  "description": "Volume Based Revenue Calculation page",
+  "variables": {
+    "calcHeader_revenueModel": {
+      "type": "string",
+      "defaultValue": "Volume"
+    },
+    "calcHeader_clientName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "calcHeader_opportunityName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "calcHeader_currency": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "calcHeader_contractNumber": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "calcHeader_projectNumber": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "period_startDate": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "period_endDate": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "period_transitionEndDate": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "period_calcMonth": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "clientOptions": {
+      "type": "any[]",
+      "defaultValue": [
+        { "value": "rite",   "label": "Rite Digital"  },
+        { "value": "oracle", "label": "Oracle Corp"   },
+        { "value": "ms",     "label": "Microsoft Inc" },
+        { "value": "sap",    "label": "SAP SE"        }
+      ]
+    },
+    "opportunityOptions": {
+      "type": "any[]",
+      "defaultValue": [
+        { "value": "opp1", "label": "Opportunity 1" },
+        { "value": "opp2", "label": "Opportunity 2" },
+        { "value": "opp3", "label": "Opportunity 3" }
+      ]
+    },
+    "currencyOptions": {
+      "type": "any[]",
+      "defaultValue": [
+        { "value": "USD", "label": "USD" },
+        { "value": "INR", "label": "INR" },
+        { "value": "EUR", "label": "EUR" },
+        { "value": "GBP", "label": "GBP" }
+      ]
+    },
+    "calcMonthOptions": {
+      "type": "any[]",
+      "defaultValue": [
+        { "value": "2026-01", "label": "Jan 2026" },
+        { "value": "2026-02", "label": "Feb 2026" },
+        { "value": "2026-03", "label": "Mar 2026" },
+        { "value": "2026-04", "label": "Apr 2026" },
+        { "value": "2026-05", "label": "May 2026" },
+        { "value": "2026-06", "label": "Jun 2026" },
+        { "value": "2026-07", "label": "Jul 2026" },
+        { "value": "2026-08", "label": "Aug 2026" },
+        { "value": "2026-09", "label": "Sep 2026" },
+        { "value": "2026-10", "label": "Oct 2026" },
+        { "value": "2026-11", "label": "Nov 2026" },
+        { "value": "2026-12", "label": "Dec 2026" }
+      ]
+    },
+    "linesArray": {
+      "type": "any[]",
+      "defaultValue": [
+        {
+          "lineId": 1,
+          "itemName": "Emails",
+          "unitName": "Per Email",
+          "baselineVolume": 3000,
+          "estimatedVolume": 4000,
+          "estimatedRevenue": 12000,
+          "rate": 3,
+          "actualVolume": null,
+          "actualRevenue": null
+        },
+        {
+          "lineId": 2,
+          "itemName": "Calls",
+          "unitName": "Per Call",
+          "baselineVolume": 2500,
+          "estimatedVolume": 3000,
+          "estimatedRevenue": 7500,
+          "rate": 2.5,
+          "actualVolume": null,
+          "actualRevenue": null
+        },
+        {
+          "lineId": 3,
+          "itemName": "Documents",
+          "unitName": "Per Document",
+          "baselineVolume": 1000,
+          "estimatedVolume": 1500,
+          "estimatedRevenue": 3000,
+          "rate": 2,
+          "actualVolume": null,
+          "actualRevenue": null
+        },
+        {
+          "lineId": 4,
+          "itemName": "Reports",
+          "unitName": "Per Report",
+          "baselineVolume": 500,
+          "estimatedVolume": 600,
+          "estimatedRevenue": 1800,
+          "rate": 3,
+          "actualVolume": null,
+          "actualRevenue": null
+        },
+        {
+          "lineId": 5,
+          "itemName": "Data Entry",
+          "unitName": "Per Entry",
+          "baselineVolume": 10000,
+          "estimatedVolume": 12000,
+          "estimatedRevenue": 6000,
+          "rate": 0.5,
+          "actualVolume": null,
+          "actualRevenue": null
+        }
+      ]
+    },
+    "saveSuccessDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false
+    }
+  },
   "types": {},
   "eventListeners": {},
   "imports": {
     "components": {
-      "oj-sp-smart-search-page": {
-        "path": "oj-sp/smart-search-page/loader"
-      }
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader"  },
+      "oj-form-layout":          { "path": "ojs/ojformlayout"                 },
+      "oj-input-text":           { "path": "ojs/ojinputtext"                  },
+      "oj-input-date":           { "path": "ojs/ojdatetimepicker"             },
+      "oj-input-number":         { "path": "ojs/ojinputnumber"                },
+      "oj-select-single":        { "path": "ojs/ojselectsingle"               },
+      "oj-button":               { "path": "ojs/ojbutton"                     },
+      "oj-bind-if":              { "path": "ojs/ojbindif"                     },
+      "oj-bind-text":            { "path": "ojs/ojbindtext"                   },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach"                },
+      "oj-dialog":               { "path": "ojs/ojdialog"                     }
     }
   }
 }
