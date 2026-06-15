@@ -163,7 +163,7 @@
   <oj-dialog initial-visibility="show" dialog-title="Add Resource — Resource Loading Sheet"
              style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; } ]]">
+             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountRows = []; } ]]">
     <div slot="body" style="padding:8px 16px; max-height:72vh; overflow-y:auto;">
 
       <!-- Row 1: Role Name | Grade -->
@@ -270,60 +270,56 @@
                        placeholder="100"></oj-input-text>
       </oj-form-layout>
 
-      <!-- Head Count Section placeholder (shown when dates not yet filled) -->
-      <oj-bind-if test="[[ !$variables.newRls_hasHeadcount ]]">
-        <div style="border:1px dashed #CBD5E1; border-radius:8px; padding:12px 16px; margin-top:10px; display:flex; align-items:center; gap:8px; color:#94A3B8; font-size:12px;">
-          <span class="oj-ux-ico-user" style="font-size:15px;"></span>
-          <span>Head Count breakdown will appear after entering <strong>Effective Start</strong> and <strong>Effective End</strong> dates.</span>
-        </div>
-      </oj-bind-if>
-
-      <!-- Head Count Section (auto-populated from Eff. Start/End + Resource Count × Alloc%) -->
-      <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
-        <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="oj-ux-ico-user" style="font-size:16px; color:#64748B;"></span>
-              <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
-            </div>
-            <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation% — editable per month</span>
+      <!-- Head Count Section — always rendered, visibility driven by newRls_hasHeadcount -->
+      <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="oj-ux-ico-user" style="font-size:15px; color:#64748B;"></span>
+            <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
           </div>
+          <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
+        </div>
 
-          <oj-bind-for-each data="[[ $variables.newRls_yearGroups ]]">
-            <template data-oj-as="yearGroup">
-              <div style="margin-bottom:16px;">
-                <div style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6366F1; background:#EEF2FF; border-radius:4px; padding:3px 10px; margin-bottom:10px;">
-                  <oj-bind-text value="[[ yearGroup.data.yearLabel ]]"></oj-bind-text>
+        <!-- Placeholder when dates not filled -->
+        <oj-bind-if test="[[ !$variables.newRls_hasHeadcount ]]">
+          <div style="text-align:center; color:#94A3B8; font-size:12px; padding:12px 0;">
+            Fill in <strong>Effective Start</strong> and <strong>Effective End</strong> dates to see headcount breakdown.
+          </div>
+        </oj-bind-if>
+
+        <!-- Flat single-level loop — each row = one year group with up to 12 month slots -->
+        <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
+          <oj-bind-for-each data="[[ $variables.newRls_headcountRows ]]">
+            <template data-oj-as="yr">
+              <div style="margin-bottom:14px;">
+                <div style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6366F1; background:#EEF2FF; border-radius:4px; padding:3px 10px; margin-bottom:8px;">
+                  <oj-bind-text value="[[ yr.data.yearLabel ]]"></oj-bind-text>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
-                  <oj-bind-for-each data="[[ yearGroup.data.months ]]">
-                    <template data-oj-as="monthItem">
-                      <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-                        <span style="font-size:10px; font-weight:700; color:#64748B; white-space:nowrap; min-width:58px; text-align:center;">
-                          <oj-bind-text value="[[ monthItem.data.label ]]"></oj-bind-text>
-                        </span>
-                        <div style="width:58px; text-align:center; border:1px solid #CBD5E1; border-radius:4px; padding:6px 4px; font-size:13px; font-weight:600; color:#1E293B; background:#FFFFFF;">
-                          <oj-bind-text value="[[ monthItem.data.value ]]"></oj-bind-text>
-                        </div>
-                      </div>
-                    </template>
-                  </oj-bind-for-each>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:flex-end;">
+                  <oj-bind-if test="[[ yr.data.m0 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m0.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m0.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m1 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m1.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m1.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m2 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m2.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m2.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m3 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m3.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m3.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m4 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m4.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m4.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m5 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m5.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m5.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m6 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m6.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m6.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m7 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m7.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m7.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m8 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m8.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m8.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m9 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m9.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m9.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m10 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m10.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m10.value ]]"></oj-bind-text></div></div></oj-bind-if>
+                  <oj-bind-if test="[[ yr.data.m11 ]]"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:10px;font-weight:700;color:#64748B;min-width:56px;text-align:center;"><oj-bind-text value="[[ yr.data.m11.label ]]"></oj-bind-text></span><div style="width:56px;text-align:center;border:1px solid #CBD5E1;border-radius:4px;padding:5px 2px;font-size:12px;font-weight:600;color:#1E293B;background:#FFF;"><oj-bind-text value="[[ yr.data.m11.value ]]"></oj-bind-text></div></div></oj-bind-if>
                 </div>
               </div>
             </template>
           </oj-bind-for-each>
 
-          <!-- Totals row -->
+          <!-- Totals -->
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
-            <div style="font-size:12px; color:#374151;">
-              Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong>
-            </div>
-            <div style="font-size:12px; color:#374151;">
-              Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $variables.newRls_totalRevenue || '—' ]]"></oj-bind-text></strong>
-            </div>
+            <div style="font-size:12px; color:#374151;">Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong></div>
+            <div style="font-size:12px; color:#374151;">Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $variables.newRls_totalRevenue || '—' ]]"></oj-bind-text></strong></div>
           </div>
-        </div>
-      </oj-bind-if>
+        </oj-bind-if>
+      </div>
 
     </div>
     <div slot="footer">
