@@ -21,7 +21,7 @@
     "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
     "editRlsRow":            { "type": "any",     "defaultValue": null,  "input": "none" },
 
-    "pendingDeleteRlsId": { "type": "any",    "defaultValue": null, "input": "none" },
+    "pendingDeleteRlsId": { "type": "any", "defaultValue": null, "input": "none" },
     "deleteTrigger": {
       "type": "number",
       "defaultValue": 0,
@@ -47,25 +47,78 @@
       }
     },
 
-    "newRls_roleName":       { "type": "string", "defaultValue": "" },
-    "newRls_grade":          { "type": "string", "defaultValue": "" },
-    "newRls_description":    { "type": "string", "defaultValue": "" },
-    "newRls_resourceType":   { "type": "any",    "defaultValue": null },
-    "newRls_country":        { "type": "string", "defaultValue": "" },
-    "newRls_city":           { "type": "string", "defaultValue": "" },
-    "newRls_billingStatus":  { "type": "any",    "defaultValue": null },
-    "newRls_clientRole":     { "type": "string", "defaultValue": "" },
-    "newRls_effStart":       { "type": "string", "defaultValue": "" },
-    "newRls_transEnd":       { "type": "string", "defaultValue": "" },
-    "newRls_effEnd":         { "type": "string", "defaultValue": "" },
-    "newRls_resCount":       { "type": "string", "defaultValue": "1" },
-    "newRls_corpRate":       { "type": "string", "defaultValue": "" },
-    "newRls_billRate":       { "type": "string", "defaultValue": "" },
+    "newRls_roleName":    { "type": "string", "defaultValue": "" },
+    "newRls_grade":       { "type": "string", "defaultValue": "" },
+    "newRls_description": { "type": "string", "defaultValue": "" },
+    "newRls_resourceType":  { "type": "any", "defaultValue": null },
+    "newRls_clientInterview": { "type": "any", "defaultValue": null },
+    "newRls_country":     { "type": "string", "defaultValue": "" },
+    "newRls_city":        { "type": "string", "defaultValue": "" },
+    "newRls_billingStatus": { "type": "any", "defaultValue": null },
+    "newRls_clientRole":  { "type": "string", "defaultValue": "" },
+
+    "newRls_effStart": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_transEnd": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_effEnd": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_resCount": {
+      "type": "string",
+      "defaultValue": "1",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_corpRate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_billRate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
     "newRls_contractorCost": { "type": "string", "defaultValue": "" },
-    "newRls_allocPct":       { "type": "string", "defaultValue": "100" },
-    "newRls_billHrsDay":     { "type": "string", "defaultValue": "8" },
+    "newRls_allocPct": {
+      "type": "string",
+      "defaultValue": "100",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
+    "newRls_billHrsDay": {
+      "type": "string",
+      "defaultValue": "8",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateMonthlyHeadcountChain" }]
+      }
+    },
     "newRls_utilizationPct": { "type": "string", "defaultValue": "100" },
-    "newRls_clientInterview":{ "type": "string", "defaultValue": "" },
+
+    "newRls_yearGroups":   { "type": "any",    "defaultValue": [], "input": "none" },
+    "newRls_totalCost":    { "type": "string", "defaultValue": "", "input": "none" },
+    "newRls_totalRevenue": { "type": "string", "defaultValue": "", "input": "none" },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -73,9 +126,20 @@
         "itemType": "any",
         "keyAttributes": "value",
         "data": [
-          { "value": "Employee",   "label": "Employee" },
-          { "value": "Contractor", "label": "Contractor" },
+          { "value": "Employee",      "label": "Employee" },
+          { "value": "Contractor",    "label": "Contractor" },
           { "value": "Subcontractor", "label": "Subcontractor" }
+        ]
+      }
+    },
+    "clientInterviewOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Yes", "label": "Yes" },
+          { "value": "No",  "label": "No" }
         ]
       }
     },
@@ -100,6 +164,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-text-area":            { "path": "ojs/ojinputtext" },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
@@ -107,6 +172,7 @@
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }

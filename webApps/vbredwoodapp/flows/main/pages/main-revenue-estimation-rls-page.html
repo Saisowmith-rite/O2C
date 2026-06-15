@@ -161,43 +161,155 @@
 <!-- Add / Edit Resource Dialog -->
 <oj-bind-if test="[[ $variables.addResourceDialogOpen ]]">
   <oj-dialog initial-visibility="show" dialog-title="Add Resource — Resource Loading Sheet"
-             style="min-width:680px;"
+             style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; } ]]">
-    <div slot="body" style="padding:8px 16px;">
-      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-        <oj-input-text label-hint="Role Name *"      value="{{ $variables.newRls_roleName }}"     required placeholder="e.g. QA Engineer"></oj-input-text>
-        <oj-input-text label-hint="Grade"            value="{{ $variables.newRls_grade }}"        placeholder="e.g. L3"></oj-input-text>
-        <oj-input-text label-hint="Description"      value="{{ $variables.newRls_description }}"  placeholder="Optional"></oj-input-text>
+    <div slot="body" style="padding:8px 16px; max-height:72vh; overflow-y:auto;">
+
+      <!-- Row 1: Role Name | Grade -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Role Name *"
+                       value="{{ $variables.newRls_roleName }}"
+                       required placeholder="e.g. Java Developer"></oj-input-text>
+        <oj-input-text label-hint="Grade"
+                       value="{{ $variables.newRls_grade }}"
+                       placeholder="e.g. G3"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 2: Description (full-width textarea) -->
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-text-area label-hint="Description"
+                      value="{{ $variables.newRls_description }}"
+                      rows="2"
+                      placeholder="Brief role description / responsibilities"></oj-text-area>
+      </oj-form-layout>
+
+      <!-- Row 3: Resource Type | Client Interview -->
+      <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single label-hint="Resource Type *"
                           data="[[ $variables.resourceTypeOptions ]]"
                           value="{{ $variables.newRls_resourceType }}"
-                          item-text="label" required placeholder="Select type"></oj-select-single>
-        <oj-input-text label-hint="Country"          value="{{ $variables.newRls_country }}"      placeholder="e.g. India"></oj-input-text>
-        <oj-input-text label-hint="City"             value="{{ $variables.newRls_city }}"         placeholder="e.g. Hyderabad"></oj-input-text>
+                          item-text="label" required
+                          placeholder="Select type"></oj-select-single>
+        <oj-select-single label-hint="Client Interview *"
+                          data="[[ $variables.clientInterviewOptions ]]"
+                          value="{{ $variables.newRls_clientInterview }}"
+                          item-text="label" required
+                          placeholder="Yes / No"></oj-select-single>
+      </oj-form-layout>
+
+      <!-- Row 4: Country | City -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Country *"
+                       value="{{ $variables.newRls_country }}"
+                       required placeholder="e.g. India"></oj-input-text>
+        <oj-input-text label-hint="City"
+                       value="{{ $variables.newRls_city }}"
+                       placeholder="e.g. Hyderabad"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 5: Billing Status (full-width) -->
+      <oj-form-layout max-columns="1" label-edge="top">
         <oj-select-single label-hint="Billing Status *"
                           data="[[ $variables.billingStatusOptions ]]"
                           value="{{ $variables.newRls_billingStatus }}"
-                          item-text="label" required placeholder="Select status"></oj-select-single>
-        <oj-input-text label-hint="Client Role"      value="{{ $variables.newRls_clientRole }}"   placeholder="Optional"></oj-input-text>
-        <oj-input-date label-hint="Eff. Start *"     value="{{ $variables.newRls_effStart }}"     required
-                       date-picker='{"changeMonth":"select","changeYear":"select"}'
-                       placeholder="dd-mm-yyyy"></oj-input-date>
-        <oj-input-date label-hint="Trans. End"       value="{{ $variables.newRls_transEnd }}"
-                       date-picker='{"changeMonth":"select","changeYear":"select"}'
-                       placeholder="dd-mm-yyyy"></oj-input-date>
-        <oj-input-date label-hint="Eff. End *"       value="{{ $variables.newRls_effEnd }}"       required
-                       date-picker='{"changeMonth":"select","changeYear":"select"}'
-                       placeholder="dd-mm-yyyy"></oj-input-date>
-        <oj-input-text label-hint="Res. Count"       value="{{ $variables.newRls_resCount }}"     placeholder="1"></oj-input-text>
-        <oj-input-text label-hint="Corp Rate/hr"     value="{{ $variables.newRls_corpRate }}"     placeholder="0.00"></oj-input-text>
-        <oj-input-text label-hint="Bill Rate/hr"     value="{{ $variables.newRls_billRate }}"     placeholder="0.00"></oj-input-text>
-        <oj-input-text label-hint="Contractor Cost/hr" value="{{ $variables.newRls_contractorCost }}" placeholder="0.00"></oj-input-text>
-        <oj-input-text label-hint="Alloc. %"         value="{{ $variables.newRls_allocPct }}"    placeholder="100"></oj-input-text>
-        <oj-input-text label-hint="Bill. Hrs/Day"    value="{{ $variables.newRls_billHrsDay }}"  placeholder="8"></oj-input-text>
-        <oj-input-text label-hint="Utilization %"    value="{{ $variables.newRls_utilizationPct }}" placeholder="100"></oj-input-text>
-        <oj-input-text label-hint="Client Interview" value="{{ $variables.newRls_clientInterview }}" placeholder="Optional"></oj-input-text>
+                          item-text="label" required
+                          placeholder="Select status"></oj-select-single>
       </oj-form-layout>
+
+      <!-- Row 6: Eff. Start | Trans. End | Eff. End (3-column) -->
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-input-date label-hint="Effective Start Date *"
+                       value="{{ $variables.newRls_effStart }}"
+                       required placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Transition End Date"
+                       value="{{ $variables.newRls_transEnd }}"
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Effective End Date *"
+                       value="{{ $variables.newRls_effEnd }}"
+                       required placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      </oj-form-layout>
+
+      <!-- Row 7: Resource Count | Client Role -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Resource Count *"
+                       value="{{ $variables.newRls_resCount }}"
+                       required placeholder="1"></oj-input-text>
+        <oj-input-text label-hint="Client Role"
+                       value="{{ $variables.newRls_clientRole }}"
+                       placeholder="— Select Client Role —"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 8: Corporate Rate / HR | Bill Rate / HR -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Corporate Rate / HR"
+                       value="{{ $variables.newRls_corpRate }}"
+                       placeholder="0.00"></oj-input-text>
+        <oj-input-text label-hint="Bill Rate / HR"
+                       value="{{ $variables.newRls_billRate }}"
+                       placeholder="0.00"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 9: Allocation % | Billable Hours / Day | Utilization % (3-column) -->
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-input-text label-hint="Allocation % *"
+                       value="{{ $variables.newRls_allocPct }}"
+                       required placeholder="100"></oj-input-text>
+        <oj-input-text label-hint="Billable Hours / Day *"
+                       value="{{ $variables.newRls_billHrsDay }}"
+                       required placeholder="8"></oj-input-text>
+        <oj-input-text label-hint="Utilization %"
+                       value="{{ $variables.newRls_utilizationPct }}"
+                       placeholder="100"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Head Count Section (auto-populated from Eff. Start/End + Resource Count × Alloc%) -->
+      <oj-bind-if test="[[ $variables.newRls_yearGroups && $variables.newRls_yearGroups.length > 0 ]]">
+        <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
+            <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
+          </div>
+
+          <oj-bind-for-each data="[[ $variables.newRls_yearGroups ]]">
+            <template data-oj-as="yearGroup">
+              <div style="margin-bottom:14px;">
+                <div style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6366F1; background:#EEF2FF; border-radius:4px; padding:3px 8px; margin-bottom:8px;">
+                  <oj-bind-text value="[[ yearGroup.data.yearLabel ]]"></oj-bind-text>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:flex-end;">
+                  <oj-bind-for-each data="[[ yearGroup.data.months ]]">
+                    <template data-oj-as="monthItem">
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                        <span style="font-size:10px; font-weight:600; color:#64748B; white-space:nowrap; min-width:56px; text-align:center;">
+                          <oj-bind-text value="[[ monthItem.data.label ]]"></oj-bind-text>
+                        </span>
+                        <div style="width:56px; text-align:center; border:1px solid #CBD5E1; border-radius:4px; padding:5px 2px; font-size:12px; font-weight:600; color:#1E293B; background:#F8FAFC;">
+                          <oj-bind-text value="[[ monthItem.data.value ]]"></oj-bind-text>
+                        </div>
+                      </div>
+                    </template>
+                  </oj-bind-for-each>
+                </div>
+              </div>
+            </template>
+          </oj-bind-for-each>
+
+          <!-- Totals row -->
+          <div style="border-top:1px solid #E2E8F0; padding-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
+            <div style="font-size:12px; color:#374151;">
+              Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong>
+            </div>
+            <div style="font-size:12px; color:#374151;">
+              Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $variables.newRls_totalRevenue || '—' ]]"></oj-bind-text></strong>
+            </div>
+          </div>
+        </div>
+      </oj-bind-if>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
