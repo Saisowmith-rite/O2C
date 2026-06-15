@@ -4,6 +4,9 @@
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "ocrADP": {
@@ -32,16 +35,19 @@
     "newOcr_costType":    { "type": "any",    "defaultValue": null },
     "newOcr_vendorName":  { "type": "string", "defaultValue": "" },
     "newOcr_description": { "type": "string", "defaultValue": "" },
-    "newOcr_totalAmount": { "type": "string", "defaultValue": "" },
+
+    "newOcr_flatMonths":  { "type": "any",    "defaultValue": [],  "input": "none" },
+    "newOcr_amounts":     { "type": "any",    "defaultValue": {},  "input": "none" },
+    "newOcr_monthTotal":  { "type": "number", "defaultValue": 0,   "input": "none" },
 
     "categoryOptions": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "any", "keyAttributes": "value",
         "data": [
-          { "value": "Other Cost - Labor",    "label": "Other Cost - Labor" },
-          { "value": "Other Cost Non-Labor",  "label": "Other Cost Non-Labor" },
-          { "value": "Other Revenue",         "label": "Other Revenue" }
+          { "value": "Other Cost - Labor",   "label": "Other Cost - Labor" },
+          { "value": "Other Cost Non-Labor", "label": "Other Cost Non-Labor" },
+          { "value": "Other Revenue",        "label": "Other Revenue" }
         ]
       }
     },
@@ -52,7 +58,10 @@
   },
   "eventListeners": {
     "vbEnter": {
-      "chains": [{ "chain": "loadOcrChain" }]
+      "chains": [
+        { "chain": "loadOcrChain" },
+        { "chain": "computeMonthSlotsChain" }
+      ]
     }
   },
   "imports": {
@@ -66,6 +75,7 @@
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }

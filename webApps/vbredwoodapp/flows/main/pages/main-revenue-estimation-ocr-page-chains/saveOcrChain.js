@@ -11,13 +11,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var editOcrId    = $page.variables.editOcrId;
       var isEdit       = !!editOcrId;
 
+      /* Build monthly_amounts map: { "JUN 26": 1000, "JUL 26": 500, ... } */
+      var flatMonths  = $page.variables.newOcr_flatMonths || [];
+      var amountsMap  = $page.variables.newOcr_amounts    || {};
+      var monthly     = {};
+      var totalAmount = 0;
+      flatMonths.forEach(function(m) {
+        var val = Number(amountsMap[String(m.slot)]) || 0;
+        monthly[m.label] = val;
+        totalAmount += val;
+      });
+
       var body = {
-        estimation_id: estimationId,
-        category:      $page.variables.newOcr_category,
-        cost_type:     $page.variables.newOcr_costType,
-        vendor_name:   $page.variables.newOcr_vendorName   || null,
-        description:   $page.variables.newOcr_description  || null,
-        total_amount:  Number($page.variables.newOcr_totalAmount) || 0
+        estimation_id:    estimationId,
+        category:         $page.variables.newOcr_category,
+        cost_type:        $page.variables.newOcr_costType,
+        vendor_name:      $page.variables.newOcr_vendorName   || null,
+        description:      $page.variables.newOcr_description  || null,
+        monthly_amounts:  monthly,
+        total_amount:     totalAmount
       };
 
       try {
