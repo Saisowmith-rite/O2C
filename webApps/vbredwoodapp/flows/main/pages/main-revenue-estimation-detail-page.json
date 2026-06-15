@@ -48,6 +48,14 @@
         "chains": [{ "chain": "navigateToOcrChain" }]
       }
     },
+    "giNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToGiChain" }]
+      }
+    },
     "rejectComments":   { "type": "string",  "defaultValue": "" },
     "confirmDialogOpen":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },

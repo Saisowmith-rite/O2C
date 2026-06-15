@@ -225,7 +225,7 @@
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.activeSectionTab = 'generalInputs'; } ]]">
+             on-click="[[ function(){ $page.variables.giNavTrigger = ($page.variables.giNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-settings" style="font-size:18px; color:#64748B;"></span>
@@ -252,28 +252,7 @@
 
       <!-- SECTION PANELS (toggled) -->
 
-      <!-- RLS and OCR navigate to their own pages via chain -->
-
-      <!-- General Inputs -->
-      <oj-bind-if test="[[ $variables.activeSectionTab === 'generalInputs' ]]">
-        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-          <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">General Inputs</span>
-            <oj-button label="Close" chroming="borderless"
-                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
-          </div>
-          <div style="padding:16px 20px 20px;">
-            <oj-form-layout max-columns="3" label-edge="top">
-              <oj-input-text label-hint="Overhead %"         value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.overhead_pct ]]"         readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Sales Commission %" value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.sales_commission_pct ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Incentive %"        value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.incentive_pct ]]"        readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Risk Buffer %"      value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.risk_buffer_pct ]]"      readonly="true"></oj-input-text>
-              <oj-input-text label-hint="FX Rate"            value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.fx_rate ]]"            readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Blended Cost Rate"  value="[[ $variables.estimation && $variables.estimation.general_inputs && $variables.estimation.general_inputs.blended_cost_rate ]]"  readonly="true"></oj-input-text>
-            </oj-form-layout>
-          </div>
-        </div>
-      </oj-bind-if>
+      <!-- RLS, OCR, and General Inputs navigate to their own pages via chain -->
 
       <!-- Financial Summary -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'financialSummary' ]]">

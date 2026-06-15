@@ -1,0 +1,73 @@
+{
+  "description": "General Inputs sub-page for a Revenue Estimation",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+
+    "isFetching": { "type": "boolean", "defaultValue": false },
+    "isSaving":   { "type": "boolean", "defaultValue": false },
+
+    "gi_hasYear0":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "gi_yearCount": { "type": "number",  "defaultValue": 1,     "input": "none" },
+
+    "gi_values": {
+      "type": "any",
+      "defaultValue": {
+        "travel":             [0, 0, 0, 0, 0, 0],
+        "contingency":        [0, 0, 0, 0, 0, 0],
+        "commissions":        [0, 0, 0, 0, 0, 0],
+        "innovFund":          [0, 0, 0, 0, 0, 0],
+        "mgmtOverheads":      [0, 0, 0, 0, 0, 0],
+        "sgaCosts":           [0, 0, 0, 0, 0, 0],
+        "annualRateDiscount": [0, 0, 0, 0, 0, 0],
+        "contractorCOLA":     [0, 0, 0, 0, 0, 0]
+      },
+      "input": "none"
+    },
+
+    "gi_countries": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "gi_countryOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "India", "label": "India" },
+          { "value": "USA",   "label": "USA" },
+          { "value": "UK",    "label": "UK" }
+        ]
+      }
+    },
+
+    "gi_saveTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveGeneralInputsChain" }] }
+    }
+  },
+
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "computeYearSlotsChain" },
+        { "chain": "loadGeneralInputsChain" }
+      ]
+    }
+  },
+
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
+      "oj-select-many":          { "path": "ojs/ojselectmany" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

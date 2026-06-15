@@ -1,0 +1,326 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page id="giPage" display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
+               on-oj-action="[[ function(){ history.back(); } ]]">
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
+    </oj-button>
+
+    <span style="font-size:20px; font-weight:700; color:#fff;">General Inputs</span>
+
+    <div style="flex:1;"></div>
+
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- Loading spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:60px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-top:24px; margin-bottom:24px; overflow:hidden;">
+
+        <!-- Section heading -->
+        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+          <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">General Inputs (% values, by Year)</span>
+        </div>
+
+        <!-- Scrollable table -->
+        <div style="overflow-x:auto;">
+          <table style="border-collapse:collapse; width:100%; min-width:420px;">
+
+            <!-- TABLE HEADER -->
+            <thead>
+              <tr style="background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+
+                <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:230px; border-right:1px solid #E2E8F0;">
+                  Parameter
+                </th>
+
+                <!-- YEAR 0 (TRANSITION) -->
+                <th style="[[ $variables.gi_hasYear0 ? 'padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px; border-right:1px solid #E2E8F0;' : 'display:none' ]]">
+                  YEAR 0<br><span style="font-size:9px; font-weight:600; opacity:0.7;">(TRANSITION)</span>
+                </th>
+
+                <!-- YEAR 1 — always present -->
+                <th style="padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px; border-right:1px solid #E2E8F0;">
+                  YEAR 1
+                </th>
+
+                <!-- YEAR 2 -->
+                <th style="[[ $variables.gi_yearCount >= 2 ? 'padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px; border-right:1px solid #E2E8F0;' : 'display:none' ]]">
+                  YEAR 2
+                </th>
+
+                <!-- YEAR 3 -->
+                <th style="[[ $variables.gi_yearCount >= 3 ? 'padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px; border-right:1px solid #E2E8F0;' : 'display:none' ]]">
+                  YEAR 3
+                </th>
+
+                <!-- YEAR 4 -->
+                <th style="[[ $variables.gi_yearCount >= 4 ? 'padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px; border-right:1px solid #E2E8F0;' : 'display:none' ]]">
+                  YEAR 4
+                </th>
+
+                <!-- YEAR 5 -->
+                <th style="[[ $variables.gi_yearCount >= 5 ? 'padding:10px 12px; text-align:center; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; min-width:110px;' : 'display:none' ]]">
+                  YEAR 5
+                </th>
+
+              </tr>
+            </thead>
+
+            <!-- TABLE BODY — 8 rows -->
+            <tbody>
+
+              <!-- ── ROW 1: Travel % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Travel %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'travel',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'travel',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 2: Contingency % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Contingency %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contingency',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contingency',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 3: Commissions % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Commissions %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'commissions',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'commissions',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 4: Innovation Funds % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Innovation Funds %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'innovFund',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'innovFund',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 5: Management Overheads % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Management Overheads %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'mgmtOverheads',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 6: SG&A Costs % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">SG&amp;A Costs %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'sgaCosts',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'sgaCosts',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- DIVIDER ROW: Country-specific fields below -->
+              <tr>
+                <td colspan="7" style="padding:6px 16px; background:#EFF6FF; font-size:11px; font-weight:700; color:#1D4ED8; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #BFDBFE;">
+                  Country-Specific Parameters
+                </td>
+              </tr>
+
+              <!-- ── ROW 7: Annual Rate Discount % ── -->
+              <tr style="border-bottom:1px solid #F1F5F9;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Annual Rate Discount %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'annualRateDiscount',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+              <!-- ── ROW 8: Contractor COLA % ── -->
+              <tr style="background:#FAFAFA;">
+                <td style="padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Contractor COLA %</td>
+                <td style="[[ $variables.gi_hasYear0 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',0) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',0,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="padding:8px; text-align:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',1) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',1,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 2 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',2) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',2,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 3 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',3) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',3,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 4 ? 'padding:8px; text-align:center; border-right:1px solid #F1F5F9;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',4) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',4,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+                <td style="[[ $variables.gi_yearCount >= 5 ? 'padding:8px; text-align:center;' : 'display:none' ]]">
+                  <oj-input-number value="[[ $page.functions.getGiValue($variables.gi_values,'contractorCOLA',5) ]]" on-value-changed="[[ function(e){ $page.variables.gi_values = $page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',5,e.detail.value); } ]]" min="0" max="100" step="0.01" style="width:96px;"></oj-input-number>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Applicable Countries -->
+        <div style="padding:16px 20px; border-top:1px solid #F1F5F9; background:#F8FAFC;">
+          <div style="font-size:12px; font-weight:700; color:#374151; margin-bottom:6px;">
+            Applicable Countries
+            <span style="font-weight:400; color:#64748B; font-size:11px;">— applied to Annual Rate Discount % and Contractor COLA %</span>
+          </div>
+          <oj-select-many label-hint="Select Countries"
+                          label-edge="none"
+                          data="[[ $variables.gi_countryOptions ]]"
+                          item-text="label"
+                          value="{{ $variables.gi_countries }}"
+                          style="max-width:420px;">
+          </oj-select-many>
+        </div>
+
+        <!-- Save row -->
+        <div style="display:flex; justify-content:flex-end; padding:14px 20px; border-top:1px solid #F1F5F9;">
+          <oj-bind-if test="[[ $variables.isSaving ]]">
+            <oj-progress-circle value="-1" size="sm" style="margin-right:12px;"></oj-progress-circle>
+          </oj-bind-if>
+          <oj-button label="Save" chroming="callToAction"
+                     disabled="[[ $variables.isSaving ]]"
+                     on-oj-action="[[ function(){ $page.variables.gi_saveTrigger = ($page.variables.gi_saveTrigger || 0) + 1; } ]]">
+          </oj-button>
+        </div>
+
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
