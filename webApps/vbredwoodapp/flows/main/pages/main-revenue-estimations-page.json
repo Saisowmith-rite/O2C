@@ -1,0 +1,13 @@
+{
+  "description": "Revenue Estimations list page",
+  "variables": {},
+  "types": {},
+  "eventListeners": {},
+  "imports": {
+    "components": {
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      }
+    }
+  }
+}
