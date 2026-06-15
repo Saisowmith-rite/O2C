@@ -85,8 +85,8 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
             var periodHours = null;
             var uomEntries  = uomBillableEntries || [];
             var lineCountry = (line.country || '').toLowerCase();
-            if (uomLower === 'fortnightly' || uomLower === 'monthly' || uomLower === 'yearly') {
-              var fallback = uomLower === 'fortnightly' ? 80 : uomLower === 'monthly' ? 160 : 1920;
+            if (uomLower !== 'hourly') {
+              var fallback = uomLower === 'daily' ? 8 : uomLower === 'weekly' ? 40 : uomLower === 'fortnightly' ? 80 : uomLower === 'monthly' ? 160 : 1920;
               periodHours = fallback;
               for (var bi = 0; bi < uomEntries.length; bi++) {
                 var ec = (uomEntries[bi].country || '').toLowerCase();
@@ -94,11 +94,8 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
                 if (ec === lineCountry && eh > 0) { periodHours = eh; break; }
               }
             }
-            if      (uomLower === 'hourly')       rph = parseFloat(billRate.toFixed(2));
-            else if (uomLower === 'daily')        rph = parseFloat((billRate / 8).toFixed(2));
-            else if (uomLower === 'weekly')       rph = parseFloat((billRate / 40).toFixed(2));
-            else if (uomLower === 'fortnightly' || uomLower === 'monthly' || uomLower === 'yearly')
-                                                  rph = parseFloat((billRate / periodHours).toFixed(2));
+            if      (uomLower === 'hourly')  rph = parseFloat(billRate.toFixed(2));
+            else                             rph = parseFloat((billRate / periodHours).toFixed(2));
           }
           linePayload.billRatePerHour     = rph;
           linePayload.conversionHours     = periodHours;
@@ -190,42 +187,32 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     getConversionHours(unitName, country, uomBillableEntries) {
       var n = (unitName || '').toLowerCase();
       if (n === 'hourly')  return 1;
-      if (n === 'daily')   return 8;
-      if (n === 'weekly')  return 40;
-      if (n === 'fortnightly' || n === 'monthly' || n === 'yearly') {
-        var fallback = n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
-        var entries = uomBillableEntries || [];
-        var lc = (country || '').toLowerCase();
-        for (var i = 0; i < entries.length; i++) {
-          var ec = (entries[i].country || '').toLowerCase();
-          var eh = entries[i].billableHours || entries[i].billable_hours || 0;
-          if (ec === lc && eh > 0) return eh;
-        }
-        return fallback;
+      var fallback = n === 'daily' ? 8 : n === 'weekly' ? 40 : n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
+      var entries = uomBillableEntries || [];
+      var lc = (country || '').toLowerCase();
+      for (var i = 0; i < entries.length; i++) {
+        var ec = (entries[i].country || '').toLowerCase();
+        var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+        if (ec === lc && eh > 0) return eh;
       }
-      return '';
+      return fallback;
     }
 
     calcRatePerHourWithCountry(rate, unitName, country, uomBillableEntries) {
       var r = Number(rate);
       if (isNaN(r) || r === 0) return null;
       var n = (unitName || '').toLowerCase();
-      if (n === 'hourly')  return parseFloat(r.toFixed(2));
-      if (n === 'daily')   return parseFloat((r / 8).toFixed(2));
-      if (n === 'weekly')  return parseFloat((r / 40).toFixed(2));
-      if (n === 'fortnightly' || n === 'monthly' || n === 'yearly') {
-        var fallback = n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
-        var entries = uomBillableEntries || [];
-        var lc = (country || '').toLowerCase();
-        var h = fallback;
-        for (var i = 0; i < entries.length; i++) {
-          var ec = (entries[i].country || '').toLowerCase();
-          var eh = entries[i].billableHours || entries[i].billable_hours || 0;
-          if (ec === lc && eh > 0) { h = eh; break; }
-        }
-        return parseFloat((r / h).toFixed(2));
+      if (n === 'hourly') return parseFloat(r.toFixed(2));
+      var fallback = n === 'daily' ? 8 : n === 'weekly' ? 40 : n === 'fortnightly' ? 80 : n === 'monthly' ? 160 : 1920;
+      var entries = uomBillableEntries || [];
+      var lc = (country || '').toLowerCase();
+      var h = fallback;
+      for (var i = 0; i < entries.length; i++) {
+        var ec = (entries[i].country || '').toLowerCase();
+        var eh = entries[i].billableHours || entries[i].billable_hours || 0;
+        if (ec === lc && eh > 0) { h = eh; break; }
       }
-      return null;
+      return parseFloat((r / h).toFixed(2));
     }
 
     resolveItemName(itemsData, itemId) {
