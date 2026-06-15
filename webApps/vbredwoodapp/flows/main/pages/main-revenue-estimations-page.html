@@ -3,13 +3,355 @@
 <oj-sp-smart-search-page
   id="revenueEstimationsHome"
   page-title="Revenue Estimations"
-  page-subtitle="Manage and track revenue estimation records"
+  page-subtitle="Manage and track revenue estimations"
   display-mode="mixed">
 
-  <div style="padding:20px 24px 36px;">
-    <div style="display:flex; align-items:center; justify-content:center; padding:80px 0; color:#6b7280; font-size:15px;">
-      Revenue Estimations — coming soon.
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="estimationsSmartSearch"
+      ask-disabled="true"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,0.6) !important; border-width:1px; border-style:solid; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){
+                $page.variables.filterCriterion = null;
+                function _doWalk() {
+                  var _el = document.getElementById('estimationsSmartSearch');
+                  if (!_el) return;
+                  (function _w(r, d) {
+                    if (!r || d > 20) return;
+                    try {
+                      r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                      r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                    } catch(e) {}
+                  })(_el.shadowRoot || _el, 0);
+                }
+                function _openOverflow() {
+                  var _el = document.getElementById('estimationsSmartSearch');
+                  if (!_el) return;
+                  (function _o(r, d) {
+                    if (!r || d > 20) return;
+                    r.querySelectorAll('*').forEach(function(c) {
+                      try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
+                      if (c.shadowRoot) _o(c.shadowRoot, d+1);
+                    });
+                  })(_el.shadowRoot || _el, 0);
+                }
+                var _t = 0;
+                for (var _i = 0; _i < 20; _i++) {
+                  (function(t) {
+                    setTimeout(_openOverflow, t);
+                    setTimeout(_doWalk, t + 60);
+                  })(_t);
+                  _t += 150;
+                }
+              } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
+
+  <div style="padding:0 24px 36px;">
+
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <div style="flex:1;"></div>
+      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+        <oj-button label="New Estimation" chroming="outlined"
+                   on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = true; } ]]">
+          <span class="oj-ux-ico-plus" slot="startIcon"></span>
+        </oj-button>
+      </oj-bind-if>
     </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Estimations Table -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="page-floating-card">
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table id="estimationsTable" aria-label="Revenue Estimations Table"
+            data="[[ $variables.estimationsDPV.instance ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 15}'
+            columns='[
+              {"headerText": "Estimation #",  "template": "estNumberTemplate",    "width": "150px", "frozenEdge": "start"},
+              {"headerText": "Version",        "template": "estVersionTemplate",   "width": "90px",  "sortable": "disabled", "frozenEdge": "start"},
+              {"headerText": "Client",         "field": "client_name",             "width": "180px", "template": "estClientTemplate", "frozenEdge": "start"},
+              {"headerText": "Revenue Model",  "template": "estModelTemplate",     "width": "150px", "sortable": "disabled"},
+              {"headerText": "Opportunity",    "field": "opportunity_name",        "width": "200px", "template": "estOpptyTemplate"},
+              {"headerText": "Contract #",     "field": "contract_number",         "width": "130px"},
+              {"headerText": "Project #",      "field": "project_number",          "width": "130px"},
+              {"headerText": "Currency",       "field": "currency_code",           "width": "100px"},
+              {"headerText": "Status",         "template": "estStatusTemplate",    "width": "130px", "sortable": "disabled"},
+              {"headerText": "Created By",     "template": "estCreatedByTemplate", "width": "200px"},
+              {"headerText": "Actions",        "template": "estActionsTemplate",   "width": "260px", "sortable": "disabled"}
+            ]'
+            style="width:100%; height:calc(100vh - 275px);">
+
+            <template slot="estNumberTemplate" data-oj-as="cell">
+              <span :title="[[ cell.row.estimation_number ]]"
+                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#a23541; font-weight:600; cursor:pointer;"
+                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                <oj-bind-text value="[[ cell.row.estimation_number ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="estVersionTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.version_no ]]">
+                <span style="display:inline-block; background:#0F172A; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px; letter-spacing:0.3px;">
+                  v<oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ !cell.row.version_no ]]">
+                <span style="color:#94A3B8; font-size:12px;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="estClientTemplate" data-oj-as="cell">
+              <span :title="[[ cell.row.client_name ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <oj-bind-text value="[[ cell.row.client_name ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="estOpptyTemplate" data-oj-as="cell">
+              <span :title="[[ cell.row.opportunity_name ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <oj-bind-text value="[[ cell.row.opportunity_name ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="estModelTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.revenue_model === 'T&M' ]]"><span class="chip chip-pending2">T&amp;M</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.revenue_model === 'Fixed Capacity' ]]"><span class="chip chip-approved">Fixed Capacity</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.revenue_model === 'Milestone' ]]"><span class="chip chip-inactive">Milestone</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.revenue_model === 'Volume' ]]"><span class="chip chip-pending1">Volume</span></oj-bind-if>
+            </template>
+
+            <template slot="estStatusTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
+            </template>
+
+            <template slot="estCreatedByTemplate" data-oj-as="cell">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;"
+                    :title="[[ cell.row.created_by ]]">
+                <oj-bind-text value="[[ cell.row.created_by ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="estActionsTemplate" data-oj-as="cell">
+              <div style="display:flex; align-items:center; gap:4px;">
+
+                <oj-button label="View" chroming="outlined" display="icons" title="View Estimation"
+                           on-oj-action="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-open"></span>
+                </oj-button>
+
+                <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
+                  <oj-button label="Submit" chroming="outlined" display="icons" title="Submit for Approval"
+                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit estimation ' + (cell.row.estimation_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+                <oj-bind-if test="[[ cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin') ]]">
+                  <oj-button label="Approve L1" chroming="outlined" display="icons" title="Approve L1"
+                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL1'; $page.variables.confirmDialogTitle = 'Approve L1'; $page.variables.confirmDialogMessage = 'Approve estimation ' + (cell.row.estimation_number || '') + ' at L1?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+                <oj-bind-if test="[[ cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin') ]]">
+                  <oj-button label="Approve L2" chroming="outlined" display="icons" title="Final Approval (L2)"
+                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'approveL2'; $page.variables.confirmDialogTitle = 'Final Approval (L2)'; $page.variables.confirmDialogMessage = 'Give final Finance approval to estimation ' + (cell.row.estimation_number || '') + '?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-check-circle"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+                <oj-bind-if test="[[ (cell.row.status === 'PendingL1' && ($application.variables.currentRole === 'Rate Card Approver' || $application.variables.currentRole === 'Admin')) || (cell.row.status === 'PendingL2' && ($application.variables.currentRole === 'Finance' || $application.variables.currentRole === 'Admin')) ]]">
+                  <oj-button label="Reject" chroming="outlined" display="icons" title="Reject"
+                             on-oj-action="[[ function(){ $page.variables.rejectTargetId = cell.row.estimation_id; $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-close-circle"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+                <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
+                  <oj-button label="Cancel" chroming="outlined" display="icons" title="Cancel Estimation"
+                             on-oj-action="[[ function(){ $page.variables.pendingCancelEstimationId = cell.row.estimation_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+                <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+                  <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Estimation"
+                             on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'copy'; $page.variables.confirmDialogTitle = 'Copy Estimation'; $page.variables.confirmDialogMessage = 'Copy estimation ' + (cell.row.estimation_number || '') + ' to a new Draft?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-copy"></span>
+                  </oj-button>
+                </oj-bind-if>
+
+              </div>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
+
   </div>
 
 </oj-sp-smart-search-page>
+
+<!-- Shared Confirm Dialog (Submit / Approve L1 / Approve L2 / Copy) -->
+<oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
+  <oj-dialog initial-visibility="show" style="min-width:420px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]">
+    <div slot="header">
+      <h4 style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogTitle ]]"></oj-bind-text></h4>
+    </div>
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+      <p style="margin:0;"><oj-bind-text value="[[ $variables.confirmDialogMessage ]]"></oj-bind-text></p>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Confirm" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   $page.variables.confirmDialogOpen = false;
+                   var action = $page.variables.confirmDialogAction;
+                   var id     = $page.variables.confirmDialogTargetId;
+                   if (action === 'submit')    { $page.variables.pendingSubmitEstimationId = null; $page.variables.pendingSubmitEstimationId = id; }
+                   if (action === 'approveL1') { $page.variables.pendingApproveL1Id = null; $page.variables.pendingApproveL1Id = id; }
+                   if (action === 'approveL2') { $page.variables.pendingApproveL2Id = null; $page.variables.pendingApproveL2Id = id; }
+                   if (action === 'copy')      { $page.variables.pendingCopyEstimationId = null; $page.variables.pendingCopyEstimationId = id; }
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Reject Dialog -->
+<oj-bind-if test="[[ $variables.rejectDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Reject Estimation" style="min-width:480px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-text-area id="estRejectCommentsField" label-hint="Rejection Comments (required)"
+                      value="{{ $variables.rejectComments }}"
+                      placeholder="Explain why this estimation is being rejected..."
+                      rows="4" required></oj-text-area>
+      </oj-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Reject Estimation" chroming="outlined" on-oj-action="[[$listeners.confirmReject]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Reject Success -->
+<oj-bind-if test="[[ $variables.rejectSuccessDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Estimation Rejected"
+             cancel-behavior="none" style="min-width:440px;">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+      <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
+    </div>
+    <div slot="footer">
+      <oj-button label="OK" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.rejectSuccessDialogOpen = false; } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Cancel Confirm Dialog -->
+<oj-bind-if test="[[ $variables.cancelConfirmDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Cancel Estimation" style="min-width:480px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-text-area id="estCancelCommentsField" label-hint="Cancellation Reason (required)"
+                      value="{{ $variables.cancelComments }}"
+                      placeholder="Explain why this estimation is being cancelled..."
+                      rows="4" required></oj-text-area>
+      </oj-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Yes, Cancel" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   $page.variables.cancelConfirmDialogOpen = false;
+                   $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Cancel Success -->
+<oj-bind-if test="[[ $variables.cancelSuccessDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Estimation Cancelled"
+             cancel-behavior="none" style="min-width:440px;">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+      <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>
+    </div>
+    <div slot="footer">
+      <oj-button label="OK" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.cancelSuccessDialogOpen = false; } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- New Estimation Dialog -->
+<oj-bind-if test="[[ $variables.newEstDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="New Estimation" style="min-width:540px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Client Name *"
+                       value="{{ $variables.newEst_client }}"
+                       placeholder="Enter client name"
+                       required></oj-input-text>
+        <oj-input-text label-hint="Opportunity Name *"
+                       value="{{ $variables.newEst_opportunity }}"
+                       placeholder="Enter opportunity name"
+                       required></oj-input-text>
+        <oj-select-single label-hint="Revenue Model *"
+                          data="[[ $variables.revenueModelOptionsForNew ]]"
+                          value="{{ $variables.newEst_model }}"
+                          item-text="label"
+                          required
+                          placeholder="Select revenue model"></oj-select-single>
+        <oj-select-single label-hint="Rate Card Currency *"
+                          data="[[ $variables.currencyOptionsForNew ]]"
+                          value="{{ $variables.newEst_currency }}"
+                          item-text="label"
+                          required
+                          placeholder="Select currency"></oj-select-single>
+      </oj-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel"
+                 on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Create Estimation" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   if (!$page.variables.newEst_client || !$page.variables.newEst_opportunity ||
+                       !$page.variables.newEst_model  || !$page.variables.newEst_currency) return;
+                   $page.variables.newEstDialogOpen = false;
+                   $page.variables.createEstTrigger = ($page.variables.createEstTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>

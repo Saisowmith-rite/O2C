@@ -1,0 +1,75 @@
+{
+  "description": "Revenue Estimations smart search configuration",
+  "filters": {
+    "EstimationNumberFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Estimation #",
+      "options": {
+        "field": "estimation_number",
+        "optionsData": "[[ $search.filters.EstimationNumberFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EstimationNumberFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ClientFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Client",
+      "options": {
+        "field": "client_name",
+        "optionsData": "[[ $search.filters.ClientFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ClientFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "RevenueModelFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Revenue Model",
+      "options": {
+        "field": "revenue_model",
+        "optionsData": "[[ $search.filters.RevenueModelFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RevenueModelFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "OpportunityFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Opportunity",
+      "options": {
+        "field": "opportunity_name",
+        "optionsData": "[[ $search.filters.OpportunityFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.OpportunityFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CurrencyFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency",
+      "options": {
+        "field": "currency_code",
+        "optionsData": "[[ $search.filters.CurrencyFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CreatedByFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Created By",
+      "options": {
+        "field": "created_by",
+        "optionsData": "[[ $search.filters.CreatedByFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CreatedByFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
