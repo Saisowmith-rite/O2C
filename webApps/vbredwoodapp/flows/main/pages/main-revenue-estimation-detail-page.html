@@ -201,7 +201,7 @@
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
 
         <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.activeSectionTab = 'rls'; } ]]">
+             on-click="[[ function(){ $page.variables.rlsNavTrigger = ($page.variables.rlsNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-user-group" style="font-size:18px; color:#64748B;"></span>
@@ -252,34 +252,7 @@
 
       <!-- SECTION PANELS (toggled) -->
 
-      <!-- Resource Loading Sheet -->
-      <oj-bind-if test="[[ $variables.activeSectionTab === 'rls' ]]">
-        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-          <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Resource Loading Sheet</span>
-            <oj-button label="Close" chroming="borderless"
-                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
-          </div>
-          <div style="padding:16px 20px 20px; overflow-x:auto;">
-            <oj-table id="rlsTable" aria-label="Resource Loading Sheet"
-              data="[[ $variables.rlsADP ]]"
-              scroll-policy="loadMoreOnScroll"
-              columns='[
-                {"headerText":"Role",         "field":"role",          "width":"180px"},
-                {"headerText":"Resource",     "field":"resource_name", "width":"180px"},
-                {"headerText":"Grade",        "field":"grade",         "width":"90px"},
-                {"headerText":"Location",     "field":"location",      "width":"120px"},
-                {"headerText":"Total Hrs",    "field":"total_hours",   "width":"90px"},
-                {"headerText":"Bill Rate",    "field":"bill_rate",     "width":"100px"},
-                {"headerText":"Cost Rate",    "field":"cost_rate",     "width":"100px"},
-                {"headerText":"Revenue",      "field":"revenue",       "width":"120px"},
-                {"headerText":"Cost",         "field":"cost",          "width":"120px"}
-              ]'
-              style="width:100%; max-height:380px;">
-            </oj-table>
-          </div>
-        </div>
-      </oj-bind-if>
+      <!-- RLS navigates to its own page via navigateToRlsChain -->
 
       <!-- Other Cost and Revenue -->
       <oj-bind-if test="[[ $variables.activeSectionTab === 'otherCost' ]]">

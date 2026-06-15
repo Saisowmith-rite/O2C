@@ -1,0 +1,213 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="rlsPage"
+  display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
+               on-oj-action="[[ function(){ history.back(); } ]]">
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
+    </oj-button>
+
+    <span style="font-size:20px; font-weight:700; color:#fff;">Resource Loading Sheet</span>
+
+    <div style="flex:1;"></div>
+
+    <!-- Estimation # chip -->
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <!-- Status chip -->
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- Toolbar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:24px; padding-bottom:16px;">
+      <div></div>
+      <oj-button label="Add Resource" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.addResourceDialogOpen = true; } ]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
+
+    <!-- Loading -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:60px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- Main Resource Table -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <oj-table id="rlsMainTable" aria-label="Resource Loading Sheet"
+            data="[[ $variables.rlsADP ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 25}'
+            columns='[
+              {"headerText": "Role Name",           "field": "role_name",             "width": "160px", "frozenEdge": "start"},
+              {"headerText": "Grade",               "field": "grade",                 "width": "90px"},
+              {"headerText": "Description",         "field": "description",           "width": "160px"},
+              {"headerText": "Resource Type",       "field": "resource_type",         "width": "130px"},
+              {"headerText": "Client Interview",    "field": "client_interview",      "width": "130px", "sortable": "disabled"},
+              {"headerText": "Country",             "field": "country",               "width": "110px"},
+              {"headerText": "City",                "field": "city",                  "width": "110px"},
+              {"headerText": "Billing Status",      "template": "rlsBillingTemplate", "width": "130px", "sortable": "disabled"},
+              {"headerText": "Eff. Start",          "field": "eff_start",             "width": "110px"},
+              {"headerText": "Trans. End",          "field": "trans_end",             "width": "110px"},
+              {"headerText": "Eff. End",            "field": "eff_end",               "width": "110px"},
+              {"headerText": "Res. Count",          "field": "res_count",             "width": "90px"},
+              {"headerText": "Client Role",         "field": "client_role",           "width": "140px"},
+              {"headerText": "Corp Rate/hr",        "field": "corp_rate_hr",          "width": "120px"},
+              {"headerText": "Bill Rate/hr",        "field": "bill_rate_hr",          "width": "120px"},
+              {"headerText": "Contractor Cost/hr",  "field": "contractor_cost_hr",    "width": "150px"},
+              {"headerText": "Alloc. %",            "field": "alloc_pct",             "width": "90px"},
+              {"headerText": "Bill. Hrs/Day",       "field": "bill_hrs_day",          "width": "110px"},
+              {"headerText": "Utilization %",       "field": "utilization_pct",       "width": "110px"},
+              {"headerText": "Actions",             "template": "rlsActionsTemplate", "width": "110px", "sortable": "disabled", "frozenEdge": "end"}
+            ]'
+            style="width:100%; min-height:200px; max-height:380px;">
+
+            <template slot="rlsBillingTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.billing_status === 'Billable' ]]">
+                <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:11px; font-weight:600; padding:2px 10px; border-radius:10px;">Billable</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.billing_status === 'Non-Billable' ]]">
+                <span style="display:inline-block; background:#FEE2E2; color:#991B1B; font-size:11px; font-weight:600; padding:2px 10px; border-radius:10px;">Non-Billable</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.billing_status !== 'Billable' && cell.row.billing_status !== 'Non-Billable' ]]">
+                <span style="color:#94A3B8;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="rlsActionsTemplate" data-oj-as="cell">
+              <div style="display:flex; gap:4px; align-items:center;">
+                <oj-button display="icons" chroming="borderless" label="Edit" title="Edit Resource"
+                           on-oj-action="[[ function(){ $page.variables.editRlsRow = cell.row; $page.variables.addResourceDialogOpen = true; } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                </oj-button>
+                <oj-button display="icons" chroming="borderless" label="Copy" title="Copy Resource"
+                           on-oj-action="[[ function(){ $page.variables.pendingCopyRlsId = null; $page.variables.pendingCopyRlsId = cell.row.rls_id; } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-copy"></span>
+                </oj-button>
+                <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Resource"
+                           on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.rls_id; $page.variables.deleteConfirmOpen = true; } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-delete"></span>
+                </oj-button>
+              </div>
+            </template>
+
+          </oj-table>
+        </div>
+      </div>
+
+      <!-- Monthly Headcount & Cost / Revenue Summary -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
+        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+          <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Monthly Headcount &amp; Cost / Revenue Summary</span>
+        </div>
+        <div style="overflow-x:auto; padding:16px 20px;">
+          <oj-table id="rlsMonthlySummaryTable" aria-label="Monthly Summary"
+            data="[[ $variables.monthlySummaryADP ]]"
+            scroll-policy="loadMoreOnScroll"
+            columns="[[ $variables.monthlySummaryColumns ]]"
+            style="width:100%; max-height:280px;">
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Delete Confirm Dialog -->
+<oj-bind-if test="[[ $variables.deleteConfirmOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Delete Resource" style="min-width:420px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px; color:#475569;">
+      <p style="margin:0;">Are you sure you want to remove this resource from the loading sheet?</p>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]"></oj-button>
+      <oj-button label="Delete" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   $page.variables.deleteConfirmOpen = false;
+                   $page.variables.deleteTrigger = ($page.variables.deleteTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Add / Edit Resource Dialog -->
+<oj-bind-if test="[[ $variables.addResourceDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Add Resource — Resource Loading Sheet"
+             style="min-width:680px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; } ]]">
+    <div slot="body" style="padding:8px 16px;">
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Role Name *"      value="{{ $variables.newRls_roleName }}"     required placeholder="e.g. QA Engineer"></oj-input-text>
+        <oj-input-text label-hint="Grade"            value="{{ $variables.newRls_grade }}"        placeholder="e.g. L3"></oj-input-text>
+        <oj-input-text label-hint="Description"      value="{{ $variables.newRls_description }}"  placeholder="Optional"></oj-input-text>
+        <oj-select-single label-hint="Resource Type *"
+                          data="[[ $variables.resourceTypeOptions ]]"
+                          value="{{ $variables.newRls_resourceType }}"
+                          item-text="label" required placeholder="Select type"></oj-select-single>
+        <oj-input-text label-hint="Country"          value="{{ $variables.newRls_country }}"      placeholder="e.g. India"></oj-input-text>
+        <oj-input-text label-hint="City"             value="{{ $variables.newRls_city }}"         placeholder="e.g. Hyderabad"></oj-input-text>
+        <oj-select-single label-hint="Billing Status *"
+                          data="[[ $variables.billingStatusOptions ]]"
+                          value="{{ $variables.newRls_billingStatus }}"
+                          item-text="label" required placeholder="Select status"></oj-select-single>
+        <oj-input-text label-hint="Client Role"      value="{{ $variables.newRls_clientRole }}"   placeholder="Optional"></oj-input-text>
+        <oj-input-date label-hint="Eff. Start *"     value="{{ $variables.newRls_effStart }}"     required
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'
+                       placeholder="dd-mm-yyyy"></oj-input-date>
+        <oj-input-date label-hint="Trans. End"       value="{{ $variables.newRls_transEnd }}"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'
+                       placeholder="dd-mm-yyyy"></oj-input-date>
+        <oj-input-date label-hint="Eff. End *"       value="{{ $variables.newRls_effEnd }}"       required
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'
+                       placeholder="dd-mm-yyyy"></oj-input-date>
+        <oj-input-text label-hint="Res. Count"       value="{{ $variables.newRls_resCount }}"     placeholder="1"></oj-input-text>
+        <oj-input-text label-hint="Corp Rate/hr"     value="{{ $variables.newRls_corpRate }}"     placeholder="0.00"></oj-input-text>
+        <oj-input-text label-hint="Bill Rate/hr"     value="{{ $variables.newRls_billRate }}"     placeholder="0.00"></oj-input-text>
+        <oj-input-text label-hint="Contractor Cost/hr" value="{{ $variables.newRls_contractorCost }}" placeholder="0.00"></oj-input-text>
+        <oj-input-text label-hint="Alloc. %"         value="{{ $variables.newRls_allocPct }}"    placeholder="100"></oj-input-text>
+        <oj-input-text label-hint="Bill. Hrs/Day"    value="{{ $variables.newRls_billHrsDay }}"  placeholder="8"></oj-input-text>
+        <oj-input-text label-hint="Utilization %"    value="{{ $variables.newRls_utilizationPct }}" placeholder="100"></oj-input-text>
+        <oj-input-text label-hint="Client Interview" value="{{ $variables.newRls_clientInterview }}" placeholder="Optional"></oj-input-text>
+      </oj-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel"
+                 on-oj-action="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; } ]]"></oj-button>
+      <oj-button label="Save Resource" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   if (!$page.variables.newRls_roleName || !$page.variables.newRls_effStart || !$page.variables.newRls_effEnd) return;
+                   $page.variables.addResourceDialogOpen = false;
+                   $page.variables.saveRlsTrigger = ($page.variables.saveRlsTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
