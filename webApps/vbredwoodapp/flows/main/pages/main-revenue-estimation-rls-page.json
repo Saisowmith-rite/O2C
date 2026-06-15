@@ -34,15 +34,15 @@
       "onValueChanged": { "chains": [{ "chain": "saveRlsChain" }] }
     },
 
-    "newRls_roleName":    { "type": "string", "defaultValue": "" },
-    "newRls_grade":       { "type": "string", "defaultValue": "" },
-    "newRls_description": { "type": "string", "defaultValue": "" },
-    "newRls_resourceType":    { "type": "any", "defaultValue": null },
-    "newRls_clientInterview": { "type": "any", "defaultValue": "Yes" },
-    "newRls_country":     { "type": "any", "defaultValue": null },
-    "newRls_city":        { "type": "string", "defaultValue": "" },
-    "newRls_billingStatus": { "type": "any", "defaultValue": "Billable" },
-    "newRls_clientRole":  { "type": "any", "defaultValue": null },
+    "newRls_roleName":        { "type": "string", "defaultValue": "" },
+    "newRls_grade":           { "type": "string", "defaultValue": "" },
+    "newRls_description":     { "type": "string", "defaultValue": "" },
+    "newRls_resourceType":    { "type": "any",    "defaultValue": null },
+    "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
+    "newRls_country":         { "type": "any",    "defaultValue": null },
+    "newRls_city":            { "type": "string", "defaultValue": "" },
+    "newRls_billingStatus":   { "type": "any",    "defaultValue": "Billable" },
+    "newRls_clientRole":      { "type": "any",    "defaultValue": null },
 
     "newRls_effStart": {
       "type": "string", "defaultValue": "",
@@ -68,7 +68,7 @@
       "type": "string", "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
     },
-    "newRls_contractorCost": { "type": "string", "defaultValue": "" },
+    "newRls_contractorCost":  { "type": "string", "defaultValue": "" },
     "newRls_allocPct": {
       "type": "string", "defaultValue": "100",
       "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
@@ -77,16 +77,12 @@
       "type": "string", "defaultValue": "8",
       "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
     },
-    "newRls_utilizationPct": { "type": "string", "defaultValue": "100" },
+    "newRls_utilizationPct":  { "type": "string", "defaultValue": "100" },
 
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "newRls_yearGroups":    { "type": "any",     "defaultValue": [],    "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
-    "newRls_headcountADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "any", "keyAttributes": "rowId", "data": [] }
-    },
-    "newRls_headcountColumns": { "type": "any", "defaultValue": [], "input": "none" },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -132,16 +128,16 @@
       "defaultValue": {
         "itemType": "any", "keyAttributes": "value",
         "data": [
-          { "value": "Java Developer",      "label": "Java Developer" },
-          { "value": "QA Engineer",         "label": "QA Engineer" },
-          { "value": "Project Manager",     "label": "Project Manager" },
-          { "value": "Business Analyst",    "label": "Business Analyst" },
-          { "value": "Technical Lead",      "label": "Technical Lead" },
-          { "value": "DevOps Engineer",     "label": "DevOps Engineer" },
-          { "value": "UI Developer",        "label": "UI Developer" },
-          { "value": "Data Analyst",        "label": "Data Analyst" },
-          { "value": "Architect",           "label": "Architect" },
-          { "value": "Scrum Master",        "label": "Scrum Master" }
+          { "value": "Java Developer",   "label": "Java Developer" },
+          { "value": "QA Engineer",      "label": "QA Engineer" },
+          { "value": "Project Manager",  "label": "Project Manager" },
+          { "value": "Business Analyst", "label": "Business Analyst" },
+          { "value": "Technical Lead",   "label": "Technical Lead" },
+          { "value": "DevOps Engineer",  "label": "DevOps Engineer" },
+          { "value": "UI Developer",     "label": "UI Developer" },
+          { "value": "Data Analyst",     "label": "Data Analyst" },
+          { "value": "Architect",        "label": "Architect" },
+          { "value": "Scrum Master",     "label": "Scrum Master" }
         ]
       }
     },
@@ -173,6 +169,7 @@
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }

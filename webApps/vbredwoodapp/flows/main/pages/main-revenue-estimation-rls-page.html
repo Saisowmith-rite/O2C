@@ -270,19 +270,51 @@
                        placeholder="100"></oj-input-text>
       </oj-form-layout>
 
-      <!-- Head Count Section — uses oj-table with dynamic columns (same pattern as monthly summary) -->
+      <!-- Head Count Section placeholder (shown when dates not yet filled) -->
+      <oj-bind-if test="[[ !$variables.newRls_hasHeadcount ]]">
+        <div style="border:1px dashed #CBD5E1; border-radius:8px; padding:12px 16px; margin-top:10px; display:flex; align-items:center; gap:8px; color:#94A3B8; font-size:12px;">
+          <span class="oj-ux-ico-user" style="font-size:15px;"></span>
+          <span>Head Count breakdown will appear after entering <strong>Effective Start</strong> and <strong>Effective End</strong> dates.</span>
+        </div>
+      </oj-bind-if>
+
+      <!-- Head Count Section (auto-populated from Eff. Start/End + Resource Count × Alloc%) -->
       <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
         <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
-            <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="oj-ux-ico-user" style="font-size:16px; color:#64748B;"></span>
+              <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
+            </div>
+            <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation% — editable per month</span>
           </div>
-          <oj-table data="[[ $variables.newRls_headcountADP ]]"
-                    columns="[[ $variables.newRls_headcountColumns ]]"
-                    style="width:100%; font-size:12px;"
-                    display="grid">
-          </oj-table>
-          <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:8px; display:flex; gap:32px; flex-wrap:wrap;">
+
+          <oj-bind-for-each data="[[ $variables.newRls_yearGroups ]]">
+            <template data-oj-as="yearGroup">
+              <div style="margin-bottom:16px;">
+                <div style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#6366F1; background:#EEF2FF; border-radius:4px; padding:3px 10px; margin-bottom:10px;">
+                  <oj-bind-text value="[[ yearGroup.data.yearLabel ]]"></oj-bind-text>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+                  <oj-bind-for-each data="[[ yearGroup.data.months ]]">
+                    <template data-oj-as="monthItem">
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                        <span style="font-size:10px; font-weight:700; color:#64748B; white-space:nowrap; min-width:58px; text-align:center;">
+                          <oj-bind-text value="[[ monthItem.data.label ]]"></oj-bind-text>
+                        </span>
+                        <div style="width:58px; text-align:center; border:1px solid #CBD5E1; border-radius:4px; padding:6px 4px; font-size:13px; font-weight:600; color:#1E293B; background:#FFFFFF;">
+                          <oj-bind-text value="[[ monthItem.data.value ]]"></oj-bind-text>
+                        </div>
+                      </div>
+                    </template>
+                  </oj-bind-for-each>
+                </div>
+              </div>
+            </template>
+          </oj-bind-for-each>
+
+          <!-- Totals row -->
+          <div style="border-top:1px solid #E2E8F0; padding-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
             <div style="font-size:12px; color:#374151;">
               Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong>
             </div>

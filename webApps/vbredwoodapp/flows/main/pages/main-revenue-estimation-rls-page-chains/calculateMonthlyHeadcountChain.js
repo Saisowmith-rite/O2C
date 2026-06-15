@@ -18,11 +18,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var billHrs  = parseFloat($page.variables.newRls_billHrsDay)|| 8;
 
       function clear() {
-        $page.variables.newRls_hasHeadcount  = false;
-        $page.variables.newRls_totalCost     = '';
-        $page.variables.newRls_totalRevenue  = '';
-        $page.variables.newRls_headcountADP.data    = [];
-        $page.variables.newRls_headcountColumns     = [];
+        $page.variables.newRls_yearGroups   = [];
+        $page.variables.newRls_hasHeadcount = false;
+        $page.variables.newRls_totalCost    = '';
+        $page.variables.newRls_totalRevenue = '';
       }
 
       if (!startRaw || !endRaw) { clear(); return; }
@@ -41,10 +40,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       function monthLabel(year, month) {
         var names = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         return names[month] + ' ' + String(year).slice(2);
-      }
-
-      function fieldKey(year, month) {
-        return 'hc_' + year + '_' + (month < 10 ? '0' : '') + month;
       }
 
       var start    = parseDate(startRaw);
@@ -76,12 +71,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         hc = Math.round(hc * 100) / 100;
 
         months.push({
-          key:   fieldKey(cy, cm),
-          label: monthLabel(cy, cm),
-          hcRaw: hc,
-          value: String(hc),
-          year:  cy,
-          month: cm,
+          key:          cy + '-' + (cm < 10 ? '0' : '') + cm,
+          label:        monthLabel(cy, cm),
+          value:        String(hc),
+          hcRaw:        hc,
           isTransition: transEnd
             ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
             : false
@@ -93,40 +86,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (months.length === 0) { clear(); return; }
 
-      /* Group months into year rows */
-      var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition; }) : [];
+      /* Group into year bands */
+      var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition;  }) : [];
       var normalMonths = transEnd ? months.filter(function(m) { return !m.isTransition; }) : months;
 
       var yearGroups = [];
       if (transMonths.length > 0) {
-        yearGroups.push({ rowId: 'yr0', yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
+        yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
       }
       var idx = 0, yn = 1;
       while (idx < normalMonths.length) {
-        yearGroups.push({ rowId: 'yr' + yn, yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
+        yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
         idx += 12; yn++;
       }
 
-      /* Build oj-table columns: first col = Year Group, then one col per month */
-      var cols = [{ headerText: 'Year Group', field: 'yearLabel', width: '160px', style: 'font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; color:#6366F1;' }];
-      months.forEach(function(m) {
-        cols.push({ headerText: m.label, field: m.key, width: '72px', style: 'text-align:center; font-size:12px;', headerStyle: 'text-align:center; font-size:11px;' });
-      });
+      $page.variables.newRls_yearGroups   = yearGroups;
+      $page.variables.newRls_hasHeadcount = true;
 
-      /* Build oj-table rows: one per year group, month values as properties */
-      var rows = yearGroups.map(function(yg) {
-        var row = { rowId: yg.rowId, yearLabel: yg.yearLabel };
-        yg.months.forEach(function(m) {
-          row[m.key] = m.value;
-        });
-        return row;
-      });
-
-      $page.variables.newRls_headcountColumns  = cols;
-      $page.variables.newRls_headcountADP.data = rows;
-      $page.variables.newRls_hasHeadcount      = true;
-
-      /* Cost / Revenue totals: sum of monthly headcount × bill_hrs_day × 21 working days × rate */
+      /* Cost / Revenue totals */
       var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
       var workDays     = 21;
       var totalCost    = totalHC * billHrs * workDays * corpRate;
