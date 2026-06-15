@@ -62,7 +62,7 @@
   "imports": {
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
-      "oj-input-number":         { "path": "ojs/ojinputnumber" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-many":          { "path": "ojs/ojselectmany" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
