@@ -339,9 +339,13 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — shown for this row -->
-              <div style="flex:1; min-width:200px; padding:5px 12px;">
-                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Applicable Countries" label-edge="inside" style="width:100%; min-width:180px;"></oj-select-many>
+              <!-- Countries — oj-select-single matching prototype -->
+              <div style="flex:1; min-width:200px; padding:4px 8px;">
+                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
+                  <oj-option value="India">India</oj-option>
+                  <oj-option value="USA">USA</oj-option>
+                  <oj-option value="UK">UK</oj-option>
+                </oj-select-single>
               </div>
             </div>
 
@@ -376,9 +380,13 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — shown for this row (same variable as Annual Rate Discount) -->
-              <div style="flex:1; min-width:200px; padding:5px 12px;">
-                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Applicable Countries" label-edge="inside" style="width:100%; min-width:180px;"></oj-select-many>
+              <!-- Countries — same oj-select-single as Annual Rate Discount -->
+              <div style="flex:1; min-width:200px; padding:4px 8px;">
+                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
+                  <oj-option value="India">India</oj-option>
+                  <oj-option value="USA">USA</oj-option>
+                  <oj-option value="UK">UK</oj-option>
+                </oj-select-single>
               </div>
             </div>
             <!-- /FLEX GRID -->

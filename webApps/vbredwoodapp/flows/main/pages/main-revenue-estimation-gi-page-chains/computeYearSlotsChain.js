@@ -11,20 +11,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var endRaw   = $page.variables.endDate;
       var transRaw = $page.variables.transEndDate;
 
-      /* Self-fetch from backend if dates were not passed as nav params */
-      if (!startRaw || !endRaw) {
-        try {
-          var resp = await Actions.callRest(context, {
-            endpoint: 'oc_estimation/getEstimationById',
-            uriParams: { id: $page.variables.estimationId }
-          });
-          if (resp.ok && resp.body) {
-            startRaw = resp.body.start_date          || '';
-            endRaw   = resp.body.end_date            || '';
-            transRaw = resp.body.transition_end_date || '';
-          }
-        } catch (e) { /* silently continue */ }
-      }
+      /* Always self-fetch to get the freshest dates — nav params may lack transition_end_date */
+      try {
+        var resp = await Actions.callRest(context, {
+          endpoint: 'oc_estimation/getEstimationById',
+          uriParams: { id: $page.variables.estimationId }
+        });
+        if (resp.ok && resp.body) {
+          startRaw = resp.body.start_date          || startRaw;
+          endRaw   = resp.body.end_date            || endRaw;
+          transRaw = resp.body.transition_end_date || transRaw;
+        }
+      } catch (e) { /* silently fall back to nav param dates */ }
 
       if (!startRaw || !endRaw) {
         $page.variables.gi_hasYear0  = false;

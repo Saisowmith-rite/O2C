@@ -30,19 +30,7 @@
     },
 
     "gi_countries": { "type": "any", "defaultValue": [], "input": "none" },
-
-    "gi_countryOptions": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "any",
-        "keyAttributes": "value",
-        "data": [
-          { "value": "India", "label": "India" },
-          { "value": "USA",   "label": "USA" },
-          { "value": "UK",    "label": "UK" }
-        ]
-      }
-    },
+    "gi_country":   { "type": "string", "defaultValue": "", "input": "none" },
 
     "gi_saveTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -63,7 +51,8 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
-      "oj-select-many":          { "path": "ojs/ojselectmany" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-option":               { "path": "ojs/ojoption" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },

@@ -13,8 +13,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isSaving = true;
 
       try {
-        var vals      = $page.variables.gi_values    || {};
-        var countries = $page.variables.gi_countries || [];
+        var vals      = $page.variables.gi_values || {};
+        var giCountry = $page.variables.gi_country || '';
+        var countries = giCountry ? [giCountry] : [];
 
         /* Trim arrays to the active year count to avoid sending unused zeros */
         var activeCount = ($page.variables.gi_hasYear0 ? 1 : 0) + ($page.variables.gi_yearCount || 1);
