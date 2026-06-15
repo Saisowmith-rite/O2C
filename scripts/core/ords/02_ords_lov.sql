@@ -86,7 +86,7 @@ BEGIN
       SELECT country_id, continent, country_name, country_code
         FROM oc_country
        WHERE status = 'Active'
-       ORDER BY continent, UPPER(country_name)
+       ORDER BY UPPER(country_name)
     ]');
   COMMIT;
 END;

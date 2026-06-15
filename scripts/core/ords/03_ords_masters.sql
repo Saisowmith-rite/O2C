@@ -452,6 +452,72 @@ END;
 /
 
 
+-- ----------------------------------------------------------
+-- DELETE /oc/masters/countries/:country_id
+-- Blocks deletion if the country name is referenced in any
+-- active labor rate line or per-RC UOM billable hours config.
+-- ----------------------------------------------------------
+PROMPT -- DELETE /oc/masters/countries/:country_id
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.masters',
+    p_pattern       => 'countries/:country_id',
+    p_method        => 'DELETE',
+    p_source_type   => ORDS.source_type_plsql,
+    p_source        => q'[
+DECLARE
+  l_country_name  VARCHAR2(100);
+  l_labor_count   NUMBER := 0;
+  l_uom_count     NUMBER := 0;
+BEGIN
+  -- Resolve the country name from the ID
+  BEGIN
+    SELECT country_name INTO l_country_name
+      FROM oc_country WHERE country_id = :country_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      :status_code := 404;
+      HTP.P('{"error":"Country not found"}');
+      RETURN;
+  END;
+
+  -- Check usage in labor rate lines
+  SELECT COUNT(*) INTO l_labor_count
+    FROM oc_rc_labor_line
+   WHERE UPPER(country) = UPPER(l_country_name);
+
+  -- Check usage in per-RC UOM billable hours
+  SELECT COUNT(*) INTO l_uom_count
+    FROM oc_rc_uom_billable
+   WHERE UPPER(country) = UPPER(l_country_name);
+
+  IF l_labor_count > 0 OR l_uom_count > 0 THEN
+    :status_code := 409;
+    HTP.P('{"error":"Cannot delete country ' || REPLACE(l_country_name,'''','\''') ||
+          ' — it is referenced in ' || l_labor_count || ' labor rate line(s) and ' ||
+          l_uom_count || ' UOM billable hours config(s)."}');
+    RETURN;
+  END IF;
+
+  DELETE FROM oc_country WHERE country_id = :country_id;
+
+  IF SQL%ROWCOUNT = 0 THEN
+    :status_code := 404;
+    HTP.P('{"error":"Country not found"}');
+  ELSE
+    COMMIT;
+    :status_code := 204;
+  END IF;
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;]');
+  COMMIT;
+END;
+/
+
+
 PROMPT ============================================================
 PROMPT Verify
 PROMPT ============================================================
