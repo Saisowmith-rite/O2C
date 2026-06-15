@@ -1,0 +1,44 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class deleteOcrChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      var ocrId = $page.variables.pendingDeleteOcrId;
+      if (!ocrId) return;
+
+      try {
+        var response = await Actions.callRest(context, {
+          endpoint: 'oc_estimation/deleteOcrLine',
+          uriParams: { id: ocrId }
+        });
+
+        if (!response.ok) {
+          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+        }
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Deleted',
+          message: 'Line removed.',
+          type: 'confirmation',
+          displayMode: 'transient'
+        });
+
+        await Actions.callChain(context, { chain: 'loadOcrChain' });
+
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Error',
+          message: err.message || 'Failed to delete line.',
+          type: 'error',
+          displayMode: 'transient'
+        });
+      }
+    }
+  }
+
+  return deleteOcrChain;
+});

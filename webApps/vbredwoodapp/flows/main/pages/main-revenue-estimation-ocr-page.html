@@ -1,0 +1,193 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="ocrPage"
+  display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
+               on-oj-action="[[ function(){ history.back(); } ]]">
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
+    </oj-button>
+
+    <span style="font-size:20px; font-weight:700; color:#fff;">Other Cost and Revenue</span>
+
+    <div style="flex:1;"></div>
+
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- Toolbar -->
+    <div style="display:flex; align-items:center; padding-top:24px; padding-bottom:16px;">
+      <oj-button label="Add Line" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.editOcrId          = null;
+                   $page.variables.newOcr_category    = null;
+                   $page.variables.newOcr_costType    = null;
+                   $page.variables.newOcr_vendorName  = '';
+                   $page.variables.newOcr_description = '';
+                   $page.variables.newOcr_totalAmount = '';
+                   $page.variables.addLineDialogOpen  = true;
+                 } ]]">
+        <span slot="startIcon" class="oj-ux-ico-plus"></span>
+      </oj-button>
+    </div>
+
+    <!-- Loading -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:60px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <oj-table id="ocrTable" aria-label="Other Cost and Revenue"
+            data="[[ $variables.ocrADP ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 25}'
+            columns='[
+              {"headerText": "Type",              "field": "category",    "width": "200px"},
+              {"headerText": "Cost/Revenue Type", "field": "cost_type",   "width": "200px"},
+              {"headerText": "Vendor Name",       "field": "vendor_name", "width": "160px"},
+              {"headerText": "Description",       "field": "description", "width": "220px"},
+              {"headerText": "Total Amount",      "template": "ocrAmtTemplate",     "width": "130px", "sortable": "disabled"},
+              {"headerText": "Actions",           "template": "ocrActionsTemplate", "width": "90px",  "sortable": "disabled"}
+            ]'
+            style="width:100%; min-height:200px;">
+
+            <template slot="ocrAmtTemplate" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.total_amount != null && cell.row.total_amount !== '' ]]">
+                <span style="font-weight:500;">
+                  <oj-bind-text value="[[ Number(cell.row.total_amount).toLocaleString('en-IN', { maximumFractionDigits: 0 }) ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.total_amount == null || cell.row.total_amount === '' ]]">
+                <span style="color:#94A3B8;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="ocrActionsTemplate" data-oj-as="cell">
+              <div style="display:flex; gap:4px; align-items:center;">
+                <oj-button display="icons" chroming="borderless" label="Edit" title="Edit Line"
+                           on-oj-action="[[ function(){
+                             $page.variables.editOcrId          = cell.row.ocr_id;
+                             $page.variables.newOcr_category    = cell.row.category;
+                             $page.variables.newOcr_costType    = cell.row.cost_type;
+                             $page.variables.newOcr_vendorName  = cell.row.vendor_name  || '';
+                             $page.variables.newOcr_description = cell.row.description  || '';
+                             $page.variables.newOcr_totalAmount = cell.row.total_amount != null ? String(cell.row.total_amount) : '';
+                             $page.variables.addLineDialogOpen  = true;
+                           } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                </oj-button>
+                <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Line"
+                           on-oj-action="[[ function(){
+                             $page.variables.pendingDeleteOcrId = cell.row.ocr_id;
+                             $page.variables.deleteConfirmOpen  = true;
+                           } ]]">
+                  <span slot="startIcon" class="oj-ux-ico-delete"></span>
+                </oj-button>
+              </div>
+            </template>
+
+          </oj-table>
+        </div>
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Add / Edit Dialog -->
+<oj-bind-if test="[[ $variables.addLineDialogOpen ]]">
+  <oj-dialog id="addOcrDialog" initial-visibility="show"
+             style="min-width:520px; max-width:660px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; $page.variables.editOcrId = null; } ]]">
+    <div slot="header">
+      <h4 style="margin:0;">
+        <oj-bind-text value="[[ $variables.editOcrId ? 'Edit Other Cost / Revenue Line' : 'Add Other Cost / Revenue Line' ]]"></oj-bind-text>
+      </h4>
+    </div>
+    <div slot="body" style="padding:8px 16px; min-width:480px;">
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-select-single label-hint="Other Cost / Revenue *"
+                          data="[[ $variables.categoryOptions ]]"
+                          item-text="label"
+                          value="{{ $variables.newOcr_category }}"
+                          required></oj-select-single>
+        <oj-select-single label-hint="Cost/Revenue Type *"
+                          data="[[ $variables.costTypeOptions ]]"
+                          item-text="label"
+                          value="{{ $variables.newOcr_costType }}"
+                          required></oj-select-single>
+        <oj-input-text label-hint="Vendor Name"
+                       value="{{ $variables.newOcr_vendorName }}"
+                       placeholder="Optional"></oj-input-text>
+        <oj-input-text label-hint="Total Amount *"
+                       value="{{ $variables.newOcr_totalAmount }}"
+                       placeholder="0"></oj-input-text>
+      </oj-form-layout>
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-text-area label-hint="Description"
+                      value="{{ $variables.newOcr_description }}"
+                      placeholder="Optional"
+                      rows="2"></oj-text-area>
+      </oj-form-layout>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel"
+                 on-oj-action="[[ function(){
+                   $page.variables.addLineDialogOpen = false;
+                   $page.variables.editOcrId = null;
+                 } ]]"></oj-button>
+      <oj-button label="Save Line" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.addLineDialogOpen = false;
+                   $page.variables.saveOcrTrigger = ($page.variables.saveOcrTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Delete Confirm Dialog -->
+<oj-bind-if test="[[ $variables.deleteConfirmOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Delete Line" style="min-width:360px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px; color:#475569;">
+      <p style="margin:0;">Are you sure you want to delete this line?</p>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel"
+                 on-oj-action="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]"></oj-button>
+      <oj-button label="Delete" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   $page.variables.deleteConfirmOpen = false;
+                   $page.variables.deleteTrigger = ($page.variables.deleteTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
