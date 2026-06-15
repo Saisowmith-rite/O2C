@@ -240,8 +240,20 @@
     "newEst_currency":            { "type": "any",     "defaultValue": null },
     "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
     "newEst_projectNumber":       { "type": "string",  "defaultValue": "" },
-    "newEst_startDate":           { "type": "string",  "defaultValue": "" },
-    "newEst_endDate":             { "type": "string",  "defaultValue": "" },
+    "newEst_startDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateDurationChain" }]
+      }
+    },
+    "newEst_endDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateDurationChain" }]
+      }
+    },
     "newEst_transitionEndDate":   { "type": "string",  "defaultValue": "" },
     "newEst_durationMonths":      { "type": "string",  "defaultValue": "" },
     "createEstTrigger": {

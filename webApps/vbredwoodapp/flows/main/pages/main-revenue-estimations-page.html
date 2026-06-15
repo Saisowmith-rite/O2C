@@ -368,11 +368,12 @@
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
-      <!-- Row 5: Duration (auto-calc display only) -->
+      <!-- Row 5: Duration (readonly, auto-calculated from Start/End Date) -->
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-input-text label-hint="Duration (Months)"
-                       value="{{ $variables.newEst_durationMonths }}"
-                       placeholder="Auto-calculated or enter manually"></oj-input-text>
+                       value="[[ $variables.newEst_durationMonths ]]"
+                       readonly="true"
+                       placeholder="Auto-calculated"></oj-input-text>
       </oj-form-layout>
 
     </div>
