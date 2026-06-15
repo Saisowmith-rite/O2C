@@ -32,25 +32,44 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      /* Parse any ISO-like date string into {year, month}; returns null on failure */
       function parseDate(raw) {
-        var s = raw.substring(0, 10).split('-');
-        return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) };
+        if (!raw) return null;
+        var d = new Date(raw);
+        if (!isNaN(d.getTime())) {
+          return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+        }
+        /* Fallback: manual YYYY-MM-DD split */
+        var s = String(raw).substring(0, 10).split('-');
+        if (s.length === 3) {
+          var y = parseInt(s[0], 10), m = parseInt(s[1], 10);
+          if (!isNaN(y) && !isNaN(m)) return { year: y, month: m };
+        }
+        return null;
       }
 
       function monthsBetween(from, to) {
-        return (to.year - from.year) * 12 + (to.month - from.month) + 1;
+        return (to.year - from.year) * 12 + (to.month - from.month);
       }
 
       var start = parseDate(startRaw);
       var end   = parseDate(endRaw);
       var trans = transRaw ? parseDate(transRaw) : null;
 
+      if (!start || !end) {
+        $page.variables.gi_hasYear0  = false;
+        $page.variables.gi_yearCount = 1;
+        return;
+      }
+
+      /* Number of months in each period (exclusive end → no +1 so year boundary is clear) */
       var totalMonths  = monthsBetween(start, end);
-      var transMonths  = trans ? monthsBetween(start, trans) : 0;
+      var transMonths  = (trans && trans.year >= start.year) ? monthsBetween(start, trans) : 0;
       var normalMonths = totalMonths - transMonths;
 
       $page.variables.gi_hasYear0  = transMonths > 0;
-      $page.variables.gi_yearCount = Math.min(5, Math.max(1, Math.ceil(normalMonths / 12)));
+      /* At least 1 year; partial years count as a full year (ceil) */
+      $page.variables.gi_yearCount = Math.min(5, Math.max(1, Math.ceil(Math.max(1, normalMonths) / 12)));
     }
   }
 

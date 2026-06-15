@@ -39,6 +39,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.gi_values    = vals;
         $page.variables.gi_countries = Array.isArray(data.applicableCountries) ? data.applicableCountries : [];
 
+        /* If backend returns year structure info, use it (overrides date computation) */
+        if (data.year_count != null) {
+          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Number(data.year_count)));
+        }
+        if (data.has_year0 != null) {
+          $page.variables.gi_hasYear0 = Boolean(data.has_year0);
+        }
+
       } catch (err) {
         /* Silently ignore — endpoint not yet built; defaults will be used */
       } finally {

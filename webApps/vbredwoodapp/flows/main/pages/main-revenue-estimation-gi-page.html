@@ -341,7 +341,7 @@
               </oj-bind-if>
               <!-- Countries — shown for this row -->
               <div style="flex:1; min-width:200px; padding:5px 12px;">
-                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Countries" label-edge="none" style="width:100%;"></oj-select-many>
+                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Applicable Countries" label-edge="inside" style="width:100%; min-width:180px;"></oj-select-many>
               </div>
             </div>
 
@@ -378,7 +378,7 @@
               </oj-bind-if>
               <!-- Countries — shown for this row (same variable as Annual Rate Discount) -->
               <div style="flex:1; min-width:200px; padding:5px 12px;">
-                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Countries" label-edge="none" style="width:100%;"></oj-select-many>
+                <oj-select-many data="[[ $variables.gi_countryOptions ]]" item-text="label" value="{{ $variables.gi_countries }}" label-hint="Applicable Countries" label-edge="inside" style="width:100%; min-width:180px;"></oj-select-many>
               </div>
             </div>
             <!-- /FLEX GRID -->
