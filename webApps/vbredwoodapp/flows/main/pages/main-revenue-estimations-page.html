@@ -85,17 +85,16 @@
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
             columns='[
-              {"headerText": "Estimation #",  "template": "estNumberTemplate",    "width": "150px", "frozenEdge": "start"},
-              {"headerText": "Version",        "template": "estVersionTemplate",   "width": "90px",  "sortable": "disabled", "frozenEdge": "start"},
-              {"headerText": "Client",         "field": "client_name",             "width": "180px", "template": "estClientTemplate", "frozenEdge": "start"},
-              {"headerText": "Revenue Model",  "template": "estModelTemplate",     "width": "150px", "sortable": "disabled"},
-              {"headerText": "Opportunity",    "field": "opportunity_name",        "width": "200px", "template": "estOpptyTemplate"},
-              {"headerText": "Contract #",     "field": "contract_number",         "width": "130px"},
-              {"headerText": "Project #",      "field": "project_number",          "width": "130px"},
-              {"headerText": "Currency",       "field": "currency_code",           "width": "100px"},
-              {"headerText": "Status",         "template": "estStatusTemplate",    "width": "130px", "sortable": "disabled"},
-              {"headerText": "Created By",     "template": "estCreatedByTemplate", "width": "200px"},
-              {"headerText": "Actions",        "template": "estActionsTemplate",   "width": "260px", "sortable": "disabled"}
+              {"headerText": "Estimation #",  "template": "estNumberTemplate",  "width": "160px", "frozenEdge": "start"},
+              {"headerText": "Client",        "template": "estClientTemplate",  "width": "180px", "frozenEdge": "start"},
+              {"headerText": "Opportunity",   "template": "estOpptyTemplate",   "width": "200px"},
+              {"headerText": "Revenue Model", "template": "estModelTemplate",   "width": "150px", "sortable": "disabled"},
+              {"headerText": "Contract #",    "field": "contract_number",       "width": "130px"},
+              {"headerText": "Project #",     "field": "project_number",        "width": "130px"},
+              {"headerText": "Currency",      "field": "currency_code",         "width": "100px"},
+              {"headerText": "Status",        "template": "estStatusTemplate",  "width": "130px", "sortable": "disabled"},
+              {"headerText": "Version",       "template": "estVersionTemplate", "width": "90px",  "sortable": "disabled"},
+              {"headerText": "Actions",       "template": "estActionsTemplate", "width": "260px", "sortable": "disabled"}
             ]'
             style="width:100%; height:calc(100vh - 275px);">
 
@@ -144,13 +143,6 @@
               <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
               <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
               <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
-            </template>
-
-            <template slot="estCreatedByTemplate" data-oj-as="cell">
-              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;"
-                    :title="[[ cell.row.created_by ]]">
-                <oj-bind-text value="[[ cell.row.created_by ]]"></oj-bind-text>
-              </span>
             </template>
 
             <template slot="estActionsTemplate" data-oj-as="cell">
