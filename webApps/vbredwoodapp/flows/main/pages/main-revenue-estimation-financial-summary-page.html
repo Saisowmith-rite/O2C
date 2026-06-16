@@ -1,0 +1,154 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="financialSummaryPage"
+  display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
+               on-oj-action="[[ function(){ history.back(); } ]]">
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
+    </oj-button>
+
+    <span style="font-size:20px; font-weight:700; color:#fff;">Financial Summary</span>
+
+    <div style="flex:1;"></div>
+
+    <!-- Estimation # chip -->
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <!-- Status chip -->
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- KPI CARDS -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
+
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"></oj-bind-text>
+        </div>
+      </div>
+
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+        </div>
+      </div>
+
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
+        <div style="font-size:26px; font-weight:700; color:[[ ($variables.grossMarginPct >= 0) ? '#16A34A' : '#DC2626' ]];">
+          <oj-bind-text value="[[ $variables.grossMarginPct != null ? $variables.grossMarginPct.toFixed(2) + '%' : '—' ]]"></oj-bind-text>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tab row + Currency toggle -->
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+      <div style="display:flex; background:#F1F5F9; border-radius:8px; padding:3px; gap:2px;">
+        <button style="padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;">Year on Year</button>
+        <button style="padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;">Month on Month</button>
+        <button style="padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;">Calendar Year</button>
+      </div>
+      <div style="display:flex; background:#F1F5F9; border-radius:8px; padding:3px; gap:2px;">
+        <button style="padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;">INR</button>
+        <button style="padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;">USD</button>
+      </div>
+    </div>
+
+    <!-- P&L SUMMARY -->
+    <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
+      <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+        <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#374151;">P&amp;L Summary</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#F8F7F6; border-bottom:2px solid #E5E3E0;">
+              <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; min-width:220px;">Metric</th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Total</th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 0 (Transition)<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Jan 26 – Mar 26)</span></th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 1<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Apr 26 – Dec 26)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Head Count</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">3.96</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">3.84</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">4.00</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Labor Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;19,65,585</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;4,73,846</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;14,91,739</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Volume Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;0</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;0</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;0</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;19,65,585</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;4,73,846</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;14,91,739</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Discount</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;78,623</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;18,954</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;59,670</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Net Revenue</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;18,86,962</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;4,54,892</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;14,32,070</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Direct Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;19,91,983</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;4,84,496</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;15,07,487</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Resource Costs</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;15,11,983</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;3,64,496</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;11,47,487</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Other Direct Costs-Labor</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;1,80,000</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;45,000</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;1,35,000</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Other Direct Costs-Non Labor</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;3,00,000</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;75,000</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;2,25,000</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Other Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;1,54,948</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;37,354</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;1,17,595</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Travel</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;30,240</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;7,290</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;22,950</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Contingency</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;75,599</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;18,225</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;57,374</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Commission</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;18,870</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;4,549</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;14,321</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Innovation Fund</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;30,240</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;7,290</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;22,950</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#DC2626;">Direct Gross Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-1,05,021</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-29,604</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-75,417</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Direct Gross Margin%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-5.57%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-6.51%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-5.27%</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Management Overheads</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;94,348</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;22,745</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;71,603</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#DC2626;">Gross Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-3,54,317</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-89,702</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-2,64,615</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Margin%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-18.78%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-19.72%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-18.48%</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">SG&amp;A Costs</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;3,20,784</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;77,332</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;2,43,452</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;25,62,063</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;6,21,926</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;">&#x20B9;19,40,137</td></tr>
+            <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#DC2626;">Operating Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-6,75,101</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-1,67,033</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#DC2626;">₹-5,08,067</td></tr>
+            <tr><td style="padding:9px 16px; color:#374151;">Operating Margin%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-35.78%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-36.72%</td><td style="padding:9px 16px; text-align:right; color:#DC2626;">-35.48%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RESOURCE INFORMATION SUMMARY -->
+    <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); overflow:hidden;">
+      <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+        <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#374151;">Resource Information Summary</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#F8F7F6; border-bottom:2px solid #E5E3E0;">
+              <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; min-width:220px;">Metric</th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Total</th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 0 (Transition)<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Jan 26 – Mar 26)</span></th>
+              <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 1<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Apr 26 – Dec 26)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Billed Hours</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">7,983.36</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">1,935.36</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">6,048.00</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Working Hours</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">7,983.36</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">1,935.36</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">6,048.00</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Bill Rate / Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;246.21</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;244.84</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;246.65</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Net Bill Rate / Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;236.36</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;235.04</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;236.78</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Total Direct Cost / Working Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;249.52</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;250.34</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;249.25</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Total Direct Cost / Billable Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;249.52</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;250.34</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;249.25</td></tr>
+            <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Labor Cost / Working Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;189.39</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;188.33</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;189.73</td></tr>
+            <tr><td style="padding:9px 16px; color:#374151;">Labor Cost / Billable Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;">&#x20B9;189.39</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;188.33</td><td style="padding:9px 16px; text-align:right; color:#1E293B;">&#x20B9;189.73</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>

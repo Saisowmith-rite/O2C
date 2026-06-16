@@ -48,7 +48,7 @@
 
     <div style="flex:1;"></div>
 
-    <!-- Action buttons — always visible for layout; individual chains handle role checks -->
+    <!-- Action buttons -->
     <oj-button label="Revenue Model Definition" chroming="outlined"
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                on-oj-action="[[ function(){ /* TODO: navigate to rate card definition */ } ]]"></oj-button>
@@ -148,59 +148,33 @@
       <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Header Details</div>
 
-        <!-- Row 1: Client Name | Opportunity Name -->
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Client Name *"
-                         value="[[ $variables.estimation && $variables.estimation.client_name ]]"
-                         readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Opportunity Name *"
-                         value="[[ $variables.estimation && $variables.estimation.opportunity_name ]]"
-                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Client Name *" value="[[ $variables.estimation && $variables.estimation.client_name ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Opportunity Name *" value="[[ $variables.estimation && $variables.estimation.opportunity_name ]]" readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <!-- Row 2: Revenue Model | Rate Card Currency -->
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Revenue Model"
-                         value="[[ $variables.estimation && $variables.estimation.revenue_model ]]"
-                         readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Rate Card Currency *"
-                         value="[[ $variables.estimation && $variables.estimation.currency_code ]]"
-                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Revenue Model" value="[[ $variables.estimation && $variables.estimation.revenue_model ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Rate Card Currency *" value="[[ $variables.estimation && $variables.estimation.currency_code ]]" readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <!-- Row 3: Contract Number | Project Number -->
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Contract Number"
-                         value="[[ $variables.estimation && $variables.estimation.contract_number ]]"
-                         readonly="true"
-                         placeholder="Optional"></oj-input-text>
-          <oj-input-text label-hint="Project Number"
-                         value="[[ $variables.estimation && $variables.estimation.project_number ]]"
-                         readonly="true"
-                         placeholder="Optional"></oj-input-text>
+          <oj-input-text label-hint="Contract Number" value="[[ $variables.estimation && $variables.estimation.contract_number ]]" readonly="true" placeholder="Optional"></oj-input-text>
+          <oj-input-text label-hint="Project Number" value="[[ $variables.estimation && $variables.estimation.project_number ]]" readonly="true" placeholder="Optional"></oj-input-text>
         </oj-form-layout>
 
-        <!-- Row 4: Start Date | End Date | Transition End | Duration -->
         <oj-form-layout max-columns="4" label-edge="top">
-          <oj-input-text label-hint="Project Start Date *"
-                         value="[[ $variables.estimation && $variables.estimation.start_date ]]"
-                         readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Project End Date *"
-                         value="[[ $variables.estimation && $variables.estimation.end_date ]]"
-                         readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Transition End Date"
-                         value="[[ $variables.estimation && $variables.estimation.transition_end_date ]]"
-                         readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Duration (Months)"
-                         value="[[ $variables.estimation && $variables.estimation.duration_months ]]"
-                         readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project Start Date *" value="[[ $variables.estimation && $variables.estimation.start_date ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project End Date *" value="[[ $variables.estimation && $variables.estimation.end_date ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Transition End Date" value="[[ $variables.estimation && $variables.estimation.transition_end_date ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Duration (Months)" value="[[ $variables.estimation && $variables.estimation.duration_months ]]" readonly="true"></oj-input-text>
         </oj-form-layout>
       </div>
 
-      <!-- SECTION NAVIGATION — 4 horizontal cards matching prototype -->
+      <!-- SECTION NAVIGATION — 4 cards, each navigates to its own page -->
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
 
-        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+        <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
              on-click="[[ function(){ $page.variables.rlsNavTrigger = ($page.variables.rlsNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
@@ -212,7 +186,7 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
-        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+        <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
              on-click="[[ function(){ $page.variables.ocrNavTrigger = ($page.variables.ocrNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
@@ -224,7 +198,7 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
-        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+        <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
              on-click="[[ function(){ $page.variables.giNavTrigger = ($page.variables.giNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
@@ -236,8 +210,8 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
-        <div style="background:#fff; border-radius:10px; padding:20px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.activeSectionTab = 'financialSummary'; } ]]">
+        <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ $page.variables.fsNavTrigger = ($page.variables.fsNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-report" style="font-size:18px; color:#64748B;"></span>
@@ -249,33 +223,6 @@
         </div>
 
       </div>
-
-      <!-- SECTION PANELS (toggled) -->
-
-      <!-- RLS, OCR, and General Inputs navigate to their own pages via chain -->
-
-      <!-- Financial Summary -->
-      <oj-bind-if test="[[ $variables.activeSectionTab === 'financialSummary' ]]">
-        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-          <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Financial Summary</span>
-            <oj-button label="Close" chroming="borderless"
-                       on-oj-action="[[ function(){ $page.variables.activeSectionTab = ''; } ]]"></oj-button>
-          </div>
-          <div style="padding:16px 20px 20px;">
-            <oj-form-layout max-columns="2" label-edge="top">
-              <oj-input-text label-hint="RLS Revenue"  value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.rls_revenue,  $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="RLS Cost"     value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.rls_cost,     $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Other Revenue" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.other_revenue, $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Other Cost"   value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.other_cost,    $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Gross Revenue" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_revenue, $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Total Cost"   value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.total_cost,    $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Gross Margin" value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_margin,  $variables.estimation && $variables.estimation.currency_code) ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Gross Margin %" value="[[ $variables.estimation && $variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(2) + '%' : '—' ]]"               readonly="true"></oj-input-text>
-            </oj-form-layout>
-          </div>
-        </div>
-      </oj-bind-if>
 
     </oj-bind-if>
 

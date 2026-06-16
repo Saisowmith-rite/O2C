@@ -56,6 +56,14 @@
         "chains": [{ "chain": "navigateToGiChain" }]
       }
     },
+    "fsNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToFsChain" }]
+      }
+    },
     "rejectComments":   { "type": "string",  "defaultValue": "" },
     "confirmDialogOpen":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },
