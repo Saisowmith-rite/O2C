@@ -13,7 +13,7 @@
       <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
     </oj-button>
 
-    <span style="font-size:20px; font-weight:700; color:#fff;">Resource Loading Sheet</span>
+    <span style="font-size:20px; font-weight:700; color:#fff;">Resource Loading</span>
 
     <div style="flex:1;"></div>
 
@@ -57,7 +57,7 @@
       <!-- Main Resource Table -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
         <div style="overflow-x:auto;">
-          <oj-table id="rlsMainTable" aria-label="Resource Loading Sheet"
+          <oj-table id="rlsMainTable" aria-label="Resource Loading"
             data="[[ $variables.rlsADP ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 25}'
@@ -160,7 +160,7 @@
 
 <!-- Add / Edit Resource Dialog -->
 <oj-bind-if test="[[ $variables.addResourceDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Add Resource — Resource Loading Sheet"
+  <oj-dialog initial-visibility="show" dialog-title="Add Resource — Resource Loading"
              style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountADP.data = []; $page.variables.newRls_headcountColumns = []; } ]]">
