@@ -742,6 +742,9 @@
     },
     "oc_date_format": {
       "path": "./services/oc_date_format/service.json"
+    },
+    "oc_estimation": {
+      "path": "./services/oc_estimation/service.json"
     }
   },
   "translations": {

@@ -47,6 +47,14 @@
           "description": "ORDS — OC Revenue Estimation module"
         }
       ]
+    },
+    "oc_date_format": {
+      "servers": [
+        {
+          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "description": "ORDS — OC Date Format module"
+        }
+      ]
     }
   }
 }

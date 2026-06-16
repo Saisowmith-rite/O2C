@@ -55,6 +55,10 @@ PROMPT
 PROMPT [CORE 5/6] Seed Data...
 @@core/07_seed.sql
 
+PROMPT
+PROMPT [CORE 6/6 pre] Date Format Table + Seed...
+@@core/08_date_format.sql
+
 -- ============================================================
 -- MODELS — Revenue model tables (before views — views depend on these)
 -- ============================================================
@@ -91,9 +95,46 @@ PROMPT
 PROMPT [CAPACITY 1/1] Migrate oc_rc_capacity_milestone → oc_rc_milestone...
 @@models/capacity/01_merge_milestone_tables.sql
 
+-- ============================================================
+-- ESTIMATION MODEL — Revenue Estimation module
+-- (after all RC model tables; before pkg_calc and views)
+-- ============================================================
+
+PROMPT
+PROMPT [ESTIMATION 1/9] Master / reference tables (Corp Role, Corp Rate, Cost Type LOV)...
+@@models/estimation/01_master_tables.sql
+
+PROMPT
+PROMPT [ESTIMATION 2/9] Estimation header, approval, history...
+@@models/estimation/02_estimation_header.sql
+
+PROMPT
+PROMPT [ESTIMATION 3/9] Resource Loading Sheet tables...
+@@models/estimation/03_rls_tables.sql
+
+PROMPT
+PROMPT [ESTIMATION 4/9] Other Cost / Revenue tables...
+@@models/estimation/04_other_cost_tables.sql
+
+PROMPT
+PROMPT [ESTIMATION 5/9] Volume estimation line tables...
+@@models/estimation/05_vol_tables.sql
+
+PROMPT
+PROMPT [ESTIMATION 6/9] General Inputs + Country COLA tables...
+@@models/estimation/06_general_input_tables.sql
+
+PROMPT
+PROMPT [ESTIMATION 7/9] Revenue Adjustment + P&L snapshot tables...
+@@models/estimation/07_adjust_pnl_tables.sql
+
 PROMPT
 PROMPT [CORE 6/6] Calculation Engine Package (depends on model tables)...
 @@core/05_pkg_calc.sql
+
+PROMPT
+PROMPT [ESTIMATION 8/9] Estimation Business Logic Package (pkg_oc_estimation)...
+@@models/estimation/08_pkg_estimation.sql
 
 -- ============================================================
 -- CORE VIEWS — Run AFTER model tables (views reference model tables)
@@ -124,8 +165,12 @@ PROMPT [ORDS 4/5] Auth module...
 @@core/ords/04_ords_auth.sql
 
 PROMPT
-PROMPT [ORDS 5/5] Milestone module...
+PROMPT [ORDS 5/6] Milestone module...
 @@core/ords/05_ords_milestone.sql
+
+PROMPT
+PROMPT [ORDS 6/6] Date Format module...
+@@core/ords/06_ords_date_format.sql
 
 PROMPT
 PROMPT [VOLUME 2/2] Volume + Rate Card ORDS (oc.ratecard module)...
@@ -134,6 +179,10 @@ PROMPT [VOLUME 2/2] Volume + Rate Card ORDS (oc.ratecard module)...
 PROMPT
 PROMPT [T&M 6/6] T&M ORDS handlers (oc.tm module)...
 @@models/tm/05_ords.sql
+
+PROMPT
+PROMPT [ESTIMATION 9/9] Estimation ORDS handlers (oc.estimation module)...
+@@models/estimation/09_ords.sql
 
 -- ============================================================
 
@@ -161,7 +210,21 @@ PROMPT
 PROMPT  Milestone / Capacity model:
 PROMPT    OC_RC_MILESTONE
 PROMPT
+PROMPT  Estimation model:
+PROMPT    OC_CORP_ROLE_MASTER  OC_CORP_RATE_MASTER  OC_EST_COST_TYPE
+PROMPT    OC_ESTIMATION        OC_ESTIMATION_APPROVAL  OC_ESTIMATION_HISTORY
+PROMPT    OC_EST_RLS_LINE      OC_EST_RLS_MONTHLY
+PROMPT    OC_EST_OTHER_COST    OC_EST_OTHER_COST_MONTHLY
+PROMPT    OC_EST_VOL_LINE      OC_EST_VOL_MONTHLY
+PROMPT    OC_EST_GENERAL_INPUT OC_EST_GI_COUNTRY  OC_EST_GI_COUNTRY_COLA
+PROMPT    OC_EST_ADJUST_REVENUE  OC_EST_PNL_MONTHLY
+PROMPT
 PROMPT  ORDS modules:
 PROMPT    /oc/auth/   /oc/lov/   /oc/masters/
 PROMPT    /oc/ratecards/         /oc/tm/     /oc/milestone/
+PROMPT    /oc/estimations/
+PROMPT
+PROMPT  Estimation packages:
+PROMPT    pkg_oc_calc (updated — Cases 5a/5b/5c, REVENUE_CALC_FROM, QUARTERLY_ADHOC)
+PROMPT    pkg_oc_estimation (save/submit/approve/reject/cancel/copy + P&L engine)
 PROMPT ============================================================
