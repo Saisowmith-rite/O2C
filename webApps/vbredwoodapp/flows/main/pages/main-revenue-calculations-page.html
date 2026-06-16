@@ -144,13 +144,12 @@
                 <div style="flex:1.5; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
                   <oj-bind-text value="[[ '$' + Number(item.data.estimatedRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
                 </div>
-                <div style="flex:1.5; padding:6px 14px; display:flex; justify-content:flex-end; align-items:center;">
+                <div style="flex:1.5; padding:6px 14px; text-align:right;">
                   <oj-input-number
                     value="{{ $variables.linesArray[item.index].actualVolume }}"
                     min="0"
                     step="1"
-                    converter='{"type":"number","options":{"style":"decimal","useGrouping":false}}'
-                    style="width:110px;"
+                    style="display:inline-block; width:120px; text-align:right;"
                     on-value-changed="[[ function(e) {
                       var i = item.index;
                       var av = (e.detail.value !== null && e.detail.value !== undefined) ? e.detail.value : 0;

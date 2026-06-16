@@ -100,45 +100,12 @@
         },
         {
           "lineId": 2,
-          "itemName": "Calls",
-          "unitName": "Per Call",
-          "baselineVolume": 2500,
-          "estimatedVolume": 3000,
-          "estimatedRevenue": 7500,
-          "rate": 2.5,
-          "actualVolume": null,
-          "actualRevenue": null
-        },
-        {
-          "lineId": 3,
-          "itemName": "Documents",
-          "unitName": "Per Document",
-          "baselineVolume": 1000,
-          "estimatedVolume": 1500,
-          "estimatedRevenue": 3000,
-          "rate": 2,
-          "actualVolume": null,
-          "actualRevenue": null
-        },
-        {
-          "lineId": 4,
-          "itemName": "Reports",
-          "unitName": "Per Report",
-          "baselineVolume": 500,
-          "estimatedVolume": 600,
-          "estimatedRevenue": 1800,
-          "rate": 3,
-          "actualVolume": null,
-          "actualRevenue": null
-        },
-        {
-          "lineId": 5,
-          "itemName": "Data Entry",
-          "unitName": "Per Entry",
-          "baselineVolume": 10000,
-          "estimatedVolume": 12000,
-          "estimatedRevenue": 6000,
-          "rate": 0.5,
+          "itemName": "Calls Handled",
+          "unitName": "Per Hour",
+          "baselineVolume": 4000,
+          "estimatedVolume": 4600,
+          "estimatedRevenue": 14500,
+          "rate": 3.152,
           "actualVolume": null,
           "actualRevenue": null
         }
