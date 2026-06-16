@@ -7,7 +7,9 @@
     "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
-    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" }
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "activeTab":        { "type": "string", "defaultValue": "yearOnYear" },
+    "activeCurrency":   { "type": "string", "defaultValue": "INR" }
   },
   "types": {},
   "eventListeners": {},
