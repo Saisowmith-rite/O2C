@@ -63,9 +63,14 @@ BEGIN
       CREATED_ON    TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY    VARCHAR2(100),
       UPDATED_ON    TIMESTAMP,
-      CONSTRAINT fk_oc_cola_hdr   FOREIGN KEY (rate_card_id)
+      CONSTRAINT fk_oc_cola_hdr     FOREIGN KEY (rate_card_id)
         REFERENCES oc_rate_card(rate_card_id) ON DELETE CASCADE,
-      CONSTRAINT chk_oc_cola_pct  CHECK (cola_pct >= 0)
+      CONSTRAINT fk_oc_cola_country FOREIGN KEY (country)
+        REFERENCES oc_country(country_name),
+      CONSTRAINT chk_oc_cola_pct    CHECK (cola_pct >= 0),
+      CONSTRAINT chk_oc_cola_dates  CHECK (effective_to IS NULL
+                                        OR effective_to > effective_from),
+      CONSTRAINT uk_oc_cola         UNIQUE (rate_card_id, country, effective_from)
     )]';
   EXECUTE IMMEDIATE
     'CREATE INDEX ix_oc_cola_rc ON oc_rc_tm_cola(rate_card_id)';

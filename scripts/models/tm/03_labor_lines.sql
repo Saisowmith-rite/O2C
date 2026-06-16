@@ -37,13 +37,15 @@ BEGIN
       CREATED_ON           TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY           VARCHAR2(100),
       UPDATED_ON           TIMESTAMP,
-      CONSTRAINT fk_oc_lbl_hdr  FOREIGN KEY (rate_card_id)
+      CONSTRAINT fk_oc_lbl_hdr     FOREIGN KEY (rate_card_id)
         REFERENCES oc_rate_card(rate_card_id) ON DELETE CASCADE,
-      CONSTRAINT fk_oc_lbl_role FOREIGN KEY (role_catalogue_id)
+      CONSTRAINT fk_oc_lbl_role    FOREIGN KEY (role_catalogue_id)
         REFERENCES oc_role_catalogue(role_id),
-      CONSTRAINT chk_oc_lbl_uom CHECK (uom IN
+      CONSTRAINT fk_oc_lbl_country FOREIGN KEY (country)
+        REFERENCES oc_country(country_name),
+      CONSTRAINT chk_oc_lbl_uom    CHECK (uom IN
         ('Hourly','Daily','Weekly','Fortnightly','Monthly','Yearly')),
-      CONSTRAINT chk_oc_lbl_rate CHECK (uom_bill_rate > 0)
+      CONSTRAINT chk_oc_lbl_rate   CHECK (uom_bill_rate > 0)
     )]';
   EXECUTE IMMEDIATE
     'CREATE UNIQUE INDEX uk_oc_lbl_lineno ON oc_rc_labor_line(rate_card_id, line_no)';

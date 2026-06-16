@@ -31,10 +31,12 @@ BEGIN
       CREATED_ON   TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY   VARCHAR2(100),
       UPDATED_ON   TIMESTAMP,
-      CONSTRAINT fk_oc_rc_cust   FOREIGN KEY (customer_id)
+      CONSTRAINT fk_oc_rc_cust      FOREIGN KEY (customer_id)
         REFERENCES oc_customer(customer_id),
+      CONSTRAINT fk_oc_rcat_country FOREIGN KEY (country)
+        REFERENCES oc_country(country_name),
       CONSTRAINT chk_oc_rcat_status CHECK (status IN ('Active','Inactive')),
-      CONSTRAINT uk_oc_rc_role   UNIQUE (customer_id, role_name, band_grade)
+      CONSTRAINT uk_oc_rc_role      UNIQUE (customer_id, role_name, band_grade)
     )]';
   EXECUTE IMMEDIATE 'CREATE INDEX ix_oc_rc_cust ON oc_role_catalogue(customer_id)';
   DBMS_OUTPUT.PUT_LINE('Created oc_role_catalogue.');

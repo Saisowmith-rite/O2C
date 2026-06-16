@@ -155,7 +155,13 @@ BEGIN
       CREATED_ON            TIMESTAMP         DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY            VARCHAR2(100),
       UPDATED_ON            TIMESTAMP,
-      CONSTRAINT chk_oc_cf_status CHECK (status IN ('Active','Inactive'))
+      CONSTRAINT chk_oc_cf_status   CHECK (status IN ('Active','Inactive')),
+      CONSTRAINT chk_oc_cf_dates    CHECK (effective_end_date IS NULL
+                                        OR effective_end_date > effective_start_date),
+      CONSTRAINT fk_oc_cf_from      FOREIGN KEY (currency_from)
+        REFERENCES oc_currency(currency_code),
+      CONSTRAINT fk_oc_cf_to        FOREIGN KEY (currency_to)
+        REFERENCES oc_currency(currency_code)
     )
   ]';
 EXCEPTION WHEN OTHERS THEN

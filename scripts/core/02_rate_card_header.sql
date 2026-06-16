@@ -59,8 +59,14 @@ BEGIN
         ('Volume','Labor / T&M','Capacity','Milestone')),
       CONSTRAINT chk_oc_rc_uom CHECK (uom IS NULL OR uom IN
         ('Hourly','Daily','Weekly','Fortnightly','Monthly','Yearly')),
+      CONSTRAINT chk_oc_rc_contract_dates CHECK (contract_end_date IS NULL
+                                               OR contract_end_date > contract_start_date),
+      CONSTRAINT chk_oc_rc_eff_dates CHECK (effective_end_date IS NULL
+                                          OR effective_end_date > effective_start_date),
       CONSTRAINT fk_oc_rc_client FOREIGN KEY (client_id)
-        REFERENCES oc_customer(customer_id)
+        REFERENCES oc_customer(customer_id),
+      CONSTRAINT fk_oc_rc_currency FOREIGN KEY (currency_code)
+        REFERENCES oc_currency(currency_code)
     )
   ]';
 EXCEPTION WHEN OTHERS THEN

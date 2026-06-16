@@ -12,8 +12,8 @@ SET SERVEROUTPUT ON
 --   models/      → revenue model specific scripts
 --     volume/    → Volume Billing
 --     tm/        → Labor / T&M
---     milestone/ → Milestone (Fixed Price)
---     capacity/  → Capacity
+--     milestone/ → Milestone (Fixed Price / FPP)
+--     capacity/  → Capacity (Fixed Capacity / FCP)
 --
 -- Usage: @install_all.sql
 --==============================================================
@@ -48,11 +48,11 @@ PROMPT [CORE 3/6] Revenue Calculation Tables...
 @@core/03_revenue_tables.sql
 
 PROMPT
-PROMPT [CORE 4/5] Authentication (Tables + Hash Function)...
+PROMPT [CORE 4/6] Authentication (Tables + Hash Function)...
 @@core/06_auth.sql
 
 PROMPT
-PROMPT [CORE 5/5] Seed Data...
+PROMPT [CORE 5/6] Seed Data...
 @@core/07_seed.sql
 
 -- ============================================================
@@ -64,23 +64,35 @@ PROMPT [VOLUME 1/2] Volume model tables...
 @@models/volume/01_tables.sql
 
 PROMPT
-PROMPT [T&M 1/5] Role catalogue...
+PROMPT [T&M 1/6] Role catalogue...
 @@models/tm/01_role_catalogue.sql
 
 PROMPT
-PROMPT [T&M 2/5] Billable hours config + seed...
+PROMPT [T&M 2/6] Billable hours config + seed...
 @@models/tm/02_billable_hours.sql
 
 PROMPT
-PROMPT [T&M 3/5] Labor rate lines...
+PROMPT [T&M 3/6] Labor rate lines...
 @@models/tm/03_labor_lines.sql
 
 PROMPT
-PROMPT [T&M 4/5] Additional info (COLA, discounts)...
+PROMPT [T&M 4/6] Additional info (COLA, discounts)...
 @@models/tm/04_additional_info.sql
 
 PROMPT
-PROMPT [CORE] Calculation Engine Package (depends on model tables)...
+PROMPT [T&M 5/6] Per-RC UOM billable hours...
+@@models/tm/06_uom_billable_per_rc.sql
+
+PROMPT
+PROMPT [MILESTONE 1/1] Milestone / Capacity line table...
+@@models/milestone/01_tables.sql
+
+PROMPT
+PROMPT [CAPACITY 1/1] Migrate oc_rc_capacity_milestone → oc_rc_milestone...
+@@models/capacity/01_merge_milestone_tables.sql
+
+PROMPT
+PROMPT [CORE 6/6] Calculation Engine Package (depends on model tables)...
 @@core/05_pkg_calc.sql
 
 -- ============================================================
@@ -96,27 +108,31 @@ PROMPT [VIEWS] Core views (depends on model tables)...
 -- ============================================================
 
 PROMPT
-PROMPT [ORDS 1/4] Enable ORDS on schema...
+PROMPT [ORDS 1/5] Enable ORDS on schema...
 @@core/ords/01_ords_enable.sql
 
 PROMPT
-PROMPT [ORDS 2/4] LOV module...
+PROMPT [ORDS 2/5] LOV module...
 @@core/ords/02_ords_lov.sql
 
 PROMPT
-PROMPT [ORDS 3/4] Masters module...
+PROMPT [ORDS 3/5] Masters module...
 @@core/ords/03_ords_masters.sql
 
 PROMPT
-PROMPT [ORDS 4/4] Auth module...
+PROMPT [ORDS 4/5] Auth module...
 @@core/ords/04_ords_auth.sql
 
 PROMPT
-PROMPT [VOLUME 2/2] Volume model ORDS (oc.ratecard module)...
+PROMPT [ORDS 5/5] Milestone module...
+@@core/ords/05_ords_milestone.sql
+
+PROMPT
+PROMPT [VOLUME 2/2] Volume + Rate Card ORDS (oc.ratecard module)...
 @@models/volume/02_ords.sql
 
 PROMPT
-PROMPT [T&M 5/5] T&M ORDS handlers (oc.tm module)...
+PROMPT [T&M 6/6] T&M ORDS handlers (oc.tm module)...
 @@models/tm/05_ords.sql
 
 -- ============================================================
@@ -139,10 +155,13 @@ PROMPT    OC_RC_VOL_LINE       OC_RC_VOL_SLAB    OC_RC_VOL_TIER
 PROMPT
 PROMPT  T&M model:
 PROMPT    OC_ROLE_CATALOGUE    OC_BILLABLE_HOURS
-PROMPT    OC_RC_LABOR_LINE
+PROMPT    OC_RC_LABOR_LINE     OC_RC_UOM_BILLABLE
 PROMPT    OC_RC_TM_INFO        OC_RC_TM_COLA     OC_RC_TM_DISCOUNT
+PROMPT
+PROMPT  Milestone / Capacity model:
+PROMPT    OC_RC_MILESTONE
 PROMPT
 PROMPT  ORDS modules:
 PROMPT    /oc/auth/   /oc/lov/   /oc/masters/
-PROMPT    /oc/ratecards/         /oc/tm/
+PROMPT    /oc/ratecards/         /oc/tm/     /oc/milestone/
 PROMPT ============================================================

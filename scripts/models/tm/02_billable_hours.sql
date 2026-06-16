@@ -31,6 +31,8 @@ BEGIN
       CREATED_ON     TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY     VARCHAR2(100),
       UPDATED_ON     TIMESTAMP,
+      CONSTRAINT fk_oc_bh_country  FOREIGN KEY (country)
+        REFERENCES oc_country(country_name),
       CONSTRAINT chk_oc_bh_uom    CHECK (uom IN
         ('Hourly','Daily','Weekly','Fortnightly','Monthly','Yearly')),
       CONSTRAINT chk_oc_bh_status CHECK (status IN ('Active','Inactive')),

@@ -96,7 +96,8 @@ SELECT rc.rate_card_id,
        rc.effective_start_date,
        rc.effective_end_date,
        (SELECT COUNT(*) FROM oc_rc_vol_line   WHERE rate_card_id = rc.rate_card_id) +
-       (SELECT COUNT(*) FROM oc_rc_labor_line WHERE rate_card_id = rc.rate_card_id)
+       (SELECT COUNT(*) FROM oc_rc_labor_line WHERE rate_card_id = rc.rate_card_id) +
+       (SELECT COUNT(*) FROM oc_rc_milestone  WHERE rate_card_id = rc.rate_card_id)
          AS line_count
   FROM oc_rate_card rc
   LEFT JOIN oc_customer c ON c.customer_id = rc.client_id;

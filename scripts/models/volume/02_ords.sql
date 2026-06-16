@@ -4,20 +4,30 @@
 --
 -- Base path: /oc/ratecards/
 -- Endpoints:
---   GET   list                → rate card summary list (filterable)
---   GET   :id                 → full RC + model-aware lines JSON
---   POST  create              → new Draft RC
---   POST  :id/update          → replace header + lines
---   POST  :id/copy            → clone to new Draft
---   POST  :id/submit          → Draft → PendingL1
---   POST  :id/approve-l1      → PendingL1 → PendingL2  (SOD)
---   POST  :id/approve-l2      → PendingL2 → Approved   (SOD)
---   POST  :id/reject          → PendingL1|L2 → Rejected
---   POST  :id/cancel          → any → Cancelled
+--   GET   list                        → rate card summary list (filterable)
+--   GET   :id                         → full RC + model-aware lines JSON
+--   POST  create                      → new Draft RC (all models)
+--   POST  :id/update                  → replace header + lines
+--   POST  :id/copy                    → clone to new Draft
+--   POST  :id/submit                  → Draft → PendingL1
+--   POST  :id/approve-l1              → PendingL1 → PendingL2  (SOD)
+--   POST  :id/approve-l2              → PendingL2 → Approved   (SOD)
+--   POST  :id/reject                  → PendingL1|L2 → Rejected
+--   POST  :id/cancel                  → any → Cancelled
+--   GET   :id/history                 → version snapshots (desc)
+--   GET   :id/additional-info         → T&M additional info + COLA + discounts
+--   POST  :id/additional-info         → save/replace T&M additional info
+--   GET   roles                       → role catalogue (filterable by client)
+--   POST  roles/create                → add role
+--   PUT   roles/:role_id              → update role
+--   DELETE roles/:role_id             → delete role
+--   GET   :id/billable-hours          → per-RC UOM billable hours config
+--   POST  :id/billable-hours          → replace per-RC billable hours
 --
 -- Full rebuild (DELETE_MODULE first).
--- Final state: legacy 12 + 37 + new T&M structure.
--- Depends on: core/02, core/04_views, models/volume/01, models/tm/03
+-- Final state: legacy 12 + 37 + new T&M/Milestone/Capacity structure.
+-- Depends on: core/02, core/04_views, models/volume/01, models/tm/03,
+--             models/milestone/01, models/tm/06_uom_billable_per_rc
 --==============================================================
 SET DEFINE OFF
 SET SERVEROUTPUT ON
