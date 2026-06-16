@@ -289,6 +289,23 @@
           { "value": "GBP", "label": "GBP" }
         ]
       }
+    },
+    "clientOptionsForNew": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Rite Digital",   "label": "Rite Digital" },
+          { "value": "Infosys",        "label": "Infosys" },
+          { "value": "TCS",            "label": "TCS" },
+          { "value": "Wipro",          "label": "Wipro" },
+          { "value": "HCL",            "label": "HCL" },
+          { "value": "Accenture",      "label": "Accenture" },
+          { "value": "Cognizant",      "label": "Cognizant" },
+          { "value": "Capgemini",      "label": "Capgemini" }
+        ]
+      }
     }
   },
   "types": {

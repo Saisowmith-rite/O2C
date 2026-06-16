@@ -325,10 +325,12 @@
                           item-text="label"
                           required
                           placeholder="Select revenue model"></oj-select-single>
-        <oj-input-text label-hint="Client Name *"
-                       value="{{ $variables.newEst_client }}"
-                       placeholder="e.g. Rite Digital"
-                       required></oj-input-text>
+        <oj-select-single label-hint="Client Name *"
+                          data="[[ $variables.clientOptionsForNew ]]"
+                          value="{{ $variables.newEst_client }}"
+                          item-text="label"
+                          required
+                          placeholder="Select client"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
