@@ -17,6 +17,8 @@
     "components": {
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-buttonset-one":        { "path": "ojs/ojbuttonset" },
+      "oj-option":               { "path": "ojs/ojoption" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" }
     }

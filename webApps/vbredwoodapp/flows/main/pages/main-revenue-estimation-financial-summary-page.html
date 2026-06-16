@@ -65,28 +65,18 @@
     <!-- Tab row + Currency toggle -->
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
 
-      <!-- Period tabs -->
-      <div style="display:flex; background:#F1F5F9; border-radius:8px; padding:3px; gap:2px;">
-        <button
-          style="[[ $variables.activeTab === 'yearOnYear' ? 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;' : 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;' ]]"
-          on-click="[[ function(){ $page.variables.activeTab = 'yearOnYear'; } ]]">Year on Year</button>
-        <button
-          style="[[ $variables.activeTab === 'monthOnMonth' ? 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;' : 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;' ]]"
-          on-click="[[ function(){ $page.variables.activeTab = 'monthOnMonth'; } ]]">Month on Month</button>
-        <button
-          style="[[ $variables.activeTab === 'calendarYear' ? 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;' : 'padding:7px 16px; border:none; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;' ]]"
-          on-click="[[ function(){ $page.variables.activeTab = 'calendarYear'; } ]]">Calendar Year</button>
-      </div>
+      <!-- Period tabs — native OJ segmented button group -->
+      <oj-buttonset-one value="{{ $variables.activeTab }}" chroming="outlined" layout="stretch">
+        <oj-option value="yearOnYear">Year on Year</oj-option>
+        <oj-option value="monthOnMonth">Month on Month</oj-option>
+        <oj-option value="calendarYear">Calendar Year</oj-option>
+      </oj-buttonset-one>
 
-      <!-- Currency toggle -->
-      <div style="display:flex; background:#F1F5F9; border-radius:8px; padding:3px; gap:2px;">
-        <button
-          style="[[ $variables.activeCurrency === 'INR' ? 'padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;' : 'padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;' ]]"
-          on-click="[[ function(){ $page.variables.activeCurrency = 'INR'; } ]]">INR</button>
-        <button
-          style="[[ $variables.activeCurrency === 'USD' ? 'padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; background:#8B1A1A; color:#fff;' : 'padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; background:transparent; color:#64748B;' ]]"
-          on-click="[[ function(){ $page.variables.activeCurrency = 'USD'; } ]]">USD</button>
-      </div>
+      <!-- Currency toggle — native OJ segmented button group -->
+      <oj-buttonset-one value="{{ $variables.activeCurrency }}" chroming="outlined">
+        <oj-option value="INR">INR</oj-option>
+        <oj-option value="USD">USD</oj-option>
+      </oj-buttonset-one>
 
     </div>
 
