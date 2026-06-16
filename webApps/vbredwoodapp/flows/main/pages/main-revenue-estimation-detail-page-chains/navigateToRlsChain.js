@@ -8,8 +8,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
       var estimationId     = $page.variables.estimationId;
-      var estimationNumber = $page.variables.estimation && $page.variables.estimation.estimation_number;
-      var estimationStatus = $page.variables.estimation && $page.variables.estimation.status;
+      var estimation       = $page.variables.estimation;
+      var estimationNumber = estimation && estimation.estimation_number;
+      var estimationStatus = estimation && estimation.status;
+      var totalCost        = estimation && estimation.total_cost;
+      var grossRevenue     = estimation && estimation.gross_revenue;
+      var grossMarginPct   = estimation && estimation.gross_margin_pct;
+      var currencyCode     = estimation && estimation.currency_code;
 
       if (!estimationId) return;
 
@@ -18,7 +23,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         params: {
           estimationId:     estimationId,
           estimationNumber: estimationNumber || '',
-          estimationStatus: estimationStatus || ''
+          estimationStatus: estimationStatus || '',
+          totalCost:        totalCost        || 0,
+          grossRevenue:     grossRevenue     || 0,
+          grossMarginPct:   grossMarginPct   || 0,
+          currencyCode:     currencyCode     || 'INR'
         }
       });
     }

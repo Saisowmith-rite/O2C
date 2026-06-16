@@ -7,6 +7,10 @@
     "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
 
     "isFetching": { "type": "boolean", "defaultValue": false },
     "isSaving":   { "type": "boolean", "defaultValue": false },

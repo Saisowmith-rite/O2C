@@ -34,6 +34,28 @@
   <!-- PAGE BODY -->
   <div style="padding:0 24px 48px;">
 
+    <!-- KPI CARDS -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ new Intl.NumberFormat('en-IN', {style:'currency', currency:$variables.currencyCode || 'INR', minimumFractionDigits:0, maximumFractionDigits:0}).format($variables.totalCost || 0) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ new Intl.NumberFormat('en-IN', {style:'currency', currency:$variables.currencyCode || 'INR', minimumFractionDigits:0, maximumFractionDigits:0}).format($variables.grossRevenue || 0) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
+        <div style="[[ 'font-size:26px; font-weight:700; color:' + (($variables.grossMarginPct || 0) >= 0 ? '#16A34A' : '#DC2626') ]]">
+          <oj-bind-text value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"></oj-bind-text>
+        </div>
+      </div>
+    </div>
+
     <!-- Toolbar -->
     <div style="display:flex; align-items:center; padding-top:24px; padding-bottom:16px;">
       <oj-button label="Add Line" chroming="callToAction"
