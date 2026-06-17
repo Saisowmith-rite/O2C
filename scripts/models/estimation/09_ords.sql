@@ -136,7 +136,7 @@ DECLARE
   v_rc   VARCHAR2(40);
   v_totals SYS_REFCURSOR;
   v_tnet    NUMBER; v_tgross NUMBER; v_toper NUMBER;
-  v_tdir    NUMBER; v_tgm    NUMBER;
+  v_tdir    NUMBER; v_tgm    NUMBER; v_tcost  NUMBER; v_tgmpct NUMBER;
   v_json VARCHAR2(32767);
 BEGIN
   SELECT * INTO v_hdr FROM oc_estimation WHERE estimation_id = :id;
@@ -147,9 +147,10 @@ BEGIN
 
   SELECT NVL(SUM(gross_revenue),0), NVL(SUM(net_revenue),0),
          NVL(SUM(operating_margin),0), NVL(SUM(total_direct_cost),0),
-         NVL(SUM(gross_margin),0)
-    INTO v_tgross, v_tnet, v_toper, v_tdir, v_tgm
+         NVL(SUM(gross_margin),0),    NVL(SUM(total_cost),0)
+    INTO v_tgross, v_tnet, v_toper, v_tdir, v_tgm, v_tcost
     FROM oc_est_pnl_monthly WHERE estimation_id = :id;
+  v_tgmpct := CASE WHEN v_tgross > 0 THEN ROUND(v_tgm / v_tgross * 100, 2) ELSE 0 END;
 
   v_json :=
     '{"estimationId":' || v_hdr.estimation_id ||
@@ -181,7 +182,9 @@ BEGIN
     ',"pnlTotals":{"grossRevenue":' || v_tgross ||
       ',"netRevenue":' || v_tnet ||
       ',"totalDirectCost":' || v_tdir ||
+      ',"totalCost":' || v_tcost ||
       ',"grossMargin":' || v_tgm ||
+      ',"grossMarginPct":' || v_tgmpct ||
       ',"operatingMargin":' || v_toper || '}' ||
     '}';
   HTP.P(v_json);
