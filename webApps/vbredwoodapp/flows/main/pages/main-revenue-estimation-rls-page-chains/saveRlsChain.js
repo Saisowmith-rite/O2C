@@ -15,8 +15,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var line = {
         role_name:               $page.variables.newRls_roleName,
         grade:                   $page.variables.newRls_grade             || null,
+        client_role_id:          Number($page.variables.newRls_clientRole) || null,
         resource_type:           $page.variables.newRls_resourceType,
-        country_name:            $page.variables.newRls_country           || null,
+        country_id:              Number($page.variables.newRls_country)   || null,
         billing_status:          $page.variables.newRls_billingStatus,
         eff_start_date:          $page.variables.newRls_effStart          || null,
         eff_end_date:            $page.variables.newRls_effEnd            || null,

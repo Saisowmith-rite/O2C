@@ -43,10 +43,16 @@
     "newRls_description":     { "type": "string", "defaultValue": "" },
     "newRls_resourceType":    { "type": "any",    "defaultValue": null },
     "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
-    "newRls_country":         { "type": "any",    "defaultValue": null },
+    "newRls_country": {
+      "type": "any", "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
+    },
     "newRls_city":            { "type": "string", "defaultValue": "" },
     "newRls_billingStatus":   { "type": "any",    "defaultValue": "Billable" },
-    "newRls_clientRole":      { "type": "any",    "defaultValue": null },
+    "newRls_clientRole": {
+      "type": "any", "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
+    },
 
     "newRls_effStart": {
       "type": "string", "defaultValue": "",
@@ -83,6 +89,8 @@
     },
     "newRls_utilizationPct":  { "type": "string", "defaultValue": "100" },
 
+    "masterCorpRolesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
+
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
@@ -115,39 +123,11 @@
     },
     "countryOptions": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "any", "keyAttributes": "value",
-        "data": [
-          { "value": "India",          "label": "India" },
-          { "value": "United States",  "label": "United States" },
-          { "value": "United Kingdom", "label": "United Kingdom" },
-          { "value": "Australia",      "label": "Australia" },
-          { "value": "Canada",         "label": "Canada" },
-          { "value": "Singapore",      "label": "Singapore" },
-          { "value": "Germany",        "label": "Germany" },
-          { "value": "France",         "label": "France" },
-          { "value": "UAE",            "label": "UAE" },
-          { "value": "Japan",          "label": "Japan" }
-        ]
-      }
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     },
     "clientRoleOptions": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "any", "keyAttributes": "value",
-        "data": [
-          { "value": "Java Developer",   "label": "Java Developer" },
-          { "value": "QA Engineer",      "label": "QA Engineer" },
-          { "value": "Project Manager",  "label": "Project Manager" },
-          { "value": "Business Analyst", "label": "Business Analyst" },
-          { "value": "Technical Lead",   "label": "Technical Lead" },
-          { "value": "DevOps Engineer",  "label": "DevOps Engineer" },
-          { "value": "UI Developer",     "label": "UI Developer" },
-          { "value": "Data Analyst",     "label": "Data Analyst" },
-          { "value": "Architect",        "label": "Architect" },
-          { "value": "Scrum Master",     "label": "Scrum Master" }
-        ]
-      }
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     },
     "billingStatusOptions": {
       "type": "vb/ArrayDataProvider2",
