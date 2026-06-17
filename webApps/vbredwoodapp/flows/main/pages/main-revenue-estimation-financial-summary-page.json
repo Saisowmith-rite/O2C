@@ -27,7 +27,7 @@
   "types": {},
   "eventListeners": {
     "vbEnter": {
-      "chains": [{ "chainId": "loadFsDataChain" }]
+      "chains": [{ "chain": "loadFsDataChain" }]
     }
   },
   "imports": {

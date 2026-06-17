@@ -3,6 +3,46 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  /* Replicates pkg_oc_estimation.get_year_index — pure month arithmetic, no Date objects */
+  function getYearIndex(periodYear, periodMonth, startDateStr, transEndDateStr) {
+    var pYM = periodYear * 12 + (periodMonth - 1);
+    var refYM;
+    if (transEndDateStr) {
+      var tp  = transEndDateStr.split('-');
+      var tYM = parseInt(tp[0]) * 12 + (parseInt(tp[1]) - 1);
+      if (pYM <= tYM) return 0;
+      refYM = tYM;
+    } else {
+      var sp = startDateStr.split('-');
+      refYM  = parseInt(sp[0]) * 12 + (parseInt(sp[1]) - 1) - 1;
+    }
+    return Math.min(7, Math.max(1, Math.ceil((pYM - refYM) / 12)));
+  }
+
+  var FIELDS = [
+    ['laborRevenue',        'labor_revenue'],
+    ['volumeRevenue',       'volume_revenue'],
+    ['grossRevenue',        'gross_revenue'],
+    ['discount',            'discount'],
+    ['netRevenue',          'net_revenue'],
+    ['resourceCosts',       'resource_cost'],
+    ['otherDirectLabor',    'other_direct_labor'],
+    ['otherDirectNonLabor', 'other_direct_non_labor'],
+    ['totalDirectCosts',    'total_direct_cost'],
+    ['directGrossMargin',   'direct_gm'],
+    ['travel',              'travel_cost'],
+    ['contingency',         'contingency_cost'],
+    ['commission',          'commission_cost'],
+    ['innovationFund',      'innovation_cost'],
+    ['mgmtOverheads',       'mgmt_overhead'],
+    ['grossMargin',         'gross_margin'],
+    ['sgaCosts',            'sga_cost'],
+    ['totalCosts',          'total_cost'],
+    ['operatingMargin',     'operating_margin'],
+    ['billedHours',         'billed_hrs'],
+    ['workingHours',        'working_hrs']
+  ];
+
   class loadFsDataChain extends ActionChain {
 
     async run(context) {
@@ -21,118 +61,121 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         console.warn('[loadFsData] saveEstimation failed:', e && e.message);
       }
 
-      /* 2. Fetch year-aggregated P&L rows */
+      /* 2. Load estimation header — need startDate + transitionEndDate for year grouping */
+      var startDate = null, transEndDate = null;
       try {
-        var resp = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getPnlByYear',
+        var estResp = await Actions.callRest(context, {
+          endpoint: 'oc_estimation/getEstimationById',
           uriParams: { id: estimationId }
         });
+        if (estResp.ok && estResp.body) {
+          var est = estResp.body;
+          startDate    = est.startDate    || est.start_date    || null;
+          transEndDate = est.transitionEndDate || est.transition_end_date || null;
+        }
+      } catch (e) {
+        console.warn('[loadFsData] getEstimationById failed:', e && e.message);
+      }
+      if (!startDate) return;
 
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      /* 3. Load all monthly P&L rows from existing :id/pnl endpoint */
+      try {
+        var pnlResp = await Actions.callRest(context, {
+          endpoint: 'oc_estimation/getPnl',
+          uriParams: { id: estimationId }
+        });
+        if (!pnlResp.ok) throw new Error('HTTP ' + pnlResp.status);
 
-        var raw  = resp.body || {};
+        var raw  = pnlResp.body || {};
         var rows = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw) ? raw : []);
         if (rows.length === 0) return;
 
-        rows.sort(function(a, b) { return (a.year_index || 0) - (b.year_index || 0); });
-
-        /* 3. Map DB column names → JS keys and build YOY arrays */
-        var FIELDS = [
-          ['laborRevenue',        'labor_revenue'],
-          ['volumeRevenue',       'volume_revenue'],
-          ['grossRevenue',        'gross_revenue'],
-          ['discount',            'discount'],
-          ['netRevenue',          'net_revenue'],
-          ['resourceCosts',       'resource_cost'],
-          ['otherDirectLabor',    'other_direct_labor'],
-          ['otherDirectNonLabor', 'other_direct_non_labor'],
-          ['totalDirectCosts',    'total_direct_cost'],
-          ['directGrossMargin',   'direct_gm'],
-          ['travel',              'travel_cost'],
-          ['contingency',         'contingency_cost'],
-          ['commission',          'commission_cost'],
-          ['innovationFund',      'innovation_cost'],
-          ['mgmtOverheads',       'mgmt_overhead'],
-          ['grossMargin',         'gross_margin'],
-          ['sgaCosts',            'sga_cost'],
-          ['totalCosts',          'total_cost'],
-          ['operatingMargin',     'operating_margin'],
-          ['billedHours',         'billed_hrs'],
-          ['workingHours',        'working_hrs']
-        ];
-
-        /* Sum totals across all year groups */
-        var totals = {};
-        FIELDS.forEach(function(pair) {
-          totals[pair[1]] = rows.reduce(function(s, r) { return s + (Number(r[pair[1]]) || 0); }, 0);
+        /* 4. Tag each row with its year_index */
+        rows.forEach(function(r) {
+          r._yidx = getYearIndex(
+            Number(r.period_year), Number(r.period_month),
+            startDate, transEndDate
+          );
         });
 
-        /* Headcount: weighted average across years */
-        var hcMon  = rows.reduce(function(s, r) { return s + (Number(r.head_count) || 0) * (Number(r.month_count) || 1); }, 0);
-        var monCnt = rows.reduce(function(s, r) { return s + (Number(r.month_count) || 1); }, 0);
-        var totalHC = monCnt > 0 ? Math.round(hcMon / monCnt * 100) / 100 : 0;
-
-        /* pnl[key] = [total, year_index_0, year_index_1, ...] */
-        var pnl = { headCount: [totalHC] };
-        rows.forEach(function(r) { pnl.headCount.push(Number(r.head_count) || 0); });
-
-        FIELDS.forEach(function(pair) {
-          var key   = pair[0];
-          var dbCol = pair[1];
-          pnl[key]  = [Math.round(totals[dbCol] * 100) / 100];
-          rows.forEach(function(r) { pnl[key].push(Number(r[dbCol]) || 0); });
+        /* 5. Collect distinct year groups in ascending order */
+        var seen = {}, yidxList = [];
+        rows.forEach(function(r) {
+          if (!seen[r._yidx]) { seen[r._yidx] = true; yidxList.push(r._yidx); }
         });
+        yidxList.sort(function(a, b) { return a - b; });
 
-        /* Derived percentage metrics */
-        function pct(num, denom) {
-          return denom !== 0 ? Math.round(num / denom * 10000) / 100 : 0;
+        /* 6. Aggregate each year group */
+        function aggregate(yidx) {
+          var g = { year_index: yidx, month_count: 0, _hcSum: 0 };
+          FIELDS.forEach(function(f) { g[f[1]] = 0; });
+          rows.forEach(function(r) {
+            if (r._yidx !== yidx) return;
+            g.month_count++;
+            g._hcSum += Number(r.headcount_total) || 0;
+            FIELDS.forEach(function(f) { g[f[1]] += Number(r[f[1]]) || 0; });
+          });
+          g.head_count = g.month_count > 0 ? Math.round(g._hcSum / g.month_count * 100) / 100 : 0;
+          return g;
         }
+        var groups = yidxList.map(aggregate);
 
+        /* 7. Build pnl[key] = [total, group0, group1, ...] */
+        var totals = {};
+        FIELDS.forEach(function(f) {
+          totals[f[1]] = groups.reduce(function(s, g) { return s + g[f[1]]; }, 0);
+        });
+
+        var hcMon  = groups.reduce(function(s, g) { return s + g.head_count * g.month_count; }, 0);
+        var monCnt = groups.reduce(function(s, g) { return s + g.month_count; }, 0);
+
+        var pnl = { headCount: [monCnt > 0 ? Math.round(hcMon / monCnt * 100) / 100 : 0] };
+        groups.forEach(function(g) { pnl.headCount.push(g.head_count); });
+
+        FIELDS.forEach(function(f) {
+          var key = f[0], col = f[1];
+          pnl[key] = [Math.round(totals[col] * 100) / 100];
+          groups.forEach(function(g) { pnl[key].push(g[col]); });
+        });
+
+        /* 8. Derived percentages */
+        function pct(num, denom) { return denom !== 0 ? Math.round(num / denom * 10000) / 100 : 0; }
         pnl.directGrossMarginPct = [pct(pnl.directGrossMargin[0], pnl.netRevenue[0])];
         pnl.grossMarginPct       = [pct(pnl.grossMargin[0],       pnl.netRevenue[0])];
         pnl.operatingMarginPct   = [pct(pnl.operatingMargin[0],   pnl.netRevenue[0])];
-
-        rows.forEach(function(r) {
-          var nr  = Number(r.net_revenue)     || 0;
-          pnl.directGrossMarginPct.push(pct(Number(r.direct_gm)        || 0, nr));
-          pnl.grossMarginPct.push(      pct(Number(r.gross_margin)      || 0, nr));
-          pnl.operatingMarginPct.push(  pct(Number(r.operating_margin)  || 0, nr));
+        groups.forEach(function(g) {
+          var nr = g.net_revenue;
+          pnl.directGrossMarginPct.push(pct(g.direct_gm,       nr));
+          pnl.grossMarginPct.push(      pct(g.gross_margin,     nr));
+          pnl.operatingMarginPct.push(  pct(g.operating_margin, nr));
         });
 
-        /* Resource summary rate metrics (per billed/working hour) */
+        /* 9. Derived rate metrics */
         function rate(num, hrs) { return hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0; }
-
-        var tBH = pnl.billedHours[0],   tWH = pnl.workingHours[0];
-        var tGR = pnl.grossRevenue[0],  tNR = pnl.netRevenue[0];
+        var tBH = pnl.billedHours[0],     tWH = pnl.workingHours[0];
+        var tGR = pnl.grossRevenue[0],    tNR = pnl.netRevenue[0];
         var tDC = pnl.totalDirectCosts[0], tRC = pnl.resourceCosts[0];
-
         pnl.grossBillRate     = [rate(tGR, tBH)];
         pnl.netBillRate       = [rate(tNR, tBH)];
         pnl.totalDirectCostWH = [rate(tDC, tWH)];
         pnl.totalDirectCostBH = [rate(tDC, tBH)];
         pnl.laborCostWH       = [rate(tRC, tWH)];
         pnl.laborCostBH       = [rate(tRC, tBH)];
-
-        rows.forEach(function(r) {
-          var bh  = Number(r.billed_hrs)        || 0;
-          var wh  = Number(r.working_hrs)        || 0;
-          var gr  = Number(r.gross_revenue)      || 0;
-          var nr  = Number(r.net_revenue)        || 0;
-          var dc  = Number(r.total_direct_cost)  || 0;
-          var rc  = Number(r.resource_cost)      || 0;
-          pnl.grossBillRate.push(    rate(gr, bh));
-          pnl.netBillRate.push(      rate(nr, bh));
-          pnl.totalDirectCostWH.push(rate(dc, wh));
-          pnl.totalDirectCostBH.push(rate(dc, bh));
-          pnl.laborCostWH.push(      rate(rc, wh));
-          pnl.laborCostBH.push(      rate(rc, bh));
+        groups.forEach(function(g) {
+          var bh = g.billed_hrs, wh = g.working_hrs;
+          pnl.grossBillRate.push(    rate(g.gross_revenue,    bh));
+          pnl.netBillRate.push(      rate(g.net_revenue,      bh));
+          pnl.totalDirectCostWH.push(rate(g.total_direct_cost, wh));
+          pnl.totalDirectCostBH.push(rate(g.total_direct_cost, bh));
+          pnl.laborCostWH.push(      rate(g.resource_cost,    wh));
+          pnl.laborCostBH.push(      rate(g.resource_cost,    bh));
         });
 
-        /* 4. Inject into page module and trigger KO re-render */
+        /* 10. Inject into page module and trigger KO re-render */
         $page.functions.setYoyData(pnl);
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
 
-        /* 5. Update KPI cards with fresh totals */
+        /* 11. Update KPI cards */
         $page.variables.totalCost      = pnl.totalCosts[0];
         $page.variables.grossRevenue   = pnl.grossRevenue[0];
         $page.variables.grossMarginPct = pnl.grossMarginPct[0];
