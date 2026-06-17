@@ -6,6 +6,7 @@
       "defaultValue": [
         {
           "lineId": 1,
+          "month": "Jun 2026",
           "itemName": "Emails",
           "unitName": "Per Email",
           "rateType": "Flat",
@@ -17,6 +18,7 @@
         },
         {
           "lineId": 2,
+          "month": "Jun 2026",
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
           "rateType": "Flat",
