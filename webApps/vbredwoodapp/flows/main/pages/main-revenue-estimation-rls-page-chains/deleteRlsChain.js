@@ -7,13 +7,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page } = context;
-      var rlsId = $page.variables.pendingDeleteRlsId;
+      var rlsId        = $page.variables.pendingDeleteRlsId;
+      var estimationId = $page.variables.estimationId;
       if (!rlsId) return;
 
       try {
         var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/deleteRlsResource',
-          uriParams: { id: rlsId }
+          endpoint:  'oc_estimation/deleteRlsLine',
+          uriParams: { id: estimationId, line_id: rlsId }
         });
 
         if (!response.ok) {

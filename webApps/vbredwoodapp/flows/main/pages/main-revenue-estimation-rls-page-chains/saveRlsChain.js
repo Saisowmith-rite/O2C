@@ -11,34 +11,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var editRow      = $page.variables.editRlsRow;
       var isEdit       = !!(editRow && editRow.rls_id);
 
+      // Build the RLS line object using schema field names
+      var line = {
+        role_name:               $page.variables.newRls_roleName,
+        grade:                   $page.variables.newRls_grade             || null,
+        resource_type:           $page.variables.newRls_resourceType,
+        country_name:            $page.variables.newRls_country           || null,
+        billing_status:          $page.variables.newRls_billingStatus,
+        eff_start_date:          $page.variables.newRls_effStart          || null,
+        eff_end_date:            $page.variables.newRls_effEnd            || null,
+        resource_count:          Number($page.variables.newRls_resCount)        || 1,
+        corp_rate_per_hr:        Number($page.variables.newRls_corpRate)        || null,
+        bill_rate_per_hr:        Number($page.variables.newRls_billRate)        || null,
+        contractor_cost_per_hr:  Number($page.variables.newRls_contractorCost)  || null,
+        allocation_pct:          Number($page.variables.newRls_allocPct)        || 100,
+        billable_hrs_per_day:    Number($page.variables.newRls_billHrsDay)      || 8,
+        utilization_pct:         Number($page.variables.newRls_utilizationPct)  || 100
+      };
+      if (isEdit) { line.line_id = editRow.rls_id; }
+
       var body = {
-        estimation_id:      estimationId,
-        role_name:          $page.variables.newRls_roleName,
-        grade:              $page.variables.newRls_grade          || null,
-        description:        $page.variables.newRls_description    || null,
-        resource_type:      $page.variables.newRls_resourceType,
-        country:            $page.variables.newRls_country        || null,
-        city:               $page.variables.newRls_city           || null,
-        billing_status:     $page.variables.newRls_billingStatus,
-        client_role:        $page.variables.newRls_clientRole     || null,
-        eff_start:          $page.variables.newRls_effStart       || null,
-        trans_end:          $page.variables.newRls_transEnd       || null,
-        eff_end:            $page.variables.newRls_effEnd         || null,
-        res_count:          Number($page.variables.newRls_resCount)       || 1,
-        corp_rate_hr:       Number($page.variables.newRls_corpRate)       || null,
-        bill_rate_hr:       Number($page.variables.newRls_billRate)       || null,
-        contractor_cost_hr: Number($page.variables.newRls_contractorCost) || null,
-        alloc_pct:          Number($page.variables.newRls_allocPct)       || 100,
-        bill_hrs_day:       Number($page.variables.newRls_billHrsDay)     || 8,
-        utilization_pct:    Number($page.variables.newRls_utilizationPct) || 100,
-        client_interview:   $page.variables.newRls_clientInterview || null
+        lines: [line],
+        user:  (context.$application.variables.currentEmail || '')
       };
 
       try {
-        var endpoint = isEdit ? 'oc_estimation/updateRlsResource' : 'oc_estimation/addRlsResource';
-        var uriParams = isEdit ? { id: editRow.rls_id } : {};
-
-        var response = await Actions.callRest(context, { endpoint, uriParams, body });
+        var response = await Actions.callRest(context, {
+          endpoint:  'oc_estimation/upsertRlsLines',
+          uriParams: { id: estimationId },
+          body:      body
+        });
 
         if (!response.ok) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);

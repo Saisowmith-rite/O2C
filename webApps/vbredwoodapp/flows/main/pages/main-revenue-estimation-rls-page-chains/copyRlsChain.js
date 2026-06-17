@@ -10,33 +10,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rlsId = $page.variables.pendingCopyRlsId;
       if (!rlsId) return;
 
-      try {
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/copyRlsResource',
-          uriParams: { id: rlsId }
-        });
-
-        if (!response.ok) {
-          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
-        }
-
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Copied',
-          message: 'Resource copied.',
-          type: 'confirmation',
-          displayMode: 'transient'
-        });
-
-        await Actions.callChain(context, { chain: 'loadRlsChain' });
-
-      } catch (err) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Error',
-          message: err.message || 'Failed to copy resource.',
-          type: 'error',
-          displayMode: 'transient'
-        });
-      }
+      await Actions.fireNotificationEvent(context, {
+        summary: 'Not Available',
+        message: 'Copy resource is not yet supported. Please add the resource manually.',
+        type: 'warning',
+        displayMode: 'transient'
+      });
     }
   }
 

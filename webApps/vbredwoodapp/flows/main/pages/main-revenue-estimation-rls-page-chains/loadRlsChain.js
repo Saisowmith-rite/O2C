@@ -14,7 +14,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getRlsByEstimation',
+          endpoint: 'oc_estimation/getRlsLines',
           uriParams: { id: estimationId }
         });
 
