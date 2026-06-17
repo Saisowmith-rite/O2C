@@ -9,17 +9,14 @@ define(['vb/action/actionChain'], (ActionChain) => {
     if (!startStr || !endStr) {
       return [];
     }
-
     const start = new Date(startStr);
     const end   = new Date(endStr);
     const months = [];
     const cur = new Date(start.getFullYear(), start.getMonth(), 1);
-
     while (cur <= end) {
       months.push(MONTH_NAMES[cur.getMonth()] + ' ' + cur.getFullYear());
       cur.setMonth(cur.getMonth() + 1);
     }
-
     return months;
   }
 
@@ -33,20 +30,18 @@ define(['vb/action/actionChain'], (ActionChain) => {
         $page.variables.endDate
       );
 
-      $page.variables.monthsList = months;
-
-      const monthOptions = months.map(function(m) { return { value: m, label: m }; });
-
-      $page.variables.monthOptions = monthOptions;
       $page.variables.monthsList   = months;
+      $page.variables.monthOptions = months.map(function(m) { return { value: m, label: m }; });
 
-      // Stamp every line with the months array and reset selectedMonths
-      $page.variables.linesArray = $page.variables.linesArray.map(line =>
-        Object.assign({}, line, {
+      const newLines = $page.variables.linesArray.map(function(line) {
+        return Object.assign({}, line, {
           months: months,
           selectedMonths: line.selectedMonths || []
-        })
-      );
+        });
+      });
+
+      $page.variables.linesArray = newLines;
+      $page.variables.linesADP   = { keyAttributes: 'lineId', data: newLines };
     }
   }
 

@@ -63,6 +63,40 @@
         }
       ]
     },
+    "linesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "lineId",
+        "data": [
+          {
+            "lineId": 1,
+            "months": [],
+            "selectedMonths": [],
+            "itemName": "Emails",
+            "unitName": "Per Email",
+            "rateType": "Flat",
+            "baselineVolume": 3000,
+            "estimatedVolume": 4000,
+            "rate": 3,
+            "actualVolume": null,
+            "actualRevenue": null
+          },
+          {
+            "lineId": 2,
+            "months": [],
+            "selectedMonths": [],
+            "itemName": "Calls Handled",
+            "unitName": "Per Hour",
+            "rateType": "Flat",
+            "baselineVolume": 4000,
+            "estimatedVolume": 4600,
+            "rate": 3.152,
+            "actualVolume": null,
+            "actualRevenue": null
+          }
+        ]
+      }
+    },
     "saveSuccessDialogOpen": {
       "type": "boolean",
       "defaultValue": false
@@ -83,8 +117,8 @@
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-button":               { "path": "ojs/ojbutton"                    },
       "oj-input-number":         { "path": "ojs/ojinputnumber"               },
-      "oj-select-many":           { "path": "ojs/ojselectmany"                },
-      "oj-bind-for-each":        { "path": "ojs/ojbindforeach"               },
+      "oj-select-many":          { "path": "ojs/ojselectmany"                },
+      "oj-table":                { "path": "ojs/ojtable"                     },
       "oj-bind-if":              { "path": "ojs/ojbindif"                    },
       "oj-bind-text":            { "path": "ojs/ojbindtext"                  },
       "oj-dialog":               { "path": "ojs/ojdialog"                    }

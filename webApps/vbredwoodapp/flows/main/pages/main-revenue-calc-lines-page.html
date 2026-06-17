@@ -24,97 +24,61 @@
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
         <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Lines</h2>
       </div>
-      <div style="overflow-x:auto;">
-        <div style="min-width:900px; font-size:13px;">
 
-          <!-- Header Row -->
-          <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-bottom:2px solid var(--rw-border,#E5E3E0);">
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">#</div>
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Month</div>
-            <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Item</div>
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Unit</div>
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Rate Type</div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Baseline Vol</div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Vol</div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Rate</div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Volume</div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Revenue</div>
-          </div>
+      <oj-table
+        id="calcLinesTable"
+        aria-label="Calculation Lines"
+        data="[[ $variables.linesADP ]]"
+        layout="fixed"
+        style="width:100%;"
+        columns='[
+          {"headerText":"#","field":"lineId","width":"50px"},
+          {"headerText":"Month","template":"monthTmpl","width":"220px"},
+          {"headerText":"Item","field":"itemName","width":"120px"},
+          {"headerText":"Unit","field":"unitName","width":"110px"},
+          {"headerText":"Rate Type","field":"rateType","width":"100px"},
+          {"headerText":"Baseline Vol","field":"baselineVolume","width":"110px"},
+          {"headerText":"Est. Vol","field":"estimatedVolume","width":"100px"},
+          {"headerText":"Rate","field":"rate","width":"80px"},
+          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"130px"},
+          {"headerText":"Actual Revenue","template":"actualRevTmpl","width":"130px"}
+        ]'>
 
-          <!-- Data Rows -->
-          <oj-bind-for-each data="[[ $variables.linesArray ]]">
-            <template data-oj-as="item">
-              <div style="display:flex; align-items:center; border-bottom:1px solid var(--rw-border,#E5E3E0);">
+        <!-- Month multi-select cell -->
+        <template slot="monthTmpl" data-oj-as="cell">
+          <oj-select-many
+            options="[[ $variables.monthOptions ]]"
+            value="{{ cell.data.selectedMonths }}"
+            label-hint="Month"
+            label-edge="none"
+            placeholder="Select month(s)"
+            style="width:100%;">
+          </oj-select-many>
+        </template>
 
-                <div style="flex:2; padding:10px 14px; color:var(--rw-slate,#6B6763); font-size:12px;">
-                  <oj-bind-text value="[[ item.index + 1 ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:6px 14px;">
-                  <oj-select-many
-                    value="{{ $variables.linesArray[item.index].selectedMonths }}"
-                    options="[[ $variables.monthOptions ]]"
-                    placeholder="Select month(s)">
-                  </oj-select-many>
-                </div>
-                <div style="flex:3; padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
-                  <oj-bind-text value="[[ item.data.unitName ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
-                  <oj-bind-text value="[[ item.data.rateType ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ Number(item.data.baselineVolume).toLocaleString() ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ Number(item.data.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ Number(item.data.rate).toLocaleString(undefined, {minimumFractionDigits:3}) ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:6px 14px; text-align:right;">
-                  <oj-input-number
-                    value="{{ $variables.linesArray[item.index].actualVolume }}"
-                    min="0"
-                    step="1"
-                    style="display:inline-block; width:120px; text-align:right;"
-                    on-value-changed="[[ function(e) {
-                      var i = item.index;
-                      var av = (e.detail.value !== null && e.detail.value !== undefined) ? e.detail.value : 0;
-                      var arr = $page.variables.linesArray.slice();
-                      arr[i] = Object.assign({}, arr[i], { actualVolume: av, actualRevenue: av * arr[i].rate });
-                      $page.variables.linesArray = arr;
-                    } ]]">
-                  </oj-input-number>
-                </div>
-                <div style="flex:2; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ (item.data.actualRevenue !== null && item.data.actualRevenue !== undefined) ? '$' + Number(item.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
-                </div>
+        <!-- Actual Volume editable cell -->
+        <template slot="actualVolTmpl" data-oj-as="cell">
+          <oj-input-number
+            value="{{ cell.data.actualVolume }}"
+            min="0"
+            step="1"
+            label-hint="Actual Volume"
+            label-edge="none"
+            style="width:100%;"
+            on-value-changed="[[ function(e){
+              cell.data.actualRevenue = (e.detail.value || 0) * cell.data.rate;
+            } ]]">
+          </oj-input-number>
+        </template>
 
-              </div>
-            </template>
-          </oj-bind-for-each>
+        <!-- Actual Revenue display cell -->
+        <template slot="actualRevTmpl" data-oj-as="cell">
+          <span>
+            <oj-bind-text value="[[ (cell.data.actualRevenue !== null && cell.data.actualRevenue !== undefined) ? '$' + Number(cell.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+          </span>
+        </template>
 
-          <!-- Totals Row -->
-          <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-top:2px solid var(--rw-border,#E5E3E0); font-weight:600;">
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:700; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Total</div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px;"></div>
-            <div style="flex:2; padding:10px 14px; text-align:right; font-size:14px; color:var(--rw-coal,#1C1B19);">
-              <oj-bind-text value="[[ '$' + $variables.linesArray.reduce(function(sum, l){ return sum + (l.actualRevenue || 0); }, 0).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
-            </div>
-          </div>
-
-        </div>
-      </div>
+      </oj-table>
     </div>
 
   </div>
