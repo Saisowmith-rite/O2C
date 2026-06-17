@@ -19,7 +19,9 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           uriParams: { id: estimationId }
         });
 
-        if (!response.ok) {
+        // 304 = Not Modified — VB offline-persistence can return this raw;
+        // treat it as a success so the cached body is still processed.
+        if (!response.ok && response.status !== 304) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
@@ -71,6 +73,24 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estimation.gross_revenue     = grev;
         $page.variables.estimation.gross_margin      = gm;
         $page.variables.estimation.gross_margin_pct  = gmPct;
+
+        // Flat primitive variables — direct KO observables, guaranteed reactive
+        // in all VB Studio versions regardless of typed-variable behavior.
+        $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
+        $page.variables.estClientName        = src.clientName        || src.client_name        || '';
+        $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';
+        $page.variables.estRevenueModel      = src.model             || src.revenue_model      || '';
+        $page.variables.estCurrencyCode      = src.currencyCode      || src.currency_code      || '';
+        $page.variables.estContractNumber    = src.contractNumber    || src.contract_number    || '';
+        $page.variables.estProjectNumber     = src.projectNumber     || src.project_number     || src.projectId || src.project_id || '';
+        $page.variables.estStartDate         = sd;
+        $page.variables.estEndDate           = ed;
+        $page.variables.estTransitionEndDate = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
+        $page.variables.estDurationMonths    = durMonths || 0;
+        $page.variables.estStatus            = src.status || '';
+        $page.variables.estTotalCost         = tcost;
+        $page.variables.estGrossRevenue      = grev;
+        $page.variables.estGrossMarginPct    = gmPct;
 
         var rlsItems = Array.isArray(src.rls) ? src.rls : [];
         $page.variables.rlsADP.data  = rlsItems;

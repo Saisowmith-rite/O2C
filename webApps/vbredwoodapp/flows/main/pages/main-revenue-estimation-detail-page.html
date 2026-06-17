@@ -15,26 +15,26 @@
     </oj-button>
 
     <span style="font-size:20px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
-      <oj-bind-text value="[[ ($variables.estimation && $variables.estimation.estimation_number ? ($variables.estimation.estimation_number + ' — ' + ($variables.estimation.opportunity_name || '')) : 'Loading…') ]]"></oj-bind-text>
+      <oj-bind-text value="[[ ($variables.estEstimationNumber ? ($variables.estEstimationNumber + ' — ' + ($variables.estOpportunityName || '')) : 'Loading…') ]]"></oj-bind-text>
     </span>
 
     <!-- Status chip -->
-    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status ]]">
-      <oj-bind-if test="[[ $variables.estimation.status === 'Draft' || $variables.estimation.status === 'Not Yet Submitted' ]]">
+    <oj-bind-if test="[[ $variables.estStatus ]]">
+      <oj-bind-if test="[[ $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted' ]]">
         <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
-          <oj-bind-text value="[[ $variables.estimation.status ]]"></oj-bind-text>
+          <oj-bind-text value="[[ $variables.estStatus ]]"></oj-bind-text>
         </span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation.status === 'PendingL1' ]]">
+      <oj-bind-if test="[[ $variables.estStatus === 'PendingL1' ]]">
         <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Pending L1</span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation.status === 'PendingL2' ]]">
+      <oj-bind-if test="[[ $variables.estStatus === 'PendingL2' ]]">
         <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Pending L2</span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation.status === 'Approved' ]]">
+      <oj-bind-if test="[[ $variables.estStatus === 'Approved' ]]">
         <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Approved</span>
       </oj-bind-if>
-      <oj-bind-if test="[[ $variables.estimation.status === 'Rejected' ]]">
+      <oj-bind-if test="[[ $variables.estStatus === 'Rejected' ]]">
         <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">Rejected</span>
       </oj-bind-if>
     </oj-bind-if>
@@ -53,7 +53,7 @@
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                on-oj-action="[[ function(){ /* TODO: navigate to rate card definition */ } ]]"></oj-button>
 
-    <oj-bind-if test="[[ !$variables.estimation || $variables.estimation.status === 'Draft' || $variables.estimation.status === 'Not Yet Submitted' ]]">
+    <oj-bind-if test="[[ !$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted' ]]">
       <oj-button label="Save Draft" chroming="outlined"
                  style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                  on-oj-action="[[ function(){
@@ -69,7 +69,7 @@
                  } ]]"></oj-button>
     </oj-bind-if>
 
-    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL1' ]]">
+    <oj-bind-if test="[[ $variables.estStatus === 'PendingL1' ]]">
       <oj-button label="Approve L1" chroming="callToAction"
                  on-oj-action="[[ function(){
                    $page.variables.confirmDialogAction  = 'approveL1';
@@ -82,7 +82,7 @@
                  on-oj-action="[[ function(){ $page.variables.rejectComments = ''; $page.variables.rejectDialogOpen = true; } ]]"></oj-button>
     </oj-bind-if>
 
-    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.status === 'PendingL2' ]]">
+    <oj-bind-if test="[[ $variables.estStatus === 'PendingL2' ]]">
       <oj-button label="Final Approval (L2)" chroming="callToAction"
                  on-oj-action="[[ function(){
                    $page.variables.confirmDialogAction  = 'approveL2';
@@ -123,21 +123,21 @@
         <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
           <div style="font-size:26px; font-weight:700; color:#1E293B;">
-            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.total_cost, $variables.estimation && $variables.estimation.currency_code) ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estTotalCost, $variables.estCurrencyCode) ]]"></oj-bind-text>
           </div>
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
           <div style="font-size:26px; font-weight:700; color:#1E293B;">
-            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estimation && $variables.estimation.gross_revenue, $variables.estimation && $variables.estimation.currency_code) ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.estGrossRevenue, $variables.estCurrencyCode) ]]"></oj-bind-text>
           </div>
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
-          <div style="font-size:26px; font-weight:700; color:[[ ($variables.estimation && $variables.estimation.gross_margin_pct >= 0) ? '#16A34A' : '#DC2626' ]];">
-            <oj-bind-text value="[[ $variables.estimation && $variables.estimation.gross_margin_pct != null ? $variables.estimation.gross_margin_pct.toFixed(2) + '%' : '—' ]]"></oj-bind-text>
+          <div style="font-size:26px; font-weight:700; color:[[ ($variables.estGrossMarginPct >= 0) ? '#16A34A' : '#DC2626' ]];">
+            <oj-bind-text value="[[ $variables.estGrossMarginPct != null ? $variables.estGrossMarginPct.toFixed(2) + '%' : '—' ]]"></oj-bind-text>
           </div>
         </div>
 
@@ -148,25 +148,25 @@
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Header Details</div>
 
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Client Name *" value="[[ $variables.estimation && $variables.estimation.client_name ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Opportunity Name *" value="[[ $variables.estimation && $variables.estimation.opportunity_name ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Client Name *" value="{{ $variables.estClientName }}" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Opportunity Name *" value="{{ $variables.estOpportunityName }}" readonly="true"></oj-input-text>
         </oj-form-layout>
 
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Revenue Model" value="[[ $variables.estimation && $variables.estimation.revenue_model ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Rate Card Currency *" value="[[ $variables.estimation && $variables.estimation.currency_code ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Revenue Model" value="{{ $variables.estRevenueModel }}" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Rate Card Currency *" value="{{ $variables.estCurrencyCode }}" readonly="true"></oj-input-text>
         </oj-form-layout>
 
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Contract Number" value="[[ $variables.estimation && $variables.estimation.contract_number ]]" readonly="true" placeholder="Optional"></oj-input-text>
-          <oj-input-text label-hint="Project Number" value="[[ $variables.estimation && $variables.estimation.project_number ]]" readonly="true" placeholder="Optional"></oj-input-text>
+          <oj-input-text label-hint="Contract Number" value="{{ $variables.estContractNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
+          <oj-input-text label-hint="Project Number" value="{{ $variables.estProjectNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
         </oj-form-layout>
 
         <oj-form-layout max-columns="4" label-edge="top">
-          <oj-input-text label-hint="Project Start Date *" value="[[ $variables.estimation && $variables.estimation.start_date ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Project End Date *" value="[[ $variables.estimation && $variables.estimation.end_date ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Transition End Date" value="[[ $variables.estimation && $variables.estimation.transition_end_date ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Duration (Months)" value="[[ $variables.estimation && $variables.estimation.duration_months ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project Start Date *" value="{{ $variables.estStartDate }}" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project End Date *" value="{{ $variables.estEndDate }}" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Transition End Date" value="{{ $variables.estTransitionEndDate }}" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Duration (Months)" value="{{ $variables.estDurationMonths }}" readonly="true"></oj-input-text>
         </oj-form-layout>
       </div>
 
