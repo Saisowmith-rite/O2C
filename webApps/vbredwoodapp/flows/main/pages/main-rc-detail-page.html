@@ -178,9 +178,10 @@
             on-oj-value-action="[[ function(event) {
               if (event.detail && event.detail.itemContext) {
                 var opp = event.detail.itemContext.data;
+                $page.variables.headerRecord.opportunityId   = event.detail.value;
                 $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
-                $page.variables.headerRecord.clientId = opp.client_id || null;
-                $page.variables.headerRecord.clientName = opp.client_name || '';
+                $page.variables.headerRecord.clientId        = opp.client_id || null;
+                $page.variables.headerRecord.clientName      = opp.client_name || '';
               }
               $page.variables.isDirty = true;
             } ]]">
