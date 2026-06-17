@@ -64,6 +64,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.rlsADP.data = items;
 
+        /* Calculate KPI totals from loaded lines (frontend fallback when pnlTotals are zero) */
+        var totalCost = 0, totalRevenue = 0;
+        items.forEach(function(item) {
+          var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
+          var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+          var months = (start && end)
+            ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()))
+            : 1;
+          var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+          var allocFactor = (item.allocation_pct  || 100) / 100;
+          var utilFactor  = (item.utilization_pct || 100) / 100;
+          var count       = item.resource_count || 1;
+          totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
+          totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
+        });
+        var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
+        $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
+        $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
+        $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
+
         /* Build monthly summary */
         var monthly = Array.isArray(body.monthly_summary) ? body.monthly_summary : [];
         var months  = Array.isArray(body.month_headers)   ? body.month_headers   : [];

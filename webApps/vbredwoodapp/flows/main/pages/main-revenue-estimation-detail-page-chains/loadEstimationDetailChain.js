@@ -14,10 +14,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
       $page.variables.isFetching = true;
 
       try {
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getEstimationById',
-          uriParams: { id: estimationId }
-        });
+        var [response, rlsCountResp] = await Promise.all([
+          Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',        uriParams: { id: estimationId } })
+        ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
         // treat it as success so the cached body is still processed.
@@ -104,10 +104,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
 
         var rlsItems   = Array.isArray(src.rls)          ? src.rls          : [];
         $page.variables.rlsADP.data  = rlsItems;
-        $page.variables.rlsCount     = rlsItems.length
-                                       || src.rlsCount       || src.rls_count
-                                       || src.rlsLineCount   || src.rls_line_count
-                                       || 0;
+        var rlsBody = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
+        $page.variables.rlsCount = rlsBody.count || rlsItems.length || src.rlsCount || src.rls_count || 0;
 
         var otherItems = Array.isArray(src.other_costs)  ? src.other_costs  : [];
         $page.variables.otherCostsADP.data = otherItems;
