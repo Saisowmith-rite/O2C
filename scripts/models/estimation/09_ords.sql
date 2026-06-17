@@ -1378,10 +1378,72 @@ BEGIN
 END;
 /
 
+-- ==============================================================
+-- GET :id/pnl-by-year
+-- Returns oc_est_pnl_monthly aggregated by year_index
+-- (year_index computed inline using same logic as get_year_index)
+-- ==============================================================
+BEGIN
+  ORDS.define_handler(
+    p_module_name    => 'oc.estimations',
+    p_pattern        => ':id/pnl-by-year',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_source         => q'[
+      WITH dated AS (
+        SELECT p.*,
+               CASE
+                 WHEN e.transition_end_date IS NOT NULL
+                  AND TO_DATE(p.period_year||'-'||LPAD(p.period_month,2,'0')||'-01','YYYY-MM-DD')
+                      <= TRUNC(e.transition_end_date,'MM') THEN 0
+                 ELSE LEAST(7, GREATEST(1, CEIL(
+                   MONTHS_BETWEEN(
+                     TO_DATE(p.period_year||'-'||LPAD(p.period_month,2,'0')||'-01','YYYY-MM-DD'),
+                     NVL(TRUNC(e.transition_end_date,'MM'),
+                         ADD_MONTHS(TRUNC(e.start_date,'MM'),-1))
+                   ) / 12
+                 )))
+               END AS year_index
+          FROM oc_est_pnl_monthly p
+          JOIN oc_estimation      e ON e.estimation_id = p.estimation_id
+         WHERE p.estimation_id = :id
+      )
+      SELECT year_index,
+             COUNT(*)                      AS month_count,
+             ROUND(AVG(headcount_total),4) AS head_count,
+             SUM(labor_revenue)            AS labor_revenue,
+             SUM(volume_revenue)           AS volume_revenue,
+             SUM(gross_revenue)            AS gross_revenue,
+             SUM(discount)                 AS discount,
+             SUM(net_revenue)              AS net_revenue,
+             SUM(resource_cost)            AS resource_cost,
+             SUM(other_direct_labor)       AS other_direct_labor,
+             SUM(other_direct_non_labor)   AS other_direct_non_labor,
+             SUM(total_direct_cost)        AS total_direct_cost,
+             SUM(direct_gm)                AS direct_gm,
+             SUM(travel_cost)              AS travel_cost,
+             SUM(contingency_cost)         AS contingency_cost,
+             SUM(commission_cost)          AS commission_cost,
+             SUM(innovation_cost)          AS innovation_cost,
+             SUM(mgmt_overhead)            AS mgmt_overhead,
+             SUM(gross_margin)             AS gross_margin,
+             SUM(sga_cost)                 AS sga_cost,
+             SUM(total_cost)               AS total_cost,
+             SUM(operating_margin)         AS operating_margin,
+             SUM(billed_hrs)               AS billed_hrs,
+             SUM(working_hrs)              AS working_hrs
+        FROM dated
+       GROUP BY year_index
+       ORDER BY year_index
+    ]');
+  COMMIT;
+END;
+/
+
 PROMPT >> models/estimation/09_ords.sql complete.
 PROMPT >> Module: oc.estimation  Base: /oc/estimations/
 PROMPT >> Lifecycle: list, :id, create, :id/update, :id/save, :id/submit
 PROMPT >>            :id/approve, :id/reject, :id/cancel, :id/copy, :id/history
-PROMPT >> Data:      :id/pnl, :id/rls/*, :id/other-costs/*,
+PROMPT >> Data:      :id/pnl, :id/pnl-by-year, :id/rls/*, :id/other-costs/*,
 PROMPT >>            :id/vol-lines/*, :id/general-inputs, :id/country-cola
 PROMPT >>            :id/adjust-revenue, corp-roles, corp-rates

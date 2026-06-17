@@ -6,8 +6,8 @@ define([], () => {
   const RATE = 83;
   const Q1 = new Set(['jan', 'feb', 'mar']);
 
-  // [total, y0_3mo, y1_9mo] — monetary in INR; percentages as decimals
-  const YOY = {
+  /* Static fallback — replaced at runtime by loadFsDataChain via setYoyData() */
+  const STATIC_YOY = {
     headCount:           [3.96,     3.84,    4.00],
     laborRevenue:        [1965585,  473846,  1491739],
     volumeRevenue:       [0,        0,       0],
@@ -34,8 +34,7 @@ define([], () => {
     operatingMarginPct:  [-35.78,   -36.72,  -35.48]
   };
 
-  // Resource summary [total, y0_avg, y1_avg] — hours or INR rates
-  const RS = {
+  const STATIC_RS = {
     billedHours:       [7983.36, 1935.36, 6048.00],
     workingHours:      [7983.36, 1935.36, 6048.00],
     grossBillRate:     [246.21,  244.84,  246.65],
@@ -48,8 +47,24 @@ define([], () => {
 
   const PCT_KEYS  = new Set(['directGrossMarginPct', 'grossMarginPct', 'operatingMarginPct']);
   const HOUR_KEYS = new Set(['billedHours', 'workingHours']);
+  const RS_KEYS   = new Set(['billedHours', 'workingHours', 'grossBillRate', 'netBillRate',
+                             'totalDirectCostWH', 'totalDirectCostBH', 'laborCostWH', 'laborCostBH']);
+
+  /* Module-level slot — set by loadFsDataChain after P&L is loaded */
+  let _dynamicData = null;
 
   class FinancialSummaryPage {
+
+    /* Called by loadFsDataChain to inject live P&L data */
+    setYoyData(data) {
+      _dynamicData = data;
+    }
+
+    _yoyData(key) {
+      if (_dynamicData && _dynamicData[key]) return _dynamicData;
+      if (RS_KEYS.has(key)) return STATIC_RS;
+      return STATIC_YOY;
+    }
 
     _money(inrVal, currency) {
       const amount = currency === 'USD' ? Math.round(inrVal / RATE) : Math.round(inrVal);
@@ -58,68 +73,65 @@ define([], () => {
       return prefix + amount.toLocaleString(locale);
     }
 
-    _fmt(key, inrVal, currency) {
-      if (key === 'headCount') return (typeof inrVal === 'number' ? inrVal : parseFloat(inrVal)).toFixed(2);
-      if (PCT_KEYS.has(key))   return inrVal.toFixed(2) + '%';
-      return this._money(inrVal, currency);
+    _fmt(key, val, currency) {
+      if (key === 'headCount') return (typeof val === 'number' ? val : parseFloat(val) || 0).toFixed(2);
+      if (PCT_KEYS.has(key))   return (typeof val === 'number' ? val : 0).toFixed(2) + '%';
+      return this._money(val || 0, currency);
     }
 
-    // ── Year on Year ── period: 'total' | 'y0' | 'y1'
-    yoy(key, period, currency) {
-      const row = YOY[key];
+    /* _v param = $variables.pnlVersion — KO tracks it as dependency, triggers re-render on update */
+
+    yoy(key, period, currency, _v) {
+      const row = this._yoyData(key)[key];
       if (!row) return '—';
       const idx = period === 'total' ? 0 : period === 'y0' ? 1 : 2;
-      return this._fmt(key, row[idx], currency);
+      return this._fmt(key, row[idx] || 0, currency);
     }
 
-    // ── Month on Month ── month: 'total' | 'jan'…'dec'
-    mom(key, month, currency) {
-      const row = YOY[key];
+    mom(key, month, currency, _v) {
+      const row = this._yoyData(key)[key];
       if (!row) return '—';
       const [total, y0, y1] = row;
       if (month === 'total') return this._fmt(key, total, currency);
-      if (key === 'headCount') return month === 'jan' ? '3.52' : '4.00';
-      if (PCT_KEYS.has(key))   return (Q1.has(month) ? y0 : y1).toFixed(2) + '%';
-      const val = Q1.has(month) ? Math.round(y0 / 3) : Math.round(y1 / 9);
+      if (key === 'headCount') return (Q1.has(month) ? (y0 || 0) : (y1 || 0)).toFixed(2);
+      if (PCT_KEYS.has(key))   return ((Q1.has(month) ? y0 : y1) || 0).toFixed(2) + '%';
+      const val = Q1.has(month) ? Math.round((y0 || 0) / 3) : Math.round((y1 || 0) / 9);
       return this._money(val, currency);
     }
 
-    // ── Calendar Year ── period: 'total' | 'cy2026'
-    cy(key, period, currency) {
-      const row = YOY[key];
+    cy(key, period, currency, _v) {
+      const row = this._yoyData(key)[key];
       if (!row) return '—';
-      // CY 2026 spans the whole project — equals total
-      return this._fmt(key, row[0], currency);
+      return this._fmt(key, row[0] || 0, currency);
     }
 
-    // ── Resource Summary helpers ──
-    _rsVal(key, inrVal, currency) {
-      if (HOUR_KEYS.has(key)) return inrVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const rate = currency === 'USD' ? inrVal / RATE : inrVal;
+    _rsVal(key, val, currency) {
+      if (HOUR_KEYS.has(key)) return (val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const rate = currency === 'USD' ? (val || 0) / RATE : (val || 0);
       return (currency === 'USD' ? '$' : '₹') + rate.toFixed(2);
     }
 
-    rsYoy(key, period, currency) {
-      const row = RS[key];
+    rsYoy(key, period, currency, _v) {
+      const row = this._yoyData(key)[key];
       if (!row) return '—';
       const idx = period === 'total' ? 0 : period === 'y0' ? 1 : 2;
-      return this._rsVal(key, row[idx], currency);
+      return this._rsVal(key, row[idx] || 0, currency);
     }
 
-    rsMom(key, month, currency) {
-      const row = RS[key];
+    rsMom(key, month, currency, _v) {
+      const row = this._yoyData(key)[key];
       if (!row) return '—';
       const [total, y0, y1] = row;
       if (month === 'total') return this._rsVal(key, total, currency);
       if (HOUR_KEYS.has(key)) {
-        const val = Q1.has(month) ? y0 / 3 : y1 / 9;
+        const val = Q1.has(month) ? (y0 || 0) / 3 : (y1 || 0) / 9;
         return val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
       return this._rsVal(key, Q1.has(month) ? y0 : y1, currency);
     }
 
-    rsCy(key, currency) {
-      return this.rsYoy(key, 'total', currency);
+    rsCy(key, currency, _v) {
+      return this.rsYoy(key, 'total', currency, _v);
     }
 
     formatCurrency(amount, currencyCode) {

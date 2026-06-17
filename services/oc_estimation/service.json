@@ -130,6 +130,20 @@
       }
     },
 
+    "/oc/estimations/{id}/pnl-by-year": {
+      "get": {
+        "operationId": "getPnlByYear",
+        "summary": "Year-aggregated P&L from oc_est_pnl_monthly",
+        "x-vb": { "actionHint": "read" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+
     "/oc/estimations/{id}/submit": {
       "post": {
         "operationId": "submitEstimation",
