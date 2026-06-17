@@ -117,7 +117,7 @@
       "chains": [{ "parameters": { "page": "main-revenue-estimations", "nav": "main-revenue-estimations" }, "chain": "navigateToPageChain" }]
     },
     "navRevenueCalculations": {
-      "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
+      "chains": [{ "parameters": { "page": "main-revenue-calculations", "nav": "main-revenue-calculations" }, "chain": "navigateToPageChain" }]
     },
     "navRevenueCalc": {
       "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
