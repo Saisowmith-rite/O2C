@@ -385,20 +385,9 @@ PROMPT
 PROMPT [6/6] ORDS — oc.lov opportunities LOV
 PROMPT
 
-BEGIN
-  ORDS.DEFINE_MODULE(
-    p_module_name    => 'oc.lov',
-    p_base_path      => '/oc/lov/',
-    p_items_per_page => 100,
-    p_status         => 'PUBLISHED',
-    p_comments       => 'OC LOV endpoints'
-  );
-  COMMIT;
-EXCEPTION WHEN OTHERS THEN
-  DBMS_OUTPUT.PUT_LINE('oc.lov module already exists or error: ' || SQLERRM);
-END;
-/
-
+-- NOTE: Do NOT call ORDS.DEFINE_MODULE here — oc.lov already exists and
+--       DEFINE_MODULE would wipe all existing templates/handlers.
+--       Just add the new template and handler directly.
 BEGIN
   ORDS.DEFINE_TEMPLATE(
     p_module_name => 'oc.lov',
@@ -418,7 +407,7 @@ BEGIN
         o.status
       FROM oc_opportunities_master o
       JOIN oc_customer c ON c.customer_id = o.client_id
-      WHERE (:p_status IS NULL OR o.status = :p_status)
+      WHERE o.status NOT IN ('Cancelled', 'Lost')
       ORDER BY o.opportunity_name
     ]',
     p_comments => 'LOV: opportunities with client name for dropdowns'
