@@ -19,6 +19,15 @@
       </oj-button>
     </div>
 
+    <!-- TEMP DEBUG — remove after verifying -->
+    <div style="margin:8px 0; padding:8px 12px; background:#FFF8E1; border:1px solid #FFE082; border-radius:6px; font-size:12px; color:#5D4037;">
+      <strong>DEBUG:</strong>
+      startDate=&quot;<oj-bind-text value="[[ $variables.startDate ]]"></oj-bind-text>&quot; |
+      endDate=&quot;<oj-bind-text value="[[ $variables.endDate ]]"></oj-bind-text>&quot; |
+      months computed=<oj-bind-text value="[[ ($variables.monthsList || []).length ]]"></oj-bind-text> |
+      options=<oj-bind-text value="[[ ($variables.monthOptions || []).length ]]"></oj-bind-text>
+    </div>
+
     <!-- Calculation Lines Table -->
     <div class="page-floating-card" style="margin-top:16px;">
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
