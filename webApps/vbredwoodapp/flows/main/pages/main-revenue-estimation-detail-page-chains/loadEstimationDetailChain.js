@@ -14,10 +14,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
       $page.variables.isFetching = true;
 
       try {
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getEstimationById',
-          uriParams: { id: estimationId }
-        });
+        var [response, rlsCountResp] = await Promise.all([
+          Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',        uriParams: { id: estimationId } })
+        ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
         // treat it as success so the cached body is still processed.
@@ -46,6 +46,31 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var gmPct = (pnl.grossMarginPct  != null) ? pnl.grossMarginPct
                     : ((src.gross_margin_pct != null) ? src.gross_margin_pct
                        : (grev > 0 ? (gm / grev * 100) : 0));
+
+        /* Fallback: compute KPI totals from RLS lines when backend pnlTotals are zero */
+        var rlsBody  = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
+        var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
+                     : (Array.isArray(rlsBody) ? rlsBody : []);
+        if (tcost === 0 && grev === 0 && rlsLines.length > 0) {
+          var calcCost = 0, calcRev = 0;
+          rlsLines.forEach(function(item) {
+            var s = item.eff_start_date ? new Date(item.eff_start_date) : null;
+            var e = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+            var months = (s && e)
+              ? Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()))
+              : 1;
+            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+            var allocFactor = (item.allocation_pct  || 100) / 100;
+            var utilFactor  = (item.utilization_pct || 100) / 100;
+            var count       = item.resource_count || 1;
+            calcCost += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
+            calcRev  += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
+          });
+          tcost = Math.round(calcCost * 100) / 100;
+          grev  = Math.round(calcRev  * 100) / 100;
+          gm    = grev - tcost;
+          gmPct = grev > 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
+        }
 
         // Duration in months
         var sd = src.startDate || src.start_date || '';
@@ -104,10 +129,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
 
         var rlsItems   = Array.isArray(src.rls)          ? src.rls          : [];
         $page.variables.rlsADP.data  = rlsItems;
-        $page.variables.rlsCount     = rlsItems.length
-                                       || src.rlsCount       || src.rls_count
-                                       || src.rlsLineCount   || src.rls_line_count
-                                       || 0;
+        var rlsBody = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
+        $page.variables.rlsCount = rlsBody.count || rlsItems.length || src.rlsCount || src.rls_count || 0;
 
         var otherItems = Array.isArray(src.other_costs)  ? src.other_costs  : [];
         $page.variables.otherCostsADP.data = otherItems;
