@@ -26,6 +26,12 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         }
 
         var rawBody = response.body || {};
+        // ORDS source_type_plsql via HTP.P may deliver the body as a raw string
+        // (text/html Content-Type) rather than a pre-parsed object.  Parse it so
+        // all subsequent property accesses work correctly.
+        if (typeof rawBody === 'string') {
+          try { rawBody = JSON.parse(rawBody); } catch (e) { rawBody = {}; }
+        }
         // ORDS may wrap in items[] or return a flat object
         var src = (Array.isArray(rawBody.items) && rawBody.items.length > 0)
           ? rawBody.items[0]
