@@ -43,7 +43,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Use addOcrLine for both add and edit — ORDS handler uses
            ocrId to decide INSERT vs UPDATE */
         var response = await Actions.callRest(context, {
-          endpoint:  'oc_estimation/addOcrLine',
+          endpoint:  'oc_estimation/upsertOtherCosts',
           uriParams: { id: estimationId },
           body:      body
         });

@@ -18,7 +18,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          *   uri params: id = estimationId, cost_id = ocrId
          */
         var response = await Actions.callRest(context, {
-          endpoint:  'oc_estimation/deleteOcrLine',
+          endpoint:  'oc_estimation/deleteOtherCost',
           uriParams: { id: estimationId, cost_id: ocrId }
         });
 
