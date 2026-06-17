@@ -1,9 +1,34 @@
 {
-  "searchAttributes": [
-    { "name": "role_name",        "label": "Role Name",       "type": "string" },
-    { "name": "role_code",        "label": "Role Code",       "type": "string" },
-    { "name": "grade",            "label": "Grade",           "type": "string" },
-    { "name": "skill_complexity", "label": "Skill Complexity","type": "string" },
-    { "name": "skills",           "label": "Skills",          "type": "string" }
-  ]
+  "filters": {
+    "RoleNameFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Role Name",
+      "options": {
+        "field": "role_name",
+        "optionsData": "[[ $search.filters.RoleNameFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RoleNameFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "GradeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Grade",
+      "options": {
+        "field": "grade",
+        "optionsData": "[[ $search.filters.GradeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.GradeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ComplexityFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Skill Complexity",
+      "options": {
+        "field": "skill_complexity",
+        "optionsData": "[[ $search.filters.ComplexityFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ComplexityFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
 }
