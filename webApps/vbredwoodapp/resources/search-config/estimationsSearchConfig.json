@@ -70,6 +70,26 @@
         "optionsKeys": "[[ $search.filters.CreatedByFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "ContractNumberFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Contract #",
+      "options": {
+        "field": "contract_number",
+        "optionsData": "[[ $search.filters.ContractNumberFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ContractNumberFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ProjectNumberFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Project #",
+      "options": {
+        "field": "project_number",
+        "optionsData": "[[ $search.filters.ProjectNumberFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ProjectNumberFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }

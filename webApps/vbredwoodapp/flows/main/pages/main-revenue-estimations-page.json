@@ -78,6 +78,20 @@
                 "optionsData": "[[ $page.variables.createdByOptionsADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
+            },
+            "ContractNumberFilter": {
+              "label": "Contract #",
+              "options": {
+                "optionsData": "[[ $page.variables.contractNumberOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ProjectNumberFilter": {
+              "label": "Project #",
+              "options": {
+                "optionsData": "[[ $page.variables.projectNumberOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
             }
           }
         }
@@ -145,6 +159,14 @@
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "createdByOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "contractNumberOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "projectNumberOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
