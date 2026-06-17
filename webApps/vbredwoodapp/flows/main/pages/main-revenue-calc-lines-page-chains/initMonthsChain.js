@@ -35,9 +35,15 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
       $page.variables.monthsList = months;
 
-      // Stamp every line with the computed months; preserve any already-selected months
+      const monthOptions = months.map(function(m) { return { value: m, label: m }; });
+
+      // Stamp every line with computed months + pre-built options array
       $page.variables.linesArray = $page.variables.linesArray.map(line =>
-        Object.assign({}, line, { months: months, selectedMonths: line.selectedMonths || [] })
+        Object.assign({}, line, {
+          months: months,
+          monthOptions: monthOptions,
+          selectedMonths: line.selectedMonths || []
+        })
       );
     }
   }

@@ -52,7 +52,7 @@
                 <div style="flex:2; padding:6px 14px;">
                   <oj-select-many
                     value="{{ $variables.linesArray[item.index].selectedMonths }}"
-                    data="[[ item.data.months.map(function(m){ return { value: m, label: m }; }) ]]"
+                    data="[[ item.data.monthOptions ]]"
                     item-text="label"
                     placeholder="Select months"
                     style="min-width:140px;"
