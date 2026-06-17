@@ -64,6 +64,11 @@ oj-sp-smart-search-page [class*="content-container"] {
     border-bottom-color: #C74634 !important;
 }
 
+/* Clickable table rows — show pointer cursor on data rows */
+#estimationsTable .oj-table-data-row {
+    cursor: pointer;
+}
+
 /* Hide UOM Billable Hours and UOM Bill Rate columns when UOM is Hourly */
 .uom-hourly .ltm-conv-hours-col,
 .uom-hourly .ltm-bill-rate-col {

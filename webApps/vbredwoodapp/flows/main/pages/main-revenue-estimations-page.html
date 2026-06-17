@@ -84,6 +84,22 @@
             data="[[ $variables.estimationsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
+            on-oj-row-action="[[ function(event) {
+              var origEvt = event.detail && event.detail.originalEvent;
+              if (origEvt) {
+                var t = origEvt.target;
+                while (t && t !== event.currentTarget) {
+                  if (t.tagName === 'OJ-BUTTON' || t.tagName === 'BUTTON') return;
+                  t = t.parentElement;
+                }
+              }
+              var item = event.detail.context && event.detail.context.item;
+              var id = item && item.data && item.data.estimation_id;
+              if (id) {
+                $page.variables.pendingViewEstimationId = null;
+                $page.variables.pendingViewEstimationId = id;
+              }
+            } ]]"
             columns='[
               {"headerText": "Estimation #",  "template": "estNumberTemplate",  "width": "160px", "frozenEdge": "start"},
               {"headerText": "Client",        "template": "estClientTemplate",  "width": "180px", "frozenEdge": "start"},
@@ -100,8 +116,7 @@
 
             <template slot="estNumberTemplate" data-oj-as="cell">
               <span :title="[[ cell.row.estimation_number ]]"
-                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#a23541; font-weight:600; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#a23541; font-weight:600; cursor:pointer;">
                 <oj-bind-text value="[[ cell.row.estimation_number ]]"></oj-bind-text>
               </span>
             </template>
