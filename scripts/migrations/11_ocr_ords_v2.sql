@@ -162,9 +162,9 @@ BEGIN
       FROM oc_est_other_cost WHERE estimation_id = :id;
     INSERT INTO oc_est_other_cost (
       estimation_id, line_no, category, cost_type,
-      vendor_name, description, created_by
+      vendor_name, description, is_active, created_by
     ) VALUES (
-      :id, l_next, l_cat, l_type, l_vndr, l_desc, l_user
+      :id, l_next, l_cat, l_type, l_vndr, l_desc, 'Y', l_user
     ) RETURNING cost_id INTO l_cid;
   ELSE
     UPDATE oc_est_other_cost SET
