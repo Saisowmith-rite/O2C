@@ -172,6 +172,7 @@
             value="{{ $variables.headerRecord.opportunityName }}"
             label-hint="Opportunity Name"
             item-text="opportunity_name"
+            minimum-input-length="0"
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="Select or type an opportunity"
