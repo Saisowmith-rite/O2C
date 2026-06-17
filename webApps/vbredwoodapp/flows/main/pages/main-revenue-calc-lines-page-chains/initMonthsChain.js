@@ -37,9 +37,8 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
       const monthOptions = months.map(function(m) { return { value: m, label: m }; });
 
-      // Populate the shared ADP — same pattern as loadCalcListChain
-      $page.variables.monthOptionsADP.data = monthOptions;
-      $page.variables.monthsList = months;
+      $page.variables.monthOptions = monthOptions;
+      $page.variables.monthsList   = months;
 
       // Stamp every line with the months array and reset selectedMonths
       $page.variables.linesArray = $page.variables.linesArray.map(line =>

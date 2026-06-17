@@ -15,12 +15,22 @@
       "type": "any[]",
       "defaultValue": []
     },
-    "monthOptionsADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "keyAttributes": "value",
-        "data": []
-      }
+    "monthOptions": {
+      "type": "any[]",
+      "defaultValue": [
+        { "value": "Jan 2026", "label": "Jan 2026" },
+        { "value": "Feb 2026", "label": "Feb 2026" },
+        { "value": "Mar 2026", "label": "Mar 2026" },
+        { "value": "Apr 2026", "label": "Apr 2026" },
+        { "value": "May 2026", "label": "May 2026" },
+        { "value": "Jun 2026", "label": "Jun 2026" },
+        { "value": "Jul 2026", "label": "Jul 2026" },
+        { "value": "Aug 2026", "label": "Aug 2026" },
+        { "value": "Sep 2026", "label": "Sep 2026" },
+        { "value": "Oct 2026", "label": "Oct 2026" },
+        { "value": "Nov 2026", "label": "Nov 2026" },
+        { "value": "Dec 2026", "label": "Dec 2026" }
+      ]
     },
     "linesArray": {
       "type": "any[]",
