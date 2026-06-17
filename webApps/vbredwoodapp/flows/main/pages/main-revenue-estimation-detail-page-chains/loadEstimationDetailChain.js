@@ -104,7 +104,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
 
         var rlsItems   = Array.isArray(src.rls)          ? src.rls          : [];
         $page.variables.rlsADP.data  = rlsItems;
-        $page.variables.rlsCount     = rlsItems.length;
+        $page.variables.rlsCount     = rlsItems.length
+                                       || src.rlsCount       || src.rls_count
+                                       || src.rlsLineCount   || src.rls_line_count
+                                       || 0;
 
         var otherItems = Array.isArray(src.other_costs)  ? src.other_costs  : [];
         $page.variables.otherCostsADP.data = otherItems;
