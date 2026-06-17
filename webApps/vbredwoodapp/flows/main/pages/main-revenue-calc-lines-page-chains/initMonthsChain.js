@@ -5,17 +5,39 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
   const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+  // Read year + 0-based month straight from an ISO date string (YYYY-MM-...)
+  // so there is no UTC-vs-local timezone shift. Falls back to Date parsing.
+  function parseYearMonth(str) {
+    const m = /^(\d{4})-(\d{2})/.exec(String(str));
+    if (m) {
+      return { year: parseInt(m[1], 10), month: parseInt(m[2], 10) - 1 };
+    }
+    const d = new Date(str);
+    if (isNaN(d.getTime())) {
+      return null;
+    }
+    return { year: d.getFullYear(), month: d.getMonth() };
+  }
+
   function getMonthsBetween(startStr, endStr) {
     if (!startStr || !endStr) {
       return [];
     }
-    const start = new Date(startStr);
-    const end   = new Date(endStr);
+    const s = parseYearMonth(startStr);
+    const e = parseYearMonth(endStr);
+    if (!s || !e) {
+      return [];
+    }
     const months = [];
-    const cur = new Date(start.getFullYear(), start.getMonth(), 1);
-    while (cur <= end) {
-      months.push(MONTH_NAMES[cur.getMonth()] + ' ' + cur.getFullYear());
-      cur.setMonth(cur.getMonth() + 1);
+    let year = s.year;
+    let month = s.month;
+    while (year < e.year || (year === e.year && month <= e.month)) {
+      months.push(MONTH_NAMES[month] + ' ' + year);
+      month += 1;
+      if (month > 11) {
+        month = 0;
+        year += 1;
+      }
     }
     return months;
   }
@@ -32,13 +54,12 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
       $page.variables.monthsList = months;
 
-      // Only override the default 12-month list when we actually derived
-      // months from the project period dates.
-      if (months.length > 0) {
-        const opts = months.map(function(m) { return { value: m, label: m }; });
-        $page.variables.monthOptions = opts;
-        $page.variables.monthOptionsADP.data = opts;
-      }
+      // Month options are strictly the months between Project Start Date and
+      // Project End Date (passed from the calculation header). No fallback —
+      // if no period is set, there are no months to pick.
+      const opts = months.map(function(m) { return { value: m, label: m }; });
+      $page.variables.monthOptions = opts;
+      $page.variables.monthOptionsADP.data = opts;
 
       const newLines = $page.variables.linesArray.map(function(line) {
         return Object.assign({}, line, {
