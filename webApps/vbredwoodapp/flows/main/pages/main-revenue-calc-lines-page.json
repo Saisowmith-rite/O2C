@@ -21,6 +21,7 @@
         {
           "lineId": 1,
           "months": [],
+          "selectedMonths": [],
           "itemName": "Emails",
           "unitName": "Per Email",
           "rateType": "Flat",
@@ -33,6 +34,7 @@
         {
           "lineId": 2,
           "months": [],
+          "selectedMonths": [],
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
           "rateType": "Flat",
@@ -64,6 +66,7 @@
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-button":               { "path": "ojs/ojbutton"                    },
       "oj-input-number":         { "path": "ojs/ojinputnumber"               },
+      "oj-select-many":           { "path": "ojs/ojselectcomboboxmany"        },
       "oj-bind-for-each":        { "path": "ojs/ojbindforeach"               },
       "oj-bind-if":              { "path": "ojs/ojbindif"                    },
       "oj-bind-text":            { "path": "ojs/ojbindtext"                  },
