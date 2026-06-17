@@ -22,31 +22,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var data = response.body || {};
+        var raw  = response.body || {};
+        /* collection_feed wraps rows in items[]; reshape into per-field arrays */
+        var rows = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw) ? raw : []);
+        rows.sort(function(a, b) { return (a.year_index || 0) - (b.year_index || 0); });
 
-        /* Map backend response into gi_values structure */
-        var FIELDS = ['travel', 'contingency', 'commissions', 'innovFund',
-                      'mgmtOverheads', 'sgaCosts', 'annualRateDiscount', 'contractorCOLA'];
+        var COL_MAP = {
+          travel:        'travel_pct',
+          contingency:   'contingency_pct',
+          commissions:   'commissions_pct',
+          innovFund:     'innovation_fund_pct',
+          mgmtOverheads: 'mgmt_overheads_pct',
+          sgaCosts:      'sga_costs_pct'
+        };
 
         var vals = JSON.parse(JSON.stringify($page.variables.gi_values || {}));
 
-        FIELDS.forEach(function(f) {
-          if (Array.isArray(data[f]) && data[f].length > 0) {
-            vals[f] = data[f].concat([0, 0, 0, 0, 0, 0]).slice(0, 6);
+        Object.keys(COL_MAP).forEach(function(f) {
+          if (rows.length > 0) {
+            var arr = rows.map(function(r) { return r[COL_MAP[f]] || 0; });
+            vals[f] = arr.concat([0, 0, 0, 0, 0, 0]).slice(0, 6);
           }
         });
 
         $page.variables.gi_values    = vals;
-        $page.variables.gi_countries = Array.isArray(data.applicableCountries) ? data.applicableCountries : [];
-        $page.variables.gi_country   = (Array.isArray(data.applicableCountries) && data.applicableCountries.length)
-                                         ? String(data.applicableCountries[0]) : '';
+        $page.variables.gi_countries = Array.isArray(raw.applicableCountries) ? raw.applicableCountries : [];
+        $page.variables.gi_country   = (Array.isArray(raw.applicableCountries) && raw.applicableCountries.length)
+                                         ? String(raw.applicableCountries[0]) : '';
 
         /* If backend returns year structure info, use it (overrides date computation) */
-        if (data.year_count != null) {
-          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Number(data.year_count)));
+        if (raw.year_count != null) {
+          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Number(raw.year_count)));
         }
-        if (data.has_year0 != null) {
-          $page.variables.gi_hasYear0 = Boolean(data.has_year0);
+        if (raw.has_year0 != null) {
+          $page.variables.gi_hasYear0 = Boolean(raw.has_year0);
         }
 
       } catch (err) {
