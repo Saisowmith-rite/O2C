@@ -553,9 +553,9 @@ END;
 
 -- ================================================================
 -- RLS UPSERT  POST /oc/estimations/:id/rls/upsert
--- Body: {"user":"...", "lines":[{lineNo, roleId, clientRoleId,
---   resourceType, billingStatus, countryId, resourceCount,
---   allocationPct, billableHrsPerDay, utilizationPct,
+-- Body: {"user":"...", "lines":[{lineNo, roleId, roleName, grade,
+--   clientRoleId, resourceType, billingStatus, countryId,
+--   resourceCount, allocationPct, billableHrsPerDay, utilizationPct,
 --   billRatePerHr, corpRatePerHr, costRatePerHr, contractorCostPerHr,
 --   effStartDate, transitionEndDate, effEndDate},...]}
 -- ================================================================
@@ -567,37 +567,50 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_body CLOB   := :body_text;
-  l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
-  l_cnt  NUMBER := 0;
+  l_body    CLOB         := :body_text;
+  l_user    VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
+  l_next_no NUMBER;
+  l_cnt     NUMBER        := 0;
 BEGIN
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
-        line_no              NUMBER       PATH '$.lineNo',
-        role_id              NUMBER       PATH '$.roleId',
-        client_role_id       NUMBER       PATH '$.clientRoleId',
-        resource_type        VARCHAR2(20) PATH '$.resourceType',
-        billing_status       VARCHAR2(20) PATH '$.billingStatus',
-        country_id           NUMBER       PATH '$.countryId',
-        resource_count       NUMBER       PATH '$.resourceCount',
-        allocation_pct       NUMBER       PATH '$.allocationPct',
-        billable_hrs_per_day NUMBER       PATH '$.billableHrsPerDay',
-        utilization_pct      NUMBER       PATH '$.utilizationPct',
-        bill_rate_per_hr     NUMBER       PATH '$.billRatePerHr',
-        corp_rate_per_hr     NUMBER       PATH '$.corpRatePerHr',
-        cost_rate_per_hr     NUMBER       PATH '$.costRatePerHr',
-        contractor_cost_per_hr NUMBER     PATH '$.contractorCostPerHr',
-        eff_start_date       VARCHAR2(10) PATH '$.effStartDate',
-        transition_end_date  VARCHAR2(10) PATH '$.transitionEndDate',
-        eff_end_date         VARCHAR2(10) PATH '$.effEndDate'
+        line_no              NUMBER        PATH '$.lineNo',
+        role_id              NUMBER        PATH '$.roleId',
+        role_name            VARCHAR2(200) PATH '$.roleName',
+        grade                VARCHAR2(50)  PATH '$.grade',
+        client_role_id       NUMBER        PATH '$.clientRoleId',
+        resource_type        VARCHAR2(20)  PATH '$.resourceType',
+        billing_status       VARCHAR2(20)  PATH '$.billingStatus',
+        country_id           NUMBER        PATH '$.countryId',
+        resource_count       NUMBER        PATH '$.resourceCount',
+        allocation_pct       NUMBER        PATH '$.allocationPct',
+        billable_hrs_per_day NUMBER        PATH '$.billableHrsPerDay',
+        utilization_pct      NUMBER        PATH '$.utilizationPct',
+        bill_rate_per_hr     NUMBER        PATH '$.billRatePerHr',
+        corp_rate_per_hr     NUMBER        PATH '$.corpRatePerHr',
+        cost_rate_per_hr     NUMBER        PATH '$.costRatePerHr',
+        contractor_cost_per_hr NUMBER      PATH '$.contractorCostPerHr',
+        eff_start_date       VARCHAR2(10)  PATH '$.effStartDate',
+        transition_end_date  VARCHAR2(10)  PATH '$.transitionEndDate',
+        eff_end_date         VARCHAR2(10)  PATH '$.effEndDate'
       )) jt
   ) LOOP
+    /* Auto-generate line_no for new records */
+    IF rec.line_no IS NULL THEN
+      SELECT NVL(MAX(line_no), 0) + 1 INTO l_next_no
+        FROM oc_est_rls_line WHERE estimation_id = :id;
+    ELSE
+      l_next_no := rec.line_no;
+    END IF;
+
     MERGE INTO oc_est_rls_line dest
-    USING (SELECT :id AS estimation_id, rec.line_no AS line_no FROM DUAL) src
+    USING (SELECT :id AS estimation_id, l_next_no AS line_no FROM DUAL) src
     ON (dest.estimation_id = src.estimation_id AND dest.line_no = src.line_no)
     WHEN MATCHED THEN UPDATE SET
       role_id              = NVL(rec.role_id,              dest.role_id),
+      role_name            = NVL(rec.role_name,            dest.role_name),
+      grade                = NVL(rec.grade,                dest.grade),
       client_role_id       = rec.client_role_id,
       resource_type        = NVL(rec.resource_type,        dest.resource_type),
       billing_status       = NVL(rec.billing_status,       dest.billing_status),
@@ -615,13 +628,16 @@ BEGIN
       eff_end_date         = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
-      estimation_id, line_no, role_id, client_role_id,
+      estimation_id, line_no, role_id, role_name, grade, client_role_id,
       resource_type, billing_status, country_id,
       resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
       bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
       eff_start_date, transition_end_date, eff_end_date, created_by
     ) VALUES (
-      :id, rec.line_no, rec.role_id, rec.client_role_id,
+      :id, l_next_no, rec.role_id,
+      NVL(rec.role_name, (SELECT role_name FROM oc_corp_role_master WHERE role_id = rec.role_id)),
+      NVL(rec.grade,     (SELECT grade     FROM oc_corp_role_master WHERE role_id = rec.role_id)),
+      rec.client_role_id,
       rec.resource_type, rec.billing_status, rec.country_id,
       NVL(rec.resource_count,1), NVL(rec.allocation_pct,100),
       NVL(rec.billable_hrs_per_day,8), NVL(rec.utilization_pct,100),

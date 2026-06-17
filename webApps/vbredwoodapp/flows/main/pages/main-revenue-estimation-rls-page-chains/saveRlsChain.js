@@ -9,27 +9,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var estimationId = $page.variables.estimationId;
       var editRow      = $page.variables.editRlsRow;
-      var isEdit       = !!(editRow && editRow.rls_id);
+      var isEdit       = !!(editRow && editRow.line_id);
 
-      // Build the RLS line object using schema field names
+      /* Build line using camelCase keys — matches backend JSON_TABLE PATH definitions */
       var line = {
-        role_name:               $page.variables.newRls_roleName,
-        grade:                   $page.variables.newRls_grade             || null,
-        client_role_id:          Number($page.variables.newRls_clientRole) || null,
-        resource_type:           $page.variables.newRls_resourceType,
-        country_id:              Number($page.variables.newRls_country)   || null,
-        billing_status:          $page.variables.newRls_billingStatus,
-        eff_start_date:          $page.variables.newRls_effStart          || null,
-        eff_end_date:            $page.variables.newRls_effEnd            || null,
-        resource_count:          Number($page.variables.newRls_resCount)        || 1,
-        corp_rate_per_hr:        Number($page.variables.newRls_corpRate)        || null,
-        bill_rate_per_hr:        Number($page.variables.newRls_billRate)        || null,
-        contractor_cost_per_hr:  Number($page.variables.newRls_contractorCost)  || null,
-        allocation_pct:          Number($page.variables.newRls_allocPct)        || 100,
-        billable_hrs_per_day:    Number($page.variables.newRls_billHrsDay)      || 8,
-        utilization_pct:         Number($page.variables.newRls_utilizationPct)  || 100
+        roleName:            $page.variables.newRls_roleName                      || null,
+        roleId:              Number($page.variables.newRls_clientRole)            || null,
+        grade:               $page.variables.newRls_grade                         || null,
+        resourceType:        $page.variables.newRls_resourceType                  || null,
+        billingStatus:       $page.variables.newRls_billingStatus                 || null,
+        countryId:           Number($page.variables.newRls_country)               || null,
+        resourceCount:       Number($page.variables.newRls_resCount)              || 1,
+        allocationPct:       Number($page.variables.newRls_allocPct)              || 100,
+        billableHrsPerDay:   Number($page.variables.newRls_billHrsDay)            || 8,
+        utilizationPct:      Number($page.variables.newRls_utilizationPct)        || 100,
+        billRatePerHr:       Number($page.variables.newRls_billRate)              || null,
+        corpRatePerHr:       Number($page.variables.newRls_corpRate)              || null,
+        contractorCostPerHr: Number($page.variables.newRls_contractorCost)        || null,
+        effStartDate:        $page.variables.newRls_effStart                      || null,
+        transitionEndDate:   $page.variables.newRls_transEnd                      || null,
+        effEndDate:          $page.variables.newRls_effEnd                        || null
       };
-      if (isEdit) { line.line_id = editRow.rls_id; }
+
+      /* For edit: send lineNo so MERGE key matches existing row */
+      if (isEdit) { line.lineNo = editRow.line_no; }
 
       var body = {
         lines: [line],
