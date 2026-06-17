@@ -10,6 +10,16 @@
       },
       "data": {}
     },
+    "GradeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Grade",
+      "options": {
+        "field": "grade",
+        "optionsData": "[[ $search.filters.GradeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.GradeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
     "CountryFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Country",
@@ -17,6 +27,86 @@
         "field": "country_name",
         "optionsData": "[[ $search.filters.CountryFilter.options.optionsData ]]",
         "optionsKeys": "[[ $search.filters.CountryFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CurrencyFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency",
+      "options": {
+        "field": "currency_code",
+        "optionsData": "[[ $search.filters.CurrencyFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CostMonthFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Cost/Month",
+      "options": {
+        "field": "cost_per_month",
+        "optionsData": "[[ $search.filters.CostMonthFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CostMonthFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CostHrFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Cost/Hr",
+      "options": {
+        "field": "cost_per_hr",
+        "optionsData": "[[ $search.filters.CostHrFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CostHrFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "MarginFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Margin %",
+      "options": {
+        "field": "margin_pct",
+        "optionsData": "[[ $search.filters.MarginFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.MarginFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "RevHrFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Revenue/Hr",
+      "options": {
+        "field": "revenue_rate_per_hr",
+        "optionsData": "[[ $search.filters.RevHrFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RevHrFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "EffStartFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Eff. Start",
+      "options": {
+        "field": "effective_start_date",
+        "optionsData": "[[ $search.filters.EffStartFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffStartFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "EffEndFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Eff. End",
+      "options": {
+        "field": "effective_end_date",
+        "optionsData": "[[ $search.filters.EffEndFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.EffEndFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "StatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Status",
+      "options": {
+        "field": "status",
+        "optionsData": "[[ $search.filters.StatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.StatusFilter.options.optionsKeys ]]"
       },
       "data": {}
     }

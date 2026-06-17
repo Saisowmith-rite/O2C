@@ -137,6 +137,42 @@
                 "optionsData": "[[ $page.variables.countryNameOptionsADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
+            },
+            "GradeFilter": {
+              "label": "Grade",
+              "options": { "optionsData": "[[ $page.variables.gradeOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "CurrencyFilter": {
+              "label": "Currency",
+              "options": { "optionsData": "[[ $page.variables.currencyOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "CostMonthFilter": {
+              "label": "Cost/Month",
+              "options": { "optionsData": "[[ $page.variables.costMonthOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "CostHrFilter": {
+              "label": "Cost/Hr",
+              "options": { "optionsData": "[[ $page.variables.costHrOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "MarginFilter": {
+              "label": "Margin %",
+              "options": { "optionsData": "[[ $page.variables.marginOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "RevHrFilter": {
+              "label": "Revenue/Hr",
+              "options": { "optionsData": "[[ $page.variables.revHrOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "EffStartFilter": {
+              "label": "Eff. Start",
+              "options": { "optionsData": "[[ $page.variables.effStartOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "EffEndFilter": {
+              "label": "Eff. End",
+              "options": { "optionsData": "[[ $page.variables.effEndOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": { "optionsData": "[[ $page.variables.statusOptionsADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
             }
           }
         }
@@ -166,7 +202,16 @@
     "countryNameOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
-    }
+    },
+    "gradeOptionsADP":    { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "currencyOptionsADP": { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "costMonthOptionsADP":{ "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "costHrOptionsADP":   { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "marginOptionsADP":   { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "revHrOptionsADP":    { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "effStartOptionsADP": { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "effEndOptionsADP":   { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } },
+    "statusOptionsADP":   { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] } }
   },
   "types": {
     "corpRateType": {

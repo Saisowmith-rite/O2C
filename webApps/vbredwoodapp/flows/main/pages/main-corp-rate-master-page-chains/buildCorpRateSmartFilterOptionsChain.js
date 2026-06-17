@@ -9,14 +9,37 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var rates = $page.variables.allCorpRates || [];
 
-      var roleSet = {}, countrySet = {};
+      var roleSet = {}, countrySet = {}, gradeSet = {}, currencySet = {},
+          costMonthSet = {}, costHrSet = {}, marginSet = {}, revHrSet = {},
+          effStartSet = {}, effEndSet = {}, statusSet = {};
+
       rates.forEach(function(r) {
-        if (r.role_name)    roleSet[r.role_name]       = true;
-        if (r.country_name) countrySet[r.country_name] = true;
+        if (r.role_name)             roleSet[r.role_name]                         = true;
+        if (r.country_name)          countrySet[r.country_name]                   = true;
+        if (r.grade)                 gradeSet[r.grade]                            = true;
+        if (r.currency_code)         currencySet[r.currency_code]                 = true;
+        if (r.cost_per_month != null) costMonthSet[String(r.cost_per_month)]       = true;
+        if (r.cost_per_hr    != null) costHrSet[String(r.cost_per_hr)]             = true;
+        if (r.margin_pct     != null) marginSet[String(r.margin_pct)]              = true;
+        if (r.revenue_rate_per_hr != null) revHrSet[String(r.revenue_rate_per_hr)] = true;
+        if (r.effective_start_date)  effStartSet[r.effective_start_date]           = true;
+        if (r.effective_end_date)    effEndSet[r.effective_end_date]               = true;
+        if (r.status)                statusSet[r.status]                           = true;
       });
 
-      $page.variables.roleNameOptionsADP.data    = Object.keys(roleSet).sort().map(function(n) { return { value: n, label: n }; });
-      $page.variables.countryNameOptionsADP.data = Object.keys(countrySet).sort().map(function(n) { return { value: n, label: n }; });
+      function toOpts(set) { return Object.keys(set).sort().map(function(n) { return { value: n, label: n }; }); }
+
+      $page.variables.roleNameOptionsADP.data    = toOpts(roleSet);
+      $page.variables.countryNameOptionsADP.data = toOpts(countrySet);
+      $page.variables.gradeOptionsADP.data       = toOpts(gradeSet);
+      $page.variables.currencyOptionsADP.data    = toOpts(currencySet);
+      $page.variables.costMonthOptionsADP.data   = toOpts(costMonthSet);
+      $page.variables.costHrOptionsADP.data      = toOpts(costHrSet);
+      $page.variables.marginOptionsADP.data      = toOpts(marginSet);
+      $page.variables.revHrOptionsADP.data       = toOpts(revHrSet);
+      $page.variables.effStartOptionsADP.data    = toOpts(effStartSet);
+      $page.variables.effEndOptionsADP.data      = toOpts(effEndSet);
+      $page.variables.statusOptionsADP.data      = toOpts(statusSet);
     }
   }
 
