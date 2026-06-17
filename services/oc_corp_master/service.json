@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "vb-catalog://backends/oc_masters",
+      "url": "vb-catalog://backends/oc_corp_master",
       "description": "ORDS oc.corp module (resolved via VBCS catalog)"
     }
   ],

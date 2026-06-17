@@ -55,6 +55,14 @@
           "description": "ORDS — OC Date Format module"
         }
       ]
+    },
+    "oc_corp_master": {
+      "servers": [
+        {
+          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "description": "ORDS — OC Corporate Role & Rate master data"
+        }
+      ]
     }
   }
 }
