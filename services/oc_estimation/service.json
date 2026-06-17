@@ -968,8 +968,8 @@
       "GeneralInputPayload": {
         "type": "object",
         "properties": {
-          "inputs": { "type": "array", "items": { "type": "object" } },
-          "user":   { "type": "string" }
+          "rows": { "type": "array", "items": { "type": "object" } },
+          "user": { "type": "string" }
         }
       },
 

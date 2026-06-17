@@ -59,7 +59,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
       } catch (err) {
-        /* Silently ignore — endpoint not yet built; defaults will be used */
+        console.error('[loadGeneralInputs] failed:', err && (err.message || err));
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Load Error',
+          message: 'Could not load general inputs: ' + (err && err.message ? err.message : String(err)),
+          type: 'error',
+          displayMode: 'transient'
+        });
       } finally {
         $page.variables.isFetching = false;
       }
