@@ -84,8 +84,9 @@
     "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogMessage": { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogAction":  { "type": "string",  "defaultValue": "",    "input": "none" },
-    "rejectDialogOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
-    "editDialogOpen":       { "type": "boolean", "defaultValue": false, "input": "none" }
+    "rejectDialogOpen":           { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
+    "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" }
   },
   "types": {
     "estimationDetailType": {

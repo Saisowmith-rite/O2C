@@ -8,11 +8,9 @@
   <div slot="search"
        style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
 
-    <oj-button chroming="borderless" display="icons" label="Back"
-               title="Back to Estimations"
-               on-oj-action="[[ function(){ history.back(); } ]]">
-      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
-    </oj-button>
+    <span title="Back to Estimations"
+          style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none;"
+          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
 
     <span style="font-size:20px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
       <oj-bind-text value="[[ ($variables.estEstimationNumber ? ($variables.estEstimationNumber + ' — ' + ($variables.estOpportunityName || '')) : 'Loading…') ]]"></oj-bind-text>
@@ -102,6 +100,12 @@
                  $page.variables.confirmDialogTitle   = 'Copy Estimation';
                  $page.variables.confirmDialogMessage = 'Copy this estimation to a new Draft?';
                  $page.variables.confirmDialogOpen    = true;
+               } ]]"></oj-button>
+
+    <oj-button label="Version History" chroming="outlined"
+               style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
+               on-oj-action="[[ function(){
+                 $page.variables.versionHistoryDialogOpen = true;
                } ]]"></oj-button>
 
   </div>
@@ -275,6 +279,20 @@
                    $page.variables.workflowAction   = 'reject';
                    $page.variables.workflowTrigger  = ($page.variables.workflowTrigger||0)+1;
                  } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Version History Dialog -->
+<oj-bind-if test="[[ $variables.versionHistoryDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Version History" style="min-width:520px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.versionHistoryDialogOpen = false; } ]]">
+    <div slot="body" style="padding:16px;">
+      <p style="color:#64748B; font-size:13px; margin:0;">Version history for this estimation will be shown here.</p>
+    </div>
+    <div slot="footer">
+      <oj-button label="Close" on-oj-action="[[ function(){ $page.variables.versionHistoryDialogOpen = false; } ]]"></oj-button>
     </div>
   </oj-dialog>
 </oj-bind-if>
