@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "OC Revenue Estimation Service",
-    "description": "ORDS module oc.estimation — CRUD, state transitions, copy for Revenue Estimations",
-    "version": "1.0.0"
+    "description": "ORDS module oc.estimation — CRUD, state transitions, RLS, Other Costs, Vol Lines, General Inputs",
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -21,11 +21,7 @@
         "responses": {
           "200": {
             "description": "Estimation summary list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EstimationSummaryCollection" }
-              }
-            }
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationSummaryCollection" } } }
           }
         }
       }
@@ -42,11 +38,7 @@
         "responses": {
           "200": {
             "description": "Estimation detail",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EstimationDetail" }
-              }
-            }
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationDetail" } } }
           }
         }
       }
@@ -59,20 +51,12 @@
         "x-vb": { "actionHint": "create" },
         "requestBody": {
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/EstimationCreatePayload" }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationCreatePayload" } } }
         },
         "responses": {
           "200": {
             "description": "Created estimation IDs",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EstimationCreatedResponse" }
-              }
-            }
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationCreatedResponse" } } }
           }
         }
       }
@@ -88,11 +72,7 @@
         ],
         "requestBody": {
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/EstimationUpdatePayload" }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstimationUpdatePayload" } } }
         },
         "responses": {
           "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
@@ -110,11 +90,7 @@
         ],
         "requestBody": {
           "required": false,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/WorkflowPayload" }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowPayload" } } }
         },
         "responses": {
           "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
@@ -209,18 +185,326 @@
           }
         }
       }
+    },
+
+    "/oc/estimations/{id}/rls": {
+      "get": {
+        "operationId": "getRlsLines",
+        "summary": "Get active Resource Loading Sheet lines",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "RLS lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RlsCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/rls/upsert": {
+      "post": {
+        "operationId": "upsertRlsLines",
+        "summary": "Create or update RLS lines (JSON array)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RlsUpsertPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/rls/{line_id}": {
+      "delete": {
+        "operationId": "deleteRlsLine",
+        "summary": "Soft-delete an RLS line",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/rls/{line_id}/monthly": {
+      "get": {
+        "operationId": "getRlsMonthly",
+        "summary": "Monthly headcount grid for one RLS line",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Monthly rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RlsMonthlyCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/rls/{line_id}/monthly/save": {
+      "post": {
+        "operationId": "saveRlsMonthly",
+        "summary": "Save monthly headcount overrides for one RLS line",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RlsMonthlyPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/other-costs": {
+      "get": {
+        "operationId": "getOtherCosts",
+        "summary": "Get Other Cost / Revenue lines",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Other cost lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtherCostCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/other-costs/upsert": {
+      "post": {
+        "operationId": "upsertOtherCosts",
+        "summary": "Create or update Other Cost / Revenue lines",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtherCostUpsertPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/other-costs/{cost_id}/monthly": {
+      "get": {
+        "operationId": "getOtherCostMonthly",
+        "summary": "Monthly amounts for one Other Cost line",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "cost_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Monthly amounts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtherCostMonthlyCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/other-costs/{cost_id}/monthly/save": {
+      "post": {
+        "operationId": "saveOtherCostMonthly",
+        "summary": "Save monthly amounts for one Other Cost line",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "cost_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtherCostMonthlyPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/vol-lines": {
+      "get": {
+        "operationId": "getVolLines",
+        "summary": "Get Volume estimation lines",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Volume lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VolLineCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/vol-lines/upsert": {
+      "post": {
+        "operationId": "upsertVolLines",
+        "summary": "Create or update Volume estimation lines",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VolLineUpsertPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/vol-lines/{line_id}/monthly": {
+      "get": {
+        "operationId": "getVolMonthly",
+        "summary": "Monthly volume grid for one Volume line",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Monthly volumes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VolMonthlyCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/vol-lines/{line_id}/monthly/save": {
+      "post": {
+        "operationId": "saveVolMonthly",
+        "summary": "Save monthly estimated volumes for one Volume line",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "line_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VolMonthlyPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/general-inputs": {
+      "get": {
+        "operationId": "getGeneralInputs",
+        "summary": "Get per-year % factor rows",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "General input rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GeneralInputCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/general-inputs/save": {
+      "post": {
+        "operationId": "saveGeneralInputs",
+        "summary": "Save general input % factors (all year rows)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GeneralInputPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/country-cola": {
+      "get": {
+        "operationId": "getCountryCola",
+        "summary": "Get country applicability + COLA rates",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Country COLA rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CountryColaCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/country-cola/save": {
+      "post": {
+        "operationId": "saveCountryCola",
+        "summary": "Save country COLA and rate discount configuration",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CountryColaPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/adjust-revenue": {
+      "get": {
+        "operationId": "getAdjustRevenue",
+        "summary": "Get revenue adjustment row",
+        "x-vb": { "actionHint": "getOne" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Adjust revenue row", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdjustRevenue" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/adjust-revenue/save": {
+      "post": {
+        "operationId": "saveAdjustRevenue",
+        "summary": "Save revenue adjustment",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdjustRevenuePayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
     }
 
   },
+
   "components": {
     "schemas": {
+
       "EstimationSummaryCollection": {
         "type": "object",
         "properties": {
-          "items": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/EstimationSummary" }
-          }
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/EstimationSummary" } }
         }
       },
       "EstimationSummary": {
@@ -245,37 +529,27 @@
         "properties": {
           "estimationId":       { "type": "integer" },
           "estimationNumber":   { "type": "string" },
-          "estimationName":     { "type": "string" },
-          "clientId":           { "type": "integer" },
           "clientName":         { "type": "string" },
           "opportunityName":    { "type": "string" },
-          "opportunityId":      { "type": "string" },
           "contractNumber":     { "type": "string" },
           "model":              { "type": "string" },
           "currencyCode":       { "type": "string" },
-          "rateCardId":         { "type": "integer" },
-          "rateCardNumber":     { "type": "string" },
           "startDate":          { "type": "string" },
           "endDate":            { "type": "string" },
           "transitionEndDate":  { "type": "string" },
           "versionNo":          { "type": "string" },
-          "isLatest":           { "type": "string" },
-          "parentEstimationId": { "type": "integer" },
           "status":             { "type": "string" },
-          "submittedBy":        { "type": "string" },
-          "l1ApprovedBy":       { "type": "string" },
-          "l2ApprovedBy":       { "type": "string" },
-          "notes":              { "type": "string" },
           "createdBy":          { "type": "string" },
           "createdOn":          { "type": "string" },
           "pnlTotals": {
             "type": "object",
             "properties": {
-              "grossRevenue":     { "type": "number" },
-              "netRevenue":       { "type": "number" },
-              "totalDirectCost":  { "type": "number" },
-              "grossMargin":      { "type": "number" },
-              "operatingMargin":  { "type": "number" }
+              "grossRevenue":    { "type": "number" },
+              "netRevenue":      { "type": "number" },
+              "totalDirectCost": { "type": "number" },
+              "grossMargin":     { "type": "number" },
+              "grossMarginPct":  { "type": "number" },
+              "operatingMargin": { "type": "number" }
             }
           }
         }
@@ -288,6 +562,11 @@
           "opportunity_name":  { "type": "string" },
           "revenue_model":     { "type": "string" },
           "currency_code":     { "type": "string" },
+          "contract_number":   { "type": "string" },
+          "project_number":    { "type": "string" },
+          "start_date":        { "type": "string" },
+          "end_date":          { "type": "string" },
+          "transition_end":    { "type": "string" },
           "created_by":        { "type": "string" }
         }
       },
@@ -324,7 +603,241 @@
           "status":  { "type": "string" },
           "message": { "type": "string" }
         }
+      },
+
+      "RlsCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/RlsLine" } }
+        }
+      },
+      "RlsLine": {
+        "type": "object",
+        "properties": {
+          "line_id":                { "type": "integer" },
+          "line_no":                { "type": "integer" },
+          "role_id":                { "type": "integer" },
+          "role_name":              { "type": "string" },
+          "grade":                  { "type": "string" },
+          "client_role_id":         { "type": "integer" },
+          "resource_type":          { "type": "string" },
+          "billing_status":         { "type": "string" },
+          "country_id":             { "type": "integer" },
+          "country_name":           { "type": "string" },
+          "resource_count":         { "type": "number" },
+          "allocation_pct":         { "type": "number" },
+          "billable_hrs_per_day":   { "type": "number" },
+          "utilization_pct":        { "type": "number" },
+          "bill_rate_per_hr":       { "type": "number" },
+          "corp_rate_per_hr":       { "type": "number" },
+          "cost_rate_per_hr":       { "type": "number" },
+          "contractor_cost_per_hr": { "type": "number" },
+          "eff_start_date":         { "type": "string" },
+          "eff_end_date":           { "type": "string" }
+        }
+      },
+      "RlsUpsertPayload": {
+        "type": "object",
+        "properties": {
+          "lines": { "type": "array", "items": { "$ref": "#/components/schemas/RlsLine" } },
+          "user":  { "type": "string" }
+        }
+      },
+      "RlsMonthlyCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "monthly_id":   { "type": "integer" },
+              "period_year":  { "type": "integer" },
+              "period_month": { "type": "integer" },
+              "month_index":  { "type": "integer" },
+              "headcount":    { "type": "number" },
+              "is_override":  { "type": "string" }
+            }
+          }}
+        }
+      },
+      "RlsMonthlyPayload": {
+        "type": "object",
+        "properties": {
+          "months": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "period_year":  { "type": "integer" },
+              "period_month": { "type": "integer" },
+              "headcount":    { "type": "number" },
+              "is_override":  { "type": "string" }
+            }
+          }},
+          "user": { "type": "string" }
+        }
+      },
+
+      "OtherCostCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "cost_id":      { "type": "integer" },
+              "line_no":      { "type": "integer" },
+              "category":     { "type": "string" },
+              "cost_type_id": { "type": "integer" },
+              "type_name":    { "type": "string" },
+              "vendor_name":  { "type": "string" },
+              "description":  { "type": "string" }
+            }
+          }}
+        }
+      },
+      "OtherCostUpsertPayload": {
+        "type": "object",
+        "properties": {
+          "lines": { "type": "array", "items": { "type": "object" } },
+          "user":  { "type": "string" }
+        }
+      },
+      "OtherCostMonthlyCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "monthly_id":   { "type": "integer" },
+              "period_year":  { "type": "integer" },
+              "period_month": { "type": "integer" },
+              "month_index":  { "type": "integer" },
+              "amount":       { "type": "number" }
+            }
+          }}
+        }
+      },
+      "OtherCostMonthlyPayload": {
+        "type": "object",
+        "properties": {
+          "months": { "type": "array", "items": { "type": "object" } },
+          "user":   { "type": "string" }
+        }
+      },
+
+      "VolLineCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "line_id":           { "type": "integer" },
+              "line_no":           { "type": "integer" },
+              "item_id":           { "type": "integer" },
+              "item_name":         { "type": "string" },
+              "unit_id":           { "type": "integer" },
+              "unit_name":         { "type": "string" },
+              "rate_card_line_id": { "type": "integer" }
+            }
+          }}
+        }
+      },
+      "VolLineUpsertPayload": {
+        "type": "object",
+        "properties": {
+          "lines": { "type": "array", "items": { "type": "object" } },
+          "user":  { "type": "string" }
+        }
+      },
+      "VolMonthlyCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "monthly_id":   { "type": "integer" },
+              "period_year":  { "type": "integer" },
+              "period_month": { "type": "integer" },
+              "month_index":  { "type": "integer" },
+              "est_volume":   { "type": "number" },
+              "est_revenue":  { "type": "number" }
+            }
+          }}
+        }
+      },
+      "VolMonthlyPayload": {
+        "type": "object",
+        "properties": {
+          "months": { "type": "array", "items": { "type": "object" } },
+          "user":   { "type": "string" }
+        }
+      },
+
+      "GeneralInputCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "gi_id":               { "type": "integer" },
+              "year_index":          { "type": "integer" },
+              "travel_pct":          { "type": "number" },
+              "contingency_pct":     { "type": "number" },
+              "commissions_pct":     { "type": "number" },
+              "innovation_fund_pct": { "type": "number" },
+              "mgmt_overheads_pct":  { "type": "number" },
+              "sga_costs_pct":       { "type": "number" }
+            }
+          }}
+        }
+      },
+      "GeneralInputPayload": {
+        "type": "object",
+        "properties": {
+          "inputs": { "type": "array", "items": { "type": "object" } },
+          "user":   { "type": "string" }
+        }
+      },
+
+      "CountryColaCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "gi_country_id":            { "type": "integer" },
+              "country_id":               { "type": "integer" },
+              "country_name":             { "type": "string" },
+              "year_index":               { "type": "integer" },
+              "contractor_cola_pct":      { "type": "number" },
+              "annual_rate_discount_pct": { "type": "number" }
+            }
+          }}
+        }
+      },
+      "CountryColaPayload": {
+        "type": "object",
+        "properties": {
+          "countries": { "type": "array", "items": { "type": "object" } },
+          "user":      { "type": "string" }
+        }
+      },
+
+      "AdjustRevenue": {
+        "type": "object",
+        "properties": {
+          "adj_id":           { "type": "integer" },
+          "adjusted_revenue": { "type": "number" },
+          "discount_pct":     { "type": "number" },
+          "apply_uniformly":  { "type": "string" }
+        }
+      },
+      "AdjustRevenuePayload": {
+        "type": "object",
+        "properties": {
+          "adjusted_revenue": { "type": "number" },
+          "apply_uniformly":  { "type": "string" },
+          "user":             { "type": "string" }
+        }
       }
+
     }
   }
 }
