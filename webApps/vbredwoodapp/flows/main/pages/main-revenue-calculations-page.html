@@ -71,7 +71,7 @@
     <!-- Period -->
     <div class="detail-section">
       <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Period</h2>
-      <oj-form-layout max-columns="4" label-edge="top">
+      <oj-form-layout max-columns="3" label-edge="top">
 
         <oj-input-date
           label-hint="Project Start Date"
@@ -94,16 +94,13 @@
           date-picker='{"changeMonth":"select","changeYear":"select"}'>
         </oj-input-date>
 
-        <oj-select-single
-          label-hint="Calculation Month *"
-          data="[[ $variables.calcMonthOptions ]]"
-          value="{{ $variables.period_calcMonth }}"
-          item-text="label"
-          required
-          placeholder="Select month">
-        </oj-select-single>
-
       </oj-form-layout>
+      <div style="margin-top:16px;">
+        <oj-button label="Calculation Lines" chroming="outlined"
+                   on-oj-action="[[$listeners.navigateToCalcLines]]">
+          <span slot="startIcon" class="oj-ux-ico-table"></span>
+        </oj-button>
+      </div>
     </div>
 
     <!-- Calculation Lines -->
