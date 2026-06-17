@@ -69,6 +69,27 @@ oj-sp-smart-search-page [class*="content-container"] {
     cursor: pointer;
 }
 
+/* Hide the VB-shell breadcrumb / nav "..." that appears above the search slot on the detail page.
+   Uses both direct class targeting and the oj-sp-smart-search-page's padding-top rules so the
+   hero collapses cleanly with no leftover gap at the top. */
+#revenueEstimationDetailPage [class*="oj-sp-header-general-overview-nav"],
+#revenueEstimationDetailPage [class*="oj-sp-header-general-overview-breadcrumb"],
+#revenueEstimationDetailPage .oj-breadcrumb,
+#revenueEstimationDetailPage .oj-navigationlist-overflow-container,
+#revenueEstimationDetailPage oj-navigation-list {
+    display: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Collapse the gap left behind by the hidden nav strip */
+#revenueEstimationDetailPage [class*="oj-sp-header-general-overview-header"],
+#revenueEstimationDetailPage [class*="header-strip"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    min-height: 0 !important;
+}
+
 /* Hide UOM Billable Hours and UOM Bill Rate columns when UOM is Hourly */
 .uom-hourly .ltm-conv-hours-col,
 .uom-hourly .ltm-bill-rate-col {
