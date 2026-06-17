@@ -234,7 +234,14 @@
     "confirmDialogAction":      { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
-    "newEst_client":              { "type": "string",  "defaultValue": "" },
+    "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
+    "newEst_client": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "onClientSelectedChain" }]
+      }
+    },
     "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
     "newEst_model":               { "type": "any",     "defaultValue": null },
     "newEst_currency":            { "type": "any",     "defaultValue": null },
@@ -282,12 +289,7 @@
       "defaultValue": {
         "itemType": "lovOptionType",
         "keyAttributes": "value",
-        "data": [
-          { "value": "INR", "label": "INR" },
-          { "value": "USD", "label": "USD" },
-          { "value": "EUR", "label": "EUR" },
-          { "value": "GBP", "label": "GBP" }
-        ]
+        "data": []
       }
     },
     "clientOptionsForNew": {
@@ -295,16 +297,7 @@
       "defaultValue": {
         "itemType": "lovOptionType",
         "keyAttributes": "value",
-        "data": [
-          { "value": "Rite Digital",   "label": "Rite Digital" },
-          { "value": "Infosys",        "label": "Infosys" },
-          { "value": "TCS",            "label": "TCS" },
-          { "value": "Wipro",          "label": "Wipro" },
-          { "value": "HCL",            "label": "HCL" },
-          { "value": "Accenture",      "label": "Accenture" },
-          { "value": "Cognizant",      "label": "Cognizant" },
-          { "value": "Capgemini",      "label": "Capgemini" }
-        ]
+        "data": []
       }
     }
   },

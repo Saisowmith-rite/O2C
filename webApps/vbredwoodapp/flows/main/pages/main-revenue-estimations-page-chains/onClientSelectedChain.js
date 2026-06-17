@@ -1,0 +1,75 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class onClientSelectedChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+
+      // Clear dependent fields whenever client changes
+      $page.variables.newEst_currency       = null;
+      $page.variables.newEst_contractNumber = '';
+      $page.variables.newEst_projectNumber  = '';
+
+      var selectedName = $page.variables.newEst_client;
+      if (!selectedName) return;
+
+      // Resolve customer_id from cached master data
+      var customers   = $page.variables.masterCustomersRaw || [];
+      var customerObj = customers.find(function(c) { return c.customer_name === selectedName; });
+      var customerId  = customerObj ? customerObj.customer_id : null;
+
+      try {
+        // Fetch approved rate cards (currency + contract) and projects (project number) in parallel
+        var calls = [
+          Actions.callRest(context, {
+            endpoint:   'oc_ratecard/listRateCards',
+            uriParams:  {},
+            parameters: { client_name: selectedName, status: 'Approved' }
+          })
+        ];
+
+        if (customerId) {
+          calls.push(
+            Actions.callRest(context, {
+              endpoint:   'oc_lov/lovProjectsWithApprovedRatecard',
+              uriParams:  {},
+              parameters: { customer_id: customerId }
+            })
+          );
+        }
+
+        var results       = await Promise.all(calls);
+        var rcResp        = results[0];
+        var projectsResp  = calls.length > 1 ? results[1] : null;
+
+        // Auto-populate Currency and Contract Number from the first approved rate card
+        if (rcResp.ok) {
+          var rcItems = rcResp.body.items || [];
+          if (rcItems.length > 0) {
+            var firstRc = rcItems[0];
+            if (firstRc.currency_code)   $page.variables.newEst_currency       = firstRc.currency_code;
+            if (firstRc.contract_number) $page.variables.newEst_contractNumber = firstRc.contract_number;
+          }
+        }
+
+        // Auto-populate Project Number from the first matched project
+        if (projectsResp && projectsResp.ok) {
+          var projectItems = projectsResp.body.items || [];
+          if (projectItems.length > 0 && projectItems[0].project_number) {
+            $page.variables.newEst_projectNumber = projectItems[0].project_number;
+          }
+        }
+
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        // Non-blocking — auto-fill failure should not block the user from proceeding
+        console.warn('onClientSelectedChain: failed to auto-fill fields', err.message);
+      }
+    }
+  }
+
+  return onClientSelectedChain;
+});

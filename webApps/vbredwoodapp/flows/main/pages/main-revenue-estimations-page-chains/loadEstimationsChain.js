@@ -11,9 +11,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/listEstimations'
-        });
+        // Load estimations, master clients, and master currencies in parallel
+        var [response, clientsResp, currenciesResp] = await Promise.all([
+          Actions.callRest(context, { endpoint: 'oc_estimation/listEstimations' }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCustomers' }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCurrencies' })
+        ]);
 
         if (!response.ok) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
@@ -21,9 +24,29 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var items = response.body.items || [];
 
-        $page.variables.allEstimations    = items;
+        $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
 
+        // Populate New Estimation dialog dropdowns from master data
+        if (clientsResp.ok) {
+          var rawCustomers = clientsResp.body.items || [];
+          $page.variables.masterCustomersRaw = rawCustomers;
+          var masterClients = rawCustomers.map(function(c) {
+            return { value: c.customer_name, label: c.customer_name };
+          });
+          masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+          $page.variables.clientOptionsForNew.data = masterClients;
+        }
+
+        if (currenciesResp.ok) {
+          var masterCurrencies = (currenciesResp.body.items || []).map(function(c) {
+            return { value: c.currency_code, label: c.currency_code };
+          });
+          masterCurrencies.sort(function(a, b) { return a.label.localeCompare(b.label); });
+          $page.variables.currencyOptionsForNew.data = masterCurrencies;
+        }
+
+        // Build Smart Search filter options from existing estimations
         var seenClients    = {};
         var seenCurrencies = {};
         var seenCreatedBy  = {};
