@@ -1,0 +1,189 @@
+{
+  "description": "Opportunity Master page — manage sales opportunities linked to clients",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allOpportunities": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [{ "chain": "buildOppSmartFilterOptionsChain" }]
+      }
+    },
+    "opportunitiesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "opportunityType",
+        "keyAttributes": "opportunity_id",
+        "data": []
+      }
+    },
+    "newOppRecord": {
+      "type": "object",
+      "defaultValue": {
+        "opportunity_name": "",
+        "client_id":        null,
+        "status":           "Open"
+      }
+    },
+    "editingOpportunityId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingDeleteOpportunityId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteOpportunityName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "deleteOppTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": { "opportunityId": "{{ $page.variables.pendingDeleteOpportunityId }}" },
+            "chain": "deleteOpportunityChain"
+          }
+        ]
+      }
+    },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/opportunitySearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "OppNameFilter": {
+              "label": "Opportunity Name",
+              "options": {
+                "optionsData": "[[ $page.variables.oppNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ClientFilter": {
+              "label": "Client",
+              "options": {
+                "optionsData": "[[ $page.variables.clientNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.oppStatusFilterOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["opportunity_name", "client_name"],
+      "input": "none"
+    },
+    "opportunitiesDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.opportunitiesADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "oppNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "clientNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "oppStatusFilterOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "oppStatusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Open", "label": "Open" },
+          { "value": "Won",  "label": "Won"  },
+          { "value": "Lost", "label": "Lost" }
+        ]
+      }
+    },
+    "clientOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    }
+  },
+  "types": {
+    "opportunityType": {
+      "opportunity_id":   "number",
+      "opportunity_name": "string",
+      "client_id":        "number",
+      "client_name":      "string",
+      "status":           "string",
+      "created_on":       "string"
+    },
+    "lovOptionType": {
+      "value": "any",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "fetchOpportunitiesChain" }]
+    },
+    "openAddOpportunityDialog": {
+      "chains": [{ "chain": "openAddOpportunityDialogChain" }]
+    },
+    "closeAddOpportunityDialog": {
+      "chains": [{ "chain": "closeAddOpportunityDialogChain" }]
+    },
+    "saveOpportunity": {
+      "chains": [{ "chain": "saveOpportunityChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search":      { "path": "oj-sp/smart-search/loader" }
+    }
+  }
+}

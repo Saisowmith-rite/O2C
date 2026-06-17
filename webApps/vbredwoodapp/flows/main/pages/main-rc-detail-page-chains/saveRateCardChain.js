@@ -22,15 +22,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         return;
       }
-      if (!hdr.opportunityName || !hdr.opportunityName.trim()) {
+      if (!hdr.opportunityId) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Opportunity Name is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-      if (/[<>"`;]/.test(hdr.opportunityName)) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Opportunity Name contains invalid characters. Characters < > " ` ; are not allowed.', type: 'warning', displayMode: 'transient'
+          summary: 'Validation', message: 'Opportunity is required.', type: 'warning', displayMode: 'transient'
         });
         return;
       }

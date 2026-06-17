@@ -671,7 +671,7 @@
           "clientId":        { "type": "integer" },
           "clientName":      { "type": "string", "maxLength": 200 },
           "opportunityName": { "type": "string", "maxLength": 200 },
-          "opportunityId":   { "type": "string", "maxLength": 100 },
+          "opportunityId":   { "type": "integer" },
           "currencyCode":    { "type": "string", "maxLength": 10 },
           "contractNumber":  { "type": "string", "maxLength": 50 },
           "status":          { "type": "string", "default": "Draft" },
@@ -752,7 +752,7 @@
           "clientId":         { "type": "integer" },
           "clientName":       { "type": "string" },
           "opportunityName":  { "type": "string" },
-          "opportunityId":    { "type": "string" },
+          "opportunityId":    { "type": "integer" },
           "currencyCode":     { "type": "string" },
           "contractNumber":   { "type": "string" },
           "status":           { "type": "string" },
@@ -898,7 +898,7 @@
             "type": "string"
           },
           "opportunityId": {
-            "type": "string"
+            "type": "integer"
           },
           "currencyCode": {
             "type": "string"

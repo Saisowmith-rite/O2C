@@ -10,6 +10,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var client          = $page.variables.newEst_client;
       var opportunity     = $page.variables.newEst_opportunity;
+      var opportunityId   = $page.variables.newEst_opportunityId;
       var model           = $page.variables.newEst_model;
       var currency        = $page.variables.newEst_currency;
       var startDate       = $page.variables.newEst_startDate;
@@ -19,7 +20,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var transitionEnd   = $page.variables.newEst_transitionEndDate;
       var duration        = $page.variables.newEst_durationMonths;
 
-      if (!client || !opportunity || !model || !currency || !startDate || !endDate) return;
+      if (!client || !opportunityId || !model || !currency || !startDate || !endDate) return;
 
       try {
         var response = await Actions.callRest(context, {
@@ -27,6 +28,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           body: {
             client_name:         client,
             opportunity_name:    opportunity,
+            opportunity_id:      opportunityId ? Number(opportunityId) : null,
             revenue_model:       model,
             currency_code:       currency,
             contract_number:     contractNumber || null,
@@ -48,6 +50,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Reset all new-estimation form fields */
         $page.variables.newEst_client            = '';
         $page.variables.newEst_opportunity       = '';
+        $page.variables.newEst_opportunityId     = null;
         $page.variables.newEst_model             = null;
         $page.variables.newEst_currency          = null;
         $page.variables.newEst_contractNumber    = '';

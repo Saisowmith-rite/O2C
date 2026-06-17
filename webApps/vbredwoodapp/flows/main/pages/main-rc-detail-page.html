@@ -167,14 +167,24 @@
           <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
           </div>
-          <oj-input-text
-            value="{{ $variables.headerRecord.opportunityName }}"
+          <oj-select-single
+            data="[[ $variables.opportunitiesADP ]]"
+            value="{{ $variables.headerRecord.opportunityId }}"
             label-hint="Opportunity Name"
+            item-text="opportunity_name"
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="e.g. Cloud Migration FY26"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-text>
+            placeholder="Select an opportunity"
+            on-oj-value-action="[[ function(event) {
+              if (event.detail && event.detail.itemContext) {
+                var opp = event.detail.itemContext.data;
+                $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
+                $page.variables.headerRecord.clientId = opp.client_id || null;
+                $page.variables.headerRecord.clientName = opp.client_name || '';
+              }
+              $page.variables.isDirty = true;
+            } ]]">
+          </oj-select-single>
         </div>
 
         <!-- Rate Card Currency -->
