@@ -56,6 +56,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
         }
 
+        var oppResp = await Actions.callRest(context, {
+          endpoint: 'oc_lov/lovOpportunities'
+        });
+        if (oppResp.ok) {
+          $page.variables.opportunitiesADP.data = oppResp.body.items || [];
+        }
+
         $page.variables.revenueModelsADP.data = [
           { model_code: 'Volume',      display_name: 'Volume' },
           { model_code: 'Labor / T&M', display_name: 'Labor / T&M' },

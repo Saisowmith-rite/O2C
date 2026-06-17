@@ -1003,6 +1003,81 @@
           "actionHint": "update"
         }
       }
+    },
+
+    "/oc/masters/opportunities": {
+      "get": {
+        "operationId": "listOpportunities",
+        "summary": "List all opportunities with client name",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Opportunity list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcOpportunityCollection" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOpportunity",
+        "summary": "Create an opportunity",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcOpportunityPayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcOpportunityCreateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/masters/opportunities/{opportunity_id}": {
+      "parameters": [
+        { "name": "opportunity_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      ],
+      "put": {
+        "operationId": "updateOpportunity",
+        "summary": "Update an opportunity",
+        "x-vb": { "actionHint": "update" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcOpportunityPatchPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Updated" },
+          "404": { "description": "Not found" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteOpportunity",
+        "summary": "Delete an opportunity",
+        "x-vb": { "actionHint": "delete" },
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Referenced by rate cards or estimations" }
+        }
+      }
     }
 
   },
@@ -1356,6 +1431,57 @@
           "oldValue":    { "type": "string" },
           "newValue":    { "type": "string" },
           "performedBy": { "type": "string" }
+        }
+      },
+
+      "OcOpportunityItem": {
+        "type": "object",
+        "properties": {
+          "opportunity_id":   { "type": "integer" },
+          "opportunity_name": { "type": "string" },
+          "client_id":        { "type": "integer" },
+          "client_name":      { "type": "string" },
+          "status":           { "type": "string" },
+          "created_by":       { "type": "string" },
+          "created_on":       { "type": "string", "format": "date-time" },
+          "updated_by":       { "type": "string" },
+          "updated_on":       { "type": "string", "format": "date-time" }
+        }
+      },
+      "OcOpportunityCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcOpportunityItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" },
+          "limit":   { "type": "integer" },
+          "offset":  { "type": "integer" }
+        }
+      },
+      "OcOpportunityPayload": {
+        "type": "object",
+        "required": ["opportunityName", "clientId"],
+        "properties": {
+          "opportunityName": { "type": "string", "maxLength": 200 },
+          "clientId":        { "type": "integer" },
+          "status":          { "type": "string", "enum": ["Open", "Won", "Lost"] },
+          "createdBy":       { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcOpportunityPatchPayload": {
+        "type": "object",
+        "properties": {
+          "opportunityName": { "type": "string", "maxLength": 200 },
+          "clientId":        { "type": "integer" },
+          "status":          { "type": "string", "enum": ["Open", "Won", "Lost"] },
+          "updatedBy":       { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcOpportunityCreateResponse": {
+        "type": "object",
+        "properties": {
+          "opportunityId": { "type": "integer" },
+          "error":         { "type": "string" }
         }
       }
     }

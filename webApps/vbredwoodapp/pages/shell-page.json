@@ -122,6 +122,9 @@
     "navRevenueCalc": {
       "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
     },
+    "navOpportunityMaster": {
+      "chains": [{ "chain": "navOpportunityMasterChain" }]
+    },
     "navCorpRoleMaster": {
       "chains": [{ "chain": "navCorpRoleMasterChain" }]
     },

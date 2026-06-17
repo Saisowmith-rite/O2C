@@ -72,7 +72,7 @@
         "clientId": null,
         "clientName": "",
         "opportunityName": "",
-        "opportunityId": "",
+        "opportunityId": null,
         "currencyCode": null,
         "contractNumber": "",
         "status": "Draft",
@@ -100,6 +100,14 @@
       "defaultValue": {
         "itemType": "customerLovType",
         "keyAttributes": "customer_id",
+        "data": []
+      }
+    },
+    "opportunitiesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "opportunityLovType",
+        "keyAttributes": "opportunity_id",
         "data": []
       }
     },
@@ -558,6 +566,13 @@
       "customer_name": "string",
       "group_id": "number",
       "group_name": "string"
+    },
+    "opportunityLovType": {
+      "opportunity_id": "number",
+      "opportunity_name": "string",
+      "client_id": "number",
+      "client_name": "string",
+      "status": "string"
     },
     "currencyLovType": {
       "currency_id": "number",

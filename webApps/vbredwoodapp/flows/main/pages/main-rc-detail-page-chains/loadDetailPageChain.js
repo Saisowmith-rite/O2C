@@ -59,7 +59,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             clientId:           rc.clientId,
             clientName:         rc.clientName,
             opportunityName:    rc.opportunityName || '',
-            opportunityId:      rc.opportunityId || '',
+            opportunityId:      rc.opportunityId ? Number(rc.opportunityId) : null,
             currencyCode:       rc.currencyCode,
             contractNumber:     rc.contractNumber || '',
             status:             rc.status,

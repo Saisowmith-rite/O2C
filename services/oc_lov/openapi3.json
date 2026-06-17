@@ -289,6 +289,27 @@
           "actionHint": "update"
         }
       }
+    },
+
+    "/oc/lov/opportunities": {
+      "get": {
+        "operationId": "lovOpportunities",
+        "summary": "Opportunities with client name for dropdowns",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "p_status", "in": "query", "schema": { "type": "string" }, "description": "Filter by status: Open, Won, Lost" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opportunity LOV list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovOpportunityCollection" }
+              }
+            }
+          }
+        }
+      }
     }
 
   },
@@ -594,6 +615,25 @@
           "updated_by": {
             "type": "string"
           }
+        }
+      },
+
+      "LovOpportunityItem": {
+        "type": "object",
+        "properties": {
+          "opportunity_id":   { "type": "integer" },
+          "opportunity_name": { "type": "string" },
+          "client_id":        { "type": "integer" },
+          "client_name":      { "type": "string" },
+          "status":           { "type": "string" }
+        }
+      },
+      "LovOpportunityCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovOpportunityItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
         }
       }
     }

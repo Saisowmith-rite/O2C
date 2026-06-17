@@ -11,11 +11,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        // Load estimations, master clients, and master currencies in parallel
-        var [response, clientsResp, currenciesResp] = await Promise.all([
+        // Load estimations, master clients, master currencies, and opportunities in parallel
+        var [response, clientsResp, currenciesResp, oppsResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/listEstimations' }),
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCustomers' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCurrencies' })
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCurrencies' }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' })
         ]);
 
         if (!response.ok) {
@@ -36,6 +37,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
           $page.variables.clientOptionsForNew.data = masterClients;
+        }
+
+        if (oppsResp.ok) {
+          $page.variables.opportunityOptionsForNew.data = oppsResp.body.items || [];
         }
 
         if (currenciesResp.ok) {
