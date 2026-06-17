@@ -233,7 +233,7 @@
       "created_on":           "string"
     },
     "lovOptionType": {
-      "value": "string",
+      "value": "any",
       "label": "string"
     },
     "ojs/ojlistdataproviderview": {

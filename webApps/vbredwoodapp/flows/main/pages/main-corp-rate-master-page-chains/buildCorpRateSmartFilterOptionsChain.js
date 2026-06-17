@@ -28,15 +28,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       });
 
       function toOpts(set) { return Object.keys(set).sort().map(function(n) { return { value: n, label: n }; }); }
+      function toNumOpts(set) {
+        return Object.keys(set)
+          .sort(function(a, b) { return parseFloat(a) - parseFloat(b); })
+          .map(function(n) { return { value: parseFloat(n), label: n }; });
+      }
 
       $page.variables.roleNameOptionsADP.data    = toOpts(roleSet);
       $page.variables.countryNameOptionsADP.data = toOpts(countrySet);
       $page.variables.gradeOptionsADP.data       = toOpts(gradeSet);
       $page.variables.currencyOptionsADP.data    = toOpts(currencySet);
-      $page.variables.costMonthOptionsADP.data   = toOpts(costMonthSet);
-      $page.variables.costHrOptionsADP.data      = toOpts(costHrSet);
-      $page.variables.marginOptionsADP.data      = toOpts(marginSet);
-      $page.variables.revHrOptionsADP.data       = toOpts(revHrSet);
+      $page.variables.costMonthOptionsADP.data   = toNumOpts(costMonthSet);
+      $page.variables.costHrOptionsADP.data      = toNumOpts(costHrSet);
+      $page.variables.marginOptionsADP.data      = toNumOpts(marginSet);
+      $page.variables.revHrOptionsADP.data       = toNumOpts(revHrSet);
       $page.variables.effStartOptionsADP.data    = toOpts(effStartSet);
       $page.variables.effEndOptionsADP.data      = toOpts(effEndSet);
       $page.variables.statusOptionsADP.data      = toOpts(statusSet);
