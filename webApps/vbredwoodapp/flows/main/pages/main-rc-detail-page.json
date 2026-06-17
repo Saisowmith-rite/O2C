@@ -107,9 +107,14 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "opportunityLovType",
-        "keyAttributes": "opportunity_name",
+        "keyAttributes": "opportunity_id",
         "data": []
       }
+    },
+    "isNewOpp": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
     },
     "currenciesADP": {
       "type": "vb/ArrayDataProvider2",
@@ -800,9 +805,6 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
-      },
-      "oj-combobox-one": {
-        "path": "ojs/ojselectcombobox"
       },
       "oj-text-area": {
         "path": "ojs/ojinputtextarea"

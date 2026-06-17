@@ -162,34 +162,61 @@
           </oj-select-single>
         </div>
 
-        <!-- Opportunity Name (combobox: pick existing or type new — created on save) -->
+        <!-- Opportunity Name (select existing or type new — new created on save) -->
         <div>
           <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
           </div>
-          <oj-combobox-one
-            data="[[ $variables.opportunitiesADP ]]"
-            value="{{ $variables.headerRecord.opportunityName }}"
-            label-hint="Opportunity Name"
-            item-text="opportunity_name"
-            minimum-input-length="0"
-            required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="Select or type an opportunity"
-            on-oj-value-action="[[ function(event) {
-              if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
-                var opp = event.detail.itemContext.data;
-                $page.variables.headerRecord.opportunityId   = opp.opportunity_id;
-                $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
-                $page.variables.headerRecord.clientId        = opp.client_id || null;
-                $page.variables.headerRecord.clientName      = opp.client_name || '';
-              } else {
-                $page.variables.headerRecord.opportunityId   = null;
-                $page.variables.headerRecord.opportunityName = (event.detail && event.detail.value) ? String(event.detail.value) : '';
-              }
-              $page.variables.isDirty = true;
-            } ]]">
-          </oj-combobox-one>
+          <oj-bind-if test="[[ !$variables.isNewOpp ]]">
+            <oj-select-single
+              data="[[ $variables.opportunitiesADP ]]"
+              value="{{ $variables.headerRecord.opportunityId }}"
+              label-hint="Opportunity Name"
+              item-text="opportunity_name"
+              required
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="Select existing opportunity"
+              on-oj-value-action="[[ function(event) {
+                if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                  var opp = event.detail.itemContext.data;
+                  $page.variables.headerRecord.opportunityId   = opp.opportunity_id;
+                  $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
+                  $page.variables.headerRecord.clientId        = opp.client_id || null;
+                  $page.variables.headerRecord.clientName      = opp.client_name || '';
+                } else {
+                  $page.variables.headerRecord.opportunityId   = null;
+                  $page.variables.headerRecord.opportunityName = '';
+                }
+                $page.variables.isDirty = true;
+              } ]]">
+            </oj-select-single>
+            <oj-bind-if test="[[ !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+              <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
+                on-click="[[ function() {
+                  $page.variables.isNewOpp = true;
+                  $page.variables.headerRecord.opportunityId = null;
+                  $page.variables.headerRecord.opportunityName = '';
+                  $page.variables.isDirty = true;
+                } ]]">+ Create new opportunity</div>
+            </oj-bind-if>
+          </oj-bind-if>
+          <oj-bind-if test="[[ $variables.isNewOpp ]]">
+            <oj-input-text
+              value="{{ $variables.headerRecord.opportunityName }}"
+              label-hint="Opportunity Name"
+              required
+              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              placeholder="Enter new opportunity name"
+              on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
+            </oj-input-text>
+            <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
+              on-click="[[ function() {
+                $page.variables.isNewOpp = false;
+                $page.variables.headerRecord.opportunityId = null;
+                $page.variables.headerRecord.opportunityName = '';
+                $page.variables.isDirty = true;
+              } ]]">← Select existing</div>
+          </oj-bind-if>
         </div>
 
         <!-- Rate Card Currency -->
