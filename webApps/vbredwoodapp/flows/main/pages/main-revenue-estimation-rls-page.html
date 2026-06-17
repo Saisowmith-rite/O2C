@@ -9,12 +9,9 @@
   <div slot="search"
        style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
 
-    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
-               on-oj-action="[[ function(){ history.back(); } ]]">
-      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
-    </oj-button>
-
-    <span style="font-size:20px; font-weight:700; color:#fff;">Resource Loading</span>
+    <span title="Back to Estimation"
+          style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
+          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
 
     <div style="flex:1;"></div>
 
