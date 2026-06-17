@@ -50,15 +50,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
 
+      console.log('[loadFsData] start, estimationId=', estimationId);
+
       /* 1. Recompute P&L so oc_est_pnl_monthly reflects current RLS + GI data */
       try {
-        await Actions.callRest(context, {
+        var saveResp = await Actions.callRest(context, {
           endpoint: 'oc_estimation/saveEstimation',
           uriParams: { id: estimationId },
           body: { user: 'system' }
         });
+        console.log('[loadFsData] saveEstimation resp ok=', saveResp && saveResp.ok, 'status=', saveResp && saveResp.status);
       } catch (e) {
-        console.warn('[loadFsData] saveEstimation failed:', e && e.message);
+        console.warn('[loadFsData] saveEstimation threw:', e && (e.message || e));
       }
 
       /* 2. Load estimation header — need startDate + transitionEndDate for year grouping */
@@ -68,27 +71,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           endpoint: 'oc_estimation/getEstimationById',
           uriParams: { id: estimationId }
         });
+        console.log('[loadFsData] getEstimationById ok=', estResp && estResp.ok);
         if (estResp.ok && estResp.body) {
           var est = estResp.body;
           startDate    = est.startDate    || est.start_date    || null;
           transEndDate = est.transitionEndDate || est.transition_end_date || null;
         }
       } catch (e) {
-        console.warn('[loadFsData] getEstimationById failed:', e && e.message);
+        console.warn('[loadFsData] getEstimationById threw:', e && (e.message || e));
       }
-      if (!startDate) return;
+      console.log('[loadFsData] startDate=', startDate, 'transEndDate=', transEndDate);
+      if (!startDate) { console.warn('[loadFsData] no startDate — aborting'); return; }
 
       /* 3. Load all monthly P&L rows from existing :id/pnl endpoint */
+      console.log('[loadFsData] calling getPnl...');
       try {
         var pnlResp = await Actions.callRest(context, {
           endpoint: 'oc_estimation/getPnl',
           uriParams: { id: estimationId }
         });
+        console.log('[loadFsData] getPnl resp ok=', pnlResp && pnlResp.ok, 'status=', pnlResp && pnlResp.status);
         if (!pnlResp.ok) throw new Error('HTTP ' + pnlResp.status);
 
         var raw  = pnlResp.body || {};
         var rows = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw) ? raw : []);
-        if (rows.length === 0) return;
+        console.log('[loadFsData] getPnl rows=', rows.length);
+        if (rows.length === 0) { console.warn('[loadFsData] no P&L rows — pnl_monthly empty'); return; }
 
         /* 4. Tag each row with its year_index */
         rows.forEach(function(r) {
