@@ -5,14 +5,25 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
   const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-  // Read year + 0-based month straight from an ISO date string (YYYY-MM-...)
-  // so there is no UTC-vs-local timezone shift. Falls back to Date parsing.
+  // Read year + 0-based month straight from the date string so there is no
+  // UTC-vs-local timezone shift. Handles ISO (YYYY-MM-DD) and the app's
+  // display format (DD/MM/YYYY); falls back to Date parsing.
   function parseYearMonth(str) {
-    const m = /^(\d{4})-(\d{2})/.exec(String(str));
+    const s = String(str).trim();
+    if (!s) {
+      return null;
+    }
+    // ISO: 2026-06-17 / 2026-06-17T00:00:00...
+    let m = /^(\d{4})-(\d{2})/.exec(s);
     if (m) {
       return { year: parseInt(m[1], 10), month: parseInt(m[2], 10) - 1 };
     }
-    const d = new Date(str);
+    // Display: 17/06/2026 (day/month/year)
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+    if (m) {
+      return { year: parseInt(m[3], 10), month: parseInt(m[2], 10) - 1 };
+    }
+    const d = new Date(s);
     if (isNaN(d.getTime())) {
       return null;
     }

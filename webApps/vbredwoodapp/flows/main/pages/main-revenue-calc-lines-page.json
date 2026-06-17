@@ -4,12 +4,12 @@
     "startDate": {
       "type": "string",
       "defaultValue": "",
-      "input": "fromUrl"
+      "input": "fromCaller"
     },
     "endDate": {
       "type": "string",
       "defaultValue": "",
-      "input": "fromUrl"
+      "input": "fromCaller"
     },
     "monthsList": {
       "type": "any[]",
