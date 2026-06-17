@@ -8,15 +8,6 @@
 
   <div style="padding:20px 24px 36px;">
 
-    <!-- Toolbar -->
-    <div class="rw-page-toolbar" style="padding-top:32px;">
-      <div style="flex:1;"></div>
-      <oj-button label="Save" chroming="outlined"
-                 on-oj-action="[[ function(){ $page.variables.saveSuccessDialogOpen = true; } ]]">
-        <span slot="startIcon" class="oj-ux-ico-save"></span>
-      </oj-button>
-    </div>
-
     <!-- Calculation Header -->
     <div class="detail-section" style="margin-top:16px;">
       <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Header</h2>
@@ -100,70 +91,6 @@
                    on-oj-action="[[$listeners.navigateToCalcLines]]">
           <span slot="startIcon" class="oj-ux-ico-table"></span>
         </oj-button>
-      </div>
-    </div>
-
-    <!-- Calculation Lines -->
-    <div class="page-floating-card">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
-        <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Lines</h2>
-      </div>
-      <div style="overflow-x:auto;">
-        <div style="min-width:820px; font-size:13px;">
-
-          <!-- Header Row -->
-          <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-bottom:2px solid var(--rw-border,#E5E3E0);">
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Item</div>
-            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Unit</div>
-            <div style="flex:1.5; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Baseline Volume</div>
-            <div style="flex:1.5; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Volume</div>
-            <div style="flex:1.5; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Revenue</div>
-            <div style="flex:1.5; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Volume</div>
-            <div style="flex:1.5; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Revenue</div>
-          </div>
-
-          <!-- Data Rows -->
-          <oj-bind-for-each data="[[ $variables.linesArray ]]">
-            <template data-oj-as="item">
-              <div style="display:flex; align-items:center; border-bottom:1px solid var(--rw-border,#E5E3E0);">
-                <div style="flex:2; padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
-                </div>
-                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
-                  <oj-bind-text value="[[ item.data.unitName ]]"></oj-bind-text>
-                </div>
-                <div style="flex:1.5; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ Number(item.data.baselineVolume).toLocaleString() ]]"></oj-bind-text>
-                </div>
-                <div style="flex:1.5; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ Number(item.data.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
-                </div>
-                <div style="flex:1.5; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ '$' + Number(item.data.estimatedRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
-                </div>
-                <div style="flex:1.5; padding:6px 14px; text-align:right;">
-                  <oj-input-number
-                    value="{{ $variables.linesArray[item.index].actualVolume }}"
-                    min="0"
-                    step="1"
-                    style="display:inline-block; width:120px; text-align:right;"
-                    on-value-changed="[[ function(e) {
-                      var i = item.index;
-                      var av = (e.detail.value !== null && e.detail.value !== undefined) ? e.detail.value : 0;
-                      var arr = $page.variables.linesArray.slice();
-                      arr[i] = Object.assign({}, arr[i], { actualVolume: av, actualRevenue: av * arr[i].rate });
-                      $page.variables.linesArray = arr;
-                    } ]]">
-                  </oj-input-number>
-                </div>
-                <div style="flex:1.5; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
-                  <oj-bind-text value="[[ (item.data.actualRevenue !== null && item.data.actualRevenue !== undefined) ? '$' + Number(item.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
-                </div>
-              </div>
-            </template>
-          </oj-bind-for-each>
-
-        </div>
       </div>
     </div>
 

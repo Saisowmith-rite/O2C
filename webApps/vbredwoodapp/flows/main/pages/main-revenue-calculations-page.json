@@ -62,37 +62,6 @@
         { "value": "EUR", "label": "EUR" },
         { "value": "GBP", "label": "GBP" }
       ]
-    },
-    "linesArray": {
-      "type": "any[]",
-      "defaultValue": [
-        {
-          "lineId": 1,
-          "itemName": "Emails",
-          "unitName": "Per Email",
-          "baselineVolume": 3000,
-          "estimatedVolume": 4000,
-          "estimatedRevenue": 12000,
-          "rate": 3,
-          "actualVolume": null,
-          "actualRevenue": null
-        },
-        {
-          "lineId": 2,
-          "itemName": "Calls Handled",
-          "unitName": "Per Hour",
-          "baselineVolume": 4000,
-          "estimatedVolume": 4600,
-          "estimatedRevenue": 14500,
-          "rate": 3.152,
-          "actualVolume": null,
-          "actualRevenue": null
-        }
-      ]
-    },
-    "saveSuccessDialogOpen": {
-      "type": "boolean",
-      "defaultValue": false
     }
   },
   "types": {},
@@ -111,13 +80,8 @@
       "oj-form-layout":          { "path": "ojs/ojformlayout"                 },
       "oj-input-text":           { "path": "ojs/ojinputtext"                  },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker"             },
-      "oj-input-number":         { "path": "ojs/ojinputnumber"                },
       "oj-select-single":        { "path": "ojs/ojselectsingle"               },
-      "oj-button":               { "path": "ojs/ojbutton"                     },
-      "oj-bind-if":              { "path": "ojs/ojbindif"                     },
-      "oj-bind-text":            { "path": "ojs/ojbindtext"                   },
-      "oj-bind-for-each":        { "path": "ojs/ojbindforeach"                },
-      "oj-dialog":               { "path": "ojs/ojdialog"                     }
+      "oj-button":               { "path": "ojs/ojbutton"                     }
     }
   }
 }

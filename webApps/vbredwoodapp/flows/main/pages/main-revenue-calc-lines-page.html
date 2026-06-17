@@ -30,6 +30,7 @@
           <!-- Header Row -->
           <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-bottom:2px solid var(--rw-border,#E5E3E0);">
             <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">#</div>
+            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Month</div>
             <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Item</div>
             <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Unit</div>
             <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Rate Type</div>
@@ -47,6 +48,9 @@
 
                 <div style="flex:2; padding:10px 14px; color:var(--rw-slate,#6B6763); font-size:12px;">
                   <oj-bind-text value="[[ item.index + 1 ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
+                  <oj-bind-text value="[[ item.data.month || '—' ]]"></oj-bind-text>
                 </div>
                 <div style="flex:3; padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
                   <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
@@ -91,6 +95,7 @@
 
           <!-- Totals Row -->
           <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-top:2px solid var(--rw-border,#E5E3E0); font-weight:600;">
+            <div style="flex:2; padding:10px 14px;"></div>
             <div style="flex:2; padding:10px 14px;"></div>
             <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:700; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Total</div>
             <div style="flex:2; padding:10px 14px;"></div>
