@@ -267,13 +267,16 @@
                           placeholder="— Select Client Role —"></oj-select-single>
       </oj-form-layout>
 
-      <!-- Row 8: Corporate Rate / HR | Bill Rate / HR -->
-      <oj-form-layout max-columns="2" label-edge="top">
+      <!-- Row 8: Corporate Rate / HR | Bill Rate / HR | Contractor Cost / HR -->
+      <oj-form-layout max-columns="3" label-edge="top">
         <oj-input-text label-hint="Corporate Rate / HR"
                        value="{{ $variables.newRls_corpRate }}"
                        placeholder="0.00"></oj-input-text>
         <oj-input-text label-hint="Bill Rate / HR"
                        value="{{ $variables.newRls_billRate }}"
+                       placeholder="0.00"></oj-input-text>
+        <oj-input-text label-hint="Contractor Cost / HR"
+                       value="{{ $variables.newRls_contractorCost }}"
                        placeholder="0.00"></oj-input-text>
       </oj-form-layout>
 
