@@ -51,11 +51,11 @@
                 </div>
                 <div style="flex:2; padding:6px 14px;">
                   <oj-select-many
+                    label-hint="Month"
                     value="{{ $variables.linesArray[item.index].selectedMonths }}"
-                    data="[[ item.data.monthOptions ]]"
+                    data="[[ $variables.monthOptionsADP ]]"
                     item-text="label"
-                    placeholder="Select months"
-                    style="min-width:140px;"
+                    placeholder="Select month(s)"
                     on-value-changed="[[ function(e) {
                       var arr = $page.variables.linesArray.slice();
                       arr[item.index] = Object.assign({}, arr[item.index], { selectedMonths: e.detail.value });

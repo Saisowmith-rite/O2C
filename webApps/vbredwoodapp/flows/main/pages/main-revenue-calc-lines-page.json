@@ -15,13 +15,19 @@
       "type": "any[]",
       "defaultValue": []
     },
+    "monthOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
     "linesArray": {
       "type": "any[]",
       "defaultValue": [
         {
           "lineId": 1,
           "months": [],
-          "monthOptions": [],
           "selectedMonths": [],
           "itemName": "Emails",
           "unitName": "Per Email",
@@ -35,7 +41,6 @@
         {
           "lineId": 2,
           "months": [],
-          "monthOptions": [],
           "selectedMonths": [],
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
