@@ -56,12 +56,10 @@
         <!-- Month multi-select cell -->
         <template slot="monthTmpl" data-oj-as="cell">
           <oj-combobox-many
-            data="[[ $page.variables.monthOptionsADP ]]"
+            options="[[ $page.variables.monthOptions ]]"
             value="{{ cell.row.selectedMonths }}"
-            item-text="label"
             label-hint="Month"
             label-edge="none"
-            minimum-input-length="0"
             placeholder="Select month(s)"
             style="width:100%;">
           </oj-combobox-many>
