@@ -1,0 +1,9 @@
+{
+  "searchAttributes": [
+    { "name": "role_name",        "label": "Role Name",       "type": "string" },
+    { "name": "role_code",        "label": "Role Code",       "type": "string" },
+    { "name": "grade",            "label": "Grade",           "type": "string" },
+    { "name": "skill_complexity", "label": "Skill Complexity","type": "string" },
+    { "name": "skills",           "label": "Skills",          "type": "string" }
+  ]
+}

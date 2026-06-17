@@ -1,0 +1,242 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="corpRateMasterHome"
+  page-title="Corporate Rate Master"
+  page-subtitle="Manage cost and revenue rates by role, country, and effective date"
+  display-mode="mixed">
+
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="corpRateSmartSearch"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      ask-hint="Search..."
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,0.6) !important; border-width:1px; border-style:solid; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){
+                $page.variables.filterCriterion = null;
+                function _doWalk() {
+                  var _el = document.getElementById('corpRateSmartSearch');
+                  if (!_el) return;
+                  (function _w(r, d) {
+                    if (!r || d > 20) return;
+                    try {
+                      r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                      r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                    } catch(e) {}
+                  })(_el.shadowRoot || _el, 0);
+                }
+                var _t = 0;
+                for (var _i = 0; _i < 20; _i++) {
+                  (function(t) { setTimeout(_doWalk, t + 60); })(_t);
+                  _t += 150;
+                }
+              } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
+
+  <div style="padding:0 24px 36px;">
+
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Rate" chroming="outlined" on-oj-action="[[$listeners.openAddRateDialog]]"></oj-button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Corp Rate Master Table -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="page-floating-card">
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table id="corpRatesTable" aria-label="Corporate Rate Master Table"
+            data="[[ $variables.corpRatesDPV.instance ]]"
+            columns='[
+              {"headerText":"Role Name","field":"role_name","width":"14%"},
+              {"headerText":"Grade","field":"grade","width":"6%"},
+              {"headerText":"Country","field":"country_name","width":"10%"},
+              {"headerText":"Currency","field":"currency_code","width":"8%"},
+              {"headerText":"Cost/Month","field":"cost_per_month","width":"10%","sortable":"disabled","template":"costMonthTemplate"},
+              {"headerText":"Cost/hr","field":"cost_per_hr","width":"8%","sortable":"disabled","template":"costHrTemplate"},
+              {"headerText":"Margin %","field":"margin_pct","width":"8%","sortable":"disabled","template":"marginTemplate"},
+              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"9%","sortable":"disabled","template":"revHrTemplate"},
+              {"headerText":"Eff. Start","field":"effective_start_date","width":"9%"},
+              {"headerText":"Eff. End","field":"effective_end_date","width":"9%"},
+              {"headerText":"Status","template":"statusToggleTemplate","width":"7%","sortable":"disabled"},
+              {"headerText":"Actions","template":"corpRateActionsTemplate","width":"2%","sortable":"disabled"}
+            ]'
+            style="width:100%; min-width:1100px;">
+
+            <template slot="costMonthTemplate" data-oj-as="cell">
+              <span style="text-align:right; display:block;">
+                <oj-bind-text value="[[ (cell.row.cost_per_month || 0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="costHrTemplate" data-oj-as="cell">
+              <span style="text-align:right; display:block;">
+                <oj-bind-text value="[[ (cell.row.cost_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="marginTemplate" data-oj-as="cell">
+              <span style="text-align:right; display:block;">
+                <oj-bind-text value="[[ (cell.row.margin_pct || 0).toFixed(1) + '%' ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="revHrTemplate" data-oj-as="cell">
+              <span style="text-align:right; display:block;">
+                <oj-bind-text value="[[ (cell.row.revenue_rate_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="statusToggleTemplate" data-oj-as="cell">
+              <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                    on-click="[[ function(){
+                      $page.variables.pendingToggleRateId = cell.row.rate_id;
+                      $page.variables.pendingToggleStatus = cell.row.status;
+                      $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1;
+                    } ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </template>
+
+            <template slot="corpRateActionsTemplate" data-oj-as="cell">
+              <oj-button label="Edit" chroming="outlined" display="icons"
+                         on-oj-action="[[ function(){
+                           var rid = cell.row.rate_id;
+                           var row = ($page.variables.allCorpRates || []).find(function(r){ return r.rate_id === rid; });
+                           if (!row) return;
+                           $page.variables.editingRateId = rid;
+                           $page.variables.newRateRecord = {
+                             role_id: row.role_id,
+                             country_id: row.country_id,
+                             currency_code: row.currency_code || '',
+                             cost_per_month: row.cost_per_month || 0,
+                             cost_per_hr: row.cost_per_hr || 0,
+                             margin_pct: row.margin_pct || 0,
+                             revenue_rate_per_hr: row.revenue_rate_per_hr || 0,
+                             effective_start_date: row.effective_start_date || '',
+                             effective_end_date: row.effective_end_date || ''
+                           };
+                           document.getElementById('addCorpRateDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              </oj-button>
+              <oj-button label="Delete" chroming="outlined" display="icons"
+                         on-oj-action="[[ function(){
+                           $page.variables.pendingDeleteRateId = cell.row.rate_id;
+                           $page.variables.pendingDeleteRateLabel = (cell.row.role_name || '') + ' / ' + (cell.row.country_name || '');
+                           document.getElementById('confirmDeleteRateDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+
+<!-- Delete Confirm Dialog -->
+<oj-dialog id="confirmDeleteRateDialog" dialog-title="Delete Corporate Rate" cancel-behavior="icon" style="min-width:420px;">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0; color:var(--rw-ink-2);">
+      Are you sure you want to delete the rate for
+      <strong><oj-bind-text value="[[ $variables.pendingDeleteRateLabel ]]"></oj-bind-text></strong>?
+    </p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteRateDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="outlined"
+               on-oj-action="[[ function(){ document.getElementById('confirmDeleteRateDialog').close(); $page.variables.deleteRateTrigger = ($page.variables.deleteRateTrigger || 0) + 1; } ]]">
+    </oj-button>
+  </div>
+</oj-dialog>
+
+
+<!-- Add / Edit Corp Rate Dialog -->
+<oj-dialog id="addCorpRateDialog"
+           dialog-title="[[ $variables.editingRateId ? 'Edit Corporate Rate' : 'Add Corporate Rate' ]]"
+           cancel-behavior="icon" style="min-width:540px;">
+  <div slot="body">
+
+    <oj-form-layout max-columns="2" label-edge="top">
+      <oj-select-single label-hint="Role *"
+                        data="[[ $variables.corpRolesLovADP ]]"
+                        value="{{ $variables.newRateRecord.role_id }}"
+                        item-text="label"
+                        required
+                        on-value-changed="[[$listeners.onRoleChanged]]"
+                        placeholder="Select role…"></oj-select-single>
+      <oj-input-text label-hint="Grade"
+                     value="[[ $variables.derivedGrade ]]"
+                     readonly="true"
+                     placeholder="Auto from Role"></oj-input-text>
+    </oj-form-layout>
+
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-select-single label-hint="Country *"
+                        data="[[ $variables.countriesLovADP ]]"
+                        value="{{ $variables.newRateRecord.country_id }}"
+                        item-text="label"
+                        required
+                        placeholder="Select country…"></oj-select-single>
+      <oj-input-text label-hint="Currency Code *"
+                     value="{{ $variables.newRateRecord.currency_code }}"
+                     required placeholder="e.g. INR" maxlength="10"></oj-input-text>
+    </oj-form-layout>
+
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-input-number label-hint="Cost Rate / Month *"
+                       value="{{ $variables.newRateRecord.cost_per_month }}"
+                       required min="0"
+                       on-value-changed="[[$listeners.onCostMonthChanged]]"
+                       placeholder="e.g. 120000"></oj-input-number>
+      <oj-input-number label-hint="Cost Rate / hr (auto)"
+                       value="[[ $variables.newRateRecord.cost_per_hr ]]"
+                       readonly="true"
+                       placeholder="costPerMonth ÷ 168"></oj-input-number>
+    </oj-form-layout>
+
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-input-number label-hint="Margin %"
+                       value="{{ $variables.newRateRecord.margin_pct }}"
+                       min="0" max="100"
+                       on-value-changed="[[$listeners.onMarginChanged]]"
+                       placeholder="e.g. 30"></oj-input-number>
+      <oj-input-number label-hint="Revenue Rate / hr (auto)"
+                       value="[[ $variables.newRateRecord.revenue_rate_per_hr ]]"
+                       readonly="true"
+                       placeholder="costPerHr × (1 + margin%)"></oj-input-number>
+    </oj-form-layout>
+
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-input-date label-hint="Effective Start Date *"
+                     value="{{ $variables.newRateRecord.effective_start_date }}"
+                     required placeholder="YYYY-MM-DD"></oj-input-date>
+      <oj-input-date label-hint="Effective End Date"
+                     value="{{ $variables.newRateRecord.effective_end_date }}"
+                     placeholder="YYYY-MM-DD (optional)"></oj-input-date>
+    </oj-form-layout>
+
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddRateDialog]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveCorpRate]]"></oj-button>
+  </div>
+</oj-dialog>

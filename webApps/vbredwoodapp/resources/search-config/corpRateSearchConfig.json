@@ -1,0 +1,7 @@
+{
+  "searchAttributes": [
+    { "name": "role_name",    "label": "Role Name", "type": "string" },
+    { "name": "country_name", "label": "Country",   "type": "string" },
+    { "name": "currency_code","label": "Currency",  "type": "string" }
+  ]
+}

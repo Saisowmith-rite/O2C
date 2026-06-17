@@ -745,6 +745,9 @@
     },
     "oc_estimation": {
       "path": "./services/oc_estimation/service.json"
+    },
+    "oc_corp_master": {
+      "path": "./services/oc_corp_master/service.json"
     }
   },
   "translations": {

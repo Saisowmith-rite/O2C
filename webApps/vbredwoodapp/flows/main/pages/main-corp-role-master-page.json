@@ -1,0 +1,215 @@
+{
+  "description": "Corporate Role Master page — manage internal corporate roles",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCorpRoles": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [{ "chain": "buildCorpRoleSmartFilterOptionsChain" }]
+      }
+    },
+    "corpRolesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "corpRoleType",
+        "keyAttributes": "role_id",
+        "data": []
+      }
+    },
+    "newRoleRecord": {
+      "type": "object",
+      "defaultValue": {
+        "role_code": "",
+        "role_name": "",
+        "grade": "",
+        "skill_complexity": "",
+        "skills": ""
+      }
+    },
+    "editingRoleId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingDeleteRoleId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteRoleName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "deleteRoleTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": { "roleId": "{{ $page.variables.pendingDeleteRoleId }}" },
+            "chain": "deleteCorpRoleChain"
+          }
+        ]
+      }
+    },
+    "pendingToggleRoleId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "roleId": "{{ $page.variables.pendingToggleRoleId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleCorpRoleStatusChain"
+          }
+        ]
+      }
+    },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/corpRoleSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "RoleNameFilter": {
+              "label": "Role Name",
+              "options": {
+                "optionsData": "[[ $page.variables.roleNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "GradeFilter": {
+              "label": "Grade",
+              "options": {
+                "optionsData": "[[ $page.variables.gradeOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ComplexityFilter": {
+              "label": "Skill Complexity",
+              "options": {
+                "optionsData": "[[ $page.variables.complexityOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["role_name", "role_code", "skills"],
+      "input": "none"
+    },
+    "corpRolesDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.corpRolesADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "roleNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "gradeOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "complexityOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "skillComplexityOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "Basic",        "label": "Basic" },
+          { "value": "Intermediate", "label": "Intermediate" },
+          { "value": "Advanced",     "label": "Advanced" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "corpRoleType": {
+      "role_id":         "number",
+      "role_code":       "string",
+      "role_name":       "string",
+      "grade":           "string",
+      "skill_complexity":"string",
+      "skills":          "string",
+      "status":          "string",
+      "created_on":      "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "fetchCorpRolesChain" }]
+    },
+    "openAddRoleDialog": {
+      "chains": [{ "chain": "openAddRoleDialogChain" }]
+    },
+    "closeAddRoleDialog": {
+      "chains": [{ "chain": "closeAddRoleDialogChain" }]
+    },
+    "saveCorpRole": {
+      "chains": [{ "chain": "saveCorpRoleChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button":              { "path": "ojs/ojbutton" },
+      "oj-input-text":          { "path": "ojs/ojinputtext" },
+      "oj-text-area":           { "path": "ojs/ojtextarea" },
+      "oj-select-single":       { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":         { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":     { "path": "ojs/ojprogresscircle" },
+      "oj-table":               { "path": "ojs/ojtable" },
+      "oj-dialog":              { "path": "ojs/ojdialog" },
+      "oj-bind-if":             { "path": "ojs/ojbindif" },
+      "oj-bind-text":           { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page":{ "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search":     { "path": "oj-sp/smart-search/loader" }
+    }
+  }
+}

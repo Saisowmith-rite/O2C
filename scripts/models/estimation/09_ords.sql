@@ -87,7 +87,9 @@ BEGIN
              e.estimation_name,
              c.customer_name                         AS client_name,
              e.opportunity_name,
-             e.model,
+             e.model                                 AS revenue_model,
+             e.contract_number,
+             e.project_id,
              e.currency_code,
              e.status,
              e.version_no,
@@ -125,7 +127,7 @@ BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.estimation', p_pattern => ':id', p_method => 'GET',
-    p_source_type => ORDS.source_type_media,
+    p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 DECLARE
   v_hdr  oc_estimation%ROWTYPE;
