@@ -122,6 +122,12 @@
     "navRevenueCalc": {
       "chains": [{ "parameters": { "page": "main-revenue-calc", "nav": "main-revenue-calc" }, "chain": "navigateToPageChain" }]
     },
+    "navCorpRoleMaster": {
+      "chains": [{ "chain": "navCorpRoleMasterChain" }]
+    },
+    "navCorpRateMaster": {
+      "chains": [{ "chain": "navCorpRateMasterChain" }]
+    },
     "navUsers": {
       "chains": [{ "parameters": { "page": "main-users", "nav": "main-users" }, "chain": "navigateToPageChain" }]
     },

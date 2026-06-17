@@ -1,0 +1,238 @@
+{
+  "description": "Corporate Rate Master page — manage cost/revenue rates by role and country",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allCorpRates": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [{ "chain": "buildCorpRateSmartFilterOptionsChain" }]
+      }
+    },
+    "corpRatesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "corpRateType",
+        "keyAttributes": "rate_id",
+        "data": []
+      }
+    },
+    "corpRolesLovADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "corpRolesMap": {
+      "type": "object",
+      "defaultValue": {}
+    },
+    "countriesLovADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "derivedGrade": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "newRateRecord": {
+      "type": "object",
+      "defaultValue": {
+        "role_id": null,
+        "country_id": null,
+        "currency_code": "",
+        "cost_per_month": null,
+        "cost_per_hr": null,
+        "margin_pct": null,
+        "revenue_rate_per_hr": null,
+        "effective_start_date": "",
+        "effective_end_date": ""
+      }
+    },
+    "editingRateId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingDeleteRateId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingDeleteRateLabel": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "deleteRateTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": { "rateId": "{{ $page.variables.pendingDeleteRateId }}" },
+            "chain": "deleteCorpRateChain"
+          }
+        ]
+      }
+    },
+    "pendingToggleRateId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "rateId": "{{ $page.variables.pendingToggleRateId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleCorpRateStatusChain"
+          }
+        ]
+      }
+    },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/corpRateSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "RoleFilter": {
+              "label": "Role Name",
+              "options": {
+                "optionsData": "[[ $page.variables.roleNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CountryFilter": {
+              "label": "Country",
+              "options": {
+                "optionsData": "[[ $page.variables.countryNameOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["role_name", "country_name", "currency_code"],
+      "input": "none"
+    },
+    "corpRatesDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.corpRatesADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "roleNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "countryNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    }
+  },
+  "types": {
+    "corpRateType": {
+      "rate_id":              "number",
+      "role_id":              "number",
+      "role_code":            "string",
+      "role_name":            "string",
+      "grade":                "string",
+      "country_id":           "number",
+      "country_name":         "string",
+      "currency_code":        "string",
+      "cost_per_month":       "number",
+      "cost_per_hr":          "number",
+      "margin_pct":           "number",
+      "revenue_rate_per_hr":  "number",
+      "effective_start_date": "string",
+      "effective_end_date":   "string",
+      "status":               "string",
+      "created_on":           "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadCorpRatePageDataChain" }]
+    },
+    "openAddRateDialog": {
+      "chains": [{ "chain": "openAddRateDialogChain" }]
+    },
+    "closeAddRateDialog": {
+      "chains": [{ "chain": "closeAddRateDialogChain" }]
+    },
+    "saveCorpRate": {
+      "chains": [{ "chain": "saveCorpRateChain" }]
+    },
+    "onRoleChanged": {
+      "chains": [{ "parameters": { "event": "{{$event}}" }, "chain": "onRoleChangedChain" }]
+    },
+    "onCostMonthChanged": {
+      "chains": [{ "parameters": { "event": "{{$event}}" }, "chain": "recalcCorpRatesChain" }]
+    },
+    "onMarginChanged": {
+      "chains": [{ "parameters": { "event": "{{$event}}" }, "chain": "recalcCorpRatesChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button":              { "path": "ojs/ojbutton" },
+      "oj-input-text":          { "path": "ojs/ojinputtext" },
+      "oj-input-number":        { "path": "ojs/ojinputnumber" },
+      "oj-input-date":          { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single":       { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":         { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":     { "path": "ojs/ojprogresscircle" },
+      "oj-table":               { "path": "ojs/ojtable" },
+      "oj-dialog":              { "path": "ojs/ojdialog" },
+      "oj-bind-if":             { "path": "ojs/ojbindif" },
+      "oj-bind-text":           { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page":{ "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search":     { "path": "oj-sp/smart-search/loader" }
+    }
+  }
+}

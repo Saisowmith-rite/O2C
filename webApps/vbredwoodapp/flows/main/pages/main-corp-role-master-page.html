@@ -1,0 +1,175 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="corpRoleMasterHome"
+  page-title="Corporate Role Master"
+  page-subtitle="Manage internal corporate roles — grade, complexity, and skills"
+  display-mode="mixed">
+
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="corpRoleSmartSearch"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      ask-hint="Search..."
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border-color:rgba(255,255,255,0.6) !important; border-width:1px; border-style:solid; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){
+                $page.variables.filterCriterion = null;
+                function _doWalk() {
+                  var _el = document.getElementById('corpRoleSmartSearch');
+                  if (!_el) return;
+                  (function _w(r, d) {
+                    if (!r || d > 20) return;
+                    try {
+                      r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                      r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+                    } catch(e) {}
+                  })(_el.shadowRoot || _el, 0);
+                }
+                var _t = 0;
+                for (var _i = 0; _i < 20; _i++) {
+                  (function(t) { setTimeout(_doWalk, t + 60); })(_t);
+                  _t += 150;
+                }
+              } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
+
+  <div style="padding:0 24px 36px;">
+
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Role" chroming="outlined" on-oj-action="[[$listeners.openAddRoleDialog]]"></oj-button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Corp Role Master Table -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div class="page-floating-card">
+        <div class="tbl-wrap">
+          <oj-table id="corpRolesTable" aria-label="Corporate Role Master Table"
+            data="[[ $variables.corpRolesDPV.instance ]]"
+            columns='[
+              {"headerText":"Role Code","field":"role_code","width":"12%"},
+              {"headerText":"Role Name","field":"role_name","width":"22%"},
+              {"headerText":"Grade","field":"grade","width":"8%"},
+              {"headerText":"Skill Complexity","field":"skill_complexity","width":"15%"},
+              {"headerText":"Skills","field":"skills","width":"25%"},
+              {"headerText":"Status","template":"statusToggleTemplate","width":"10%","sortable":"disabled"},
+              {"headerText":"Actions","template":"corpRoleActionsTemplate","width":"8%","sortable":"disabled"}
+            ]'
+            style="width:100%;">
+            <template slot="statusToggleTemplate" data-oj-as="cell">
+              <span :class="[[ cell.row.status === 'Active' ? 'chip chip-active chip-toggle' : 'chip chip-inactive chip-toggle' ]]"
+                    on-click="[[ function(){
+                      $page.variables.pendingToggleRoleId = cell.row.role_id;
+                      $page.variables.pendingToggleStatus = cell.row.status;
+                      $page.variables.toggleCounter = ($page.variables.toggleCounter || 0) + 1;
+                    } ]]">
+                <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+              </span>
+            </template>
+            <template slot="corpRoleActionsTemplate" data-oj-as="cell">
+              <oj-button label="Edit" chroming="outlined" display="icons"
+                         on-oj-action="[[ function(){
+                           var rid = cell.row.role_id;
+                           var row = ($page.variables.allCorpRoles || []).find(function(r){ return r.role_id === rid; });
+                           if (!row) return;
+                           $page.variables.editingRoleId = rid;
+                           $page.variables.newRoleRecord = {
+                             role_code: row.role_code || '',
+                             role_name: row.role_name || '',
+                             grade: row.grade || '',
+                             skill_complexity: row.skill_complexity || '',
+                             skills: row.skills || ''
+                           };
+                           document.getElementById('addCorpRoleDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              </oj-button>
+              <oj-button label="Delete" chroming="outlined" display="icons"
+                         on-oj-action="[[ function(){
+                           $page.variables.pendingDeleteRoleId = cell.row.role_id;
+                           $page.variables.pendingDeleteRoleName = cell.row.role_name;
+                           document.getElementById('confirmDeleteRoleDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              </oj-button>
+            </template>
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+
+<!-- Delete Confirm Dialog -->
+<oj-dialog id="confirmDeleteRoleDialog" dialog-title="Delete Corporate Role" cancel-behavior="icon" style="min-width:420px;">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0; color:var(--rw-ink-2);">
+      Are you sure you want to delete role
+      <strong><oj-bind-text value="[[ $variables.pendingDeleteRoleName ]]"></oj-bind-text></strong>?
+      This will fail if the role has associated rate records.
+    </p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteRoleDialog').close(); } ]]"></oj-button>
+    <oj-button label="Delete" chroming="outlined"
+               on-oj-action="[[ function(){ document.getElementById('confirmDeleteRoleDialog').close(); $page.variables.deleteRoleTrigger = ($page.variables.deleteRoleTrigger || 0) + 1; } ]]">
+    </oj-button>
+  </div>
+</oj-dialog>
+
+
+<!-- Add / Edit Corp Role Dialog -->
+<oj-dialog id="addCorpRoleDialog"
+           dialog-title="[[ $variables.editingRoleId ? 'Edit Corporate Role' : 'Add Corporate Role' ]]"
+           cancel-behavior="icon" style="min-width:480px;">
+  <div slot="body">
+    <oj-form-layout max-columns="2" label-edge="top">
+      <oj-input-text label-hint="Role Code *"
+                     value="{{ $variables.newRoleRecord.role_code }}"
+                     :disabled="[[ !!$variables.editingRoleId ]]"
+                     required placeholder="e.g. R001" maxlength="20"></oj-input-text>
+      <oj-input-text label-hint="Grade *"
+                     value="{{ $variables.newRoleRecord.grade }}"
+                     required placeholder="e.g. G3" maxlength="50"></oj-input-text>
+    </oj-form-layout>
+    <oj-form-layout max-columns="1" label-edge="top" style="margin-top:4px;">
+      <oj-input-text label-hint="Role Name *"
+                     value="{{ $variables.newRoleRecord.role_name }}"
+                     required placeholder="e.g. Java Developer" maxlength="200"></oj-input-text>
+      <oj-select-single label-hint="Skill Complexity"
+                        data="[[ $variables.skillComplexityOptionsADP ]]"
+                        value="{{ $variables.newRoleRecord.skill_complexity }}"
+                        item-text="label"
+                        placeholder="Select complexity…"></oj-select-single>
+      <oj-text-area label-hint="Skills"
+                    value="{{ $variables.newRoleRecord.skills }}"
+                    rows="3"
+                    placeholder="e.g. Core Java, Spring Boot, Microservices"
+                    maxlength="500"></oj-text-area>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddRoleDialog]]"></oj-button>
+    <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveCorpRole]]"></oj-button>
+  </div>
+</oj-dialog>
