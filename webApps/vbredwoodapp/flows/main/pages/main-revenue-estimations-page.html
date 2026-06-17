@@ -148,12 +148,7 @@
             <template slot="estActionsTemplate" data-oj-as="cell">
               <div style="display:flex; align-items:center; gap:4px;">
 
-                <oj-button label="View" chroming="outlined" display="icons" title="View Estimation"
-                           on-oj-action="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-open"></span>
-                </oj-button>
-
-                <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
+<oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
                   <oj-button label="Submit" chroming="outlined" display="icons" title="Submit for Approval"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit estimation ' + (cell.row.estimation_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-arrow-circle-up"></span>
