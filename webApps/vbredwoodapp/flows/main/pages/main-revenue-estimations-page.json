@@ -335,9 +335,14 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "opportunityLovType",
-        "keyAttributes": "opportunity_name",
+        "keyAttributes": "opportunity_id",
         "data": []
       }
+    },
+    "newEst_isNewOpp": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
     }
   },
   "types": {
@@ -382,7 +387,6 @@
       "oj-text-area":            { "path": "ojs/ojinputtextarea" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
-      "oj-combobox-one":         { "path": "ojs/ojselectcombobox" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },

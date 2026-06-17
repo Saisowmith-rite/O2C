@@ -359,26 +359,34 @@
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
-      <!-- Combobox: pick existing or type new — new opportunity created on save -->
-      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-        <oj-combobox-one label-hint="Opportunity Name *"
-                          data="[[ $variables.opportunityOptionsForNew ]]"
-                          value="{{ $variables.newEst_opportunity }}"
-                          item-text="opportunity_name"
-                          minimum-input-length="0"
-                          required
-                          placeholder="Select or type an opportunity"
-                          on-oj-value-action="[[ function(event) {
-                            if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
-                              var opp = event.detail.itemContext.data;
-                              $page.variables.newEst_opportunityId = opp.opportunity_id;
-                              $page.variables.newEst_opportunity   = opp.opportunity_name || '';
-                              $page.variables.newEst_client        = opp.client_name || '';
-                            } else {
-                              $page.variables.newEst_opportunityId = null;
-                              $page.variables.newEst_opportunity   = (event.detail && event.detail.value) ? String(event.detail.value) : '';
-                            }
-                          } ]]"></oj-combobox-one>
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:0;">
+        <oj-bind-if test="[[ !$variables.newEst_isNewOpp ]]">
+          <oj-select-single label-hint="Opportunity *"
+                            data="[[ $variables.opportunityOptionsForNew ]]"
+                            value="{{ $variables.newEst_opportunityId }}"
+                            item-text="opportunity_name"
+                            required
+                            placeholder="Select existing opportunity"
+                            on-oj-value-action="[[ function(event) {
+                              if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                                var opp = event.detail.itemContext.data;
+                                $page.variables.newEst_opportunityId = opp.opportunity_id;
+                                $page.variables.newEst_opportunity   = opp.opportunity_name || '';
+                                $page.variables.newEst_client        = opp.client_name || '';
+                              } else {
+                                $page.variables.newEst_opportunityId = null;
+                                $page.variables.newEst_opportunity   = '';
+                              }
+                            } ]]">
+          </oj-select-single>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.newEst_isNewOpp ]]">
+          <oj-input-text label-hint="New Opportunity Name *"
+                         value="{{ $variables.newEst_opportunity }}"
+                         required
+                         placeholder="Enter new opportunity name">
+          </oj-input-text>
+        </oj-bind-if>
         <oj-select-single label-hint="Rate Card Currency *"
                           data="[[ $variables.currencyOptionsForNew ]]"
                           value="{{ $variables.newEst_currency }}"
@@ -386,6 +394,25 @@
                           required
                           placeholder="Select currency"></oj-select-single>
       </oj-form-layout>
+      <!-- Toggle link below opportunity field -->
+      <div style="margin-bottom:8px; padding-left:4px;">
+        <oj-bind-if test="[[ !$variables.newEst_isNewOpp ]]">
+          <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
+            on-click="[[ function() {
+              $page.variables.newEst_isNewOpp = true;
+              $page.variables.newEst_opportunityId = null;
+              $page.variables.newEst_opportunity = '';
+            } ]]">+ Create new opportunity</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.newEst_isNewOpp ]]">
+          <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
+            on-click="[[ function() {
+              $page.variables.newEst_isNewOpp = false;
+              $page.variables.newEst_opportunityId = null;
+              $page.variables.newEst_opportunity = '';
+            } ]]">← Select existing</span>
+        </oj-bind-if>
+      </div>
 
       <!-- Row 3: Contract Number | Project Number -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">

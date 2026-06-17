@@ -82,6 +82,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var newId = response.body && response.body.estimation_id;
 
         /* Reset all new-estimation form fields */
+        $page.variables.newEst_isNewOpp          = false;
         $page.variables.newEst_client            = '';
         $page.variables.newEst_opportunity       = '';
         $page.variables.newEst_opportunityId     = null;
