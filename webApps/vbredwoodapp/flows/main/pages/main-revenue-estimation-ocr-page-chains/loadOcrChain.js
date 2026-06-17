@@ -22,7 +22,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var body  = response.body || {};
+        var body = response.body || {};
+        if (typeof body === 'string') {
+          try { body = JSON.parse(body); } catch(e) { body = {}; }
+        }
         var items = Array.isArray(body.items) ? body.items
                   : Array.isArray(body)        ? body
                   : [];
