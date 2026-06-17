@@ -14,7 +14,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getOcrByEstimation',
+          endpoint:  'oc_estimation/getOcrByEstimation',
           uriParams: { id: estimationId }
         });
 
@@ -23,7 +23,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var body  = response.body || {};
-        var items = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
+        var items = Array.isArray(body.items) ? body.items
+                  : Array.isArray(body)        ? body
+                  : [];
+
+        /*
+         * Normalise items so that:
+         *  - ocr_id        is always present (may come back as cost_id from
+         *                  older handler versions)
+         *  - cost_type     is always a string (old handler returned cost_type_name)
+         *  - total_amount  defaults to 0
+         *  - monthly_amounts is always an object (new handler returns it;
+         *                  old handler may omit it — default to {})
+         */
+        items = items.map(function(item) {
+          return {
+            ocr_id:          item.ocr_id          || item.cost_id     || null,
+            category:        item.category                            || '',
+            cost_type:       item.cost_type        || item.cost_type_name || '',
+            vendor_name:     item.vendor_name                         || '',
+            description:     item.description                         || '',
+            total_amount:    item.total_amount     != null ? Number(item.total_amount) : 0,
+            monthly_amounts: item.monthly_amounts  || {}
+          };
+        });
+
         $page.variables.ocrADP.data = items;
 
       } catch (err) {
