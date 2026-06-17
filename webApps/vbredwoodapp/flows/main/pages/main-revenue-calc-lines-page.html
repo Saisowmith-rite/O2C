@@ -1,0 +1,128 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="revenueCalcLinesHome"
+  page-title="Calculation Lines"
+  page-subtitle="Review and enter actual volumes for each calculation line"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back"
+              on-click="[[ function(){ history.back(); } ]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+      <oj-button label="Save" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.saveSuccessDialogOpen = true; } ]]">
+        <span slot="startIcon" class="oj-ux-ico-save"></span>
+      </oj-button>
+    </div>
+
+    <!-- Calculation Lines Table -->
+    <div class="page-floating-card" style="margin-top:16px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+        <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Lines</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <div style="min-width:900px; font-size:13px;">
+
+          <!-- Header Row -->
+          <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-bottom:2px solid var(--rw-border,#E5E3E0);">
+            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">#</div>
+            <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Item</div>
+            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Unit</div>
+            <div style="flex:2; padding:10px 14px; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Rate Type</div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Baseline Vol</div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Estimated Vol</div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Rate</div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Volume</div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:12px; font-weight:600; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">Actual Revenue</div>
+          </div>
+
+          <!-- Data Rows -->
+          <oj-bind-for-each data="[[ $variables.linesArray ]]">
+            <template data-oj-as="item">
+              <div style="display:flex; align-items:center; border-bottom:1px solid var(--rw-border,#E5E3E0);">
+
+                <div style="flex:2; padding:10px 14px; color:var(--rw-slate,#6B6763); font-size:12px;">
+                  <oj-bind-text value="[[ item.index + 1 ]]"></oj-bind-text>
+                </div>
+                <div style="flex:3; padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
+                  <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
+                  <oj-bind-text value="[[ item.data.unitName ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
+                  <oj-bind-text value="[[ item.data.rateType ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
+                  <oj-bind-text value="[[ Number(item.data.baselineVolume).toLocaleString() ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
+                  <oj-bind-text value="[[ Number(item.data.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:10px 14px; text-align:right; color:var(--rw-coal,#1C1B19);">
+                  <oj-bind-text value="[[ Number(item.data.rate).toLocaleString(undefined, {minimumFractionDigits:3}) ]]"></oj-bind-text>
+                </div>
+                <div style="flex:2; padding:6px 14px; text-align:right;">
+                  <oj-input-number
+                    value="{{ $variables.linesArray[item.index].actualVolume }}"
+                    min="0"
+                    step="1"
+                    style="display:inline-block; width:120px; text-align:right;"
+                    on-value-changed="[[ function(e) {
+                      var i = item.index;
+                      var av = (e.detail.value !== null && e.detail.value !== undefined) ? e.detail.value : 0;
+                      var arr = $page.variables.linesArray.slice();
+                      arr[i] = Object.assign({}, arr[i], { actualVolume: av, actualRevenue: av * arr[i].rate });
+                      $page.variables.linesArray = arr;
+                    } ]]">
+                  </oj-input-number>
+                </div>
+                <div style="flex:2; padding:10px 14px; text-align:right; font-weight:600; color:var(--rw-coal,#1C1B19);">
+                  <oj-bind-text value="[[ (item.data.actualRevenue !== null && item.data.actualRevenue !== undefined) ? '$' + Number(item.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+                </div>
+
+              </div>
+            </template>
+          </oj-bind-for-each>
+
+          <!-- Totals Row -->
+          <div style="display:flex; align-items:center; background:var(--rw-oyster,#F8F7F6); border-top:2px solid var(--rw-border,#E5E3E0); font-weight:600;">
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:3; padding:10px 14px; font-size:12px; font-weight:700; color:var(--rw-slate,#6B6763); text-transform:uppercase; letter-spacing:0.3px;">Total</div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px;"></div>
+            <div style="flex:2; padding:10px 14px; text-align:right; font-size:14px; color:var(--rw-coal,#1C1B19);">
+              <oj-bind-text value="[[ '$' + $variables.linesArray.reduce(function(sum, l){ return sum + (l.actualRevenue || 0); }, 0).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Save Success Dialog -->
+<oj-bind-if test="[[ $variables.saveSuccessDialogOpen ]]">
+  <oj-dialog initial-visibility="show" dialog-title="Saved" style="min-width:380px;"
+             cancel-behavior="none">
+    <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
+      <p style="margin:0;">Calculation lines have been saved successfully.</p>
+    </div>
+    <div slot="footer">
+      <oj-button label="OK" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.saveSuccessDialogOpen = false; } ]]">
+      </oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>

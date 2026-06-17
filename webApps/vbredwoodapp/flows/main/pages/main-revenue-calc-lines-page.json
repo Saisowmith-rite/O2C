@@ -1,0 +1,49 @@
+{
+  "description": "Calculation Lines page — enter and review volume-based calculation lines",
+  "variables": {
+    "linesArray": {
+      "type": "any[]",
+      "defaultValue": [
+        {
+          "lineId": 1,
+          "itemName": "Emails",
+          "unitName": "Per Email",
+          "rateType": "Flat",
+          "baselineVolume": 3000,
+          "estimatedVolume": 4000,
+          "rate": 3,
+          "actualVolume": null,
+          "actualRevenue": null
+        },
+        {
+          "lineId": 2,
+          "itemName": "Calls Handled",
+          "unitName": "Per Hour",
+          "rateType": "Flat",
+          "baselineVolume": 4000,
+          "estimatedVolume": 4600,
+          "rate": 3.152,
+          "actualVolume": null,
+          "actualRevenue": null
+        }
+      ]
+    },
+    "saveSuccessDialogOpen": {
+      "type": "boolean",
+      "defaultValue": false
+    }
+  },
+  "types": {},
+  "eventListeners": {},
+  "imports": {
+    "components": {
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-button":               { "path": "ojs/ojbutton"                    },
+      "oj-input-number":         { "path": "ojs/ojinputnumber"               },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach"               },
+      "oj-bind-if":              { "path": "ojs/ojbindif"                    },
+      "oj-bind-text":            { "path": "ojs/ojbindtext"                  },
+      "oj-dialog":               { "path": "ojs/ojdialog"                    }
+    }
+  }
+}
