@@ -7,7 +7,7 @@
       "required": true
     },
     "isFetching": { "type": "boolean", "defaultValue": false },
-    "estimation":  { "type": "any",     "defaultValue": null },
+    "estimation":  { "type": "estimationDetailType", "defaultValue": {} },
     "activeSectionTab": { "type": "string", "defaultValue": "" },
     "rlsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -85,6 +85,7 @@
       "start_date":            "string",
       "end_date":              "string",
       "transition_end_date":   "string",
+      "duration_months":       "number",
       "status":                "string",
       "version_no":            "string",
       "created_by":            "string",
