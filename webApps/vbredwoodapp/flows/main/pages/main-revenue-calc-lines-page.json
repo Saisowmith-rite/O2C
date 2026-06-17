@@ -144,7 +144,7 @@
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-button":               { "path": "ojs/ojbutton"                    },
       "oj-input-number":         { "path": "ojs/ojinputnumber"               },
-      "oj-select-many":          { "path": "ojs/ojselectmany"                },
+      "oj-combobox-many":        { "path": "ojs/ojselectcombobox"            },
       "oj-table":                { "path": "ojs/ojtable"                     },
       "oj-bind-if":              { "path": "ojs/ojbindif"                    },
       "oj-bind-text":            { "path": "ojs/ojbindtext"                  },

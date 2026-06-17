@@ -46,15 +46,16 @@
 
         <!-- Month multi-select cell -->
         <template slot="monthTmpl" data-oj-as="cell">
-          <oj-select-many
+          <oj-combobox-many
             data="[[ $variables.monthOptionsADP ]]"
             value="{{ cell.row.selectedMonths }}"
             item-text="label"
             label-hint="Month"
             label-edge="none"
+            minimum-input-length="0"
             placeholder="Select month(s)"
             style="width:100%;">
-          </oj-select-many>
+          </oj-combobox-many>
         </template>
 
         <!-- Actual Volume editable cell -->
