@@ -19,9 +19,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' })
         ]);
 
+        var roleMap = {};
         if (rolesResp.ok) {
           var rawRoles = (rolesResp.body && rolesResp.body.items) || [];
           $page.variables.masterCorpRolesRaw = rawRoles;
+          rawRoles.forEach(function(r) { roleMap[r.role_id] = r; });
           var roleOpts = rawRoles.map(function(r) {
             return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
           });
@@ -44,6 +46,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var body   = response.body || {};
         var items  = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
+
+        /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
+        items = items.map(function(item) {
+          var staffedRole = roleMap[item.role_id];
+          if (staffedRole && !item.grade) {
+            item.grade = staffedRole.grade || '';
+          }
+          var clientRole = roleMap[item.client_role_id];
+          if (clientRole) {
+            item.client_role_name = clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '');
+          } else {
+            item.client_role_name = '';
+          }
+          return item;
+        });
+
         $page.variables.rlsADP.data = items;
 
         /* Build monthly summary */
