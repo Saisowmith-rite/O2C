@@ -24,13 +24,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       /* Build line using camelCase keys — matches backend JSON_TABLE PATH definitions */
       var line = {
-        lineNo: nextLineNo,
+        lineNo:              nextLineNo,
         roleName:            $page.variables.newRls_roleName                      || null,
         roleId:              Number($page.variables.newRls_clientRole)            || null,
+        clientRoleId:        Number($page.variables.newRls_clientRole)            || null,
         grade:               $page.variables.newRls_grade                         || null,
-        description:         $page.variables.newRls_description                   || null,
+        description:         $page.variables.newRls_description                  || null,
         resourceType:        $page.variables.newRls_resourceType                  || null,
-        clientInterview:     $page.variables.newRls_clientInterview               || null,
+        clientInterview:     $page.variables.newRls_clientInterview === 'Yes' ? 'Y' : 'N',
         billingStatus:       $page.variables.newRls_billingStatus                 || null,
         countryId:           Number($page.variables.newRls_country)               || null,
         city:                $page.variables.newRls_city                          || null,
