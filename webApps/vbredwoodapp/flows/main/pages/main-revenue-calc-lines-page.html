@@ -19,15 +19,6 @@
       </oj-button>
     </div>
 
-    <!-- TEMP DEBUG — remove after verifying -->
-    <div style="margin:8px 0; padding:8px 12px; background:#FFF8E1; border:1px solid #FFE082; border-radius:6px; font-size:12px; color:#5D4037;">
-      <strong>DEBUG:</strong>
-      startDate=&quot;<oj-bind-text value="[[ $variables.startDate ]]"></oj-bind-text>&quot; |
-      endDate=&quot;<oj-bind-text value="[[ $variables.endDate ]]"></oj-bind-text>&quot; |
-      months computed=<oj-bind-text value="[[ ($variables.monthsList || []).length ]]"></oj-bind-text> |
-      options=<oj-bind-text value="[[ ($variables.monthOptions || []).length ]]"></oj-bind-text>
-    </div>
-
     <!-- Calculation Lines Table -->
     <div class="page-floating-card" style="margin-top:16px;">
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
@@ -49,7 +40,8 @@
           {"headerText":"Baseline Vol","field":"baselineVolume","width":"110px"},
           {"headerText":"Est. Vol","field":"estimatedVolume","width":"100px"},
           {"headerText":"Rate","field":"rate","width":"80px"},
-          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"130px"},
+          {"headerText":"Est. Revenue","template":"estRevTmpl","width":"120px"},
+          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"160px"},
           {"headerText":"Actual Revenue","template":"actualRevTmpl","width":"130px"}
         ]'>
 
@@ -57,7 +49,7 @@
         <template slot="monthTmpl" data-oj-as="cell">
           <oj-combobox-many
             options="[[ $page.variables.monthOptions ]]"
-            value="{{ cell.row.selectedMonths }}"
+            value="{{ $variables.linesArray[cell.index].selectedMonths }}"
             label-hint="Month"
             label-edge="none"
             placeholder="Select month(s)"
@@ -65,22 +57,30 @@
           </oj-combobox-many>
         </template>
 
-        <!-- Actual Volume editable cell -->
+        <!-- Estimated Revenue (estimatedVolume x rate) — read-only display -->
+        <template slot="estRevTmpl" data-oj-as="cell">
+          <span>
+            <oj-bind-text value="[[ '$' + Number(cell.row.estimatedVolume * cell.row.rate).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <!-- Actual Volume editable cell — bound directly to the writable
+             page array (proven pattern: main-revenue-calc-detail-page accrued cell) -->
         <template slot="actualVolTmpl" data-oj-as="cell">
           <oj-input-number
-            value="{{ cell.row.actualVolume }}"
+            value="{{ $variables.linesArray[cell.index].actualVolume }}"
             min="0"
             step="1"
-            label-hint="Actual Volume"
-            label-edge="none"
-            style="width:100%;">
+            placeholder="Enter volume"
+            style="max-width:130px;">
           </oj-input-number>
         </template>
 
-        <!-- Actual Revenue display cell (computed live from volume x rate) -->
+        <!-- Actual Revenue — computed live from the same writable array path
+             (volume x rate), so it updates as the user types. -->
         <template slot="actualRevTmpl" data-oj-as="cell">
           <span>
-            <oj-bind-text value="[[ (cell.row.actualVolume !== null && cell.row.actualVolume !== undefined && cell.row.actualVolume !== '') ? '$' + Number(cell.row.actualVolume * cell.row.rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+            <oj-bind-text value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
           </span>
         </template>
 
