@@ -84,6 +84,14 @@
             data="[[ $variables.estimationsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
+            on-first-selected-row-changed="[[ function(event) {
+              var row = event.detail.value;
+              var id = row && row.data && row.data.estimation_id;
+              if (id) {
+                $page.variables.pendingViewEstimationId = null;
+                $page.variables.pendingViewEstimationId = id;
+              }
+            } ]]"
             columns='[
               {"headerText": "Estimation #",  "template": "estNumberTemplate",   "width": "160px", "frozenEdge": "start"},
               {"headerText": "Client",        "template": "estClientTemplate",   "width": "180px", "frozenEdge": "start"},
@@ -100,31 +108,27 @@
 
             <template slot="estNumberTemplate" data-oj-as="cell">
               <span :title="[[ cell.row.estimation_number ]]"
-                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#a23541; font-weight:600; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#a23541; font-weight:600; cursor:pointer;">
                 <oj-bind-text value="[[ cell.row.estimation_number ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estClientTemplate" data-oj-as="cell">
               <span :title="[[ cell.row.client_name ]]"
-                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;">
                 <oj-bind-text value="[[ cell.row.client_name ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estOpptyTemplate" data-oj-as="cell">
               <span :title="[[ cell.row.opportunity_name ]]"
-                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+                    style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;">
                 <oj-bind-text value="[[ cell.row.opportunity_name ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estModelTemplate" data-oj-as="cell">
-              <div style="cursor:pointer;"
-                   on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+              <div>
                 <oj-bind-if test="[[ cell.row.revenue_model === 'T&M' || cell.row.revenue_model === 'Labor / T&M' ]]"><span class="chip chip-pending2">T&amp;M</span></oj-bind-if>
                 <oj-bind-if test="[[ cell.row.revenue_model === 'Fixed Capacity' || cell.row.revenue_model === 'Capacity' ]]"><span class="chip chip-approved">Capacity</span></oj-bind-if>
                 <oj-bind-if test="[[ cell.row.revenue_model === 'Milestone' ]]"><span class="chip chip-inactive">Milestone</span></oj-bind-if>
@@ -133,50 +137,41 @@
             </template>
 
             <template slot="estContractTemplate" data-oj-as="cell">
-              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <oj-bind-text value="[[ cell.row.contract_number || '' ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estProjectTemplate" data-oj-as="cell">
-              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <oj-bind-text value="[[ cell.row.project_number || '' ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estCurrencyTemplate" data-oj-as="cell">
-              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;"
-                    on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
+              <span style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <oj-bind-text value="[[ cell.row.currency_code || '' ]]"></oj-bind-text>
               </span>
             </template>
 
             <template slot="estVersionTemplate" data-oj-as="cell">
-              <div style="cursor:pointer;"
-                   on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
-                <oj-bind-if test="[[ cell.row.version_no ]]">
-                  <span style="display:inline-block; background:#0F172A; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px; letter-spacing:0.3px;">
-                    <oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
-                  </span>
-                </oj-bind-if>
-                <oj-bind-if test="[[ !cell.row.version_no ]]">
-                  <span style="color:#94A3B8; font-size:12px;">—</span>
-                </oj-bind-if>
-              </div>
+              <oj-bind-if test="[[ cell.row.version_no ]]">
+                <span style="display:inline-block; background:#0F172A; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:10px; letter-spacing:0.3px;">
+                  <oj-bind-text value="[[ cell.row.version_no ]]"></oj-bind-text>
+                </span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ !cell.row.version_no ]]">
+                <span style="color:#94A3B8; font-size:12px;">—</span>
+              </oj-bind-if>
             </template>
 
             <template slot="estStatusTemplate" data-oj-as="cell">
-              <div style="cursor:pointer;"
-                   on-click="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = cell.row.estimation_id; } ]]">
-                <oj-bind-if test="[[ cell.row.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
-                <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
-                <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
-                <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
-                <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
-                <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
-              </div>
+              <oj-bind-if test="[[ cell.row.status === 'Draft' ]]"><span class="chip chip-draft">Draft</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL1' ]]"><span class="chip chip-pending1">Pending L1</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'PendingL2' ]]"><span class="chip chip-pending2">Pending L2</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Approved' ]]"><span class="chip chip-approved">Approved</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Rejected' ]]"><span class="chip chip-rejected">Rejected</span></oj-bind-if>
+              <oj-bind-if test="[[ cell.row.status === 'Cancelled' ]]"><span class="chip chip-cancelled">Cancelled</span></oj-bind-if>
             </template>
 
             <template slot="estActionsTemplate" data-oj-as="cell">
