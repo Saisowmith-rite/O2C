@@ -2,8 +2,8 @@
 
 <oj-sp-smart-search-page
   id="revenueEstimationsHome"
-  page-title="Revenue Estimations"
-  page-subtitle="Manage and track revenue estimations"
+  page-title="Project Estimations"
+  page-subtitle="Manage and track project estimations"
   display-mode="mixed">
 
   <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
@@ -61,6 +61,11 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
+      <!-- TEMP: remove once backend is live -->
+      <oj-button label="View Detail (Test)" chroming="borderless"
+                 on-oj-action="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = 1; } ]]">
+        <span slot="startIcon" class="oj-ux-ico-open"></span>
+      </oj-button>
       <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
         <oj-button label="New Estimation" chroming="outlined"
                    on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = true; } ]]">
@@ -80,7 +85,7 @@
     <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div class="page-floating-card">
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="estimationsTable" aria-label="Revenue Estimations Table"
+          <oj-table id="estimationsTable" aria-label="Project Estimations Table"
             data="[[ $variables.estimationsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
@@ -320,10 +325,12 @@
                           item-text="label"
                           required
                           placeholder="Select revenue model"></oj-select-single>
-        <oj-input-text label-hint="Client Name *"
-                       value="{{ $variables.newEst_client }}"
-                       placeholder="e.g. Rite Digital"
-                       required></oj-input-text>
+        <oj-select-single label-hint="Client Name *"
+                          data="[[ $variables.clientOptionsForNew ]]"
+                          value="{{ $variables.newEst_client }}"
+                          item-text="label"
+                          required
+                          placeholder="Select client"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->

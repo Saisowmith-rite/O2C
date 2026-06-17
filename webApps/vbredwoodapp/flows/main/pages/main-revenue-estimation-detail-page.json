@@ -30,6 +30,40 @@
         "chains": [{ "chain": "handleWorkflowActionChain" }]
       }
     },
+    "rlsCount":         { "type": "number",  "defaultValue": 0,  "input": "none" },
+    "otherCostCount":   { "type": "number",  "defaultValue": 0,  "input": "none" },
+    "rlsNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToRlsChain" }]
+      }
+    },
+    "ocrNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToOcrChain" }]
+      }
+    },
+    "giNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToGiChain" }]
+      }
+    },
+    "fsNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToFsChain" }]
+      }
+    },
     "rejectComments":   { "type": "string",  "defaultValue": "" },
     "confirmDialogOpen":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "confirmDialogTitle":   { "type": "string",  "defaultValue": "",    "input": "none" },

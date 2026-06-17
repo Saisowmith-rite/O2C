@@ -1,0 +1,91 @@
+{
+  "description": "Other Cost and Revenue sub-page for a Revenue Estimation",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+
+    "isFetching": { "type": "boolean", "defaultValue": false },
+
+    "ocrADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "ocr_id", "data": [] }
+    },
+
+    "addLineDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "deleteConfirmOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editOcrId":          { "type": "any",     "defaultValue": null,  "input": "none" },
+    "pendingDeleteOcrId": { "type": "any",     "defaultValue": null,  "input": "none" },
+
+    "deleteTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "deleteOcrChain" }] }
+    },
+    "saveOcrTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveOcrChain" }] }
+    },
+
+    "newOcr_category": {
+      "type": "any", "defaultValue": "Other Cost - Labor",
+      "onValueChanged": { "chains": [{ "chain": "updateCostTypeOptionsChain" }] }
+    },
+    "newOcr_costType":    { "type": "any",    "defaultValue": null },
+    "newOcr_vendorName":  { "type": "string", "defaultValue": "" },
+    "newOcr_description": { "type": "string", "defaultValue": "" },
+
+    "newOcr_flatMonths":  { "type": "any", "defaultValue": [], "input": "none" },
+    "newOcr_amounts":     { "type": "any", "defaultValue": {}, "input": "none" },
+    "newOcr_monthTotal":  { "type": "number", "defaultValue": 0, "input": "none" },
+
+    "categoryOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Other Cost - Labor",   "label": "Other Cost - Labor" },
+          { "value": "Other Cost Non-Labor", "label": "Other Cost Non-Labor" },
+          { "value": "Other Revenue",        "label": "Other Revenue" }
+        ]
+      }
+    },
+    "costTypeOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
+    }
+  },
+
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadOcrChain" },
+        { "chain": "computeMonthSlotsChain" },
+        { "chain": "updateCostTypeOptionsChain" }
+      ]
+    }
+  },
+
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

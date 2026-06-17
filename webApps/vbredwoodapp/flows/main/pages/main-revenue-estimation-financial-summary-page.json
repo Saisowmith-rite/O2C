@@ -1,0 +1,39 @@
+{
+  "description": "Financial Summary page for a Revenue Estimation",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "activeTab":        { "type": "string", "defaultValue": "yearOnYear" },
+    "activeCurrency":   { "type": "string", "defaultValue": "INR" },
+    "yearFilter":       { "type": "string", "defaultValue": "all" },
+    "yearOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "object",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "all",  "label": "All Years" },
+          { "value": "2026", "label": "2026" }
+        ]
+      }
+    }
+  },
+  "types": {},
+  "eventListeners": {},
+  "imports": {
+    "components": {
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-buttonset-one":        { "path": "ojs/ojbuttonset" },
+      "oj-option":               { "path": "ojs/ojoption" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" }
+    }
+  }
+}

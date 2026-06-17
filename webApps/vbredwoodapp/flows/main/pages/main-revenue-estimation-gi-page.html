@@ -1,0 +1,436 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page id="giPage" display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <oj-button chroming="borderless" display="icons" label="Back" title="Back to Estimation"
+               on-oj-action="[[ function(){ history.back(); } ]]">
+      <span slot="startIcon" class="oj-ux-ico-arrow-left" style="font-size:18px; color:#fff;"></span>
+    </oj-button>
+
+    <span style="font-size:20px; font-weight:700; color:#fff;">Other Estimation Inputs</span>
+
+    <div style="flex:1;"></div>
+
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- KPI CARDS -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ new Intl.NumberFormat('en-IN', {style:'currency', currency:$variables.currencyCode || 'INR', minimumFractionDigits:0, maximumFractionDigits:0}).format($variables.totalCost || 0) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ new Intl.NumberFormat('en-IN', {style:'currency', currency:$variables.currencyCode || 'INR', minimumFractionDigits:0, maximumFractionDigits:0}).format($variables.grossRevenue || 0) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
+        <div style="[[ 'font-size:26px; font-weight:700; color:' + (($variables.grossMarginPct || 0) >= 0 ? '#16A34A' : '#DC2626') ]]">
+          <oj-bind-text value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"></oj-bind-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:60px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-top:24px; margin-bottom:24px; overflow:hidden;">
+
+        <!-- Section heading -->
+        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+          <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Other Estimation Inputs (% values, by Year)</span>
+        </div>
+
+        <!-- ============================================================
+             FLEX GRID — oj-bind-if inside divs works; style="display:none"
+             on plain <th>/<td> does NOT work in VB.
+             Each column is a fixed-width div; oj-bind-if adds/removes
+             year columns so headers and data rows stay perfectly aligned.
+             ============================================================ -->
+        <div style="overflow-x:auto;">
+          <div style="min-width:460px;">
+
+            <!-- HEADER ROW -->
+            <div style="display:flex; align-items:stretch; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; border-right:1px solid #E2E8F0;">
+                Input
+              </div>
+
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                  YEAR 0<br><span style="font-size:9px; font-weight:600; letter-spacing:0;">(TRANSITION)</span>
+                </div>
+              </oj-bind-if>
+
+              <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                YEAR 1
+              </div>
+
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                  YEAR 2
+                </div>
+              </oj-bind-if>
+
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                  YEAR 3
+                </div>
+              </oj-bind-if>
+
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                  YEAR 4
+                </div>
+              </oj-bind-if>
+
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center; border-right:1px solid #E2E8F0;">
+                  YEAR 5
+                </div>
+              </oj-bind-if>
+
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 12px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; text-align:center;">
+                Applicable Countries
+              </div>
+            </div>
+            <!-- /HEADER ROW -->
+
+            <!-- ── DATA ROW: Travel % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Travel %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.travel?$variables.gi_values.travel[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'travel',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: Contingency % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Contingency %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contingency?$variables.gi_values.contingency[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contingency',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: Commissions % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Commissions %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.commissions?$variables.gi_values.commissions[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'commissions',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: Innovation Funds % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Innovation Funds %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.innovFund?$variables.gi_values.innovFund[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'innovFund',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: Management Overheads % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Management Overheads %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.mgmtOverheads?$variables.gi_values.mgmtOverheads[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'mgmtOverheads',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: SG&A Costs % ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:2px solid #E2E8F0; background:#FAFAFA;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">SG&amp;A Costs %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.sgaCosts?$variables.gi_values.sgaCosts[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'sgaCosts',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 240px; min-width:240px; padding:5px 12px;"></div>
+            </div>
+
+            <!-- ── DATA ROW: Annual Rate Discount % (country-specific) ── -->
+            <div style="display:flex; align-items:center; min-height:54px; border-bottom:1px solid #F1F5F9;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Annual Rate Discount %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <!-- Countries — oj-select-single matching prototype -->
+              <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
+                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
+                  <oj-option value="India">India</oj-option>
+                  <oj-option value="USA">USA</oj-option>
+                  <oj-option value="UK">UK</oj-option>
+                </oj-select-single>
+              </div>
+            </div>
+
+            <!-- ── DATA ROW: Contractor COLA % (country-specific) ── -->
+            <div style="display:flex; align-items:center; min-height:54px; background:#FAFAFA;">
+              <div style="flex:0 0 240px; min-width:240px; padding:10px 16px; font-size:13px; color:#374151; font-weight:500; border-right:1px solid #F1F5F9;">Contractor COLA %</div>
+              <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[0]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',0,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[1]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',1,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+              </div>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[2]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',2,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[3]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',3,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[4]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',4,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                <div style="flex:0 0 130px; min-width:130px; padding:5px 8px; display:flex; justify-content:center; border-right:1px solid #F1F5F9;">
+                  <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
+                </div>
+              </oj-bind-if>
+              <!-- Countries — same oj-select-single as Annual Rate Discount -->
+              <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
+                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
+                  <oj-option value="India">India</oj-option>
+                  <oj-option value="USA">USA</oj-option>
+                  <oj-option value="UK">UK</oj-option>
+                </oj-select-single>
+              </div>
+            </div>
+            <!-- /FLEX GRID -->
+
+          </div>
+        </div>
+
+        <!-- Save row -->
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid #F1F5F9;">
+          <oj-bind-if test="[[ $variables.isSaving ]]">
+            <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
+          </oj-bind-if>
+          <oj-button label="Save" chroming="callToAction"
+                     disabled="[[ $variables.isSaving ]]"
+                     on-oj-action="[[ function(){ $page.variables.gi_saveTrigger = ($page.variables.gi_saveTrigger || 0) + 1; } ]]">
+          </oj-button>
+        </div>
+
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>

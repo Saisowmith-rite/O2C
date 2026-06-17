@@ -1,0 +1,37 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class navigateToRlsChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      var estimationId     = $page.variables.estimationId;
+      var estimation       = $page.variables.estimation;
+      var estimationNumber = estimation && estimation.estimation_number;
+      var estimationStatus = estimation && estimation.status;
+      var totalCost        = estimation && estimation.total_cost;
+      var grossRevenue     = estimation && estimation.gross_revenue;
+      var grossMarginPct   = estimation && estimation.gross_margin_pct;
+      var currencyCode     = estimation && estimation.currency_code;
+
+      if (!estimationId) return;
+
+      await Actions.navigateToPage(context, {
+        page: 'main-revenue-estimation-rls',
+        params: {
+          estimationId:     estimationId,
+          estimationNumber: estimationNumber || '',
+          estimationStatus: estimationStatus || '',
+          totalCost:        totalCost        || 0,
+          grossRevenue:     grossRevenue     || 0,
+          grossMarginPct:   grossMarginPct   || 0,
+          currencyCode:     currencyCode     || 'INR'
+        }
+      });
+    }
+  }
+
+  return navigateToRlsChain;
+});

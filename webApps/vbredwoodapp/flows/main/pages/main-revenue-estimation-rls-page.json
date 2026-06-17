@@ -1,0 +1,185 @@
+{
+  "description": "Resource Loading Sheet sub-page for a Revenue Estimation",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "isFetching": { "type": "boolean", "defaultValue": false },
+
+    "rlsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "rls_id", "data": [] }
+    },
+    "monthlySummaryADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "row_label", "data": [] }
+    },
+    "monthlySummaryColumns": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "addResourceDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editRlsRow":            { "type": "any",     "defaultValue": null,  "input": "none" },
+
+    "pendingDeleteRlsId": { "type": "any", "defaultValue": null, "input": "none" },
+    "deleteTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "deleteRlsChain" }] }
+    },
+    "pendingCopyRlsId": {
+      "type": "any", "defaultValue": null, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "copyRlsChain" }] }
+    },
+    "saveRlsTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveRlsChain" }] }
+    },
+
+    "newRls_roleName":        { "type": "string", "defaultValue": "" },
+    "newRls_grade":           { "type": "string", "defaultValue": "" },
+    "newRls_description":     { "type": "string", "defaultValue": "" },
+    "newRls_resourceType":    { "type": "any",    "defaultValue": null },
+    "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
+    "newRls_country":         { "type": "any",    "defaultValue": null },
+    "newRls_city":            { "type": "string", "defaultValue": "" },
+    "newRls_billingStatus":   { "type": "any",    "defaultValue": "Billable" },
+    "newRls_clientRole":      { "type": "any",    "defaultValue": null },
+
+    "newRls_effStart": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_transEnd": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_effEnd": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_resCount": {
+      "type": "string", "defaultValue": "1",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_corpRate": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_billRate": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_contractorCost":  { "type": "string", "defaultValue": "" },
+    "newRls_allocPct": {
+      "type": "string", "defaultValue": "100",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_billHrsDay": {
+      "type": "string", "defaultValue": "8",
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+    },
+    "newRls_utilizationPct":  { "type": "string", "defaultValue": "100" },
+
+    "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_headcountADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "rowId", "data": [] }
+    },
+    "newRls_headcountColumns": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "resourceTypeOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Employee",      "label": "Employee" },
+          { "value": "Contractor",    "label": "Contractor" },
+          { "value": "Subcontractor", "label": "Subcontractor" }
+        ]
+      }
+    },
+    "clientInterviewOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Yes", "label": "Yes" },
+          { "value": "No",  "label": "No" }
+        ]
+      }
+    },
+    "countryOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "India",          "label": "India" },
+          { "value": "United States",  "label": "United States" },
+          { "value": "United Kingdom", "label": "United Kingdom" },
+          { "value": "Australia",      "label": "Australia" },
+          { "value": "Canada",         "label": "Canada" },
+          { "value": "Singapore",      "label": "Singapore" },
+          { "value": "Germany",        "label": "Germany" },
+          { "value": "France",         "label": "France" },
+          { "value": "UAE",            "label": "UAE" },
+          { "value": "Japan",          "label": "Japan" }
+        ]
+      }
+    },
+    "clientRoleOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Java Developer",   "label": "Java Developer" },
+          { "value": "QA Engineer",      "label": "QA Engineer" },
+          { "value": "Project Manager",  "label": "Project Manager" },
+          { "value": "Business Analyst", "label": "Business Analyst" },
+          { "value": "Technical Lead",   "label": "Technical Lead" },
+          { "value": "DevOps Engineer",  "label": "DevOps Engineer" },
+          { "value": "UI Developer",     "label": "UI Developer" },
+          { "value": "Data Analyst",     "label": "Data Analyst" },
+          { "value": "Architect",        "label": "Architect" },
+          { "value": "Scrum Master",     "label": "Scrum Master" }
+        ]
+      }
+    },
+    "billingStatusOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Billable",     "label": "Billable" },
+          { "value": "Non-Billable", "label": "Non-Billable" }
+        ]
+      }
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadRlsChain" }]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-text-area":            { "path": "ojs/ojinputtext" },
+      "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}
