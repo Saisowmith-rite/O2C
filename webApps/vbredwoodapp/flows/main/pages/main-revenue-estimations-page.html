@@ -369,11 +369,12 @@
                           on-oj-value-action="[[ function(event) {
                             if (event.detail && event.detail.itemContext) {
                               var opp = event.detail.itemContext.data;
-                              $page.variables.newEst_opportunity = opp.opportunity_name || '';
-                              $page.variables.newEst_client      = opp.client_name || '';
+                              $page.variables.newEst_opportunityId = event.detail.value;
+                              $page.variables.newEst_opportunity   = opp.opportunity_name || '';
+                              $page.variables.newEst_client        = opp.client_name || '';
                             } else {
-                              $page.variables.newEst_opportunity   = '';
                               $page.variables.newEst_opportunityId = null;
+                              $page.variables.newEst_opportunity   = '';
                               $page.variables.newEst_client        = '';
                             }
                           } ]]"></oj-select-single>
