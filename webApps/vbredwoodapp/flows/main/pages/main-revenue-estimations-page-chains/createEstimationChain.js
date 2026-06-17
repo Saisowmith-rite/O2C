@@ -20,9 +20,43 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var transitionEnd   = $page.variables.newEst_transitionEndDate;
       var duration        = $page.variables.newEst_durationMonths;
 
-      if (!client || !opportunityId || !model || !currency || !startDate || !endDate) return;
+      if (!client || (!opportunityId && !opportunity) || !model || !currency || !startDate || !endDate) return;
 
       try {
+        // If opportunity was typed (not selected from list) — create it first
+        if (!opportunityId && opportunity && opportunity.trim()) {
+          var clientRecord = ($page.variables.masterCustomersRaw || []).find(function(c) {
+            return c.customer_name === client;
+          });
+          if (!clientRecord || !clientRecord.customer_id) {
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Validation',
+              message: 'Please select a valid Client before saving.',
+              type: 'warning',
+              displayMode: 'transient'
+            });
+            return;
+          }
+          var oppCreateResp = await Actions.callRest(context, {
+            endpoint: 'oc_masters/createOpportunity',
+            body: {
+              opportunityName: opportunity.trim(),
+              clientId: Number(clientRecord.customer_id),
+              status: 'Open',
+              createdBy: $application.variables.currentEmail || $application.variables.userName || ''
+            }
+          });
+          if (!oppCreateResp.ok) {
+            throw new Error((oppCreateResp.body && oppCreateResp.body.error) || 'Failed to create opportunity.');
+          }
+          opportunityId = oppCreateResp.body && oppCreateResp.body.opportunityId;
+          $page.variables.newEst_opportunityId = opportunityId;
+          // Refresh opportunities LOV in background
+          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' }).then(function(r) {
+            if (r.ok) $page.variables.opportunityOptionsForNew.data = r.body.items || [];
+          });
+        }
+
         var response = await Actions.callRest(context, {
           endpoint: 'oc_estimation/createEstimation',
           body: {

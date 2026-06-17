@@ -382,6 +382,7 @@
       "oj-text-area":            { "path": "ojs/ojinputtextarea" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-combobox-one":         { "path": "ojs/ojcombobox" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },

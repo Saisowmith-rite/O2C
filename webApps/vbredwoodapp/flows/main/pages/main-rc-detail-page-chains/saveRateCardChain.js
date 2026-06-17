@@ -22,11 +22,43 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         return;
       }
-      if (!hdr.opportunityId) {
+      if (!hdr.opportunityId && (!hdr.opportunityName || !hdr.opportunityName.trim())) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation', message: 'Opportunity is required.', type: 'warning', displayMode: 'transient'
         });
         return;
+      }
+      if (!hdr.opportunityId && hdr.opportunityName && hdr.opportunityName.trim()) {
+        if (!hdr.clientId) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Validation', message: 'Select a Client before saving — it is required to create the new opportunity.', type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
+        try {
+          var actor0 = (context.$application && context.$application.variables &&
+                       (context.$application.variables.currentEmail || context.$application.variables.userName)) || 'VBCS_USER';
+          var oppCreate = await Actions.callRest(context, {
+            endpoint: 'oc_masters/createOpportunity',
+            body: { opportunityName: hdr.opportunityName.trim(), clientId: Number(hdr.clientId), status: 'Open', createdBy: actor0 }
+          });
+          if (!oppCreate.ok) {
+            throw new Error((oppCreate.body && oppCreate.body.error) || 'Failed to create opportunity.');
+          }
+          var newOppId = oppCreate.body && oppCreate.body.opportunityId;
+          if (newOppId) {
+            hdr.opportunityId = newOppId;
+            $page.variables.headerRecord.opportunityId = newOppId;
+            Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' }).then(function(r) {
+              if (r.ok) $page.variables.opportunitiesADP.data = r.body.items || [];
+            });
+          }
+        } catch (oppErr) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Error', message: oppErr.message || 'Could not create opportunity.', type: 'error', displayMode: 'transient'
+          });
+          return;
+        }
       }
       if (hdr.contractNumber && hdr.contractNumber.trim() && /[<>"`;]/.test(hdr.contractNumber)) {
         await Actions.fireNotificationEvent(context, {
