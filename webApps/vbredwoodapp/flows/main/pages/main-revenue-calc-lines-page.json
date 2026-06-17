@@ -1,12 +1,26 @@
 {
   "description": "Calculation Lines page — enter and review volume-based calculation lines",
   "variables": {
+    "startDate": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromUrl"
+    },
+    "endDate": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromUrl"
+    },
+    "monthsList": {
+      "type": "any[]",
+      "defaultValue": []
+    },
     "linesArray": {
       "type": "any[]",
       "defaultValue": [
         {
           "lineId": 1,
-          "month": "Jun 2026",
+          "months": [],
           "itemName": "Emails",
           "unitName": "Per Email",
           "rateType": "Flat",
@@ -18,7 +32,7 @@
         },
         {
           "lineId": 2,
-          "month": "Jun 2026",
+          "months": [],
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
           "rateType": "Flat",
@@ -36,7 +50,15 @@
     }
   },
   "types": {},
-  "eventListeners": {},
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "initMonthsChain"
+        }
+      ]
+    }
+  },
   "imports": {
     "components": {
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },

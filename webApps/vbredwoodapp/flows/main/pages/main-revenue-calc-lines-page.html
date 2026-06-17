@@ -49,8 +49,14 @@
                 <div style="flex:2; padding:10px 14px; color:var(--rw-slate,#6B6763); font-size:12px;">
                   <oj-bind-text value="[[ item.index + 1 ]]"></oj-bind-text>
                 </div>
-                <div style="flex:2; padding:10px 14px; color:var(--rw-ink-2,#5C5852);">
-                  <oj-bind-text value="[[ item.data.month || '—' ]]"></oj-bind-text>
+                <div style="flex:2; padding:8px 14px; display:flex; flex-wrap:wrap; gap:3px; align-items:center;">
+                  <oj-bind-for-each data="[[ item.data.months ]]">
+                    <template data-oj-as="m">
+                      <span style="display:inline-block; background:#e8f0fe; color:#1a56db; font-size:11px; font-weight:500; padding:2px 7px; border-radius:10px; white-space:nowrap;">
+                        <oj-bind-text value="[[ m.data ]]"></oj-bind-text>
+                      </span>
+                    </template>
+                  </oj-bind-for-each>
                 </div>
                 <div style="flex:3; padding:10px 14px; font-weight:500; color:var(--rw-coal,#1C1B19);">
                   <oj-bind-text value="[[ item.data.itemName ]]"></oj-bind-text>
