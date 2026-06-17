@@ -61,12 +61,7 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
-      <!-- TEMP: remove once backend is live -->
-      <oj-button label="View Detail (Test)" chroming="borderless"
-                 on-oj-action="[[ function(){ $page.variables.pendingViewEstimationId = null; $page.variables.pendingViewEstimationId = 1; } ]]">
-        <span slot="startIcon" class="oj-ux-ico-open"></span>
-      </oj-button>
-      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+<oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
         <oj-button label="New Estimation" chroming="outlined"
                    on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = true; } ]]">
           <span class="oj-ux-ico-plus" slot="startIcon"></span>
