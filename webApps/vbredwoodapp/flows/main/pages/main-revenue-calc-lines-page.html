@@ -47,8 +47,9 @@
         <!-- Month multi-select cell -->
         <template slot="monthTmpl" data-oj-as="cell">
           <oj-select-many
-            options="[[ $variables.monthOptions ]]"
-            value="{{ cell.data.selectedMonths }}"
+            data="[[ $variables.monthOptionsADP ]]"
+            value="{{ cell.row.selectedMonths }}"
+            item-text="label"
             label-hint="Month"
             label-edge="none"
             placeholder="Select month(s)"
@@ -59,22 +60,19 @@
         <!-- Actual Volume editable cell -->
         <template slot="actualVolTmpl" data-oj-as="cell">
           <oj-input-number
-            value="{{ cell.data.actualVolume }}"
+            value="{{ cell.row.actualVolume }}"
             min="0"
             step="1"
             label-hint="Actual Volume"
             label-edge="none"
-            style="width:100%;"
-            on-value-changed="[[ function(e){
-              cell.data.actualRevenue = (e.detail.value || 0) * cell.data.rate;
-            } ]]">
+            style="width:100%;">
           </oj-input-number>
         </template>
 
-        <!-- Actual Revenue display cell -->
+        <!-- Actual Revenue display cell (computed live from volume x rate) -->
         <template slot="actualRevTmpl" data-oj-as="cell">
           <span>
-            <oj-bind-text value="[[ (cell.data.actualRevenue !== null && cell.data.actualRevenue !== undefined) ? '$' + Number(cell.data.actualRevenue).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+            <oj-bind-text value="[[ (cell.row.actualVolume !== null && cell.row.actualVolume !== undefined && cell.row.actualVolume !== '') ? '$' + Number(cell.row.actualVolume * cell.row.rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
           </span>
         </template>
 

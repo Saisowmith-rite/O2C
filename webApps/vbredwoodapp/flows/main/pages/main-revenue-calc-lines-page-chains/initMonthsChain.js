@@ -35,7 +35,9 @@ define(['vb/action/actionChain'], (ActionChain) => {
       // Only override the default 12-month list when we actually derived
       // months from the project period dates.
       if (months.length > 0) {
-        $page.variables.monthOptions = months.map(function(m) { return { value: m, label: m }; });
+        const opts = months.map(function(m) { return { value: m, label: m }; });
+        $page.variables.monthOptions = opts;
+        $page.variables.monthOptionsADP.data = opts;
       }
 
       const newLines = $page.variables.linesArray.map(function(line) {
