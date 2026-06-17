@@ -107,7 +107,7 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "opportunityLovType",
-        "keyAttributes": "opportunity_id",
+        "keyAttributes": "opportunity_name",
         "data": []
       }
     },
