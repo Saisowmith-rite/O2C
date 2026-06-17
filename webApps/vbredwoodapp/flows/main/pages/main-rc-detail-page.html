@@ -162,30 +162,33 @@
           </oj-select-single>
         </div>
 
-        <!-- Opportunity Name -->
+        <!-- Opportunity Name (combobox: pick existing or type new — created on save) -->
         <div>
           <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
           </div>
-          <oj-select-single
+          <oj-combobox-one
             data="[[ $variables.opportunitiesADP ]]"
-            value="{{ $variables.headerRecord.opportunityId }}"
+            value="{{ $variables.headerRecord.opportunityName }}"
             label-hint="Opportunity Name"
             item-text="opportunity_name"
             required
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
-            placeholder="Select an opportunity"
+            placeholder="Select or type an opportunity"
             on-oj-value-action="[[ function(event) {
-              if (event.detail && event.detail.itemContext) {
+              if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
                 var opp = event.detail.itemContext.data;
-                $page.variables.headerRecord.opportunityId   = event.detail.value;
+                $page.variables.headerRecord.opportunityId   = opp.opportunity_id;
                 $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
                 $page.variables.headerRecord.clientId        = opp.client_id || null;
                 $page.variables.headerRecord.clientName      = opp.client_name || '';
+              } else {
+                $page.variables.headerRecord.opportunityId   = null;
+                $page.variables.headerRecord.opportunityName = (event.detail && event.detail.value) ? String(event.detail.value) : '';
               }
               $page.variables.isDirty = true;
             } ]]">
-          </oj-select-single>
+          </oj-combobox-one>
         </div>
 
         <!-- Rate Card Currency -->

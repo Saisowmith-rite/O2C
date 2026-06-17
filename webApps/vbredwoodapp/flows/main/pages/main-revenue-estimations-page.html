@@ -359,25 +359,25 @@
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
+      <!-- Combobox: pick existing or type new — new opportunity created on save -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-        <oj-select-single label-hint="Opportunity Name *"
+        <oj-combobox-one label-hint="Opportunity Name *"
                           data="[[ $variables.opportunityOptionsForNew ]]"
-                          value="{{ $variables.newEst_opportunityId }}"
+                          value="{{ $variables.newEst_opportunity }}"
                           item-text="opportunity_name"
                           required
-                          placeholder="Select an opportunity"
+                          placeholder="Select or type an opportunity"
                           on-oj-value-action="[[ function(event) {
-                            if (event.detail && event.detail.itemContext) {
+                            if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
                               var opp = event.detail.itemContext.data;
-                              $page.variables.newEst_opportunityId = event.detail.value;
+                              $page.variables.newEst_opportunityId = opp.opportunity_id;
                               $page.variables.newEst_opportunity   = opp.opportunity_name || '';
                               $page.variables.newEst_client        = opp.client_name || '';
                             } else {
                               $page.variables.newEst_opportunityId = null;
-                              $page.variables.newEst_opportunity   = '';
-                              $page.variables.newEst_client        = '';
+                              $page.variables.newEst_opportunity   = (event.detail && event.detail.value) ? String(event.detail.value) : '';
                             }
-                          } ]]"></oj-select-single>
+                          } ]]"></oj-combobox-one>
         <oj-select-single label-hint="Rate Card Currency *"
                           data="[[ $variables.currencyOptionsForNew ]]"
                           value="{{ $variables.newEst_currency }}"
@@ -428,7 +428,7 @@
                  on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Create Estimation" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.newEst_client       || !$page.variables.newEst_opportunityId ||
+                   if (!$page.variables.newEst_client       || (!$page.variables.newEst_opportunityId && !$page.variables.newEst_opportunity) ||
                        !$page.variables.newEst_model        || !$page.variables.newEst_currency    ||
                        !$page.variables.newEst_startDate    || !$page.variables.newEst_endDate) return;
                    $page.variables.newEstDialogOpen = false;
