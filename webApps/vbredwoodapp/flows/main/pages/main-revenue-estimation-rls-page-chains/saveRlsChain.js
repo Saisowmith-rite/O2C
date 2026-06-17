@@ -11,8 +11,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var editRow      = $page.variables.editRlsRow;
       var isEdit       = !!(editRow && editRow.line_id);
 
+      /* Compute next line_no from current data (workaround: DB handler expects lineNo non-null) */
+      var nextLineNo;
+      if (isEdit) {
+        nextLineNo = editRow.line_no;
+      } else {
+        var existing = ($page.variables.rlsADP && $page.variables.rlsADP.data) || [];
+        var maxNo = 0;
+        existing.forEach(function(r) { if ((r.line_no || 0) > maxNo) { maxNo = r.line_no; } });
+        nextLineNo = maxNo + 1;
+      }
+
       /* Build line using camelCase keys — matches backend JSON_TABLE PATH definitions */
       var line = {
+        lineNo: nextLineNo,
         roleName:            $page.variables.newRls_roleName                      || null,
         roleId:              Number($page.variables.newRls_clientRole)            || null,
         grade:               $page.variables.newRls_grade                         || null,
@@ -30,9 +42,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         transitionEndDate:   $page.variables.newRls_transEnd                      || null,
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
-
-      /* For edit: send lineNo so MERGE key matches existing row */
-      if (isEdit) { line.lineNo = editRow.line_no; }
 
       var body = {
         lines: [line],
