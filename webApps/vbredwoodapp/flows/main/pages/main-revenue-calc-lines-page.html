@@ -37,8 +37,8 @@
           {"headerText":"Item","field":"itemName","width":"120px"},
           {"headerText":"Unit","field":"unitName","width":"110px"},
           {"headerText":"Rate Type","field":"rateType","width":"100px"},
-          {"headerText":"Baseline Vol","field":"baselineVolume","width":"110px"},
-          {"headerText":"Est. Vol","field":"estimatedVolume","width":"100px"},
+          {"headerText":"Baseline Vol","template":"baselineTmpl","width":"110px"},
+          {"headerText":"Est. Vol","template":"estVolTmpl","width":"100px"},
           {"headerText":"Rate","field":"rate","width":"80px"},
           {"headerText":"Est. Revenue","template":"estRevTmpl","width":"120px"},
           {"headerText":"Actual Volume","template":"actualVolTmpl","width":"160px"},
@@ -57,10 +57,24 @@
           </oj-combobox-many>
         </template>
 
-        <!-- Estimated Revenue (estimatedVolume x rate) — read-only display -->
+        <!-- Baseline Volume = per-month baseline x number of selected months -->
+        <template slot="baselineTmpl" data-oj-as="cell">
+          <span>
+            <oj-bind-text value="[[ $page.functions.aggVolume($variables.linesArray[cell.index].baselineVolume, $variables.linesArray[cell.index].selectedMonths) ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <!-- Estimated Volume = per-month estimate x number of selected months -->
+        <template slot="estVolTmpl" data-oj-as="cell">
+          <span>
+            <oj-bind-text value="[[ $page.functions.aggVolume($variables.linesArray[cell.index].estimatedVolume, $variables.linesArray[cell.index].selectedMonths) ]]"></oj-bind-text>
+          </span>
+        </template>
+
+        <!-- Estimated Revenue = estimated volume x months x rate -->
         <template slot="estRevTmpl" data-oj-as="cell">
           <span>
-            <oj-bind-text value="[[ '$' + Number(cell.row.estimatedVolume * cell.row.rate).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.aggMoney($variables.linesArray[cell.index].estimatedVolume, $variables.linesArray[cell.index].rate, $variables.linesArray[cell.index].selectedMonths) ]]"></oj-bind-text>
           </span>
         </template>
 
