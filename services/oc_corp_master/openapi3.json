@@ -1,0 +1,275 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Corporate Master Service",
+    "description": "Full CRUD for OC_CORP_ROLE_MASTER and OC_CORP_RATE_MASTER via ORDS module oc.corp",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_corp_master",
+      "description": "ORDS oc.corp module (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/corp/corp-roles": {
+      "get": {
+        "operationId": "listCorpRoles",
+        "summary": "List all corporate roles",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "p_status",           "in": "query", "schema": { "type": "string" } },
+          { "name": "p_skill_complexity", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Corp role list",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRoleCollection" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCorpRole",
+        "summary": "Create a corporate role",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRolePayload" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRoleResponse" } } }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/corp/corp-roles/{role_id}": {
+      "parameters": [
+        { "name": "role_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      ],
+      "get": {
+        "operationId": "getCorpRoleById",
+        "summary": "Get a corporate role by ID",
+        "x-vb": { "actionHint": "getOne" },
+        "responses": {
+          "200": {
+            "description": "Corp role detail",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRoleItem" } } }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCorpRole",
+        "summary": "Update a corporate role",
+        "x-vb": { "actionHint": "update" },
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRolePayload" } } }
+        },
+        "responses": {
+          "200": { "description": "Updated" },
+          "404": { "description": "Not found" },
+          "400": { "description": "Validation error" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCorpRole",
+        "summary": "Delete a corporate role",
+        "x-vb": { "actionHint": "delete" },
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Has associated rates" }
+        }
+      }
+    },
+
+    "/oc/corp/corp-rates": {
+      "get": {
+        "operationId": "listCorpRates",
+        "summary": "List all corporate rates",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "p_role_id",    "in": "query", "schema": { "type": "integer" } },
+          { "name": "p_country_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "p_status",     "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Corp rate list",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRateCollection" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCorpRate",
+        "summary": "Create a corporate rate",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRatePayload" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRateResponse" } } }
+          },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+
+    "/oc/corp/corp-rates/{rate_id}": {
+      "parameters": [
+        { "name": "rate_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+      ],
+      "get": {
+        "operationId": "getCorpRateById",
+        "summary": "Get a corporate rate by ID",
+        "x-vb": { "actionHint": "getOne" },
+        "responses": {
+          "200": {
+            "description": "Corp rate detail",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRateItem" } } }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCorpRate",
+        "summary": "Update a corporate rate",
+        "x-vb": { "actionHint": "update" },
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRatePayload" } } }
+        },
+        "responses": {
+          "200": { "description": "Updated" },
+          "404": { "description": "Not found" },
+          "400": { "description": "Validation error" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCorpRate",
+        "summary": "Delete a corporate rate",
+        "x-vb": { "actionHint": "delete" },
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Not found" }
+        }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "CorpRoleItem": {
+        "type": "object",
+        "properties": {
+          "role_id":         { "type": "integer" },
+          "role_code":       { "type": "string" },
+          "role_name":       { "type": "string" },
+          "grade":           { "type": "string" },
+          "skill_complexity":{ "type": "string" },
+          "skills":          { "type": "string" },
+          "status":          { "type": "string" },
+          "created_on":      { "type": "string" }
+        }
+      },
+      "CorpRoleCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/CorpRoleItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" },
+          "limit":   { "type": "integer" },
+          "offset":  { "type": "integer" }
+        }
+      },
+      "CorpRolePayload": {
+        "type": "object",
+        "required": ["roleCode", "roleName", "grade"],
+        "properties": {
+          "roleCode":        { "type": "string", "maxLength": 20 },
+          "roleName":        { "type": "string", "maxLength": 200 },
+          "grade":           { "type": "string", "maxLength": 50 },
+          "skillComplexity": { "type": "string", "enum": ["Basic", "Intermediate", "Advanced"] },
+          "skills":          { "type": "string", "maxLength": 500 },
+          "status":          { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":       { "type": "string", "maxLength": 100 },
+          "updatedBy":       { "type": "string", "maxLength": 100 }
+        }
+      },
+      "CreateRoleResponse": {
+        "type": "object",
+        "properties": {
+          "roleId": { "type": "integer" },
+          "error":  { "type": "string" }
+        }
+      },
+
+      "CorpRateItem": {
+        "type": "object",
+        "properties": {
+          "rate_id":              { "type": "integer" },
+          "role_id":              { "type": "integer" },
+          "role_code":            { "type": "string" },
+          "role_name":            { "type": "string" },
+          "grade":                { "type": "string" },
+          "country_id":           { "type": "integer" },
+          "country_name":         { "type": "string" },
+          "currency_code":        { "type": "string" },
+          "cost_per_month":       { "type": "number" },
+          "cost_per_hr":          { "type": "number" },
+          "margin_pct":           { "type": "number" },
+          "revenue_rate_per_hr":  { "type": "number" },
+          "effective_start_date": { "type": "string" },
+          "effective_end_date":   { "type": "string" },
+          "status":               { "type": "string" },
+          "created_on":           { "type": "string" }
+        }
+      },
+      "CorpRateCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/CorpRateItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" },
+          "limit":   { "type": "integer" },
+          "offset":  { "type": "integer" }
+        }
+      },
+      "CorpRatePayload": {
+        "type": "object",
+        "required": ["roleId", "countryId", "currencyCode", "costPerMonth", "effectiveStartDate"],
+        "properties": {
+          "roleId":               { "type": "integer" },
+          "countryId":            { "type": "integer" },
+          "currencyCode":         { "type": "string", "maxLength": 10 },
+          "costPerMonth":         { "type": "number" },
+          "marginPct":            { "type": "number" },
+          "effectiveStartDate":   { "type": "string", "format": "date" },
+          "effectiveEndDate":     { "type": "string", "format": "date" },
+          "status":               { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":            { "type": "string", "maxLength": 100 },
+          "updatedBy":            { "type": "string", "maxLength": 100 }
+        }
+      },
+      "CreateRateResponse": {
+        "type": "object",
+        "properties": {
+          "rateId":            { "type": "integer" },
+          "costPerHr":         { "type": "number" },
+          "revenueRatePerHr":  { "type": "number" },
+          "error":             { "type": "string" }
+        }
+      }
+
+    }
+  }
+}
