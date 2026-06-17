@@ -494,6 +494,32 @@
           "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
         }
       }
+    },
+
+    "/oc/estimations/corp-roles": {
+      "get": {
+        "operationId": "getCorpRoles",
+        "summary": "Corporate role catalogue",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": { "description": "Corp roles", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRoleCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/corp-rates": {
+      "get": {
+        "operationId": "getCorpRates",
+        "summary": "Corporate rates by role and country",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "roleId",    "in": "query", "required": false, "schema": { "type": "integer" } },
+          { "name": "countryId", "in": "query", "required": false, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Corp rates", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CorpRateCollection" } } } }
+        }
+      }
     }
 
   },
@@ -835,6 +861,37 @@
           "adjusted_revenue": { "type": "number" },
           "apply_uniformly":  { "type": "string" },
           "user":             { "type": "string" }
+        }
+      },
+
+      "CorpRoleCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/CorpRole" } }
+        }
+      },
+      "CorpRole": {
+        "type": "object",
+        "properties": {
+          "role_id":   { "type": "integer" },
+          "role_name": { "type": "string" },
+          "grade":     { "type": "string" }
+        }
+      },
+      "CorpRateCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/CorpRate" } }
+        }
+      },
+      "CorpRate": {
+        "type": "object",
+        "properties": {
+          "rate_id":             { "type": "integer" },
+          "role_id":             { "type": "integer" },
+          "country_id":          { "type": "integer" },
+          "cost_per_hr":         { "type": "number" },
+          "revenue_rate_per_hr": { "type": "number" }
         }
       }
 

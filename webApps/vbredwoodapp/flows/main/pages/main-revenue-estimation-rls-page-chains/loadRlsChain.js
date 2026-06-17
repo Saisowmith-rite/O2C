@@ -13,10 +13,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getRlsLines',
-          uriParams: { id: estimationId }
-        });
+        var [response, rolesResp, countriesResp] = await Promise.all([
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' })
+        ]);
+
+        if (rolesResp.ok) {
+          var rawRoles = (rolesResp.body && rolesResp.body.items) || [];
+          $page.variables.masterCorpRolesRaw = rawRoles;
+          var roleOpts = rawRoles.map(function(r) {
+            return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
+          });
+          roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
+          $page.variables.clientRoleOptions.data = roleOpts;
+        }
+
+        if (countriesResp.ok) {
+          var rawCountries = (countriesResp.body && countriesResp.body.items) || [];
+          var countryOpts = rawCountries.map(function(c) {
+            return { value: c.country_id, label: c.country_name };
+          });
+          countryOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
+          $page.variables.countryOptions.data = countryOpts;
+        }
 
         if (!response.ok) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
