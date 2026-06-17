@@ -30,8 +30,13 @@ define(['vb/action/actionChain'], (ActionChain) => {
         $page.variables.endDate
       );
 
-      $page.variables.monthsList   = months;
-      $page.variables.monthOptions = months.map(function(m) { return { value: m, label: m }; });
+      $page.variables.monthsList = months;
+
+      // Only override the default 12-month list when we actually derived
+      // months from the project period dates.
+      if (months.length > 0) {
+        $page.variables.monthOptions = months.map(function(m) { return { value: m, label: m }; });
+      }
 
       const newLines = $page.variables.linesArray.map(function(line) {
         return Object.assign({}, line, {
@@ -41,7 +46,7 @@ define(['vb/action/actionChain'], (ActionChain) => {
       });
 
       $page.variables.linesArray = newLines;
-      $page.variables.linesADP   = { keyAttributes: 'lineId', data: newLines };
+      $page.variables.linesADP.data = newLines;
     }
   }
 
