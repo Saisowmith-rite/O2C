@@ -232,6 +232,14 @@
     "confirmDialogTitle":       { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogMessage":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "confirmDialogAction":      { "type": "string",  "defaultValue": "",    "input": "none" },
+    "estimationsFirstSelectedRow": {
+      "type": "object",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "onEstimationSelectedChain" }]
+      }
+    },
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },

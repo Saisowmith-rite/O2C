@@ -84,14 +84,7 @@
             data="[[ $variables.estimationsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
-            on-first-selected-row-changed="[[ function(event) {
-              var row = event.detail.value;
-              var id = row && row.data && row.data.estimation_id;
-              if (id) {
-                $page.variables.pendingViewEstimationId = null;
-                $page.variables.pendingViewEstimationId = id;
-              }
-            } ]]"
+            first-selected-row="{{ $variables.estimationsFirstSelectedRow }}"
             columns='[
               {"headerText": "Estimation #",  "template": "estNumberTemplate",   "width": "160px", "frozenEdge": "start"},
               {"headerText": "Client",        "template": "estClientTemplate",   "width": "180px", "frozenEdge": "start"},
