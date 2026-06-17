@@ -23,7 +23,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var est = response.body || {};
+        var rawBody = response.body || {};
+        var est = (Array.isArray(rawBody.items) && rawBody.items.length > 0)
+          ? rawBody.items[0]
+          : rawBody;
         $page.variables.estimation = est;
 
         var rlsItems = Array.isArray(est.rls) ? est.rls : [];
