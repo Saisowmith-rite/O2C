@@ -19,29 +19,29 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           uriParams: { id: estimationId }
         });
 
-        // 304 = Not Modified — VB offline-persistence can return this raw;
-        // treat it as a success so the cached body is still processed.
+        // 304 = Not Modified — VB offline-persistence can expose this raw;
+        // treat it as success so the cached body is still processed.
         if (!response.ok && response.status !== 304) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
         var rawBody = response.body || {};
-        // ORDS may wrap in items[] or return flat object
+        // ORDS may wrap in items[] or return a flat object
         var src = (Array.isArray(rawBody.items) && rawBody.items.length > 0)
           ? rawBody.items[0]
           : rawBody;
 
-        // ORDS detail handler returns camelCase; normalize to snake_case for page bindings.
-        // P&L totals are nested under pnlTotals{}.
-        var pnl = src.pnlTotals || {};
-        var grev = pnl.grossRevenue || src.gross_revenue || 0;
-        var tcost = pnl.totalDirectCost || src.total_cost || 0;
-        var gm   = pnl.grossMargin != null ? pnl.grossMargin
-                   : (src.gross_margin != null ? src.gross_margin : (grev - tcost));
-        var gmPct = src.gross_margin_pct != null ? src.gross_margin_pct
-                    : (grev > 0 ? (gm / grev * 100) : 0);
+        // Normalise P&L totals (nested camelCase from ORDS HTP.P handler)
+        var pnl   = src.pnlTotals || {};
+        var grev  = (pnl.grossRevenue    != null) ? pnl.grossRevenue    : (src.gross_revenue   || 0);
+        var tcost = (pnl.totalDirectCost != null) ? pnl.totalDirectCost : (src.total_cost      || 0);
+        var gm    = (pnl.grossMargin     != null) ? pnl.grossMargin
+                    : ((src.gross_margin != null)  ? src.gross_margin   : (grev - tcost));
+        var gmPct = (pnl.grossMarginPct  != null) ? pnl.grossMarginPct
+                    : ((src.gross_margin_pct != null) ? src.gross_margin_pct
+                       : (grev > 0 ? (gm / grev * 100) : 0));
 
-        // Duration in months from start/end dates
+        // Duration in months
         var sd = src.startDate || src.start_date || '';
         var ed = src.endDate   || src.end_date   || '';
         var durMonths = src.durationMonths || src.duration_months || null;
@@ -51,31 +51,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           if (durMonths < 0) durMonths = 0;
         }
 
-        // Set each property individually so the typed variable's KO sub-observables
-        // each fire their own change notification (whole-object assignment can silently skip that).
-        $page.variables.estimation.estimation_id     = src.estimationId      || src.estimation_id      || 0;
-        $page.variables.estimation.estimation_number = src.estimationNumber  || src.estimation_number  || '';
-        $page.variables.estimation.client_name       = src.clientName        || src.client_name        || '';
-        $page.variables.estimation.opportunity_name  = src.opportunityName   || src.opportunity_name   || '';
-        $page.variables.estimation.revenue_model     = src.model             || src.revenue_model      || '';
-        $page.variables.estimation.currency_code     = src.currencyCode      || src.currency_code      || '';
-        $page.variables.estimation.contract_number   = src.contractNumber    || src.contract_number    || '';
-        $page.variables.estimation.project_number    = src.projectNumber     || src.project_number     || src.projectId || src.project_id || '';
-        $page.variables.estimation.start_date        = sd;
-        $page.variables.estimation.end_date          = ed;
-        $page.variables.estimation.transition_end_date = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
-        $page.variables.estimation.duration_months   = durMonths || 0;
-        $page.variables.estimation.version_no        = src.versionNo         || src.version_no         || '';
-        $page.variables.estimation.status            = src.status            || '';
-        $page.variables.estimation.created_by        = src.createdBy         || src.created_by         || '';
-        $page.variables.estimation.created_on        = src.createdOn         || src.created_on         || '';
-        $page.variables.estimation.total_cost        = tcost;
-        $page.variables.estimation.gross_revenue     = grev;
-        $page.variables.estimation.gross_margin      = gm;
-        $page.variables.estimation.gross_margin_pct  = gmPct;
-
-        // Flat primitive variables — direct KO observables, guaranteed reactive
-        // in all VB Studio versions regardless of typed-variable behavior.
+        // ── FLAT PRIMITIVE VARIABLES (set FIRST — direct KO observables, always
+        //    reactive regardless of typed-variable behaviour or VB Studio version) ──
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';
         $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';
@@ -87,20 +64,47 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estEndDate           = ed;
         $page.variables.estTransitionEndDate = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
         $page.variables.estDurationMonths    = durMonths || 0;
-        $page.variables.estStatus            = src.status || '';
+        $page.variables.estStatus            = src.status            || '';
         $page.variables.estTotalCost         = tcost;
         $page.variables.estGrossRevenue      = grev;
         $page.variables.estGrossMarginPct    = gmPct;
 
-        var rlsItems = Array.isArray(src.rls) ? src.rls : [];
+        // ── TYPED VARIABLE (deep KO sub-observables; isolated so any failure
+        //    here cannot roll back the flat-variable assignments above) ─────────
+        try {
+          $page.variables.estimation.estimation_id     = src.estimationId      || src.estimation_id      || 0;
+          $page.variables.estimation.estimation_number = src.estimationNumber  || src.estimation_number  || '';
+          $page.variables.estimation.client_name       = src.clientName        || src.client_name        || '';
+          $page.variables.estimation.opportunity_name  = src.opportunityName   || src.opportunity_name   || '';
+          $page.variables.estimation.revenue_model     = src.model             || src.revenue_model      || '';
+          $page.variables.estimation.currency_code     = src.currencyCode      || src.currency_code      || '';
+          $page.variables.estimation.contract_number   = src.contractNumber    || src.contract_number    || '';
+          $page.variables.estimation.project_number    = src.projectNumber     || src.project_number     || src.projectId || src.project_id || '';
+          $page.variables.estimation.start_date        = sd;
+          $page.variables.estimation.end_date          = ed;
+          $page.variables.estimation.transition_end_date = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
+          $page.variables.estimation.duration_months   = durMonths || 0;
+          $page.variables.estimation.version_no        = src.versionNo         || src.version_no         || '';
+          $page.variables.estimation.status            = src.status            || '';
+          $page.variables.estimation.created_by        = src.createdBy         || src.created_by         || '';
+          $page.variables.estimation.created_on        = src.createdOn         || src.created_on         || '';
+          $page.variables.estimation.total_cost        = tcost;
+          $page.variables.estimation.gross_revenue     = grev;
+          $page.variables.estimation.gross_margin      = gm;
+          $page.variables.estimation.gross_margin_pct  = gmPct;
+        } catch (typedVarErr) {
+          // typed-variable assignment unsupported in this VB runtime — flat vars above are sufficient
+        }
+
+        var rlsItems   = Array.isArray(src.rls)          ? src.rls          : [];
         $page.variables.rlsADP.data  = rlsItems;
         $page.variables.rlsCount     = rlsItems.length;
 
-        var otherItems = Array.isArray(src.other_costs) ? src.other_costs : [];
+        var otherItems = Array.isArray(src.other_costs)  ? src.other_costs  : [];
         $page.variables.otherCostsADP.data = otherItems;
         $page.variables.otherCostCount     = otherItems.length;
 
-        var volItems = Array.isArray(src.volume_lines) ? src.volume_lines : [];
+        var volItems   = Array.isArray(src.volume_lines) ? src.volume_lines : [];
         $page.variables.volumeLinesADP.data = volItems;
 
       } catch (err) {
