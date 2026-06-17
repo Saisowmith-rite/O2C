@@ -934,3 +934,462 @@ All write handlers follow the pattern: `l_body CLOB := :body_text` → `JSON_VAL
 
 *Implementation complete as of 2026-06-16. Decisions 1–16 resolved. Open items A and B
 are governance questions that do not block operation.*
+
+---
+
+## 15. Entity Relationship Diagram (Full Schema)
+
+37 tables across 7 domains. Generated 2026-06-17.
+
+```mermaid
+erDiagram
+
+    %% ─── MASTER TABLES ────────────────────────────────────────
+    OC_CUSTOMER_GROUP {
+        number GROUP_ID PK
+        varchar GROUP_NAME
+        varchar STATUS
+    }
+    OC_CUSTOMER {
+        number CUSTOMER_ID PK
+        number GROUP_ID FK
+        varchar CUSTOMER_NAME
+        varchar CUSTOMER_CODE
+        varchar STATUS
+    }
+    OC_COUNTRY {
+        number COUNTRY_ID PK
+        varchar COUNTRY_NAME
+        varchar COUNTRY_CODE
+        varchar CONTINENT
+        varchar STATUS
+    }
+    OC_CURRENCY {
+        number CURRENCY_ID PK
+        number COUNTRY_ID FK
+        varchar CURRENCY_CODE
+        varchar STATUS
+    }
+    OC_CONVERSION_FACTOR {
+        number CONVERSION_ID PK
+        varchar CURRENCY_FROM FK
+        varchar CURRENCY_TO FK
+        date EFFECTIVE_START_DATE
+        number MULTIPLIER_RATE
+        varchar STATUS
+    }
+    OC_CATALOGUE_ITEM {
+        number ITEM_ID PK
+        varchar ITEM_NAME
+        varchar STATUS
+    }
+    OC_CATALOGUE_UNIT {
+        number UNIT_ID PK
+        varchar UNIT_NAME
+        varchar STATUS
+    }
+
+    %% ─── RATE CARD ────────────────────────────────────────────
+    OC_RATE_CARD {
+        number RATE_CARD_ID PK
+        varchar RATE_CARD_NUMBER
+        number CLIENT_ID FK
+        varchar OPPORTUNITY_NAME
+        varchar OPPORTUNITY_ID
+        varchar CURRENCY_CODE FK
+        varchar REVENUE_MODEL
+        varchar STATUS
+        date CONTRACT_START_DATE
+        date CONTRACT_END_DATE
+    }
+    OC_RATE_CARD_APPROVAL {
+        number APPROVAL_ID PK
+        number RATE_CARD_ID FK
+        varchar ACTION
+        varchar PREV_STATUS
+        varchar NEW_STATUS
+        varchar PERFORMED_BY
+        timestamp PERFORMED_ON
+    }
+    OC_RATE_CARD_HISTORY {
+        number HISTORY_ID PK
+        number RATE_CARD_ID FK
+        number VERSION_NO
+        clob SNAPSHOT_JSON
+    }
+
+    %% ─── VOLUME MODEL (Rate Card lines) ──────────────────────
+    OC_RC_VOL_LINE {
+        number LINE_ID PK
+        number RATE_CARD_ID FK
+        number LINE_NO
+        number ITEM_ID FK
+        number UNIT_ID FK
+        varchar RATE_TYPE
+        number RATE
+        number FIXED_AMOUNT
+        varchar MBG_APPLICABLE
+        number MBG_AMOUNT
+        varchar DEADBAND_APPLICABLE
+        varchar DEADBAND_TYPE
+        number BASELINE_VOLUME
+        varchar REVENUE_CALC_FROM
+        varchar QUARTERLY_ADHOC
+    }
+    OC_RC_VOL_SLAB {
+        number SLAB_ID PK
+        number LINE_ID FK
+        number SLAB_NO
+        number VOLUME_FROM
+        number VOLUME_TO
+        number SLAB_RATE
+    }
+    OC_RC_VOL_TIER {
+        number TIER_ID PK
+        number LINE_ID FK
+        varchar DIRECTION
+        number TIER_NO
+        varchar TIER_LABEL
+        number UNIT_RATE_CHANGE_PCT
+        number TIER_UNIT_RATE
+        number VOLUME_FROM
+        number VOLUME_TO
+    }
+
+    %% ─── MILESTONE / CAPACITY ────────────────────────────────
+    OC_RC_MILESTONE {
+        number MILESTONE_ID PK
+        number RATE_CARD_ID FK
+        number LINE_NO
+        varchar MILESTONE_NAME
+        date TARGET_DATE
+        number FIXED_AMOUNT
+        number PERCENT_OF_TOTAL
+        varchar ACCRUAL_STATUS
+    }
+
+    %% ─── T&M / LABOR ─────────────────────────────────────────
+    OC_ROLE_CATALOGUE {
+        number ROLE_ID PK
+        number CUSTOMER_ID FK
+        varchar ROLE_NAME
+        varchar BAND_GRADE
+        varchar COUNTRY FK
+        varchar STATUS
+    }
+    OC_BILLABLE_HOURS {
+        number BH_ID PK
+        varchar COUNTRY FK
+        varchar UOM
+        number BILLABLE_HOURS
+        date EFFECTIVE_FROM
+        varchar STATUS
+    }
+
+    %% ─── PROJECT & REVENUE CALC ──────────────────────────────
+    OC_PROJECT {
+        number PROJECT_ID PK
+        varchar PROJECT_NUMBER
+        varchar PROJECT_NAME
+        number CUSTOMER_ID FK
+        varchar STATUS
+    }
+    OC_REVENUE_CALC {
+        number CALC_ID PK
+        varchar CALC_NUMBER
+        number CUSTOMER_ID FK
+        number PROJECT_ID FK
+        number RATE_CARD_ID FK
+        varchar PERIOD_LABEL
+        number PERIOD_YEAR
+        number PERIOD_MONTH
+        number TOTAL_CALC_REVENUE
+        varchar STATUS
+    }
+    OC_REVENUE_CALC_LINE {
+        number LINE_ID PK
+        number CALC_ID FK
+        number RATE_CARD_LINE_ID FK
+        number LINE_NO
+        varchar RATE_TYPE
+        number ACCRUED_VOLUME
+        number CALCULATED_REVENUE
+        number FINAL_BILLING_AMOUNT
+    }
+    OC_REVENUE_CALC_APPROVAL {
+        number APPROVAL_ID PK
+        number CALC_ID FK
+        varchar ACTION
+        varchar PREV_STATUS
+        varchar NEW_STATUS
+        varchar PERFORMED_BY
+    }
+
+    %% ─── ESTIMATION MASTER ───────────────────────────────────
+    OC_CORP_ROLE_MASTER {
+        number ROLE_ID PK
+        varchar ROLE_CODE
+        varchar ROLE_NAME
+        varchar GRADE
+        varchar SKILL_COMPLEXITY
+        varchar STATUS
+    }
+    OC_CORP_RATE_MASTER {
+        number RATE_ID PK
+        number ROLE_ID FK
+        number COUNTRY_ID FK
+        varchar CURRENCY_CODE FK
+        number COST_PER_MONTH
+        number COST_PER_HR
+        number MARGIN_PCT
+        number REVENUE_RATE_PER_HR
+        date EFFECTIVE_START_DATE
+        varchar STATUS
+    }
+    OC_EST_COST_TYPE {
+        number COST_TYPE_ID PK
+        varchar CATEGORY
+        varchar TYPE_NAME
+        varchar STATUS
+    }
+
+    %% ─── ESTIMATION HEADER ───────────────────────────────────
+    OC_ESTIMATION {
+        number ESTIMATION_ID PK
+        varchar ESTIMATION_NUMBER
+        varchar ESTIMATION_NAME
+        number CLIENT_ID FK
+        varchar OPPORTUNITY_NAME
+        varchar OPPORTUNITY_ID
+        varchar CONTRACT_NUMBER
+        number PROJECT_ID FK
+        varchar MODEL
+        varchar CURRENCY_CODE FK
+        number RATE_CARD_ID FK
+        date START_DATE
+        date END_DATE
+        date TRANSITION_END_DATE
+        varchar VERSION_NO
+        char IS_LATEST
+        number PARENT_ESTIMATION_ID FK
+        varchar STATUS
+    }
+    OC_ESTIMATION_APPROVAL {
+        number APPROVAL_ID PK
+        number ESTIMATION_ID FK
+        varchar ACTION
+        varchar PREV_STATUS
+        varchar NEW_STATUS
+        varchar PERFORMED_BY
+        timestamp PERFORMED_ON
+    }
+    OC_ESTIMATION_HISTORY {
+        number HISTORY_ID PK
+        number ESTIMATION_ID FK
+        varchar VERSION_NO
+        clob SNAPSHOT_JSON
+    }
+
+    %% ─── ESTIMATION RLS ──────────────────────────────────────
+    OC_EST_RLS_LINE {
+        number LINE_ID PK
+        number ESTIMATION_ID FK
+        number LINE_NO
+        number ROLE_ID FK
+        varchar ROLE_NAME
+        varchar GRADE
+        number CLIENT_ROLE_ID FK
+        varchar RESOURCE_TYPE
+        varchar BILLING_STATUS
+        number COUNTRY_ID FK
+        varchar CITY
+        number RESOURCE_COUNT
+        number ALLOCATION_PCT
+        number BILLABLE_HRS_PER_DAY
+        number BILL_RATE_PER_HR
+        number CORP_RATE_PER_HR
+        number COST_RATE_PER_HR
+        number CONTRACTOR_COST_PER_HR
+        date EFF_START_DATE
+        date EFF_END_DATE
+        char IS_ACTIVE
+    }
+    OC_EST_RLS_MONTHLY {
+        number MONTHLY_ID PK
+        number LINE_ID FK
+        number PERIOD_YEAR
+        number PERIOD_MONTH
+        number MONTH_INDEX
+        number HEADCOUNT
+        char IS_OVERRIDE
+    }
+
+    %% ─── ESTIMATION OTHER COST ───────────────────────────────
+    OC_EST_OTHER_COST {
+        number COST_ID PK
+        number ESTIMATION_ID FK
+        number LINE_NO
+        varchar CATEGORY
+        number COST_TYPE_ID FK
+        varchar VENDOR_NAME
+        varchar DESCRIPTION
+        char IS_ACTIVE
+    }
+    OC_EST_OTHER_COST_MONTHLY {
+        number MONTHLY_ID PK
+        number COST_ID FK
+        number PERIOD_YEAR
+        number PERIOD_MONTH
+        number MONTH_INDEX
+        number AMOUNT
+    }
+
+    %% ─── ESTIMATION VOLUME ───────────────────────────────────
+    OC_EST_VOL_LINE {
+        number LINE_ID PK
+        number ESTIMATION_ID FK
+        number LINE_NO
+        number ITEM_ID FK
+        number UNIT_ID FK
+        number RATE_CARD_LINE_ID FK
+        char IS_ACTIVE
+    }
+    OC_EST_VOL_MONTHLY {
+        number MONTHLY_ID PK
+        number LINE_ID FK
+        number PERIOD_YEAR
+        number PERIOD_MONTH
+        number MONTH_INDEX
+        number EST_VOLUME
+        number EST_REVENUE
+    }
+
+    %% ─── ESTIMATION GENERAL INPUTS ───────────────────────────
+    OC_EST_GENERAL_INPUT {
+        number GI_ID PK
+        number ESTIMATION_ID FK
+        number YEAR_INDEX
+        number TRAVEL_PCT
+        number CONTINGENCY_PCT
+        number COMMISSIONS_PCT
+        number INNOVATION_FUND_PCT
+        number MGMT_OVERHEADS_PCT
+        number SGA_COSTS_PCT
+    }
+    OC_EST_GI_COUNTRY {
+        number GI_COUNTRY_ID PK
+        number ESTIMATION_ID FK
+        number COUNTRY_ID FK
+    }
+    OC_EST_GI_COUNTRY_COLA {
+        number COLA_ID PK
+        number GI_COUNTRY_ID FK
+        number YEAR_INDEX
+        number CONTRACTOR_COLA_PCT
+        number ANNUAL_RATE_DISCOUNT_PCT
+    }
+
+    %% ─── ESTIMATION ADJUST / P&L ─────────────────────────────
+    OC_EST_ADJUST_REVENUE {
+        number ADJ_ID PK
+        number ESTIMATION_ID FK
+        number ADJUSTED_REVENUE
+        number DISCOUNT_PCT
+        char APPLY_UNIFORMLY
+    }
+    OC_EST_PNL_MONTHLY {
+        number PNL_ID PK
+        number ESTIMATION_ID FK
+        number PERIOD_YEAR
+        number PERIOD_MONTH
+        number MONTH_INDEX
+        number HEADCOUNT_TOTAL
+        number LABOR_REVENUE
+        number VOLUME_REVENUE
+        number FIXED_REVENUE
+        number OTHER_REVENUE_TOTAL
+        number GROSS_REVENUE
+        number DISCOUNT
+        number NET_REVENUE
+        number RESOURCE_COST
+        number OTHER_DIRECT_LABOR
+        number OTHER_DIRECT_NON_LABOR
+        number TOTAL_DIRECT_COST
+        number DIRECT_GM
+        number TRAVEL_COST
+        number CONTINGENCY_COST
+        number COMMISSION_COST
+        number INNOVATION_COST
+        number MGMT_OVERHEAD
+        number GROSS_MARGIN
+        number SGA_COST
+        number TOTAL_COST
+        number OPERATING_MARGIN
+    }
+
+    %% ─── RELATIONSHIPS ────────────────────────────────────────
+
+    OC_CUSTOMER_GROUP ||--o{ OC_CUSTOMER : "groups"
+    OC_COUNTRY ||--o{ OC_CURRENCY : "has currency"
+    OC_CURRENCY ||--o{ OC_CONVERSION_FACTOR : "converts"
+
+    OC_CUSTOMER ||--o{ OC_RATE_CARD : "owns"
+    OC_CURRENCY ||--o{ OC_RATE_CARD : "denominated in"
+    OC_RATE_CARD ||--o{ OC_RATE_CARD_APPROVAL : "audit trail"
+    OC_RATE_CARD ||--o{ OC_RATE_CARD_HISTORY : "versioned"
+
+    OC_RATE_CARD ||--o{ OC_RC_VOL_LINE : "volume lines"
+    OC_CATALOGUE_ITEM ||--o{ OC_RC_VOL_LINE : "item"
+    OC_CATALOGUE_UNIT ||--o{ OC_RC_VOL_LINE : "unit"
+    OC_RC_VOL_LINE ||--o{ OC_RC_VOL_SLAB : "slabs"
+    OC_RC_VOL_LINE ||--o{ OC_RC_VOL_TIER : "tiers"
+
+    OC_RATE_CARD ||--o{ OC_RC_MILESTONE : "milestones"
+
+    OC_CUSTOMER ||--o{ OC_ROLE_CATALOGUE : "client roles"
+    OC_COUNTRY ||--o{ OC_BILLABLE_HOURS : "billable hrs"
+
+    OC_CUSTOMER ||--o{ OC_PROJECT : "projects"
+    OC_CUSTOMER ||--o{ OC_REVENUE_CALC : "billed via"
+    OC_PROJECT ||--o{ OC_REVENUE_CALC : "tracked in"
+    OC_RATE_CARD ||--o{ OC_REVENUE_CALC : "applied in"
+    OC_REVENUE_CALC ||--o{ OC_REVENUE_CALC_LINE : "line items"
+    OC_RC_VOL_LINE ||--o{ OC_REVENUE_CALC_LINE : "sourced from"
+    OC_REVENUE_CALC ||--o{ OC_REVENUE_CALC_APPROVAL : "audit trail"
+
+    OC_CORP_ROLE_MASTER ||--o{ OC_CORP_RATE_MASTER : "has rates"
+    OC_COUNTRY ||--o{ OC_CORP_RATE_MASTER : "by country"
+    OC_CURRENCY ||--o{ OC_CORP_RATE_MASTER : "in currency"
+
+    OC_CUSTOMER ||--o{ OC_ESTIMATION : "scoped to"
+    OC_PROJECT ||--o{ OC_ESTIMATION : "linked to"
+    OC_CURRENCY ||--o{ OC_ESTIMATION : "currency"
+    OC_RATE_CARD ||--o{ OC_ESTIMATION : "uses RC"
+    OC_ESTIMATION ||--o| OC_ESTIMATION : "copied from"
+    OC_ESTIMATION ||--o{ OC_ESTIMATION_APPROVAL : "audit trail"
+    OC_ESTIMATION ||--o{ OC_ESTIMATION_HISTORY : "versioned"
+
+    OC_ESTIMATION ||--o{ OC_EST_RLS_LINE : "resource plan"
+    OC_CORP_ROLE_MASTER ||--o{ OC_EST_RLS_LINE : "corp role"
+    OC_ROLE_CATALOGUE ||--o{ OC_EST_RLS_LINE : "client role"
+    OC_COUNTRY ||--o{ OC_EST_RLS_LINE : "location"
+    OC_EST_RLS_LINE ||--o{ OC_EST_RLS_MONTHLY : "monthly HC"
+
+    OC_ESTIMATION ||--o{ OC_EST_OTHER_COST : "other costs"
+    OC_EST_COST_TYPE ||--o{ OC_EST_OTHER_COST : "typed as"
+    OC_EST_OTHER_COST ||--o{ OC_EST_OTHER_COST_MONTHLY : "monthly spread"
+
+    OC_ESTIMATION ||--o{ OC_EST_VOL_LINE : "vol items"
+    OC_CATALOGUE_ITEM ||--o{ OC_EST_VOL_LINE : "item"
+    OC_CATALOGUE_UNIT ||--o{ OC_EST_VOL_LINE : "unit"
+    OC_RC_VOL_LINE ||--o{ OC_EST_VOL_LINE : "rate ref"
+    OC_EST_VOL_LINE ||--o{ OC_EST_VOL_MONTHLY : "monthly vol"
+
+    OC_ESTIMATION ||--o{ OC_EST_GENERAL_INPUT : "GI factors"
+    OC_ESTIMATION ||--o{ OC_EST_GI_COUNTRY : "countries"
+    OC_COUNTRY ||--o{ OC_EST_GI_COUNTRY : "country"
+    OC_EST_GI_COUNTRY ||--o{ OC_EST_GI_COUNTRY_COLA : "COLA by year"
+
+    OC_ESTIMATION ||--o| OC_EST_ADJUST_REVENUE : "revenue adj"
+    OC_ESTIMATION ||--o{ OC_EST_PNL_MONTHLY : "P&L monthly"
+```

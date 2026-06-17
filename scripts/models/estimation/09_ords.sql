@@ -205,28 +205,53 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_body CLOB   := :body_text;
-  l_id   NUMBER;
+  l_body      CLOB    := :body_text;
+  l_id        NUMBER;
+  l_est_name  VARCHAR2(200);
+  l_client_id NUMBER;
+  l_model     VARCHAR2(50);
+  l_cur_code  VARCHAR2(20);
 BEGIN
+  -- estimation_name: accept camelCase or snake_case, fallback to opportunity name
+  l_est_name := NVL(
+    JSON_VALUE(l_body,'$.estimationName'),
+    NVL(JSON_VALUE(l_body,'$.estimation_name'),
+        JSON_VALUE(l_body,'$.opportunity_name'))
+  );
+
+  -- client: accept clientId (numeric) or client_name (string lookup)
+  l_client_id := TO_NUMBER(JSON_VALUE(l_body,'$.clientId'));
+  IF l_client_id IS NULL THEN
+    BEGIN
+      SELECT customer_id INTO l_client_id
+        FROM oc_customer
+       WHERE UPPER(customer_name) = UPPER(JSON_VALUE(l_body,'$.client_name'))
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN l_client_id := NULL; END;
+  END IF;
+
+  -- model: accept model or revenue_model
+  l_model := NVL(JSON_VALUE(l_body,'$.model'), JSON_VALUE(l_body,'$.revenue_model'));
+
+  -- currency: accept currencyCode or currency_code
+  l_cur_code := NVL(JSON_VALUE(l_body,'$.currencyCode'), JSON_VALUE(l_body,'$.currency_code'));
+
   INSERT INTO oc_estimation (
     estimation_name, client_id, opportunity_name, opportunity_id,
-    contract_number, project_id, model, currency_code, rate_card_id,
-    start_date, end_date, transition_end_date, notes, created_by
+    contract_number, model, currency_code,
+    start_date, end_date, transition_end_date, created_by
   ) VALUES (
-    JSON_VALUE(l_body,'$.estimationName'),
-    TO_NUMBER(JSON_VALUE(l_body,'$.clientId')),
-    JSON_VALUE(l_body,'$.opportunityName'),
-    JSON_VALUE(l_body,'$.opportunityId'),
-    JSON_VALUE(l_body,'$.contractNumber'),
-    TO_NUMBER(JSON_VALUE(l_body,'$.projectId')),
-    JSON_VALUE(l_body,'$.model'),
-    JSON_VALUE(l_body,'$.currencyCode'),
-    TO_NUMBER(JSON_VALUE(l_body,'$.rateCardId')),
-    TO_DATE(JSON_VALUE(l_body,'$.startDate'),   'YYYY-MM-DD'),
-    TO_DATE(JSON_VALUE(l_body,'$.endDate'),     'YYYY-MM-DD'),
-    TO_DATE(JSON_VALUE(l_body,'$.transitionEndDate'), 'YYYY-MM-DD'),
-    JSON_VALUE(l_body,'$.notes'),
-    JSON_VALUE(l_body,'$.createdBy')
+    l_est_name,
+    l_client_id,
+    NVL(JSON_VALUE(l_body,'$.opportunityName'),  JSON_VALUE(l_body,'$.opportunity_name')),
+    NVL(JSON_VALUE(l_body,'$.opportunityId'),    JSON_VALUE(l_body,'$.opportunity_id')),
+    NVL(JSON_VALUE(l_body,'$.contractNumber'),   JSON_VALUE(l_body,'$.contract_number')),
+    l_model,
+    l_cur_code,
+    TO_DATE(NVL(JSON_VALUE(l_body,'$.startDate'),   JSON_VALUE(l_body,'$.start_date')),   'YYYY-MM-DD'),
+    TO_DATE(NVL(JSON_VALUE(l_body,'$.endDate'),     JSON_VALUE(l_body,'$.end_date')),     'YYYY-MM-DD'),
+    TO_DATE(NVL(JSON_VALUE(l_body,'$.transitionEndDate'), JSON_VALUE(l_body,'$.transition_end_date')), 'YYYY-MM-DD'),
+    NVL(JSON_VALUE(l_body,'$.createdBy'), JSON_VALUE(l_body,'$.created_by'))
   ) RETURNING estimation_id INTO l_id;
   COMMIT;
   :status_code := 201;
@@ -1282,9 +1307,9 @@ BEGIN
     p_module_name => 'oc.estimation', p_pattern => 'corp-roles', p_method => 'GET',
     p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT role_id, role_code, role_name, grade, is_active
+      SELECT role_id, role_code, role_name, grade, status
         FROM oc_corp_role_master
-       WHERE is_active = 'Y'
+       WHERE status = 'Active'
        ORDER BY role_name
     ]');
   COMMIT;
@@ -1304,7 +1329,9 @@ BEGIN
     p_source => q'[
       SELECT cr.rate_id, cr.role_id, rm.role_name, rm.role_code,
              cr.country_id, c.country_name,
-             cr.currency_code, cr.rate_per_hour,
+             cr.currency_code,
+             cr.cost_per_month, cr.cost_per_hr,
+             cr.margin_pct,     cr.revenue_rate_per_hr,
              TO_CHAR(cr.effective_start_date,'YYYY-MM-DD') AS effective_start_date,
              TO_CHAR(cr.effective_end_date,  'YYYY-MM-DD') AS effective_end_date
         FROM oc_corp_rate_master cr
@@ -1312,6 +1339,7 @@ BEGIN
         JOIN oc_country          c  ON cr.country_id = c.country_id
        WHERE (:role_id    IS NULL OR cr.role_id    = TO_NUMBER(:role_id))
          AND (:country_id IS NULL OR cr.country_id = TO_NUMBER(:country_id))
+         AND cr.status = 'Active'
          AND (cr.effective_end_date IS NULL OR cr.effective_end_date >= TRUNC(SYSDATE))
        ORDER BY rm.role_name, c.country_name
     ]');
