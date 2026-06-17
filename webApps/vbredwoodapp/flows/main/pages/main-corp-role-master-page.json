@@ -116,6 +116,20 @@
                 "optionsData": "[[ $page.variables.complexityOptionsADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
+            },
+            "RoleCodeFilter": {
+              "label": "Role Code",
+              "options": {
+                "optionsData": "[[ $page.variables.roleCodeOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "SkillsFilter": {
+              "label": "Skills",
+              "options": {
+                "optionsData": "[[ $page.variables.skillsOptionsADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
             }
           }
         }
@@ -147,6 +161,14 @@
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "complexityOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "roleCodeOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
+    },
+    "skillsOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },

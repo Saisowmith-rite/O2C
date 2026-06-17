@@ -9,16 +9,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var roles = $page.variables.allCorpRoles || [];
 
-      var nameSet = {}, gradeSet = {}, complexitySet = {};
+      var nameSet = {}, gradeSet = {}, complexitySet = {}, roleCodeSet = {}, skillsSet = {};
       roles.forEach(function(r) {
-        if (r.role_name)       nameSet[r.role_name]             = true;
-        if (r.grade)           gradeSet[r.grade]                = true;
+        if (r.role_name)        nameSet[r.role_name]              = true;
+        if (r.grade)            gradeSet[r.grade]                 = true;
         if (r.skill_complexity) complexitySet[r.skill_complexity] = true;
+        if (r.role_code)        roleCodeSet[r.role_code]          = true;
+        if (r.skills)           skillsSet[r.skills]               = true;
       });
 
-      $page.variables.roleNameOptionsADP.data  = Object.keys(nameSet).sort().map(function(n) { return { value: n, label: n }; });
-      $page.variables.gradeOptionsADP.data     = Object.keys(gradeSet).sort().map(function(n) { return { value: n, label: n }; });
-      $page.variables.complexityOptionsADP.data = Object.keys(complexitySet).sort().map(function(n) { return { value: n, label: n }; });
+      function toOpts(set) { return Object.keys(set).sort().map(function(n) { return { value: n, label: n }; }); }
+
+      $page.variables.roleNameOptionsADP.data   = toOpts(nameSet);
+      $page.variables.gradeOptionsADP.data      = toOpts(gradeSet);
+      $page.variables.complexityOptionsADP.data = toOpts(complexitySet);
+      $page.variables.roleCodeOptionsADP.data   = toOpts(roleCodeSet);
+      $page.variables.skillsOptionsADP.data     = toOpts(skillsSet);
     }
   }
 

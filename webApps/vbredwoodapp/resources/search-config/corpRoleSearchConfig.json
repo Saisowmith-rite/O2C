@@ -29,6 +29,26 @@
         "optionsKeys": "[[ $search.filters.ComplexityFilter.options.optionsKeys ]]"
       },
       "data": {}
+    },
+    "RoleCodeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Role Code",
+      "options": {
+        "field": "role_code",
+        "optionsData": "[[ $search.filters.RoleCodeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.RoleCodeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "SkillsFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Skills",
+      "options": {
+        "field": "skills",
+        "optionsData": "[[ $search.filters.SkillsFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.SkillsFilter.options.optionsKeys ]]"
+      },
+      "data": {}
     }
   }
 }
