@@ -35,7 +35,7 @@
     "monthOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "any",
+        "itemType": "monthOptionType",
         "keyAttributes": "value",
         "data": [
           { "value": "Jan 2026", "label": "Jan 2026" },
@@ -124,7 +124,12 @@
       "defaultValue": false
     }
   },
-  "types": {},
+  "types": {
+    "monthOptionType": {
+      "value": "string",
+      "label": "string"
+    }
+  },
   "eventListeners": {
     "vbEnter": {
       "chains": [
