@@ -37,7 +37,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var gm   = pnl.grossMargin != null ? pnl.grossMargin
                    : (src.gross_margin != null ? src.gross_margin : (grev - tcost));
         var gmPct = src.gross_margin_pct != null ? src.gross_margin_pct
-                    : (pnl.grossRevenue > 0 ? (gm / grev * 100) : 0);
+                    : (grev > 0 ? (gm / grev * 100) : 0);
 
         // Duration in months from start/end dates
         var sd = src.startDate || src.start_date || '';
@@ -49,39 +49,38 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           if (durMonths < 0) durMonths = 0;
         }
 
-        var est = {
-          estimation_id:       src.estimationId      || src.estimation_id,
-          estimation_number:   src.estimationNumber  || src.estimation_number  || '',
-          client_name:         src.clientName        || src.client_name        || '',
-          opportunity_name:    src.opportunityName   || src.opportunity_name   || '',
-          revenue_model:       src.model             || src.revenue_model      || '',
-          currency_code:       src.currencyCode      || src.currency_code      || '',
-          contract_number:     src.contractNumber    || src.contract_number    || '',
-          project_number:      src.projectNumber     || src.project_number     || src.projectId || src.project_id || '',
-          start_date:          sd,
-          end_date:            ed,
-          transition_end_date: src.transitionEndDate || src.transition_end_date || src.transition_end || null,
-          duration_months:     durMonths,
-          version_no:          src.versionNo         || src.version_no         || '',
-          status:              src.status            || '',
-          created_by:          src.createdBy         || src.created_by         || '',
-          created_on:          src.createdOn         || src.created_on         || '',
-          total_cost:          tcost,
-          gross_revenue:       grev,
-          gross_margin:        gm,
-          gross_margin_pct:    gmPct
-        };
-        $page.variables.estimation = est;
+        // Set each property individually so the typed variable's KO sub-observables
+        // each fire their own change notification (whole-object assignment can silently skip that).
+        $page.variables.estimation.estimation_id     = src.estimationId      || src.estimation_id      || 0;
+        $page.variables.estimation.estimation_number = src.estimationNumber  || src.estimation_number  || '';
+        $page.variables.estimation.client_name       = src.clientName        || src.client_name        || '';
+        $page.variables.estimation.opportunity_name  = src.opportunityName   || src.opportunity_name   || '';
+        $page.variables.estimation.revenue_model     = src.model             || src.revenue_model      || '';
+        $page.variables.estimation.currency_code     = src.currencyCode      || src.currency_code      || '';
+        $page.variables.estimation.contract_number   = src.contractNumber    || src.contract_number    || '';
+        $page.variables.estimation.project_number    = src.projectNumber     || src.project_number     || src.projectId || src.project_id || '';
+        $page.variables.estimation.start_date        = sd;
+        $page.variables.estimation.end_date          = ed;
+        $page.variables.estimation.transition_end_date = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
+        $page.variables.estimation.duration_months   = durMonths || 0;
+        $page.variables.estimation.version_no        = src.versionNo         || src.version_no         || '';
+        $page.variables.estimation.status            = src.status            || '';
+        $page.variables.estimation.created_by        = src.createdBy         || src.created_by         || '';
+        $page.variables.estimation.created_on        = src.createdOn         || src.created_on         || '';
+        $page.variables.estimation.total_cost        = tcost;
+        $page.variables.estimation.gross_revenue     = grev;
+        $page.variables.estimation.gross_margin      = gm;
+        $page.variables.estimation.gross_margin_pct  = gmPct;
 
-        var rlsItems = Array.isArray(est.rls) ? est.rls : [];
+        var rlsItems = Array.isArray(src.rls) ? src.rls : [];
         $page.variables.rlsADP.data  = rlsItems;
         $page.variables.rlsCount     = rlsItems.length;
 
-        var otherItems = Array.isArray(est.other_costs) ? est.other_costs : [];
+        var otherItems = Array.isArray(src.other_costs) ? src.other_costs : [];
         $page.variables.otherCostsADP.data = otherItems;
         $page.variables.otherCostCount     = otherItems.length;
 
-        var volItems = Array.isArray(est.volume_lines) ? est.volume_lines : [];
+        var volItems = Array.isArray(src.volume_lines) ? src.volume_lines : [];
         $page.variables.volumeLinesADP.data = volItems;
 
       } catch (err) {
