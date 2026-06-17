@@ -27,7 +27,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         lineNo: nextLineNo,
         roleName:            $page.variables.newRls_roleName                      || null,
         roleId:              Number($page.variables.newRls_clientRole)            || null,
-        clientRoleId:        Number($page.variables.newRls_clientRole)            || null,
         grade:               $page.variables.newRls_grade                         || null,
         description:         $page.variables.newRls_description                   || null,
         resourceType:        $page.variables.newRls_resourceType                  || null,
