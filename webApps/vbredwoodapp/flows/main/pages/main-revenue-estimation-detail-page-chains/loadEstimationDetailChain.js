@@ -47,6 +47,31 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
                     : ((src.gross_margin_pct != null) ? src.gross_margin_pct
                        : (grev > 0 ? (gm / grev * 100) : 0));
 
+        /* Fallback: compute KPI totals from RLS lines when backend pnlTotals are zero */
+        var rlsBody  = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
+        var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
+                     : (Array.isArray(rlsBody) ? rlsBody : []);
+        if (tcost === 0 && grev === 0 && rlsLines.length > 0) {
+          var calcCost = 0, calcRev = 0;
+          rlsLines.forEach(function(item) {
+            var s = item.eff_start_date ? new Date(item.eff_start_date) : null;
+            var e = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+            var months = (s && e)
+              ? Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()))
+              : 1;
+            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+            var allocFactor = (item.allocation_pct  || 100) / 100;
+            var utilFactor  = (item.utilization_pct || 100) / 100;
+            var count       = item.resource_count || 1;
+            calcCost += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
+            calcRev  += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
+          });
+          tcost = Math.round(calcCost * 100) / 100;
+          grev  = Math.round(calcRev  * 100) / 100;
+          gm    = grev - tcost;
+          gmPct = grev > 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
+        }
+
         // Duration in months
         var sd = src.startDate || src.start_date || '';
         var ed = src.endDate   || src.end_date   || '';
