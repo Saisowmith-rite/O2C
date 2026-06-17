@@ -58,7 +58,7 @@ BEGIN
       CONSTRAINT fk_oc_erls_role    FOREIGN KEY (role_id)
         REFERENCES oc_corp_role_master(role_id),
       CONSTRAINT fk_oc_erls_crole   FOREIGN KEY (client_role_id)
-        REFERENCES oc_role_catalogue(role_id),
+        REFERENCES oc_corp_role_master(role_id),
       CONSTRAINT fk_oc_erls_country FOREIGN KEY (country_id)
         REFERENCES oc_country(country_id),
       CONSTRAINT chk_oc_erls_rtype  CHECK (resource_type IN ('Employee','Contractor')),
