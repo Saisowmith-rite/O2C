@@ -10,8 +10,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
 
-      $page.variables.isFetching = true;
-
       try {
         var response = await Actions.callRest(context, {
           endpoint: 'oc_estimation/getGeneralInputs',
@@ -27,6 +25,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rows = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw) ? raw : []);
         rows.sort(function(a, b) { return (a.year_index || 0) - (b.year_index || 0); });
 
+        if (rows.length === 0) return;   /* nothing saved yet — leave defaults */
+
         var COL_MAP = {
           travel:        'travel_pct',
           contingency:   'contingency_pct',
@@ -36,38 +36,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           sgaCosts:      'sga_costs_pct'
         };
 
-        var vals = JSON.parse(JSON.stringify($page.variables.gi_values || {}));
+        /* Build a fresh plain object — do NOT clone the existing observable */
+        var vals = {
+          travel:             [0,0,0,0,0,0],
+          contingency:        [0,0,0,0,0,0],
+          commissions:        [0,0,0,0,0,0],
+          innovFund:          [0,0,0,0,0,0],
+          mgmtOverheads:      [0,0,0,0,0,0],
+          sgaCosts:           [0,0,0,0,0,0],
+          annualRateDiscount: [0,0,0,0,0,0],
+          contractorCOLA:     [0,0,0,0,0,0]
+        };
 
         Object.keys(COL_MAP).forEach(function(f) {
-          if (rows.length > 0) {
-            var arr = rows.map(function(r) { return r[COL_MAP[f]] || 0; });
-            vals[f] = arr.concat([0, 0, 0, 0, 0, 0]).slice(0, 6);
-          }
+          vals[f] = rows.map(function(r) { return Number(r[COL_MAP[f]]) || 0; })
+                        .concat([0,0,0,0,0,0]).slice(0,6);
         });
 
-        $page.variables.gi_values    = vals;
-        $page.variables.gi_countries = Array.isArray(raw.applicableCountries) ? raw.applicableCountries : [];
-        $page.variables.gi_country   = (Array.isArray(raw.applicableCountries) && raw.applicableCountries.length)
-                                         ? String(raw.applicableCountries[0]) : '';
-
-        /* If backend returns year structure info, use it (overrides date computation) */
-        if (raw.year_count != null) {
-          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Number(raw.year_count)));
-        }
-        if (raw.has_year0 != null) {
-          $page.variables.gi_hasYear0 = Boolean(raw.has_year0);
-        }
+        $page.variables.gi_values = vals;
 
       } catch (err) {
         console.error('[loadGeneralInputs] failed:', err && (err.message || err));
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Load Error',
-          message: 'Could not load general inputs: ' + (err && err.message ? err.message : String(err)),
-          type: 'error',
-          displayMode: 'transient'
-        });
-      } finally {
-        $page.variables.isFetching = false;
       }
     }
   }
