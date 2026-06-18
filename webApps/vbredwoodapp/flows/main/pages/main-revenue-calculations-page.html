@@ -133,9 +133,10 @@
           <oj-bind-text value="[[ Number(cell.row.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
         </template>
 
-        <!-- Estimated Revenue = estimated volume x project months x rate -->
+        <!-- Estimated Revenue = estimated volume x effective months x rate.
+             Effective months = selected Calculation Month(s), else all project months. -->
         <template slot="estRevTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ $page.functions.aggMoney(cell.row.estimatedVolume, cell.row.rate, $variables.periodMonthCount) ]]"></oj-bind-text>
+          <oj-bind-text value="[[ $page.functions.aggMoney(cell.row.estimatedVolume, cell.row.rate, $page.functions.calcMonths($variables.calcMonth, $variables.periodMonthCount)) ]]"></oj-bind-text>
         </template>
 
         <!-- Actual Volume — per-month actual entered by the user; applies to
@@ -150,9 +151,10 @@
           </oj-input-number>
         </template>
 
-        <!-- Actual Revenue = total actual (per-month x project months) x rate -->
+        <!-- Actual Revenue = per-month actual x effective months x rate.
+             Effective months = selected Calculation Month(s), else all project months. -->
         <template slot="actualRevTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $page.functions.periodMonths($variables.periodMonthCount) * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+          <oj-bind-text value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $page.functions.calcMonths($variables.calcMonth, $variables.periodMonthCount) * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
         </template>
 
       </oj-table>
