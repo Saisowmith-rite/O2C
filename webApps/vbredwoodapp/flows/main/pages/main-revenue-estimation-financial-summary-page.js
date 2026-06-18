@@ -92,6 +92,7 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
   let _dynamicData = null;
   let _sourceCurrency = 'INR'; // currency the pnl raw values are stored in
   let _groupMonths = [3, 9];   // actual month counts per year group [y0, y1, ...]
+  let _hasTransition = false;  // true when estimation has a transition period (year 0)
 
   class FinancialSummaryPage {
 
@@ -102,6 +103,11 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       _groupMonths = (data && Array.isArray(data._groupMonths) && data._groupMonths.length >= 2)
         ? data._groupMonths
         : [3, 9];
+      _hasTransition = !!(data && data._hasTransition);
+    }
+
+    hasTransition(_v) {
+      return _hasTransition;
     }
 
     _yoyData(key) {

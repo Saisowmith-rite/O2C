@@ -1,5 +1,11 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
+<style>
+  /* Hide YoY Year 0 (Transition) column when the estimation has no transition period */
+  .yoy-no-trans table thead tr th:nth-child(3),
+  .yoy-no-trans table tbody tr td:nth-child(3) { display: none; }
+</style>
+
 <oj-sp-smart-search-page
   id="financialSummaryPage"
   page-title="Financial Summary"
@@ -96,7 +102,7 @@
          YEAR ON YEAR TAB
     ============================================================ -->
     <oj-bind-if test="[[ $variables.activeTab === 'yearOnYear' ]]">
-      <div>
+      <div :class="[[ $page.functions.hasTransition($variables.pnlVersion) ? '' : 'yoy-no-trans' ]]">
 
         <!-- P&L Summary – YoY -->
         <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">

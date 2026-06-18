@@ -268,7 +268,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          * whether the pnl values are in USD or INR.
          * Also pass actual month counts per year group so mom() divides correctly
          * instead of using hardcoded /3 and /9. */
-        pnl._groupMonths = groups.map(function(g) { return g.month_count; });
+        pnl._groupMonths    = groups.map(function(g) { return g.month_count; });
+        pnl._hasTransition  = !!(transEndDate);
         $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
 
