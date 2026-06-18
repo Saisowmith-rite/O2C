@@ -42,7 +42,8 @@
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
-      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" }
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
+      "oj-bind-html":            { "path": "ojs/ojbindhtml" }
     }
   }
 }

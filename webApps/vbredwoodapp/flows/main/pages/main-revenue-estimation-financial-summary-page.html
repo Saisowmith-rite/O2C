@@ -186,7 +186,7 @@
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">P&amp;L Summary</span>
           </div>
-          <div style="overflow-x:auto;" :innerHTML="[[ $page.functions.getMomPnlHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></div>
+          <div style="overflow-x:auto;"><oj-bind-html value="[[ $page.functions.getMomPnlHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></oj-bind-html></div>
         </div>
 
         <!-- Resource Information Summary – MoM -->
@@ -194,7 +194,7 @@
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>
-          <div style="overflow-x:auto;" :innerHTML="[[ $page.functions.getMomRsHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></div>
+          <div style="overflow-x:auto;"><oj-bind-html value="[[ $page.functions.getMomRsHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></oj-bind-html></div>
         </div>
 
       </div>
@@ -211,7 +211,7 @@
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">P&amp;L Summary</span>
           </div>
-          <div style="overflow-x:auto;" :innerHTML="[[ $page.functions.getCyPnlHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></div>
+          <div style="overflow-x:auto;"><oj-bind-html value="[[ $page.functions.getCyPnlHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></oj-bind-html></div>
         </div>
 
         <!-- Resource Information Summary – CY -->
@@ -219,7 +219,7 @@
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>
-          <div style="overflow-x:auto;" :innerHTML="[[ $page.functions.getCyRsHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></div>
+          <div style="overflow-x:auto;"><oj-bind-html value="[[ $page.functions.getCyRsHtml($variables.activeCurrency, $variables.pnlVersion) ]]"></oj-bind-html></div>
         </div>
 
       </div>
