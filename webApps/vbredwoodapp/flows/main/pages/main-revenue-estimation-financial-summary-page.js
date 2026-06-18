@@ -293,12 +293,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       const months = (yearFilter && yearFilter !== 'all')
         ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
         : allMonths;
-      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerTemplate: 'pnlValHdrTpl', template: 'pnlValueTpl', style: 'text-align:right;' };
       const cols = [
-        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 200, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 110, ...VAL },
+        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', width: 220, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total', width: 120, ...VAL },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'pnlValueTpl', minWidth: 90, ...VAL }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, width: 100, ...VAL }));
       return cols;
     }
 
@@ -322,12 +322,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       const months = (yearFilter && yearFilter !== 'all')
         ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
         : allMonths;
-      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerTemplate: 'rsValHdrTpl', template: 'rsValueTpl', style: 'text-align:right;' };
       const cols = [
-        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 110, ...VAL },
+        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', width: 260, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total', width: 130, ...VAL },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'rsValueTpl', minWidth: 90, ...VAL }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, width: 100, ...VAL }));
       return cols;
     }
 
@@ -347,12 +347,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
 
     getCyPnlColumns(_v) {
       const years = (_dynamicData && _dynamicData._cyYearList) || [];
-      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerTemplate: 'pnlValHdrTpl', template: 'pnlValueTpl', style: 'text-align:right;' };
       const cols = [
-        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 220, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 120, ...VAL },
+        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', width: 250, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total', width: 140, ...VAL },
       ];
-      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'pnlValueTpl', minWidth: 120, ...VAL }));
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, width: 140, ...VAL }));
       return cols;
     }
 
@@ -370,12 +370,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
 
     getCyRsColumns(_v) {
       const years = (_dynamicData && _dynamicData._cyYearList) || [];
-      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerTemplate: 'rsValHdrTpl', template: 'rsValueTpl', style: 'text-align:right;' };
       const cols = [
-        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 120, ...VAL },
+        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', width: 280, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total', width: 140, ...VAL },
       ];
-      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'rsValueTpl', minWidth: 120, ...VAL }));
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, width: 140, ...VAL }));
       return cols;
     }
 

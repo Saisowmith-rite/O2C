@@ -196,6 +196,11 @@
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
               class="oj-sm-width-full">
+              <template slot="pnlValHdrTpl" data-oj-as="column">
+                <div style="width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <oj-bind-text value="[[ column.data.headerText ]]"></oj-bind-text>
+                </div>
+              </template>
               <template slot="pnlMetricTpl" data-oj-as="cell">
                 <span :class="[[ (cell.row._bold ? 'pnl-bold' : '') + (cell.row._indent ? ' pnl-indent' : '') ]]">
                   <oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text>
@@ -224,6 +229,11 @@
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
               class="oj-sm-width-full">
+              <template slot="rsValHdrTpl" data-oj-as="column">
+                <div style="width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <oj-bind-text value="[[ column.data.headerText ]]"></oj-bind-text>
+                </div>
+              </template>
               <template slot="rsMetricTpl" data-oj-as="cell">
                 <span><oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text></span>
               </template>
@@ -258,6 +268,11 @@
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
               class="oj-sm-width-full">
+              <template slot="pnlValHdrTpl" data-oj-as="column">
+                <div style="width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <oj-bind-text value="[[ column.data.headerText ]]"></oj-bind-text>
+                </div>
+              </template>
               <template slot="pnlMetricTpl" data-oj-as="cell">
                 <span :class="[[ (cell.row._bold ? 'pnl-bold' : '') + (cell.row._indent ? ' pnl-indent' : '') ]]">
                   <oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text>
@@ -286,6 +301,11 @@
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
               class="oj-sm-width-full">
+              <template slot="rsValHdrTpl" data-oj-as="column">
+                <div style="width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <oj-bind-text value="[[ column.data.headerText ]]"></oj-bind-text>
+                </div>
+              </template>
               <template slot="rsMetricTpl" data-oj-as="cell">
                 <span><oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text></span>
               </template>
