@@ -50,14 +50,16 @@ define([], () => {
   const RS_KEYS   = new Set(['billedHours', 'workingHours', 'grossBillRate', 'netBillRate',
                              'totalDirectCostWH', 'totalDirectCostBH', 'laborCostWH', 'laborCostBH']);
 
-  /* Module-level slot — set by loadFsDataChain after P&L is loaded */
+  /* Module-level slots — set by loadFsDataChain after P&L is loaded */
   let _dynamicData = null;
+  let _sourceCurrency = 'INR'; // currency the pnl raw values are stored in
 
   class FinancialSummaryPage {
 
-    /* Called by loadFsDataChain to inject live P&L data */
-    setYoyData(data) {
+    /* Called by loadFsDataChain to inject live P&L data + source currency */
+    setYoyData(data, sourceCurrency) {
       _dynamicData = data;
+      _sourceCurrency = sourceCurrency || 'INR';
     }
 
     _yoyData(key) {
@@ -66,10 +68,22 @@ define([], () => {
       return STATIC_YOY;
     }
 
-    _money(inrVal, currency) {
-      const amount = currency === 'USD' ? Math.round(inrVal / RATE) : Math.round(inrVal);
-      const prefix = currency === 'USD' ? '$' : '₹';
-      const locale = currency === 'USD' ? 'en-US' : 'en-IN';
+    /*
+     * Convert a raw value from _sourceCurrency to displayCurrency.
+     * sourceCurrency = estimation's rate card currency (what pnl rows are stored in).
+     * displayCurrency = the INR/USD toggle the user selected.
+     */
+    _convert(rawVal, displayCurrency) {
+      const v = rawVal || 0;
+      if (_sourceCurrency === 'USD' && displayCurrency === 'INR') return Math.round(v * RATE);
+      if (_sourceCurrency === 'INR' && displayCurrency === 'USD') return Math.round(v / RATE);
+      return Math.round(v); // same currency — no conversion
+    }
+
+    _money(rawVal, displayCurrency) {
+      const amount = this._convert(rawVal, displayCurrency);
+      const prefix = displayCurrency === 'USD' ? '$' : '₹';
+      const locale = displayCurrency === 'USD' ? 'en-US' : 'en-IN';
       return prefix + amount.toLocaleString(locale);
     }
 
@@ -106,9 +120,13 @@ define([], () => {
     }
 
     _rsVal(key, val, currency) {
-      if (HOUR_KEYS.has(key)) return (val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const rate = currency === 'USD' ? (val || 0) / RATE : (val || 0);
-      return (currency === 'USD' ? '$' : '₹') + rate.toFixed(2);
+      if (HOUR_KEYS.has(key)) {
+        return (val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      const converted = this._convert(val, currency);
+      const prefix = currency === 'USD' ? '$' : '₹';
+      const locale = currency === 'USD' ? 'en-US' : 'en-IN';
+      return prefix + converted.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     rsYoy(key, period, currency, _v) {
@@ -134,16 +152,29 @@ define([], () => {
       return this.rsYoy(key, 'total', currency, _v);
     }
 
-    formatCurrency(amount, currencyCode) {
+    /*
+     * formatCurrency — used by KPI cards.
+     * amount:          raw value in sourceCurrency (estimation's rate card currency)
+     * displayCurrency: what the user selected via the INR/USD toggle
+     * sourceCurrency:  optional override; defaults to _sourceCurrency module var
+     */
+    formatCurrency(amount, displayCurrency, sourceCurrency) {
       if (amount == null || amount === '') return '—';
-      const code = currencyCode || 'INR';
+      const src = sourceCurrency || _sourceCurrency || 'INR';
+      const disp = displayCurrency || 'INR';
+      let converted = amount;
+      if (src === 'USD' && disp === 'INR')      converted = Math.round(amount * RATE);
+      else if (src === 'INR' && disp === 'USD') converted = Math.round(amount / RATE);
+      else                                       converted = Math.round(amount);
+      const code   = disp === 'USD' ? 'USD' : 'INR';
+      const locale = disp === 'USD' ? 'en-US' : 'en-IN';
       try {
-        return new Intl.NumberFormat('en-IN', {
+        return new Intl.NumberFormat(locale, {
           style: 'currency', currency: code,
           minimumFractionDigits: 0, maximumFractionDigits: 0
-        }).format(amount);
+        }).format(converted);
       } catch (e) {
-        return amount.toLocaleString('en-IN') + ' ' + code;
+        return (disp === 'USD' ? '$' : '₹') + converted.toLocaleString(locale);
       }
     }
   }

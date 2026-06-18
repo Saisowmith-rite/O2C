@@ -204,8 +204,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           pnl.laborCostBH.push(      rate(g.resource_cost,     bh));
         });
 
-        /* Step 9: Inject into page module and trigger KO re-render */
-        $page.functions.setYoyData(pnl);
+        /* Step 9: Inject into page module and trigger KO re-render.
+         * Pass the estimation's rate card currency so _money/_convert know
+         * whether the pnl values are in USD or INR. */
+        $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
 
         /* Step 10: Update KPI cards */
