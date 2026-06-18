@@ -536,12 +536,9 @@
                             }
                           } ]]">
         </oj-select-single>
-        <oj-select-single label-hint="Rate Card Currency *"
-                          data="[[ $variables.currencyOptionsForNew ]]"
-                          value="{{ $variables.editEst_currency }}"
-                          item-text="label"
-                          required
-                          placeholder="Select currency"></oj-select-single>
+        <oj-input-text label-hint="Rate Card Currency"
+                       value="[[ $variables.editEst_currency ]]"
+                       readonly="true"></oj-input-text>
       </oj-form-layout>
 
       <!-- Row 3: Contract Number | Project Number (read-only) -->
