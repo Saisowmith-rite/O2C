@@ -100,3 +100,19 @@ oj-sp-smart-search-page [class*="content-container"] {
 .pnl-row-volume-hidden {
     display: none !important;
 }
+
+/* Financial Summary: oj-table PNL styling */
+.pnl-bold {
+  font-weight: 700;
+}
+.pnl-indent {
+  padding-left: 12px !important;
+}
+.pnl-val-cell,
+.pnl-val-hdr {
+  text-align: right !important;
+}
+.pnl-row-bold td {
+  background-color: #FAFAFA !important;
+  font-weight: 700;
+}

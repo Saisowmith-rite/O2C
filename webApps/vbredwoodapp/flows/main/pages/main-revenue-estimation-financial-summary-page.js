@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define([], () => {
+define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
   'use strict';
 
   const RATE = 83;
@@ -49,6 +49,44 @@ define([], () => {
   const HOUR_KEYS = new Set(['billedHours', 'workingHours']);
   const RS_KEYS   = new Set(['billedHours', 'workingHours', 'grossBillRate', 'netBillRate',
                              'totalDirectCostWH', 'totalDirectCostBH', 'laborCostWH', 'laborCostBH']);
+
+  const MOM_PNL_ROWS = [
+    { key: 'headCount',            label: 'Head Count',                   bold: false, indent: false },
+    { key: 'laborRevenue',         label: 'Labor Revenue',                bold: false, indent: false },
+    { key: 'volumeRevenue',        label: 'Volume Revenue',               bold: false, indent: false },
+    { key: 'grossRevenue',         label: 'Gross Revenue',                bold: false, indent: false },
+    { key: 'discount',             label: 'Discount',                     bold: false, indent: false },
+    { key: 'netRevenue',           label: 'Net Revenue',                  bold: true,  indent: false },
+    { key: 'totalDirectCosts',     label: 'Total Direct Costs',           bold: true,  indent: false },
+    { key: 'resourceCosts',        label: 'Resource Costs',               bold: false, indent: true  },
+    { key: 'otherDirectLabor',     label: 'Other Direct Costs-Labor',     bold: false, indent: true  },
+    { key: 'otherDirectNonLabor',  label: 'Other Direct Costs-Non Labor', bold: false, indent: true  },
+    { key: 'totalOtherCosts',      label: 'Total Other Costs',            bold: true,  indent: false },
+    { key: 'travel',               label: 'Travel',                       bold: false, indent: true  },
+    { key: 'contingency',          label: 'Contingency',                  bold: false, indent: true  },
+    { key: 'commission',           label: 'Commission',                   bold: false, indent: true  },
+    { key: 'innovationFund',       label: 'Innovation Fund',              bold: false, indent: true  },
+    { key: 'directGrossMargin',    label: 'Direct Gross Margin',          bold: true,  indent: false },
+    { key: 'directGrossMarginPct', label: 'Direct Gross Margin%',         bold: false, indent: false },
+    { key: 'mgmtOverheads',        label: 'Management Overheads',         bold: false, indent: false },
+    { key: 'grossMargin',          label: 'Gross Margin',                 bold: true,  indent: false },
+    { key: 'grossMarginPct',       label: 'Gross Margin%',                bold: false, indent: false },
+    { key: 'sgaCosts',             label: 'SG&A Costs',                   bold: false, indent: false },
+    { key: 'totalCosts',           label: 'Total Costs',                  bold: true,  indent: false },
+    { key: 'operatingMargin',      label: 'Operating Margin',             bold: true,  indent: false },
+    { key: 'operatingMarginPct',   label: 'Operating Margin%',            bold: false, indent: false },
+  ];
+
+  const RS_ROW_DEFS = [
+    { key: 'billedHours',       label: 'Billed Hours' },
+    { key: 'workingHours',      label: 'Working Hours' },
+    { key: 'grossBillRate',     label: 'Gross Bill Rate / Hour' },
+    { key: 'netBillRate',       label: 'Net Bill Rate / Hour' },
+    { key: 'totalDirectCostWH', label: 'Total Direct Cost / Working Hour' },
+    { key: 'totalDirectCostBH', label: 'Total Direct Cost / Billable Hour' },
+    { key: 'laborCostWH',       label: 'Labor Cost / Working Hour' },
+    { key: 'laborCostBH',       label: 'Labor Cost / Billable Hour' },
+  ];
 
   /* Module-level slots — set by loadFsDataChain after P&L is loaded */
   let _dynamicData = null;
@@ -121,9 +159,27 @@ define([], () => {
     }
 
     cy(key, period, currency, _v) {
-      const row = this._yoyData(key)[key];
-      if (!row) return '—';
-      return this._fmt(key, row[0] || 0, currency);
+      const data = this._yoyData(key);
+      if (!period || period === 'total') {
+        const row = data[key];
+        return row ? this._fmt(key, row[0] || 0, currency) : '—';
+      }
+      const year = period.replace('cy', '');
+      const cyData = data._cyData;
+      if (!cyData || !cyData[year]) return '—';
+      const yd = cyData[year];
+      if (key === 'headCount') return (yd.headCount || 0).toFixed(2);
+      if (key === 'totalOtherCosts') {
+        return this._money((yd.travel || 0) + (yd.contingency || 0) + (yd.commission || 0) + (yd.innovationFund || 0), currency);
+      }
+      if (PCT_KEYS.has(key)) {
+        const nr = yd.netRevenue || 0;
+        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
+                     : key === 'grossMarginPct'       ? 'grossMargin'
+                                                      : 'operatingMargin';
+        return nr !== 0 ? (Math.round((yd[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
+      }
+      return this._money(yd[key] || 0, currency);
     }
 
     _rsVal(key, val, currency) {
@@ -157,6 +213,165 @@ define([], () => {
 
     rsCy(key, currency, _v) {
       return this.rsYoy(key, 'total', currency, _v);
+    }
+
+    momDyn(key, ym, currency, _v) {
+      const data = this._yoyData(key);
+      if (!ym || ym === 'total') {
+        const row = data[key];
+        return row ? this._fmt(key, row[0] || 0, currency) : '—';
+      }
+      const mp = data._monthlyPnl;
+      if (!mp || !mp[ym]) return '—';
+      const md = mp[ym];
+      if (key === 'headCount') return (md.headCount || 0).toFixed(2);
+      if (key === 'totalOtherCosts') {
+        return this._money((md.travel || 0) + (md.contingency || 0) + (md.commission || 0) + (md.innovationFund || 0), currency);
+      }
+      if (PCT_KEYS.has(key)) {
+        const nr = md.netRevenue || 0;
+        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
+                     : key === 'grossMarginPct'       ? 'grossMargin'
+                                                      : 'operatingMargin';
+        return nr !== 0 ? (Math.round((md[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
+      }
+      return this._money(md[key] || 0, currency);
+    }
+
+    rsMomDyn(key, ym, currency, _v) {
+      const data = this._yoyData(key);
+      if (!ym || ym === 'total') {
+        const row = data[key];
+        return row ? this._rsVal(key, row[0] || 0, currency) : '—';
+      }
+      const mp = data._monthlyPnl;
+      if (!mp || !mp[ym]) return '—';
+      const md = mp[ym];
+      if (key === 'billedHours')  return (md.billedHours  || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (key === 'workingHours') return (md.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const bh = md.billedHours || 0, wh = md.workingHours || 0;
+      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
+      let val = 0;
+      if      (key === 'grossBillRate')      val = rate(md.grossRevenue     || 0, bh);
+      else if (key === 'netBillRate')        val = rate(md.netRevenue       || 0, bh);
+      else if (key === 'totalDirectCostWH')  val = rate(md.totalDirectCosts || 0, wh);
+      else if (key === 'totalDirectCostBH')  val = rate(md.totalDirectCosts || 0, bh);
+      else if (key === 'laborCostWH')        val = rate(md.resourceCosts    || 0, wh);
+      else if (key === 'laborCostBH')        val = rate(md.resourceCosts    || 0, bh);
+      return this._rsVal(key, val, currency);
+    }
+
+    rsCyDyn(key, year, currency, _v) {
+      const data = this._yoyData(key);
+      if (!year) return this.rsYoy(key, 'total', currency, _v);
+      const cyData = data._cyData;
+      if (!cyData || !cyData[year]) return '—';
+      const yd = cyData[year];
+      if (key === 'billedHours')  return (yd.billedHours  || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (key === 'workingHours') return (yd.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const bh = yd.billedHours || 0, wh = yd.workingHours || 0;
+      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
+      let val = 0;
+      if      (key === 'grossBillRate')      val = rate(yd.grossRevenue     || 0, bh);
+      else if (key === 'netBillRate')        val = rate(yd.netRevenue       || 0, bh);
+      else if (key === 'totalDirectCostWH')  val = rate(yd.totalDirectCosts || 0, wh);
+      else if (key === 'totalDirectCostBH')  val = rate(yd.totalDirectCosts || 0, bh);
+      else if (key === 'laborCostWH')        val = rate(yd.resourceCosts    || 0, wh);
+      else if (key === 'laborCostBH')        val = rate(yd.resourceCosts    || 0, bh);
+      return this._rsVal(key, val, currency);
+    }
+
+    get pnlRowClass() {
+      return function(context) {
+        const d = (context && (context.row || context.rowData || context.data)) || {};
+        return d._bold ? 'pnl-row-bold' : '';
+      };
+    }
+
+    getMomPnlColumns(_v) {
+      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 200, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 100, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+      ];
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'pnlValueTpl', minWidth: 80, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      return cols;
+    }
+
+    getMomPnlDP(_v, currency, revenueModel) {
+      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+      let rows = MOM_PNL_ROWS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: row.bold, _indent: row.indent,
+                      _total: this.momDyn(row.key, 'total', currency, _v) };
+        months.forEach(m => { obj[m.ym] = this.momDyn(row.key, m.ym, currency, _v); });
+        return obj;
+      });
+      if (revenueModel === 'Volume') rows = rows.filter(r => r._id !== 'headCount' && r._id !== 'laborRevenue');
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
+    }
+
+    getMomRsColumns(_v) {
+      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 100, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+      ];
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'rsValueTpl', minWidth: 80, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      return cols;
+    }
+
+    getMomRsDP(_v, currency) {
+      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+      const rows = RS_ROW_DEFS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: false,
+                      _total: this.rsMomDyn(row.key, 'total', currency, _v) };
+        months.forEach(m => { obj[m.ym] = this.rsMomDyn(row.key, m.ym, currency, _v); });
+        return obj;
+      });
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
+    }
+
+    getCyPnlColumns(_v) {
+      const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 220, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+      ];
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'pnlValueTpl', minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      return cols;
+    }
+
+    getCyPnlDP(_v, currency, revenueModel) {
+      const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      let rows = MOM_PNL_ROWS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: row.bold, _indent: row.indent,
+                      _total: this.momDyn(row.key, 'total', currency, _v) };
+        years.forEach(y => { obj[y.year] = this.cy(row.key, 'cy' + y.year, currency, _v); });
+        return obj;
+      });
+      if (revenueModel === 'Volume') rows = rows.filter(r => r._id !== 'headCount' && r._id !== 'laborRevenue');
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
+    }
+
+    getCyRsColumns(_v) {
+      const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
+        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+      ];
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'rsValueTpl', minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      return cols;
+    }
+
+    getCyRsDP(_v, currency) {
+      const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      const rows = RS_ROW_DEFS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: false,
+                      _total: this.rsCyDyn(row.key, null, currency, _v) };
+        years.forEach(y => { obj[y.year] = this.rsCyDyn(row.key, y.year, currency, _v); });
+        return obj;
+      });
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
     }
 
     /*

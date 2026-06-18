@@ -205,6 +205,64 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           pnl.laborCostBH.push(      rate(g.resource_cost,     bh));
         });
 
+        /* Step 8c: Per-month actual P&L lookup for dynamic MoM/CY columns.
+         * Each PNL row is one calendar month — store values keyed by 'year_month'. */
+        var MN = ['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        var momMonthList = [];
+        var monthlyPnl  = {};
+        rows.forEach(function(r) {
+          var py = Number(r.period_year), pm = Number(r.period_month);
+          var ym = py + '_' + pm;
+          if (!monthlyPnl[ym]) {
+            momMonthList.push({ label: MN[pm] + ' ' + String(py).slice(2), ym: ym });
+            monthlyPnl[ym] = { headCount: 0 };
+            FIELDS.forEach(function(f) { monthlyPnl[ym][f[0]] = 0; });
+          }
+          monthlyPnl[ym].headCount = Number(r.headcount_total) || 0;
+          FIELDS.forEach(function(f) { monthlyPnl[ym][f[0]] = Number(r[f[1]]) || 0; });
+        });
+        momMonthList.sort(function(a, b) {
+          var ap = a.ym.split('_'), bp = b.ym.split('_');
+          return (Number(ap[0]) * 12 + Number(ap[1])) - (Number(bp[0]) * 12 + Number(bp[1]));
+        });
+        pnl._monthlyPnl   = monthlyPnl;
+        pnl._momMonthList = momMonthList;
+
+        /* CY year list for dynamic Calendar Year columns */
+        var distinctYears = [];
+        var seenYears = {};
+        rows.forEach(function(r) {
+          var y = String(Number(r.period_year));
+          if (!seenYears[y]) { seenYears[y] = true; distinctYears.push(y); }
+        });
+        distinctYears.sort();
+        var cyYearList = distinctYears.map(function(y) {
+          return { label: 'CY ' + y, year: y };
+        });
+        pnl._cyYearList = cyYearList;
+
+        /* Build per-calendar-year aggregates for CY tab */
+        var cyData = {};
+        distinctYears.forEach(function(y) {
+          var yearRows = rows.filter(function(r) { return String(Number(r.period_year)) === y; });
+          var agg = { headCount: 0, billedHours: 0, workingHours: 0 };
+          FIELDS.forEach(function(f) { agg[f[0]] = 0; });
+          var hcSum = 0, mc = 0;
+          yearRows.forEach(function(r) {
+            mc++;
+            hcSum += Number(r.headcount_total) || 0;
+            FIELDS.forEach(function(f) { agg[f[0]] += Number(r[f[1]]) || 0; });
+          });
+          agg.headCount = mc > 0 ? Math.round(hcSum / mc * 100) / 100 : 0;
+          cyData[y] = agg;
+        });
+        pnl._cyData = cyData;
+
+        /* Update yearOptions dropdown */
+        var yearOptData = [{ value: 'all', label: 'All Years' }];
+        distinctYears.forEach(function(y) { yearOptData.push({ value: y, label: y }); });
+        $page.variables.yearOptions.data = yearOptData;
+
         /* Step 9: Inject into page module and trigger KO re-render.
          * Pass the estimation's rate card currency so _money/_convert know
          * whether the pnl values are in USD or INR.
