@@ -52,7 +52,7 @@
           "rateType": "Flat",
           "baselineVolume": 4000,
           "estimatedVolume": 4600,
-          "rate": 3.152,
+          "rate": 3.1521739130434783,
           "actualVolume": null,
           "actualRevenue": null
         }
@@ -86,7 +86,7 @@
             "rateType": "Flat",
             "baselineVolume": 4000,
             "estimatedVolume": 4600,
-            "rate": 3.152,
+            "rate": 3.1521739130434783,
             "actualVolume": null,
             "actualRevenue": null
           }
