@@ -46,8 +46,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var projectsResp  = calls.length > 1 ? results[1] : null;
 
         // Auto-populate Currency and Contract Number from the first approved rate card
+        // Filter client-side too in case the server ignores query params
         if (rcResp.ok) {
-          var rcItems = rcResp.body.items || [];
+          var allRc   = rcResp.body.items || [];
+          var clientL = selectedName.toLowerCase();
+          var rcItems = allRc.filter(function(rc) {
+            return rc.status === 'Approved' &&
+                   (rc.client_name || '').toLowerCase() === clientL;
+          });
+          if (rcItems.length === 0) rcItems = allRc.filter(function(rc) { return rc.status === 'Approved'; });
           if (rcItems.length > 0) {
             var firstRc = rcItems[0];
             if (firstRc.currency_code)   $page.variables.newEst_currency       = firstRc.currency_code;

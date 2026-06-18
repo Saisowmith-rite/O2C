@@ -404,9 +404,11 @@
                                 $page.variables.newEst_opportunityId = opp.opportunity_id;
                                 $page.variables.newEst_opportunity   = opp.opportunity_name || '';
                                 $page.variables.newEst_client        = opp.client_name || '';
+                                $page.variables.newEst_oppSelectedTrigger = ($page.variables.newEst_oppSelectedTrigger || 0) + 1;
                               } else {
                                 $page.variables.newEst_opportunityId = null;
                                 $page.variables.newEst_opportunity   = '';
+                                $page.variables.newEst_client        = '';
                               }
                             } ]]">
           </oj-select-single>

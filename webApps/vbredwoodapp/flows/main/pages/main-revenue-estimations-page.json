@@ -294,6 +294,14 @@
     },
     "newEst_transitionEndDate":   { "type": "string",  "defaultValue": "" },
     "newEst_durationMonths":      { "type": "string",  "defaultValue": "" },
+    "newEst_oppSelectedTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "onClientSelectedChain" }]
+      }
+    },
     "createEstTrigger": {
       "type": "number",
       "defaultValue": 0,
