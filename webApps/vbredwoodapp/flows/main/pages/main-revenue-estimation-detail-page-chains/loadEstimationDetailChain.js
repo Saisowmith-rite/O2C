@@ -4,6 +4,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
        (ActionChain, Actions, ArrayDataProvider2) => {
   'use strict';
 
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+
   class loadEstimationDetailChain extends ActionChain {
 
     async run(context) {
@@ -47,11 +49,34 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
                     : ((src.gross_margin_pct != null) ? src.gross_margin_pct
                        : (grev > 0 ? (gm / grev * 100) : 0));
 
-        /* Fallback: compute KPI totals from RLS lines when backend pnlTotals are zero */
+        /* Fetch actual P&L totals from oc_est_pnl_monthly via native fetch.
+         * The backend getEstimationById handler only returns totalCost from the
+         * estimation header (which is 0 until explicitly updated). Summing the
+         * monthly rows gives the true computed totals. */
         var rlsBody  = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
         var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
                      : (Array.isArray(rlsBody) ? rlsBody : []);
-        if (tcost === 0 && grev === 0 && rlsLines.length > 0) {
+        try {
+          var pnlFetch = await fetch(
+            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
+            { credentials: 'include', headers: { 'Accept': 'application/json' } }
+          );
+          if (pnlFetch.ok) {
+            var pnlJson = await pnlFetch.json();
+            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            if (pnlRows.length > 0) {
+              grev  = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0) * 100) / 100;
+              tcost = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0) * 100) / 100;
+              gm    = grev - tcost;
+              gmPct = grev !== 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
+            }
+          }
+        } catch (pnlErr) {
+          console.warn('[detailChain] pnl fetch failed (non-fatal):', pnlErr && pnlErr.message);
+        }
+
+        /* RLS fallback: if pnl table still empty and tcost is still 0, estimate from resource lines */
+        if (tcost === 0 && rlsLines.length > 0) {
           var calcCost = 0, calcRev = 0;
           rlsLines.forEach(function(item) {
             var s = item.eff_start_date ? new Date(item.eff_start_date) : null;
@@ -67,7 +92,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
             calcRev  += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
           });
           tcost = Math.round(calcCost * 100) / 100;
-          grev  = Math.round(calcRev  * 100) / 100;
+          if (grev === 0) grev = Math.round(calcRev * 100) / 100;
           gm    = grev - tcost;
           gmPct = grev > 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
         }
