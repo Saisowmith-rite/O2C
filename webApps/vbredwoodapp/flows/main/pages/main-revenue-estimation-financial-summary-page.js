@@ -53,6 +53,7 @@ define([], () => {
   /* Module-level slots — set by loadFsDataChain after P&L is loaded */
   let _dynamicData = null;
   let _sourceCurrency = 'INR'; // currency the pnl raw values are stored in
+  let _groupMonths = [3, 9];   // actual month counts per year group [y0, y1, ...]
 
   class FinancialSummaryPage {
 
@@ -60,6 +61,9 @@ define([], () => {
     setYoyData(data, sourceCurrency) {
       _dynamicData = data;
       _sourceCurrency = sourceCurrency || 'INR';
+      _groupMonths = (data && Array.isArray(data._groupMonths) && data._groupMonths.length >= 2)
+        ? data._groupMonths
+        : [3, 9];
     }
 
     _yoyData(key) {
@@ -103,13 +107,16 @@ define([], () => {
     }
 
     mom(key, month, currency, _v) {
-      const row = this._yoyData(key)[key];
+      const data = this._yoyData(key);
+      const row = data[key];
       if (!row) return '—';
       const [total, y0, y1] = row;
       if (month === 'total') return this._fmt(key, total, currency);
       if (key === 'headCount') return (Q1.has(month) ? (y0 || 0) : (y1 || 0)).toFixed(2);
       if (PCT_KEYS.has(key))   return ((Q1.has(month) ? y0 : y1) || 0).toFixed(2) + '%';
-      const val = Q1.has(month) ? Math.round((y0 || 0) / 3) : Math.round((y1 || 0) / 9);
+      const gm = (data._groupMonths && data._groupMonths.length >= 2) ? data._groupMonths : [3, 9];
+      const val = Q1.has(month) ? Math.round((y0 || 0) / (gm[0] || 3))
+                                : Math.round((y1 || 0) / (gm[1] || 9));
       return this._money(val, currency);
     }
 
