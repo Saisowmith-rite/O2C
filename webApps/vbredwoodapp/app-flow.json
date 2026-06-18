@@ -792,6 +792,11 @@
     "appDateDisplay": {
       "type": "string",
       "defaultValue": "MM/DD/YYYY"
+    },
+    "volumeCalcState": {
+      "type": "object",
+      "defaultValue": null,
+      "description": "Persists the Volume Based Revenue Calculation form across navigation (e.g. to/from Calculation Lines Details)."
     }
   },
   "userConfig": {
