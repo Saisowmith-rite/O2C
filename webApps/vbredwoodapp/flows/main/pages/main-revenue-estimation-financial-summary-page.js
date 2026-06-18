@@ -1,7 +1,23 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define([], () => {
+define(['ojs/ojconfig'], (ojConfig) => {
   'use strict';
+
+  /*
+   * JET's default oj-bind-html sanitizer strips <table>/<tr>/<td> and all style= attributes.
+   * Register a passthrough factory so our trusted, internally-generated table HTML renders.
+   * Safe here because all HTML bound via getMom/getCy functions comes from page code, not user input.
+   */
+  try {
+    ojConfig.setSanitizerFactory({
+      createSanitizer: function () {
+        return { sanitize: function (html) { return html; } };
+      }
+    });
+  } catch (e) {
+    /* setSanitizerFactory not available in this JET build — oj-bind-html will use its default */
+    console.warn('[FinancialSummary] Could not set sanitizer factory:', e && e.message);
+  }
 
   const RATE = 83;
   const Q1 = new Set(['jan', 'feb', 'mar']);
