@@ -8,13 +8,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      // Clear dependent fields whenever client changes
-      $page.variables.newEst_currency       = null;
-      $page.variables.newEst_contractNumber = '';
-      $page.variables.newEst_projectNumber  = '';
-
       var selectedName = $page.variables.newEst_client;
-      if (!selectedName) return;
+      if (!selectedName) {
+        $page.variables.newEst_currency       = null;
+        $page.variables.newEst_contractNumber = '';
+        $page.variables.newEst_projectNumber  = '';
+        return;
+      }
 
       // Resolve customer_id from cached master data
       var customers   = $page.variables.masterCustomersRaw || [];
@@ -44,6 +44,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var results       = await Promise.all(calls);
         var rcResp        = results[0];
         var projectsResp  = calls.length > 1 ? results[1] : null;
+
+        // Clear dependent fields now (after fetch) to avoid flash of empty values
+        $page.variables.newEst_currency       = null;
+        $page.variables.newEst_contractNumber = '';
+        $page.variables.newEst_projectNumber  = '';
 
         // Auto-populate Currency and Contract Number from the first approved rate card
         // Filter client-side too in case the server ignores query params

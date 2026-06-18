@@ -386,12 +386,7 @@
                           value="{{ $variables.newEst_client }}"
                           item-text="label"
                           required
-                          placeholder="Select client"
-                          on-oj-value-action="[[ function(event) {
-                            if (event.detail && event.detail.itemContext) {
-                              $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;
-                            }
-                          } ]]"></oj-select-single>
+                          placeholder="Select client"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
