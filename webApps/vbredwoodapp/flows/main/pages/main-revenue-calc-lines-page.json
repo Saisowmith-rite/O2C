@@ -11,6 +11,11 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
+    "lineActuals": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "fromCaller"
+    },
     "lineDefs": {
       "type": "any[]",
       "defaultValue": [

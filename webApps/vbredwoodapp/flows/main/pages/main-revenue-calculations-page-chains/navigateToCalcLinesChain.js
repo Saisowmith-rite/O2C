@@ -7,11 +7,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page } = context;
+
+      // Pass the per-month Actual Volume entered per line so the details page
+      // can pre-populate every month row for that line.
+      const lineActuals = ($page.variables.linesArray || []).map(function(l) {
+        return { lineId: l.lineId, actualVolume: l.actualVolume };
+      });
+
       await Actions.navigateToPage(context, {
         page: 'main-revenue-calc-lines',
         params: {
-          startDate: $page.variables.period_startDate || '',
-          endDate:   $page.variables.period_endDate   || ''
+          startDate:   $page.variables.period_startDate || '',
+          endDate:     $page.variables.period_endDate   || '',
+          lineActuals: lineActuals
         }
       });
     }

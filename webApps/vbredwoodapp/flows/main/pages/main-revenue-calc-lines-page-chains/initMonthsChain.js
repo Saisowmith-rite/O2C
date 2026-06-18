@@ -46,10 +46,19 @@ define(['vb/action/actionChain'], (ActionChain) => {
       );
 
       const defs = $page.variables.lineDefs || [];
+
+      // Per-month Actual Volume entered per line on the calculation page,
+      // keyed by lineId — used to pre-populate every month row for that line.
+      const actualsByLine = {};
+      ($page.variables.lineActuals || []).forEach(function(l) {
+        actualsByLine[l.lineId] = l.actualVolume;
+      });
+
       const rows = [];
 
       // One row per line, per month in the project period.
       defs.forEach(function(def) {
+        const av = actualsByLine[def.lineId];
         months.forEach(function(m) {
           rows.push({
             rowId: def.lineId + '_' + m,
@@ -60,7 +69,7 @@ define(['vb/action/actionChain'], (ActionChain) => {
             baselineVolume: def.baselineVolume,
             estimatedVolume: def.estimatedVolume,
             rate: def.rate,
-            actualVolume: null
+            actualVolume: (av !== undefined && av !== null && av !== '') ? av : null
           });
         });
       });
