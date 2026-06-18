@@ -84,14 +84,55 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
         $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
 
-        /* Build monthly summary */
-        var monthly = Array.isArray(body.monthly_summary) ? body.monthly_summary : [];
-        var months  = Array.isArray(body.month_headers)   ? body.month_headers   : [];
+        /* Build monthly summary from loaded items (computed on frontend) */
+        var monthNames = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-        /* Build column definitions: first col is row_label, rest are month cols */
+        var minStart = null, maxEnd = null;
+        items.forEach(function(item) {
+          if (item.eff_start_date) {
+            var d = new Date(item.eff_start_date);
+            if (!minStart || d < minStart) minStart = d;
+          }
+          if (item.eff_end_date) {
+            var d2 = new Date(item.eff_end_date);
+            if (!maxEnd || d2 > maxEnd) maxEnd = d2;
+          }
+        });
+
+        var monthCols = [];
+        if (minStart && maxEnd && minStart <= maxEnd) {
+          var cy = minStart.getFullYear(), cm = minStart.getMonth() + 1;
+          var ey = maxEnd.getFullYear(),   em = maxEnd.getMonth()   + 1;
+          while (cy < ey || (cy === ey && cm <= em)) {
+            var lbl = monthNames[cm] + ' ' + String(cy).slice(2);
+            monthCols.push({ label: lbl, field: lbl.toLowerCase().replace(' ', '_'), year: cy, month: cm });
+            cm++; if (cm > 12) { cm = 1; cy++; }
+          }
+        }
+
+        var monthly = items.map(function(item) {
+          var row = { row_label: item.role_name || ('Line ' + item.line_no) };
+          var iStart = item.eff_start_date ? new Date(item.eff_start_date) : null;
+          var iEnd   = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+          var rc     = item.resource_count  || 1;
+          var alloc  = (item.allocation_pct || 100) / 100;
+          monthCols.forEach(function(m) {
+            if (!iStart || !iEnd) { row[m.field] = ''; return; }
+            var mS = new Date(m.year, m.month - 1, 1);
+            var mE = new Date(m.year, m.month, 0);
+            if (iEnd < mS || iStart > mE) { row[m.field] = ''; return; }
+            var oS   = iStart > mS ? iStart : mS;
+            var oE   = iEnd   < mE ? iEnd   : mE;
+            var days = Math.round((oE - oS) / 86400000) + 1;
+            var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
+            row[m.field] = hc > 0 ? String(hc) : '';
+          });
+          return row;
+        });
+
         var cols = [{ headerText: 'Role', field: 'row_label', width: '200px', frozenEdge: 'start' }];
-        months.forEach(function(m) {
-          cols.push({ headerText: m.label, field: m.field, width: '100px' });
+        monthCols.forEach(function(m) {
+          cols.push({ headerText: m.label, field: m.field, width: '90px' });
         });
         $page.variables.monthlySummaryColumns = cols;
         $page.variables.monthlySummaryADP.data = monthly;

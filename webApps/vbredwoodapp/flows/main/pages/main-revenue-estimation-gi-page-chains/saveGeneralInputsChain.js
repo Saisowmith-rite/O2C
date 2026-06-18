@@ -20,22 +20,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Trim arrays to the active year count to avoid sending unused zeros */
         var activeCount = ($page.variables.gi_hasYear0 ? 1 : 0) + ($page.variables.gi_yearCount || 1);
 
-        function trim(arr) {
-          return (Array.isArray(arr) ? arr : [0, 0, 0, 0, 0, 0]).slice(0, activeCount);
+        function val(arr, i) {
+          return (Array.isArray(arr) ? (arr[i] || 0) : 0);
         }
 
-        var body = {
-          estimation_id:        estimationId,
-          travel:               trim(vals.travel),
-          contingency:          trim(vals.contingency),
-          commissions:          trim(vals.commissions),
-          innovFund:            trim(vals.innovFund),
-          mgmtOverheads:        trim(vals.mgmtOverheads),
-          sgaCosts:             trim(vals.sgaCosts),
-          annualRateDiscount:   trim(vals.annualRateDiscount),
-          contractorCOLA:       trim(vals.contractorCOLA),
-          applicableCountries:  countries
-        };
+        /* ORDS saveGeneralInputs expects: { rows: [{ yearIndex, travelPct, ... }] } */
+        var rows = [];
+        for (var i = 0; i < activeCount; i++) {
+          rows.push({
+            yearIndex:         i,
+            travelPct:         val(vals.travel,        i),
+            contingencyPct:    val(vals.contingency,   i),
+            commissionsPct:    val(vals.commissions,   i),
+            innovationFundPct: val(vals.innovFund,     i),
+            mgmtOverheadsPct:  val(vals.mgmtOverheads, i),
+            sgaCostsPct:       val(vals.sgaCosts,      i)
+          });
+        }
+
+        var body = { user: 'system', rows: rows };
 
         var response = await Actions.callRest(context, {
           endpoint: 'oc_estimation/saveGeneralInputs',

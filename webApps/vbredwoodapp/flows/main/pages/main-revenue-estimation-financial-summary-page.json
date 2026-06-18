@@ -10,6 +10,7 @@
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
     "activeTab":        { "type": "string", "defaultValue": "yearOnYear" },
     "activeCurrency":   { "type": "string", "defaultValue": "INR" },
+    "pnlVersion":       { "type": "number", "defaultValue": 0 },
     "yearFilter":       { "type": "string", "defaultValue": "all" },
     "yearOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -24,7 +25,11 @@
     }
   },
   "types": {},
-  "eventListeners": {},
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadFsDataChain" }]
+    }
+  },
   "imports": {
     "components": {
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },

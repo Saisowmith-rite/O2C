@@ -10,8 +10,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
 
-      $page.variables.isFetching = true;
-
       try {
         var response = await Actions.callRest(context, {
           endpoint: 'oc_estimation/getGeneralInputs',
@@ -22,37 +20,43 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var data = response.body || {};
+        var raw  = response.body || {};
+        /* collection_feed wraps rows in items[]; reshape into per-field arrays */
+        var rows = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw) ? raw : []);
+        rows.sort(function(a, b) { return (a.year_index || 0) - (b.year_index || 0); });
 
-        /* Map backend response into gi_values structure */
-        var FIELDS = ['travel', 'contingency', 'commissions', 'innovFund',
-                      'mgmtOverheads', 'sgaCosts', 'annualRateDiscount', 'contractorCOLA'];
+        if (rows.length === 0) return;   /* nothing saved yet — leave defaults */
 
-        var vals = JSON.parse(JSON.stringify($page.variables.gi_values || {}));
+        var COL_MAP = {
+          travel:        'travel_pct',
+          contingency:   'contingency_pct',
+          commissions:   'commissions_pct',
+          innovFund:     'innovation_fund_pct',
+          mgmtOverheads: 'mgmt_overheads_pct',
+          sgaCosts:      'sga_costs_pct'
+        };
 
-        FIELDS.forEach(function(f) {
-          if (Array.isArray(data[f]) && data[f].length > 0) {
-            vals[f] = data[f].concat([0, 0, 0, 0, 0, 0]).slice(0, 6);
-          }
+        /* Build a fresh plain object — do NOT clone the existing observable */
+        var vals = {
+          travel:             [0,0,0,0,0,0],
+          contingency:        [0,0,0,0,0,0],
+          commissions:        [0,0,0,0,0,0],
+          innovFund:          [0,0,0,0,0,0],
+          mgmtOverheads:      [0,0,0,0,0,0],
+          sgaCosts:           [0,0,0,0,0,0],
+          annualRateDiscount: [0,0,0,0,0,0],
+          contractorCOLA:     [0,0,0,0,0,0]
+        };
+
+        Object.keys(COL_MAP).forEach(function(f) {
+          vals[f] = rows.map(function(r) { return Number(r[COL_MAP[f]]) || 0; })
+                        .concat([0,0,0,0,0,0]).slice(0,6);
         });
 
-        $page.variables.gi_values    = vals;
-        $page.variables.gi_countries = Array.isArray(data.applicableCountries) ? data.applicableCountries : [];
-        $page.variables.gi_country   = (Array.isArray(data.applicableCountries) && data.applicableCountries.length)
-                                         ? String(data.applicableCountries[0]) : '';
-
-        /* If backend returns year structure info, use it (overrides date computation) */
-        if (data.year_count != null) {
-          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Number(data.year_count)));
-        }
-        if (data.has_year0 != null) {
-          $page.variables.gi_hasYear0 = Boolean(data.has_year0);
-        }
+        $page.variables.gi_values = vals;
 
       } catch (err) {
-        /* Silently ignore — endpoint not yet built; defaults will be used */
-      } finally {
-        $page.variables.isFetching = false;
+        console.error('[loadGeneralInputs] failed:', err && (err.message || err));
       }
     }
   }

@@ -39,11 +39,11 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
 
         // Normalise P&L totals (nested camelCase from ORDS HTP.P handler)
         var pnl   = src.pnlTotals || {};
-        var grev  = (pnl.grossRevenue    != null) ? pnl.grossRevenue    : (src.gross_revenue   || 0);
-        var tcost = (pnl.totalDirectCost != null) ? pnl.totalDirectCost : (src.total_cost      || 0);
-        var gm    = (pnl.grossMargin     != null) ? pnl.grossMargin
-                    : ((src.gross_margin != null)  ? src.gross_margin   : (grev - tcost));
-        var gmPct = (pnl.grossMarginPct  != null) ? pnl.grossMarginPct
+        var grev  = (pnl.grossRevenue  != null) ? pnl.grossRevenue  : (src.gross_revenue || 0);
+        var tcost = (pnl.totalCost     != null) ? pnl.totalCost     : (src.total_cost    || 0);
+        var gm    = (pnl.grossMargin   != null) ? pnl.grossMargin
+                    : ((src.gross_margin != null) ? src.gross_margin : (grev - tcost));
+        var gmPct = (pnl.grossMarginPct != null) ? pnl.grossMarginPct
                     : ((src.gross_margin_pct != null) ? src.gross_margin_pct
                        : (grev > 0 ? (gm / grev * 100) : 0));
 

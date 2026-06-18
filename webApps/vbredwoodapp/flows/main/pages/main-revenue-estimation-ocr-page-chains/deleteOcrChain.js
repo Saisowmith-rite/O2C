@@ -7,13 +7,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page } = context;
-      var ocrId = $page.variables.pendingDeleteOcrId;
+      var ocrId        = $page.variables.pendingDeleteOcrId;
+      var estimationId = $page.variables.estimationId;
       if (!ocrId) return;
 
       try {
+        /*
+         * DELETE :id/other-costs/:cost_id
+         * VBCS catalog: deleteOcrLine → DELETE {base}/:id/other-costs/:cost_id
+         *   uri params: id = estimationId, cost_id = ocrId
+         */
         var response = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/deleteOcrLine',
-          uriParams: { id: ocrId }
+          endpoint:  'oc_estimation/deleteOtherCost',
+          uriParams: { id: estimationId, cost_id: ocrId }
         });
 
         if (!response.ok) {

@@ -130,6 +130,20 @@
       }
     },
 
+    "/oc/estimations/{id}/pnl-by-year": {
+      "get": {
+        "operationId": "getPnlByYear",
+        "summary": "Year-aggregated P&L from oc_est_pnl_monthly",
+        "x-vb": { "actionHint": "read" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+
     "/oc/estimations/{id}/submit": {
       "post": {
         "operationId": "submitEstimation",
@@ -372,6 +386,21 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtherCostUpsertPayload" } } }
         },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/other-costs/{cost_id}": {
+      "delete": {
+        "operationId": "deleteOtherCost",
+        "summary": "Soft-delete an Other Cost / Revenue line",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "id",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "cost_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
         "responses": {
           "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
         }
@@ -832,13 +861,13 @@
           "items": { "type": "array", "items": {
             "type": "object",
             "properties": {
-              "cost_id":       { "type": "integer" },
-              "line_no":       { "type": "integer" },
-              "category":      { "type": "string" },
-              "cost_type_id":  { "type": "integer" },
-              "type_name":     { "type": "string" },
-              "vendor_name":   { "type": "string" },
-              "description":   { "type": "string" }
+              "ocr_id":          { "type": "integer" },
+              "category":        { "type": "string" },
+              "cost_type":       { "type": "string" },
+              "vendor_name":     { "type": "string" },
+              "description":     { "type": "string" },
+              "total_amount":    { "type": "number" },
+              "monthly_amounts": { "type": "object" }
             }
           }}
         }
@@ -846,8 +875,19 @@
       "OtherCostUpsertPayload": {
         "type": "object",
         "properties": {
-          "lines": { "type": "array", "items": { "type": "object" } },
-          "user":  { "type": "string" }
+          "ocrId":       { "type": "integer" },
+          "category":    { "type": "string" },
+          "costType":    { "type": "string" },
+          "vendorName":  { "type": "string" },
+          "description": { "type": "string" },
+          "months": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "label":  { "type": "string" },
+              "amount": { "type": "number" }
+            }
+          }},
+          "user": { "type": "string" }
         }
       },
       "OtherCostMonthlyCollection": {
@@ -942,8 +982,8 @@
       "GeneralInputPayload": {
         "type": "object",
         "properties": {
-          "inputs": { "type": "array", "items": { "type": "object" } },
-          "user":   { "type": "string" }
+          "rows": { "type": "array", "items": { "type": "object" } },
+          "user": { "type": "string" }
         }
       },
 
