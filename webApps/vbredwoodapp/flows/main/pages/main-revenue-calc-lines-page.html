@@ -32,32 +32,51 @@
         layout="fixed"
         style="width:100%;"
         columns='[
-          {"headerText":"Month","field":"month","width":"12%","sortable":"disabled"},
-          {"headerText":"Item","field":"itemName","width":"14%","sortable":"disabled"},
-          {"headerText":"Unit","field":"unitName","width":"12%","sortable":"disabled"},
-          {"headerText":"Baseline Volume","template":"baselineTmpl","width":"13%","sortable":"disabled"},
-          {"headerText":"Estimated Volume","template":"estVolTmpl","width":"13%","sortable":"disabled"},
-          {"headerText":"Estimated Revenue","template":"estRevTmpl","width":"14%","sortable":"disabled"},
-          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"12%","sortable":"disabled"},
-          {"headerText":"Actual Revenue","template":"actualRevTmpl","width":"10%","sortable":"disabled"}
+          {"headerText":"#","template":"numTmpl","width":"4%","sortable":"disabled"},
+          {"headerText":"Month","field":"month","width":"10%","sortable":"disabled"},
+          {"headerText":"Item","field":"itemName","width":"12%","sortable":"disabled"},
+          {"headerText":"Unit","field":"unitName","width":"10%","sortable":"disabled"},
+          {"headerText":"Rate Type","field":"rateType","width":"9%","sortable":"disabled"},
+          {"headerText":"Baseline Volume","template":"baselineTmpl","width":"12%","sortable":"disabled"},
+          {"headerText":"Estimated Volume","template":"estVolTmpl","width":"12%","sortable":"disabled"},
+          {"headerText":"Estimated Revenue","template":"estRevTmpl","width":"11%","sortable":"disabled"},
+          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"11%","sortable":"disabled"},
+          {"headerText":"Actual Revenue","template":"actualRevTmpl","width":"9%","sortable":"disabled"}
         ]'>
 
-        <!-- Baseline Volume (per month) -->
+        <!-- Row number -->
+        <template slot="numTmpl" data-oj-as="cell">
+          <oj-bind-text value="[[ cell.index + 1 ]]"></oj-bind-text>
+        </template>
+
+        <!-- Baseline Volume — editable per month -->
         <template slot="baselineTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ Number(cell.row.baselineVolume).toLocaleString() ]]"></oj-bind-text>
+          <oj-input-number
+            value="{{ $variables.monthLines[cell.index].baselineVolume }}"
+            min="0"
+            step="1"
+            placeholder="Enter value"
+            style="max-width:120px;">
+          </oj-input-number>
         </template>
 
-        <!-- Estimated Volume (per month) -->
+        <!-- Estimated Volume — editable per month -->
         <template slot="estVolTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ Number(cell.row.estimatedVolume).toLocaleString() ]]"></oj-bind-text>
+          <oj-input-number
+            value="{{ $variables.monthLines[cell.index].estimatedVolume }}"
+            min="0"
+            step="1"
+            placeholder="Enter value"
+            style="max-width:120px;">
+          </oj-input-number>
         </template>
 
-        <!-- Estimated Revenue (per month) = estimated volume x rate -->
+        <!-- Estimated Revenue — no calculation yet -->
         <template slot="estRevTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ '$' + Number(cell.row.estimatedVolume * cell.row.rate).toLocaleString(undefined, {minimumFractionDigits:2}) ]]"></oj-bind-text>
+          <oj-bind-text value="[[ '—' ]]"></oj-bind-text>
         </template>
 
-        <!-- Actual Volume — editable per month, bound to the writable array -->
+        <!-- Actual Volume — editable per month -->
         <template slot="actualVolTmpl" data-oj-as="cell">
           <oj-input-number
             value="{{ $variables.monthLines[cell.index].actualVolume }}"
@@ -68,9 +87,9 @@
           </oj-input-number>
         </template>
 
-        <!-- Actual Revenue (per month) = actual volume x rate -->
+        <!-- Actual Revenue — no calculation yet -->
         <template slot="actualRevTmpl" data-oj-as="cell">
-          <oj-bind-text value="[[ ($variables.monthLines[cell.index].actualVolume !== null && $variables.monthLines[cell.index].actualVolume !== undefined && $variables.monthLines[cell.index].actualVolume !== '') ? '$' + Number($variables.monthLines[cell.index].actualVolume * $variables.monthLines[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+          <oj-bind-text value="[[ '—' ]]"></oj-bind-text>
         </template>
 
       </oj-table>

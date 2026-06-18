@@ -23,17 +23,13 @@
           "lineId": 1,
           "itemName": "Emails",
           "unitName": "Per Email",
-          "baselineVolume": 3000,
-          "estimatedVolume": 4000,
-          "rate": 3
+          "rateType": "Flat"
         },
         {
           "lineId": 2,
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
-          "baselineVolume": 4000,
-          "estimatedVolume": 4600,
-          "rate": 3.1521739130434783
+          "rateType": "Flat"
         }
       ]
     },
