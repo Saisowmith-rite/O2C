@@ -112,7 +112,7 @@ BEGIN
        WHERE (:status IS NULL OR e.status = :status)
          AND (:model  IS NULL OR e.model  = :model)
          AND (:client_name IS NULL OR UPPER(c.customer_name) LIKE '%' || UPPER(:client_name) || '%')
-         AND e.is_latest = NVL(:is_latest, 'Y')
+         AND (:is_latest IS NULL OR e.is_latest = :is_latest)
        ORDER BY e.created_on DESC
     ]');
   COMMIT;

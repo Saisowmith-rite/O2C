@@ -118,23 +118,8 @@ BEFORE INSERT ON oc_estimation
 FOR EACH ROW
 BEGIN
   IF :NEW.estimation_number IS NULL THEN
-    -- Versioned copy: reuse the parent's business number (same estimation,
-    -- new version). Only a brand-new estimation gets a freshly minted number.
-    IF :NEW.parent_estimation_id IS NOT NULL THEN
-      BEGIN
-        SELECT estimation_number
-          INTO :NEW.estimation_number
-          FROM oc_estimation
-         WHERE estimation_id = :NEW.parent_estimation_id;
-      EXCEPTION WHEN NO_DATA_FOUND THEN
-        :NEW.estimation_number := NULL;
-      END;
-    END IF;
-
-    IF :NEW.estimation_number IS NULL THEN
-      :NEW.estimation_number :=
-        'EST-' || TO_CHAR(SYSDATE, 'YYYY') || '-' || seq_oc_estimation_num.NEXTVAL;
-    END IF;
+    :NEW.estimation_number :=
+      'EST-' || TO_CHAR(SYSDATE, 'YYYY') || '-' || seq_oc_estimation_num.NEXTVAL;
   END IF;
 END;
 /
