@@ -20,10 +20,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           startDate:        (estimation && (estimation.start_date        || estimation.startDate))       || '',
           transEndDate:     (estimation && (estimation.transition_end_date || estimation.transitionEndDate || estimation.trans_end_date)) || '',
           endDate:          (estimation && (estimation.end_date          || estimation.endDate))         || '',
-          totalCost:        (estimation && estimation.total_cost)        || 0,
-          grossRevenue:     (estimation && estimation.gross_revenue)     || 0,
-          grossMarginPct:   (estimation && estimation.gross_margin_pct)  || 0,
-          currencyCode:     (estimation && estimation.currency_code)     || 'INR'
+          totalCost:        $page.variables.estTotalCost      || 0,
+          grossRevenue:     $page.variables.estGrossRevenue   || 0,
+          grossMarginPct:   $page.variables.estGrossMarginPct || 0,
+          currencyCode:     $page.variables.estCurrencyCode   || 'INR'
         }
       });
     }

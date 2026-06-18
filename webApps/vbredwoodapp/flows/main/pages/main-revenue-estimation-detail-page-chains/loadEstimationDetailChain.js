@@ -67,7 +67,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
             if (pnlRows.length > 0) {
               grev  = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0) * 100) / 100;
               tcost = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0) * 100) / 100;
-              gm    = grev - tcost;
+              gm    = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_margin)  || 0); }, 0) * 100) / 100;
               gmPct = grev !== 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
             }
           }
