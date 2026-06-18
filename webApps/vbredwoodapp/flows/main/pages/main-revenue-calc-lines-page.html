@@ -76,30 +76,32 @@
           </span>
         </template>
 
-        <!-- Actual Volume — user enters the PER-MONTH actual; the total
-             (per-month x selected months) is shown beneath, and Actual
-             Revenue uses that total. Bound to the writable page array. -->
+        <!-- Actual Volume — shows the TOTAL for the period (per-month x months)
+             as a single editable number. Editing sets the per-month value
+             (total / months) so it scales when the month count changes.
+             Entry is blocked until at least one month is selected. -->
         <template slot="actualVolTmpl" data-oj-as="cell">
           <oj-input-number
-            value="{{ $variables.linesArray[cell.index].actualVolume }}"
+            value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? Number($variables.linesArray[cell.index].actualVolume) * $page.functions.monthCount($variables.linesArray[cell.index].selectedMonths) : null ]]"
             min="0"
             step="1"
-            placeholder="Vol / month"
-            style="max-width:120px;"
+            placeholder="Enter volume"
+            style="max-width:130px;"
             on-value-changed="[[ function(ev){
               var line = $variables.linesArray[cell.index];
               var v = ev.detail.value;
-              if ((!line.selectedMonths || line.selectedMonths.length === 0) && v !== null && v !== undefined && v !== '') {
+              if (v === null || v === undefined || v === '') {
+                $variables.linesArray[cell.index].actualVolume = null;
+                return;
+              }
+              if (!line.selectedMonths || line.selectedMonths.length === 0) {
                 $variables.linesArray[cell.index].actualVolume = null;
                 $page.variables.noMonthWarning = ($page.variables.noMonthWarning || 0) + 1;
+                return;
               }
+              $variables.linesArray[cell.index].actualVolume = Number(v) / line.selectedMonths.length;
             } ]]">
           </oj-input-number>
-          <oj-bind-if test="[[ $variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '' && $variables.linesArray[cell.index].selectedMonths && $variables.linesArray[cell.index].selectedMonths.length > 1 ]]">
-            <div style="font-size:11px; color:var(--rw-slate,#6B6763); margin-top:3px;">
-              Total: <oj-bind-text value="[[ Number($variables.linesArray[cell.index].actualVolume * $variables.linesArray[cell.index].selectedMonths.length).toLocaleString() ]]"></oj-bind-text>
-            </div>
-          </oj-bind-if>
         </template>
 
         <!-- Actual Revenue = per-month actual x selected months x rate.
