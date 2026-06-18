@@ -63,7 +63,22 @@
       <div style="flex:1;"></div>
 <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
         <oj-button label="New Estimation" chroming="outlined"
-                   on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = true; } ]]">
+                   on-oj-action="[[ function(){
+                     /* Reset all new-estimation form fields so the dialog always opens blank */
+                     $page.variables.newEst_isNewOpp          = false;
+                     $page.variables.newEst_client            = '';
+                     $page.variables.newEst_opportunity       = '';
+                     $page.variables.newEst_opportunityId     = null;
+                     $page.variables.newEst_model             = null;
+                     $page.variables.newEst_currency          = null;
+                     $page.variables.newEst_contractNumber    = '';
+                     $page.variables.newEst_projectNumber     = '';
+                     $page.variables.newEst_startDate         = '';
+                     $page.variables.newEst_endDate           = '';
+                     $page.variables.newEst_transitionEndDate = '';
+                     $page.variables.newEst_durationMonths    = '';
+                     $page.variables.newEstDialogOpen         = true;
+                   } ]]">
           <span class="oj-ux-ico-plus" slot="startIcon"></span>
         </oj-button>
       </oj-bind-if>
