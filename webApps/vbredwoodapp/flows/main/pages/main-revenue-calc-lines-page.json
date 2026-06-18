@@ -96,6 +96,16 @@
     "saveSuccessDialogOpen": {
       "type": "boolean",
       "defaultValue": false
+    },
+    "noMonthWarning": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          { "chain": "showNoMonthWarningChain" }
+        ]
+      }
     }
   },
   "types": {
