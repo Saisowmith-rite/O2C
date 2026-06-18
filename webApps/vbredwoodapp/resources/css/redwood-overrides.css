@@ -108,9 +108,18 @@ oj-sp-smart-search-page [class*="content-container"] {
 .pnl-indent {
   padding-left: 12px !important;
 }
-.pnl-val-cell,
-.pnl-val-hdr {
+.pnl-val-cell {
   text-align: right !important;
+}
+/* oj-table puts header text inside a nested div/flex container;
+   text-align on the <th> has no effect — target the inner div instead */
+.pnl-val-hdr > div {
+  justify-content: flex-end;
+  width: 100%;
+}
+.pnl-val-hdr .oj-table-column-header-text {
+  text-align: right !important;
+  width: 100%;
 }
 .pnl-row-bold td {
   background-color: #FAFAFA !important;
