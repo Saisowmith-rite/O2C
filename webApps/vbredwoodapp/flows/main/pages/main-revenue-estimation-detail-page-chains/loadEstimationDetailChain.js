@@ -16,9 +16,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
       $page.variables.isFetching = true;
 
       try {
-        var [response, rlsCountResp] = await Promise.all([
+        var [response, rlsCountResp, ocrCountResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
-          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',        uriParams: { id: estimationId } })
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',       uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } })
         ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
@@ -157,9 +158,15 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var rlsBody = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
         $page.variables.rlsCount = rlsBody.count || rlsItems.length || src.rlsCount || src.rls_count || 0;
 
-        var otherItems = Array.isArray(src.other_costs)  ? src.other_costs  : [];
+        var otherItems = Array.isArray(src.other_costs) ? src.other_costs : [];
         $page.variables.otherCostsADP.data = otherItems;
-        $page.variables.otherCostCount     = otherItems.length;
+
+        /* Count from dedicated OCR endpoint (getEstimationById does not embed other_costs) */
+        var ocrBody  = (ocrCountResp && ocrCountResp.ok) ? (ocrCountResp.body || {}) : {};
+        if (typeof ocrBody === 'string') { try { ocrBody = JSON.parse(ocrBody); } catch(e) { ocrBody = {}; } }
+        var ocrItems = Array.isArray(ocrBody.items) ? ocrBody.items
+                     : (Array.isArray(ocrBody) ? ocrBody : []);
+        $page.variables.otherCostCount = ocrItems.length || otherItems.length;
 
         var volItems   = Array.isArray(src.volume_lines) ? src.volume_lines : [];
         $page.variables.volumeLinesADP.data = volItems;
