@@ -386,7 +386,12 @@
                           value="{{ $variables.newEst_client }}"
                           item-text="label"
                           required
-                          placeholder="Select client"></oj-select-single>
+                          placeholder="Select client"
+                          on-oj-value-action="[[ function(event) {
+                            if (event.detail && event.detail.itemContext) {
+                              $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;
+                            }
+                          } ]]"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
@@ -401,9 +406,10 @@
                             on-oj-value-action="[[ function(event) {
                               if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
                                 var opp = event.detail.itemContext.data;
-                                $page.variables.newEst_opportunityId = opp.opportunity_id;
-                                $page.variables.newEst_opportunity   = opp.opportunity_name || '';
-                                $page.variables.newEst_client        = opp.client_name || '';
+                                $page.variables.newEst_opportunityId   = opp.opportunity_id;
+                                $page.variables.newEst_opportunity     = opp.opportunity_name || '';
+                                $page.variables.newEst_client          = opp.client_name || '';
+                                $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;
                               } else {
                                 $page.variables.newEst_opportunityId = null;
                                 $page.variables.newEst_opportunity   = '';

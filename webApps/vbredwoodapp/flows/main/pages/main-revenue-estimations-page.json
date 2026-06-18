@@ -267,7 +267,12 @@
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
     "newEst_client": {
       "type": "string",
-      "defaultValue": "",
+      "defaultValue": ""
+    },
+    "newEst_autofillTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
       "onValueChanged": {
         "chains": [{ "chain": "onClientSelectedChain" }]
       }
