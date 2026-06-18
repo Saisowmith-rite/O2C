@@ -206,7 +206,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Step 9: Inject into page module and trigger KO re-render.
          * Pass the estimation's rate card currency so _money/_convert know
-         * whether the pnl values are in USD or INR. */
+         * whether the pnl values are in USD or INR.
+         * Also pass actual month counts per year group so mom() divides correctly
+         * instead of using hardcoded /3 and /9. */
+        pnl._groupMonths = groups.map(function(g) { return g.month_count; });
         $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
 
