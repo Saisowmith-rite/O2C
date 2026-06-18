@@ -1,5 +1,5 @@
 {
-  "description": "Calculation Lines page — enter and review volume-based calculation lines",
+  "description": "Calculation Lines Details page — month-wise breakdown of each calculation line",
   "variables": {
     "startDate": {
       "type": "string",
@@ -11,115 +11,49 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
-    "monthsList": {
-      "type": "any[]",
-      "defaultValue": []
-    },
-    "monthOptions": {
-      "type": "any[]",
-      "defaultValue": []
-    },
-    "monthOptionsADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "monthOptionType",
-        "keyAttributes": "value",
-        "data": []
-      }
-    },
-    "linesArray": {
+    "lineDefs": {
       "type": "any[]",
       "defaultValue": [
         {
           "lineId": 1,
-          "months": [],
-          "selectedMonths": [],
           "itemName": "Emails",
           "unitName": "Per Email",
-          "rateType": "Flat",
           "baselineVolume": 3000,
           "estimatedVolume": 4000,
-          "rate": 3,
-          "actualVolume": null,
-          "actualRevenue": null
+          "rate": 3
         },
         {
           "lineId": 2,
-          "months": [],
-          "selectedMonths": [],
           "itemName": "Calls Handled",
           "unitName": "Per Hour",
-          "rateType": "Flat",
           "baselineVolume": 4000,
           "estimatedVolume": 4600,
-          "rate": 3.1521739130434783,
-          "actualVolume": null,
-          "actualRevenue": null
+          "rate": 3.1521739130434783
         }
       ]
     },
-    "linesADP": {
+    "monthLines": {
+      "type": "any[]",
+      "defaultValue": []
+    },
+    "monthLinesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "any",
-        "keyAttributes": "lineId",
-        "data": [
-          {
-            "lineId": 1,
-            "months": [],
-            "selectedMonths": [],
-            "itemName": "Emails",
-            "unitName": "Per Email",
-            "rateType": "Flat",
-            "baselineVolume": 3000,
-            "estimatedVolume": 4000,
-            "rate": 3,
-            "actualVolume": null,
-            "actualRevenue": null
-          },
-          {
-            "lineId": 2,
-            "months": [],
-            "selectedMonths": [],
-            "itemName": "Calls Handled",
-            "unitName": "Per Hour",
-            "rateType": "Flat",
-            "baselineVolume": 4000,
-            "estimatedVolume": 4600,
-            "rate": 3.1521739130434783,
-            "actualVolume": null,
-            "actualRevenue": null
-          }
-        ]
+        "keyAttributes": "rowId",
+        "data": []
       }
     },
     "saveSuccessDialogOpen": {
       "type": "boolean",
       "defaultValue": false
-    },
-    "noMonthWarning": {
-      "type": "number",
-      "defaultValue": 0,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [
-          { "chain": "showNoMonthWarningChain" }
-        ]
-      }
     }
   },
-  "types": {
-    "monthOptionType": {
-      "value": "string",
-      "label": "string"
-    }
-  },
+  "types": {},
   "eventListeners": {
     "vbEnter": {
       "chains": [
-        {
-          "chain": "initMonthsChain"
-        }
+        { "chain": "initMonthsChain" }
       ]
     }
   },
@@ -128,7 +62,6 @@
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
       "oj-button":               { "path": "ojs/ojbutton"                    },
       "oj-input-number":         { "path": "ojs/ojinputnumber"               },
-      "oj-combobox-many":        { "path": "ojs/ojselectcombobox"            },
       "oj-table":                { "path": "ojs/ojtable"                     },
       "oj-bind-if":              { "path": "ojs/ojbindif"                    },
       "oj-bind-text":            { "path": "ojs/ojbindtext"                  },
