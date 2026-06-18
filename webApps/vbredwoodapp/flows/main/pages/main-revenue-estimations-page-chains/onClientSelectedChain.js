@@ -13,6 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.newEst_currency       = null;
         $page.variables.newEst_contractNumber = '';
         $page.variables.newEst_projectNumber  = '';
+        $page.variables.newEst_startDate      = '';
+        $page.variables.newEst_endDate        = '';
         return;
       }
 
@@ -49,9 +51,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.newEst_currency       = null;
         $page.variables.newEst_contractNumber = '';
         $page.variables.newEst_projectNumber  = '';
+        $page.variables.newEst_startDate      = '';
+        $page.variables.newEst_endDate        = '';
 
-        // Auto-populate Currency and Contract Number from the first approved rate card
-        // Filter client-side too in case the server ignores query params
+        // Auto-populate from the first approved rate card for this client
         if (rcResp.ok) {
           var allRc   = rcResp.body.items || [];
           var clientL = selectedName.toLowerCase();
@@ -62,16 +65,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (rcItems.length === 0) rcItems = allRc.filter(function(rc) { return rc.status === 'Approved'; });
           if (rcItems.length > 0) {
             var firstRc = rcItems[0];
-            console.log('[DEBUG] firstRc keys:', JSON.stringify(firstRc));
-            if (firstRc.currency_code)   $page.variables.newEst_currency       = firstRc.currency_code;
-            if (firstRc.contract_number) $page.variables.newEst_contractNumber = firstRc.contract_number;
+            if (firstRc.currency_code)        $page.variables.newEst_currency       = firstRc.currency_code;
+            if (firstRc.contract_number)      $page.variables.newEst_contractNumber = firstRc.contract_number;
+            if (firstRc.effective_start_date) $page.variables.newEst_startDate      = firstRc.effective_start_date;
+            if (firstRc.effective_end_date)   $page.variables.newEst_endDate        = firstRc.effective_end_date;
           }
         }
 
         // Auto-populate Project Number from the first matched project
         if (projectsResp && projectsResp.ok) {
           var projectItems = projectsResp.body.items || [];
-          console.log('[DEBUG] firstProject keys:', projectItems.length > 0 ? JSON.stringify(projectItems[0]) : 'none');
           if (projectItems.length > 0 && projectItems[0].project_number) {
             $page.variables.newEst_projectNumber = projectItems[0].project_number;
           }
