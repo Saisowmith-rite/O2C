@@ -459,19 +459,22 @@
 
       <!-- Row 4: Project Start Date | Project End Date | Transition End Date -->
       <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-        <oj-input-date label-hint="Project Start Date *"
+        <oj-input-date label-hint="[[ 'Project Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
                        value="{{ $variables.newEst_startDate }}"
+                       converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                       converter-hint="none"
                        required
-                       placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-        <oj-input-date label-hint="Project End Date *"
+        <oj-input-date label-hint="[[ 'Project End Date (' + $application.variables.appDateDisplay + ') *' ]]"
                        value="{{ $variables.newEst_endDate }}"
+                       converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                       converter-hint="none"
                        required
-                       placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-        <oj-input-date label-hint="Transition End Date"
+        <oj-input-date label-hint="[[ 'Transition End Date (' + $application.variables.appDateDisplay + ')' ]]"
                        value="{{ $variables.newEst_transitionEndDate }}"
-                       placeholder="dd-mm-yyyy"
+                       converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+                       converter-hint="none"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 

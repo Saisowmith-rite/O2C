@@ -10,6 +10,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var selectedName = $page.variables.newEst_client;
       if (!selectedName) {
+        $page.variables.newEst_model          = null;
         $page.variables.newEst_currency       = null;
         $page.variables.newEst_contractNumber = '';
         $page.variables.newEst_projectNumber  = '';
@@ -48,6 +49,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var projectsResp  = calls.length > 1 ? results[1] : null;
 
         // Clear dependent fields now (after fetch) to avoid flash of empty values
+        $page.variables.newEst_model          = null;
         $page.variables.newEst_currency       = null;
         $page.variables.newEst_contractNumber = '';
         $page.variables.newEst_projectNumber  = '';
@@ -65,6 +67,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (rcItems.length === 0) rcItems = allRc.filter(function(rc) { return rc.status === 'Approved'; });
           if (rcItems.length > 0) {
             var firstRc = rcItems[0];
+            if (firstRc.revenue_model)        $page.variables.newEst_model          = firstRc.revenue_model;
             if (firstRc.currency_code)        $page.variables.newEst_currency       = firstRc.currency_code;
             if (firstRc.contract_number)      $page.variables.newEst_contractNumber = firstRc.contract_number;
             if (firstRc.effective_start_date) $page.variables.newEst_startDate      = firstRc.effective_start_date;

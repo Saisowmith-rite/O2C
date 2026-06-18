@@ -1,9 +1,13 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define([], () => {
+define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
   'use strict';
 
   class MainRevenueEstimationsPage {}
+
+  MainRevenueEstimationsPage.prototype.getDateConverter = function(appDateFormat) {
+    return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
+  };
 
   function _deepClone(fc) {
     return JSON.parse(JSON.stringify(fc));
