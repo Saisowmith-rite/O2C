@@ -88,7 +88,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       /*
-       * Step 2: Load all monthly P&L rows via native fetch.
+       * Step 2: Trigger P&L recompute via native fetch POST to /save.
+       * saveEstimation is NOT in the design-time catalog — use native fetch.
+       * This populates oc_est_pnl_monthly so the subsequent GET returns real rows.
+       */
+      try {
+        await fetch(
+          ORDS_BASE + '/oc/estimations/' + estimationId + '/save',
+          {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ actor: 'VBCS', comments: '' })
+          }
+        );
+      } catch (saveErr) {
+        console.warn('[loadFsData] save failed (non-fatal):', saveErr && (saveErr.message || saveErr));
+      }
+
+      /*
+       * Step 3: Load all monthly P&L rows via native fetch.
        * getPnl is NOT in the VBCS design-time catalog (added manually to service.json),
        * so Actions.callRest cannot resolve it. Use fetch directly with the catalog base URL.
        */
@@ -104,7 +123,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         console.log('[loadFsData] getPnl rows=', rows.length);
         if (rows.length === 0) { console.warn('[loadFsData] no P&L rows'); return; }
 
-        /* Step 3: Tag each row with its year_index */
+        /* Step 4: Tag each row with its year_index */
         rows.forEach(function(r) {
           r._yidx = getYearIndex(
             Number(r.period_year), Number(r.period_month),
