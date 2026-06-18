@@ -76,23 +76,28 @@
           </span>
         </template>
 
-        <!-- Actual Volume editable cell — bound directly to the writable
-             page array (proven pattern: main-revenue-calc-detail-page accrued cell) -->
+        <!-- Actual Volume — user enters the PER-MONTH actual; the total
+             (per-month x selected months) is shown beneath, and Actual
+             Revenue uses that total. Bound to the writable page array. -->
         <template slot="actualVolTmpl" data-oj-as="cell">
           <oj-input-number
             value="{{ $variables.linesArray[cell.index].actualVolume }}"
             min="0"
             step="1"
-            placeholder="Enter volume"
-            style="max-width:130px;">
+            placeholder="Vol / month"
+            style="max-width:120px;">
           </oj-input-number>
+          <oj-bind-if test="[[ $variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '' && $variables.linesArray[cell.index].selectedMonths && $variables.linesArray[cell.index].selectedMonths.length > 1 ]]">
+            <div style="font-size:11px; color:var(--rw-slate,#6B6763); margin-top:3px;">
+              Total: <oj-bind-text value="[[ Number($variables.linesArray[cell.index].actualVolume * $variables.linesArray[cell.index].selectedMonths.length).toLocaleString() ]]"></oj-bind-text>
+            </div>
+          </oj-bind-if>
         </template>
 
-        <!-- Actual Revenue — computed live from the same writable array path
-             (volume x rate), so it updates as the user types. -->
+        <!-- Actual Revenue = per-month actual x selected months x rate -->
         <template slot="actualRevTmpl" data-oj-as="cell">
           <span>
-            <oj-bind-text value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+            <oj-bind-text value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $page.functions.monthCount($variables.linesArray[cell.index].selectedMonths) * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
           </span>
         </template>
 
