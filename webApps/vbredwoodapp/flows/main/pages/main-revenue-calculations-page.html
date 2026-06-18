@@ -62,7 +62,7 @@
     <!-- Period -->
     <div class="detail-section">
       <h2 style="margin:0 0 14px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Period</h2>
-      <oj-form-layout max-columns="3" label-edge="top">
+      <oj-form-layout max-columns="4" label-edge="top">
 
         <oj-input-date
           label-hint="Project Start Date"
@@ -85,6 +85,13 @@
           date-picker='{"changeMonth":"select","changeYear":"select"}'>
         </oj-input-date>
 
+        <oj-combobox-many
+          label-hint="Calculation Month *"
+          options="[[ $variables.calcMonthOptions ]]"
+          value="{{ $variables.calcMonth }}"
+          placeholder="Select month(s)">
+        </oj-combobox-many>
+
       </oj-form-layout>
       <div style="margin-top:16px;">
         <oj-button label="Calculation Lines" chroming="outlined"
@@ -92,6 +99,76 @@
           <span slot="startIcon" class="oj-ux-ico-table"></span>
         </oj-button>
       </div>
+    </div>
+
+    <!-- Calculation Lines (inline) — volumes scale by the Period Calculation Month selection -->
+    <div class="page-floating-card" style="margin-top:16px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+        <h2 style="margin:0; font-size:15px; font-weight:600; color:var(--rw-coal);">Calculation Lines</h2>
+      </div>
+
+      <oj-table
+        id="calcLinesInlineTable"
+        aria-label="Calculation Lines"
+        data="[[ $variables.linesADP ]]"
+        layout="fixed"
+        style="width:100%;"
+        columns='[
+          {"headerText":"Item","field":"itemName","width":"16%"},
+          {"headerText":"Unit","field":"unitName","width":"12%"},
+          {"headerText":"Baseline Volume","template":"baselineTmpl","width":"14%"},
+          {"headerText":"Estimated Volume","template":"estVolTmpl","width":"14%"},
+          {"headerText":"Estimated Revenue","template":"estRevTmpl","width":"15%"},
+          {"headerText":"Actual Volume","template":"actualVolTmpl","width":"15%"},
+          {"headerText":"Actual Revenue","template":"actualRevTmpl","width":"14%"}
+        ]'>
+
+        <!-- Baseline Volume = per-month baseline x calculation months -->
+        <template slot="baselineTmpl" data-oj-as="cell">
+          <oj-bind-text value="[[ $page.functions.aggVolume(cell.row.baselineVolume, $variables.calcMonth) ]]"></oj-bind-text>
+        </template>
+
+        <!-- Estimated Volume = per-month estimate x calculation months -->
+        <template slot="estVolTmpl" data-oj-as="cell">
+          <oj-bind-text value="[[ $page.functions.aggVolume(cell.row.estimatedVolume, $variables.calcMonth) ]]"></oj-bind-text>
+        </template>
+
+        <!-- Estimated Revenue = estimated volume x months x rate -->
+        <template slot="estRevTmpl" data-oj-as="cell">
+          <oj-bind-text value="[[ $page.functions.aggMoney(cell.row.estimatedVolume, cell.row.rate, $variables.calcMonth) ]]"></oj-bind-text>
+        </template>
+
+        <!-- Actual Volume — shows the total (per-month x months); editing sets
+             the per-month value. Blocked until a Calculation Month is chosen. -->
+        <template slot="actualVolTmpl" data-oj-as="cell">
+          <oj-input-number
+            value="[[ ($variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? Number($variables.linesArray[cell.index].actualVolume) * $page.functions.monthCount($variables.calcMonth) : null ]]"
+            min="0"
+            step="1"
+            placeholder="Enter volume"
+            style="max-width:130px;"
+            on-value-changed="[[ function(ev){
+              var v = ev.detail.value;
+              if (v === null || v === undefined || v === '') {
+                $variables.linesArray[cell.index].actualVolume = null;
+                return;
+              }
+              if (!$page.variables.calcMonth || $page.variables.calcMonth.length === 0) {
+                $variables.linesArray[cell.index].actualVolume = null;
+                $page.variables.noMonthWarning = ($page.variables.noMonthWarning || 0) + 1;
+                return;
+              }
+              $variables.linesArray[cell.index].actualVolume = Number(v) / $page.variables.calcMonth.length;
+            } ]]">
+          </oj-input-number>
+        </template>
+
+        <!-- Actual Revenue = total actual x rate. Only when a month is selected. -->
+        <template slot="actualRevTmpl" data-oj-as="cell">
+          <oj-bind-text value="[[ ($variables.calcMonth && $variables.calcMonth.length > 0 && $variables.linesArray[cell.index].actualVolume !== null && $variables.linesArray[cell.index].actualVolume !== undefined && $variables.linesArray[cell.index].actualVolume !== '') ? '$' + Number($variables.linesArray[cell.index].actualVolume * $variables.calcMonth.length * $variables.linesArray[cell.index].rate).toLocaleString(undefined, {minimumFractionDigits:2}) : '—' ]]"></oj-bind-text>
+        </template>
+
+      </oj-table>
     </div>
 
   </div>

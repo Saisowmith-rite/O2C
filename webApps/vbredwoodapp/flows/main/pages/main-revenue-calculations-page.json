@@ -27,15 +27,43 @@
     },
     "period_startDate": {
       "type": "string",
-      "defaultValue": ""
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [
+          { "chain": "buildCalcMonthsChain" }
+        ]
+      }
     },
     "period_endDate": {
       "type": "string",
-      "defaultValue": ""
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [
+          { "chain": "buildCalcMonthsChain" }
+        ]
+      }
     },
     "period_transitionEndDate": {
       "type": "string",
       "defaultValue": ""
+    },
+    "calcMonth": {
+      "type": "any[]",
+      "defaultValue": []
+    },
+    "calcMonthOptions": {
+      "type": "any[]",
+      "defaultValue": []
+    },
+    "noMonthWarning": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          { "chain": "showNoMonthWarningChain" }
+        ]
+      }
     },
     "clientOptions": {
       "type": "any[]",
@@ -62,10 +90,46 @@
         { "value": "EUR", "label": "EUR" },
         { "value": "GBP", "label": "GBP" }
       ]
+    },
+    "linesArray": {
+      "type": "any[]",
+      "defaultValue": [
+        {
+          "lineId": 1,
+          "itemName": "Emails",
+          "unitName": "Per Email",
+          "baselineVolume": 3000,
+          "estimatedVolume": 4000,
+          "rate": 3,
+          "actualVolume": null
+        },
+        {
+          "lineId": 2,
+          "itemName": "Calls Handled",
+          "unitName": "Per Hour",
+          "baselineVolume": 4000,
+          "estimatedVolume": 4600,
+          "rate": 3.1521739130434783,
+          "actualVolume": null
+        }
+      ]
+    },
+    "linesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any",
+        "keyAttributes": "lineId",
+        "data": []
+      }
     }
   },
   "types": {},
   "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "initInlineLinesChain" }
+      ]
+    },
     "navigateToCalcLines": {
       "chains": [
         {
@@ -81,7 +145,12 @@
       "oj-input-text":           { "path": "ojs/ojinputtext"                  },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker"             },
       "oj-select-single":        { "path": "ojs/ojselectsingle"               },
-      "oj-button":               { "path": "ojs/ojbutton"                     }
+      "oj-combobox-many":        { "path": "ojs/ojselectcombobox"             },
+      "oj-button":               { "path": "ojs/ojbutton"                     },
+      "oj-table":                { "path": "ojs/ojtable"                      },
+      "oj-bind-text":            { "path": "ojs/ojbindtext"                   },
+      "oj-bind-if":              { "path": "ojs/ojbindif"                     },
+      "oj-input-number":         { "path": "ojs/ojinputnumber"                }
     }
   }
 }
