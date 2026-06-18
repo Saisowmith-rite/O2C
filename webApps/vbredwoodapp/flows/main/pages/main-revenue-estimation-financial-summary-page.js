@@ -288,18 +288,25 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       };
     }
 
-    getMomPnlColumns(_v) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+    getMomPnlColumns(_v, yearFilter) {
+      const allMonths = (_dynamicData && _dynamicData._momMonthList) || [];
+      const months = (yearFilter && yearFilter !== 'all')
+        ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
+        : allMonths;
+      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
       const cols = [
         { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 200, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 100, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 110, ...VAL },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'pnlValueTpl', minWidth: 80, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'pnlValueTpl', minWidth: 90, ...VAL }));
       return cols;
     }
 
-    getMomPnlDP(_v, currency, revenueModel) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+    getMomPnlDP(_v, currency, revenueModel, yearFilter) {
+      const allMonths = (_dynamicData && _dynamicData._momMonthList) || [];
+      const months = (yearFilter && yearFilter !== 'all')
+        ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
+        : allMonths;
       let rows = MOM_PNL_ROWS.map(row => {
         const obj = { _id: row.key, metric: row.label, _bold: row.bold, _indent: row.indent,
                       _total: this.momDyn(row.key, 'total', currency, _v) };
@@ -310,18 +317,25 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       return new ArrayDataProvider(rows, { keyAttributes: '_id' });
     }
 
-    getMomRsColumns(_v) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+    getMomRsColumns(_v, yearFilter) {
+      const allMonths = (_dynamicData && _dynamicData._momMonthList) || [];
+      const months = (yearFilter && yearFilter !== 'all')
+        ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
+        : allMonths;
+      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
       const cols = [
         { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 100, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 110, ...VAL },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'rsValueTpl', minWidth: 80, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.ym, template: 'rsValueTpl', minWidth: 90, ...VAL }));
       return cols;
     }
 
-    getMomRsDP(_v, currency) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
+    getMomRsDP(_v, currency, yearFilter) {
+      const allMonths = (_dynamicData && _dynamicData._momMonthList) || [];
+      const months = (yearFilter && yearFilter !== 'all')
+        ? allMonths.filter(m => m.ym.startsWith(yearFilter + '_'))
+        : allMonths;
       const rows = RS_ROW_DEFS.map(row => {
         const obj = { _id: row.key, metric: row.label, _bold: false,
                       _total: this.rsMomDyn(row.key, 'total', currency, _v) };
@@ -333,11 +347,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
 
     getCyPnlColumns(_v) {
       const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
       const cols = [
         { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', minWidth: 220, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl',  minWidth: 120, ...VAL },
       ];
-      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'pnlValueTpl', minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'pnlValueTpl', minWidth: 120, ...VAL }));
       return cols;
     }
 
@@ -355,11 +370,12 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
 
     getCyRsColumns(_v) {
       const years = (_dynamicData && _dynamicData._cyYearList) || [];
+      const VAL = { sortable: 'disabled', resizable: 'disabled', style: 'text-align:right;', headerStyle: 'text-align:right;' };
       const cols = [
         { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', minWidth: 240, sortable: 'disabled', resizable: 'disabled' },
-        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' },
+        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl',  minWidth: 120, ...VAL },
       ];
-      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'rsValueTpl', minWidth: 120, sortable: 'disabled', resizable: 'disabled', className: 'pnl-val-cell', headerClassName: 'pnl-val-hdr' }));
+      years.forEach(y => cols.push({ headerText: y.label, field: y.year, template: 'rsValueTpl', minWidth: 120, ...VAL }));
       return cols;
     }
 

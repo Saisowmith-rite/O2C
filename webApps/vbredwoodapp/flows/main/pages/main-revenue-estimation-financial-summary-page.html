@@ -189,8 +189,8 @@
           <div style="overflow-x:auto;">
             <oj-table
               id="momPnlTable"
-              data="[[ $page.functions.getMomPnlDP($variables.pnlVersion, $variables.activeCurrency, $variables.revenueModel) ]]"
-              columns="[[ $page.functions.getMomPnlColumns($variables.pnlVersion) ]]"
+              data="[[ $page.functions.getMomPnlDP($variables.pnlVersion, $variables.activeCurrency, $variables.revenueModel, $variables.yearFilter) ]]"
+              columns="[[ $page.functions.getMomPnlColumns($variables.pnlVersion, $variables.yearFilter) ]]"
               :row-class-name="[[ $page.functions.pnlRowClass ]]"
               horizontal-grid-visible="enabled"
               vertical-grid-visible="disabled"
@@ -218,8 +218,8 @@
           <div style="overflow-x:auto;">
             <oj-table
               id="momRsTable"
-              data="[[ $page.functions.getMomRsDP($variables.pnlVersion, $variables.activeCurrency) ]]"
-              columns="[[ $page.functions.getMomRsColumns($variables.pnlVersion) ]]"
+              data="[[ $page.functions.getMomRsDP($variables.pnlVersion, $variables.activeCurrency, $variables.yearFilter) ]]"
+              columns="[[ $page.functions.getMomRsColumns($variables.pnlVersion, $variables.yearFilter) ]]"
               horizontal-grid-visible="enabled"
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
