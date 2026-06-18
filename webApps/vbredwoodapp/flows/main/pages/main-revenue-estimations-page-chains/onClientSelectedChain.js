@@ -30,7 +30,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           Actions.callRest(context, {
             endpoint:   'oc_ratecard/listRateCards',
             uriParams:  {},
-            parameters: { client_name: selectedName, status: 'Approved' }
+            parameters: { client_name: selectedName }
           })
         ];
 
@@ -56,20 +56,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.newEst_startDate      = '';
         $page.variables.newEst_endDate        = '';
 
-        // Auto-populate from the matched approved rate card
+        // Auto-populate from the matched rate card
         if (rcResp.ok) {
           var allRc   = rcResp.body.items || [];
           var clientL = selectedName.toLowerCase();
           var oppName = ($page.variables.newEst_opportunity || '').toLowerCase();
 
-          // Priority 1: match both client AND opportunity name
+          // Priority 1: opportunity + client match (any status — draft rate cards are valid)
           var rcItems = oppName ? allRc.filter(function(rc) {
-            return rc.status === 'Approved' &&
-                   (rc.client_name || '').toLowerCase() === clientL &&
+            return (rc.client_name || '').toLowerCase() === clientL &&
                    (rc.opportunity_name || '').toLowerCase() === oppName;
           }) : [];
 
-          // Priority 2: client match only
+          // Priority 2: client match, Approved only
           if (rcItems.length === 0) {
             rcItems = allRc.filter(function(rc) {
               return rc.status === 'Approved' &&
@@ -77,16 +76,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
           }
 
-          // Priority 3: any approved rate card
-          if (rcItems.length === 0) rcItems = allRc.filter(function(rc) { return rc.status === 'Approved'; });
+          // Priority 3: any Approved rate card in the response
+          if (rcItems.length === 0) {
+            rcItems = allRc.filter(function(rc) { return rc.status === 'Approved'; });
+          }
 
           if (rcItems.length > 0) {
             var firstRc = rcItems[0];
+            // Strip time component from ISO datetime strings (e.g. 2026-06-01T00:00:00Z → 2026-06-01)
+            var toDate = function(v) { return v ? v.substring(0, 10) : ''; };
             if (firstRc.revenue_model)        $page.variables.newEst_model          = firstRc.revenue_model;
             if (firstRc.currency_code)        $page.variables.newEst_currency       = firstRc.currency_code;
             if (firstRc.contract_number)      $page.variables.newEst_contractNumber = firstRc.contract_number;
-            if (firstRc.effective_start_date) $page.variables.newEst_startDate      = firstRc.effective_start_date;
-            if (firstRc.effective_end_date)   $page.variables.newEst_endDate        = firstRc.effective_end_date;
+            if (firstRc.effective_start_date) $page.variables.newEst_startDate      = toDate(firstRc.effective_start_date);
+            if (firstRc.effective_end_date)   $page.variables.newEst_endDate        = toDate(firstRc.effective_end_date);
           }
         }
 
