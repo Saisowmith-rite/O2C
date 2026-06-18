@@ -343,6 +343,51 @@
       "type": "boolean",
       "defaultValue": false,
       "input": "none"
+    },
+    "editEstDialogOpen":          { "type": "boolean", "defaultValue": false, "input": "none" },
+    "editEst_id":                 { "type": "any",     "defaultValue": null,  "input": "none" },
+    "editEst_estimationNumber":   { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEst_client":             { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEst_model":              { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEst_projectNumber":      { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEst_opportunity":        { "type": "string",  "defaultValue": "" },
+    "editEst_opportunityId":      { "type": "any",     "defaultValue": null },
+    "editEst_currency":           { "type": "any",     "defaultValue": null },
+    "editEst_contractNumber":     { "type": "string",  "defaultValue": "" },
+    "editEst_startDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateEditDurationChain" }]
+      }
+    },
+    "editEst_endDate": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "calculateEditDurationChain" }]
+      }
+    },
+    "editEst_transitionEndDate":  { "type": "string",  "defaultValue": "" },
+    "editEst_durationMonths":     { "type": "string",  "defaultValue": "" },
+    "pendingEditEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{
+          "parameters": { "estimationId": "{{ $page.variables.pendingEditEstimationId }}" },
+          "chain": "loadEstimationForEditChain"
+        }]
+      }
+    },
+    "updateEstTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "updateEstimationChain" }]
+      }
     }
   },
   "types": {

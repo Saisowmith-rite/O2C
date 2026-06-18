@@ -198,6 +198,22 @@
             <template slot="estActionsTemplate" data-oj-as="cell">
               <div style="display:flex; align-items:center; gap:4px;">
 
+                <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
+                  <oj-button label="Edit" chroming="outlined" display="icons" title="Edit Estimation"
+                             on-oj-action="[[ function(){
+                               /* Seed display-only fields from the row (project # / client are not
+                                  always returned by getEstimationById), then load full detail. */
+                               $page.variables.editEst_estimationNumber = cell.row.estimation_number || '';
+                               $page.variables.editEst_client           = cell.row.client_name || '';
+                               $page.variables.editEst_model            = cell.row.revenue_model || '';
+                               $page.variables.editEst_projectNumber    = cell.row.project_number || '';
+                               $page.variables.pendingEditEstimationId  = null;
+                               $page.variables.pendingEditEstimationId  = cell.row.estimation_id;
+                             } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                  </oj-button>
+                </oj-bind-if>
+
 <oj-bind-if test="[[ cell.row.status === 'Draft' && ($application.variables.currentEmail === cell.row.created_by || $application.variables.currentRole === 'Admin') ]]">
                   <oj-button label="Submit" chroming="outlined" display="icons" title="Submit for Approval"
                              on-oj-action="[[ function(){ $page.variables.confirmDialogAction = 'submit'; $page.variables.confirmDialogTitle = 'Submit for Approval'; $page.variables.confirmDialogMessage = 'Submit estimation ' + (cell.row.estimation_number || '') + ' for L1 approval?'; $page.variables.confirmDialogTargetId = cell.row.estimation_id; $page.variables.confirmDialogOpen = true; } ]]">
@@ -476,6 +492,106 @@
                        !$page.variables.newEst_startDate    || !$page.variables.newEst_endDate) return;
                    $page.variables.newEstDialogOpen = false;
                    $page.variables.createEstTrigger = ($page.variables.createEstTrigger || 0) + 1;
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Edit Estimation Dialog (Draft only) -->
+<oj-bind-if test="[[ $variables.editEstDialogOpen ]]">
+  <oj-dialog initial-visibility="show" style="min-width:680px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.editEstDialogOpen = false; } ]]">
+    <div slot="header">
+      <h4 style="margin:0;">Edit Estimation&nbsp;<oj-bind-text value="[[ $variables.editEst_estimationNumber ]]"></oj-bind-text></h4>
+    </div>
+    <div slot="body" style="padding:8px 16px;">
+
+      <!-- Row 1: Revenue Model (read-only) | Client Name (read-only) -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Revenue Model"
+                       value="[[ $variables.editEst_model ]]"
+                       readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Client Name"
+                       value="[[ $variables.editEst_client ]]"
+                       readonly="true"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 2: Opportunity | Rate Card Currency -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:8px;">
+        <oj-select-single label-hint="Opportunity *"
+                          data="[[ $variables.opportunityOptionsForNew ]]"
+                          value="{{ $variables.editEst_opportunityId }}"
+                          item-text="opportunity_name"
+                          required
+                          placeholder="Select opportunity"
+                          on-oj-value-action="[[ function(event) {
+                            if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                              var opp = event.detail.itemContext.data;
+                              $page.variables.editEst_opportunityId = opp.opportunity_id;
+                              $page.variables.editEst_opportunity   = opp.opportunity_name || '';
+                            } else {
+                              $page.variables.editEst_opportunityId = null;
+                              $page.variables.editEst_opportunity   = '';
+                            }
+                          } ]]">
+        </oj-select-single>
+        <oj-select-single label-hint="Rate Card Currency *"
+                          data="[[ $variables.currencyOptionsForNew ]]"
+                          value="{{ $variables.editEst_currency }}"
+                          item-text="label"
+                          required
+                          placeholder="Select currency"></oj-select-single>
+      </oj-form-layout>
+
+      <!-- Row 3: Contract Number | Project Number (read-only) -->
+      <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Contract Number"
+                       value="{{ $variables.editEst_contractNumber }}"
+                       placeholder="Optional"></oj-input-text>
+        <oj-input-text label-hint="Project Number"
+                       value="[[ $variables.editEst_projectNumber ]]"
+                       readonly="true"
+                       placeholder="—"></oj-input-text>
+      </oj-form-layout>
+
+      <!-- Row 4: Project Start Date | Project End Date | Transition End Date -->
+      <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-date label-hint="Project Start Date *"
+                       value="{{ $variables.editEst_startDate }}"
+                       required
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Project End Date *"
+                       value="{{ $variables.editEst_endDate }}"
+                       required
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Transition End Date"
+                       value="{{ $variables.editEst_transitionEndDate }}"
+                       placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      </oj-form-layout>
+
+      <!-- Row 5: Duration (readonly, auto-calculated from Start/End Date) -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Duration (Months)"
+                       value="[[ $variables.editEst_durationMonths ]]"
+                       readonly="true"
+                       placeholder="Auto-calculated"></oj-input-text>
+      </oj-form-layout>
+
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel"
+                 on-oj-action="[[ function(){ $page.variables.editEstDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Save Changes" chroming="outlined"
+                 on-oj-action="[[ function(){
+                   if ((!$page.variables.editEst_opportunityId && !$page.variables.editEst_opportunity) ||
+                       !$page.variables.editEst_currency    ||
+                       !$page.variables.editEst_startDate   || !$page.variables.editEst_endDate) return;
+                   $page.variables.editEstDialogOpen = false;
+                   $page.variables.updateEstTrigger = ($page.variables.updateEstTrigger || 0) + 1;
                  } ]]"></oj-button>
     </div>
   </oj-dialog>
