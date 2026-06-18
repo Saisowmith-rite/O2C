@@ -8,6 +8,7 @@
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "revenueModel":     { "type": "string", "defaultValue": "" },
     "activeTab":        { "type": "string", "defaultValue": "yearOnYear" },
     "activeCurrency":   { "type": "string", "defaultValue": "INR" },
     "pnlVersion":       { "type": "number", "defaultValue": 0 },

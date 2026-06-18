@@ -77,6 +77,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var est = (typeof rawBody === 'string') ? JSON.parse(rawBody) : (rawBody || {});
           startDate    = est.startDate    || null;
           transEndDate = est.transitionEndDate || null;
+          $page.variables.revenueModel = est.model || est.revenue_model || '';
         }
       } catch (e) {
         console.warn('[loadFsData] getEstimationById failed:', e && (e.message || e));

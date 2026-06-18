@@ -95,3 +95,8 @@ oj-sp-smart-search-page [class*="content-container"] {
 .uom-hourly .ltm-bill-rate-col {
     display: none !important;
 }
+
+/* Financial Summary: hide Head Count & Labor Revenue rows for Volume models */
+.pnl-row-volume-hidden {
+    display: none !important;
+}
