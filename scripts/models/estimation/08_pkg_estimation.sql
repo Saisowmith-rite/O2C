@@ -825,6 +825,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_new_ver := next_draft_ver(v_src.version_no);
 
     -- ---- Copy header ------------------------------------------
+    -- estimation_number is intentionally NOT set here: trg_oc_est_number sees
+    -- parent_estimation_id and inherits the parent's number so a copy is a new
+    -- VERSION of the SAME estimation (number constant, version_no advances).
     INSERT INTO oc_estimation (
       estimation_name, client_id, opportunity_name, opportunity_id,
       contract_number, project_id, model, currency_code, rate_card_id,
