@@ -204,11 +204,64 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           pnl.laborCostBH.push(      rate(g.resource_cost,     bh));
         });
 
-        /* Step 9: Inject into page module and trigger KO re-render.
-         * Pass the estimation's rate card currency so _money/_convert know
-         * whether the pnl values are in USD or INR.
-         * Also pass actual month counts per year group so mom() divides correctly
-         * instead of using hardcoded /3 and /9. */
+        /* Step 8b: Aggregate by calendar year for Calendar Year tab.
+         * _cyData[year] stores totals keyed by JS field name (f[0]), not DB column. */
+        var cyData = {};
+        rows.forEach(function(r) {
+          var y = String(Number(r.period_year));
+          if (!cyData[y]) {
+            cyData[y] = { month_count: 0, _hcSum: 0 };
+            FIELDS.forEach(function(f) { cyData[y][f[0]] = 0; });
+          }
+          cyData[y].month_count++;
+          cyData[y]._hcSum += Number(r.headcount_total) || 0;
+          FIELDS.forEach(function(f) { cyData[y][f[0]] += Number(r[f[1]]) || 0; });
+        });
+        Object.keys(cyData).forEach(function(y) {
+          var yd = cyData[y];
+          yd.headCount = yd.month_count > 0 ? Math.round(yd._hcSum / yd.month_count * 100) / 100 : 0;
+        });
+        pnl._cyData = cyData;
+
+        /* Populate yearOptions dynamically from actual period_year values in PNL rows */
+        var distinctYears = Object.keys(cyData).map(Number).sort();
+        $page.variables.yearOptions.data = [{ value: 'all', label: 'All Years' }].concat(
+          distinctYears.map(function(y) { return { value: String(y), label: String(y) }; })
+        );
+
+        /* Step 8c: Per-month actual P&L lookup for dynamic MoM columns.
+         * Each PNL row is one calendar month — store values keyed by 'year_month'. */
+        var MN = ['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        var momMonthList = [];
+        var monthlyPnl  = {};
+        rows.forEach(function(r) {
+          var py = Number(r.period_year), pm = Number(r.period_month);
+          var ym = py + '_' + pm;
+          if (!monthlyPnl[ym]) {
+            momMonthList.push({ label: MN[pm] + ' ' + String(py).slice(2), ym: ym });
+            monthlyPnl[ym] = { headCount: 0 };
+            FIELDS.forEach(function(f) { monthlyPnl[ym][f[0]] = 0; });
+          }
+          monthlyPnl[ym].headCount = Number(r.headcount_total) || 0;
+          FIELDS.forEach(function(f) { monthlyPnl[ym][f[0]] = Number(r[f[1]]) || 0; });
+        });
+        momMonthList.sort(function(a, b) {
+          var ap = a.ym.split('_'), bp = b.ym.split('_');
+          return (Number(ap[0]) * 12 + Number(ap[1])) - (Number(bp[0]) * 12 + Number(bp[1]));
+        });
+        pnl._monthlyPnl   = monthlyPnl;
+        pnl._momMonthList = momMonthList;
+
+        /* CY year list for dynamic Calendar Year columns */
+        var cyYearList = distinctYears.map(function(y) {
+          return { label: 'CY ' + y, year: String(y) };
+        });
+        pnl._cyYearList = cyYearList;
+
+        $page.variables.momMonthList = momMonthList;
+        $page.variables.cyYearList   = cyYearList;
+
+        /* Step 9: Inject into page module and trigger KO re-render. */
         pnl._groupMonths = groups.map(function(g) { return g.month_count; });
         $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;

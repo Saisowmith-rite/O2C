@@ -121,9 +121,25 @@ define([], () => {
     }
 
     cy(key, period, currency, _v) {
-      const row = this._yoyData(key)[key];
-      if (!row) return '—';
-      return this._fmt(key, row[0] || 0, currency);
+      const data = this._yoyData(key);
+      if (!period || period === 'total') {
+        const row = data[key];
+        return row ? this._fmt(key, row[0] || 0, currency) : '—';
+      }
+      // period = 'cy2026', 'cy2027', etc.
+      const year = period.replace('cy', '');
+      const cyData = data._cyData;
+      if (!cyData || !cyData[year]) return '—';
+      const yd = cyData[year];
+      if (key === 'headCount') return (yd.headCount || 0).toFixed(2);
+      if (PCT_KEYS.has(key)) {
+        const nr = yd.netRevenue || 0;
+        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
+                     : key === 'grossMarginPct'       ? 'grossMargin'
+                                                      : 'operatingMargin';
+        return nr !== 0 ? (Math.round((yd[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
+      }
+      return this._money(yd[key] || 0, currency);
     }
 
     _rsVal(key, val, currency) {
@@ -157,6 +173,80 @@ define([], () => {
 
     rsCy(key, currency, _v) {
       return this.rsYoy(key, 'total', currency, _v);
+    }
+
+    /* momDyn — actual per-month value from _monthlyPnl lookup */
+    momDyn(key, ym, currency, _v) {
+      const data = this._yoyData(key);
+      if (!ym || ym === 'total') {
+        const row = data[key];
+        return row ? this._fmt(key, row[0] || 0, currency) : '—';
+      }
+      const mp = data._monthlyPnl;
+      if (!mp || !mp[ym]) return '—';
+      const md = mp[ym];
+      if (key === 'headCount') return (md.headCount || 0).toFixed(2);
+      if (PCT_KEYS.has(key)) {
+        const nr = md.netRevenue || 0;
+        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
+                     : key === 'grossMarginPct'       ? 'grossMargin'
+                                                      : 'operatingMargin';
+        return nr !== 0 ? (Math.round((md[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
+      }
+      return this._money(md[key] || 0, currency);
+    }
+
+    /* rsMomDyn — actual per-month RS metrics from _monthlyPnl */
+    rsMomDyn(key, ym, currency, _v) {
+      const data = this._yoyData(key);
+      if (!ym || ym === 'total') {
+        const row = data[key];
+        return row ? this._rsVal(key, row[0] || 0, currency) : '—';
+      }
+      const mp = data._monthlyPnl;
+      if (!mp || !mp[ym]) return '—';
+      const md = mp[ym];
+      if (key === 'billedHours') {
+        return (md.billedHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (key === 'workingHours') {
+        return (md.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      const bh = md.billedHours || 0, wh = md.workingHours || 0;
+      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
+      let val = 0;
+      if      (key === 'grossBillRate')      val = rate(md.grossRevenue    || 0, bh);
+      else if (key === 'netBillRate')        val = rate(md.netRevenue      || 0, bh);
+      else if (key === 'totalDirectCostWH')  val = rate(md.totalDirectCosts|| 0, wh);
+      else if (key === 'totalDirectCostBH')  val = rate(md.totalDirectCosts|| 0, bh);
+      else if (key === 'laborCostWH')        val = rate(md.resourceCosts   || 0, wh);
+      else if (key === 'laborCostBH')        val = rate(md.resourceCosts   || 0, bh);
+      return this._rsVal(key, val, currency);
+    }
+
+    /* rsCyDyn — per-calendar-year RS metrics aggregated in _cyData */
+    rsCyDyn(key, year, currency, _v) {
+      const data = this._yoyData(key);
+      if (!year) return this.rsYoy(key, 'total', currency, _v);
+      const cyData = data._cyData;
+      if (!cyData || !cyData[year]) return '—';
+      const yd = cyData[year];
+      if (key === 'billedHours') {
+        return (yd.billedHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (key === 'workingHours') {
+        return (yd.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      const bh = yd.billedHours || 0, wh = yd.workingHours || 0;
+      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
+      let val = 0;
+      if      (key === 'grossBillRate')      val = rate(yd.grossRevenue    || 0, bh);
+      else if (key === 'netBillRate')        val = rate(yd.netRevenue      || 0, bh);
+      else if (key === 'totalDirectCostWH')  val = rate(yd.totalDirectCosts|| 0, wh);
+      else if (key === 'totalDirectCostBH')  val = rate(yd.totalDirectCosts|| 0, bh);
+      else if (key === 'laborCostWH')        val = rate(yd.resourceCosts   || 0, wh);
+      else if (key === 'laborCostBH')        val = rate(yd.resourceCosts   || 0, bh);
+      return this._rsVal(key, val, currency);
     }
 
     /*
