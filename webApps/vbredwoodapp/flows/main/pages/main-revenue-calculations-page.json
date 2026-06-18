@@ -55,6 +55,10 @@
       "type": "any[]",
       "defaultValue": []
     },
+    "periodMonthCount": {
+      "type": "number",
+      "defaultValue": 0
+    },
     "noMonthWarning": {
       "type": "number",
       "defaultValue": 0,

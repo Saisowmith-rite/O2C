@@ -45,6 +45,10 @@ define(['vb/action/actionChain'], (ActionChain) => {
         $page.variables.period_endDate
       );
 
+      // Number of months in the project period — this drives the Calculation
+      // Lines aggregation (volumes/revenue scale by it).
+      $page.variables.periodMonthCount = months.length;
+
       $page.variables.calcMonthOptions = months.map(function(m) {
         return { value: m, label: m };
       });
