@@ -1,23 +1,7 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconfig'], (ojConfig) => {
+define([], () => {
   'use strict';
-
-  /*
-   * JET's default oj-bind-html sanitizer strips <table>/<tr>/<td> and all style= attributes.
-   * Register a passthrough factory so our trusted, internally-generated table HTML renders.
-   * Safe here because all HTML bound via getMom/getCy functions comes from page code, not user input.
-   */
-  try {
-    ojConfig.setSanitizerFactory({
-      createSanitizer: function () {
-        return { sanitize: function (html) { return html; } };
-      }
-    });
-  } catch (e) {
-    /* setSanitizerFactory not available in this JET build — oj-bind-html will use its default */
-    console.warn('[FinancialSummary] Could not set sanitizer factory:', e && e.message);
-  }
 
   const RATE = 83;
   const Q1 = new Set(['jan', 'feb', 'mar']);
@@ -65,44 +49,6 @@ define(['ojs/ojconfig'], (ojConfig) => {
   const HOUR_KEYS = new Set(['billedHours', 'workingHours']);
   const RS_KEYS   = new Set(['billedHours', 'workingHours', 'grossBillRate', 'netBillRate',
                              'totalDirectCostWH', 'totalDirectCostBH', 'laborCostWH', 'laborCostBH']);
-
-  const MOM_PNL_ROWS = [
-    { key: 'headCount',           label: 'Head Count',                   bold: false, indent: false },
-    { key: 'laborRevenue',        label: 'Labor Revenue',                bold: false, indent: false },
-    { key: 'volumeRevenue',       label: 'Volume Revenue',               bold: false, indent: false },
-    { key: 'grossRevenue',        label: 'Gross Revenue',                bold: false, indent: false },
-    { key: 'discount',            label: 'Discount',                     bold: false, indent: false },
-    { key: 'netRevenue',          label: 'Net Revenue',                  bold: true,  indent: false },
-    { key: 'totalDirectCosts',    label: 'Total Direct Costs',           bold: true,  indent: false },
-    { key: 'resourceCosts',       label: 'Resource Costs',               bold: false, indent: true  },
-    { key: 'otherDirectLabor',    label: 'Other Direct Costs-Labor',     bold: false, indent: true  },
-    { key: 'otherDirectNonLabor', label: 'Other Direct Costs-Non Labor', bold: false, indent: true  },
-    { key: 'totalOtherCosts',     label: 'Total Other Costs',            bold: true,  indent: false },
-    { key: 'travel',              label: 'Travel',                       bold: false, indent: true  },
-    { key: 'contingency',         label: 'Contingency',                  bold: false, indent: true  },
-    { key: 'commission',          label: 'Commission',                   bold: false, indent: true  },
-    { key: 'innovationFund',      label: 'Innovation Fund',              bold: false, indent: true  },
-    { key: 'directGrossMargin',   label: 'Direct Gross Margin',          bold: true,  indent: false },
-    { key: 'directGrossMarginPct',label: 'Direct Gross Margin%',         bold: false, indent: false },
-    { key: 'mgmtOverheads',       label: 'Management Overheads',         bold: false, indent: false },
-    { key: 'grossMargin',         label: 'Gross Margin',                 bold: true,  indent: false },
-    { key: 'grossMarginPct',      label: 'Gross Margin%',                bold: false, indent: false },
-    { key: 'sgaCosts',            label: 'SG&amp;A Costs',               bold: false, indent: false },
-    { key: 'totalCosts',          label: 'Total Costs',                  bold: true,  indent: false },
-    { key: 'operatingMargin',     label: 'Operating Margin',             bold: true,  indent: false },
-    { key: 'operatingMarginPct',  label: 'Operating Margin%',            bold: false, indent: false },
-  ];
-
-  const RS_ROW_DEFS = [
-    { key: 'billedHours',       label: 'Billed Hours' },
-    { key: 'workingHours',      label: 'Working Hours' },
-    { key: 'grossBillRate',     label: 'Gross Bill Rate / Hour' },
-    { key: 'netBillRate',       label: 'Net Bill Rate / Hour' },
-    { key: 'totalDirectCostWH', label: 'Total Direct Cost / Working Hour' },
-    { key: 'totalDirectCostBH', label: 'Total Direct Cost / Billable Hour' },
-    { key: 'laborCostWH',       label: 'Labor Cost / Working Hour' },
-    { key: 'laborCostBH',       label: 'Labor Cost / Billable Hour' },
-  ];
 
   /* Module-level slots — set by loadFsDataChain after P&L is loaded */
   let _dynamicData = null;
@@ -175,25 +121,9 @@ define(['ojs/ojconfig'], (ojConfig) => {
     }
 
     cy(key, period, currency, _v) {
-      const data = this._yoyData(key);
-      if (!period || period === 'total') {
-        const row = data[key];
-        return row ? this._fmt(key, row[0] || 0, currency) : '—';
-      }
-      // period = 'cy2026', 'cy2027', etc.
-      const year = period.replace('cy', '');
-      const cyData = data._cyData;
-      if (!cyData || !cyData[year]) return '—';
-      const yd = cyData[year];
-      if (key === 'headCount') return (yd.headCount || 0).toFixed(2);
-      if (PCT_KEYS.has(key)) {
-        const nr = yd.netRevenue || 0;
-        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
-                     : key === 'grossMarginPct'       ? 'grossMargin'
-                                                      : 'operatingMargin';
-        return nr !== 0 ? (Math.round((yd[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
-      }
-      return this._money(yd[key] || 0, currency);
+      const row = this._yoyData(key)[key];
+      if (!row) return '—';
+      return this._fmt(key, row[0] || 0, currency);
     }
 
     _rsVal(key, val, currency) {
@@ -227,172 +157,6 @@ define(['ojs/ojconfig'], (ojConfig) => {
 
     rsCy(key, currency, _v) {
       return this.rsYoy(key, 'total', currency, _v);
-    }
-
-    /* momDyn — actual per-month value from _monthlyPnl lookup */
-    momDyn(key, ym, currency, _v) {
-      const data = this._yoyData(key);
-      if (!ym || ym === 'total') {
-        const row = data[key];
-        return row ? this._fmt(key, row[0] || 0, currency) : '—';
-      }
-      const mp = data._monthlyPnl;
-      if (!mp || !mp[ym]) return '—';
-      const md = mp[ym];
-      if (key === 'headCount') return (md.headCount || 0).toFixed(2);
-      if (PCT_KEYS.has(key)) {
-        const nr = md.netRevenue || 0;
-        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
-                     : key === 'grossMarginPct'       ? 'grossMargin'
-                                                      : 'operatingMargin';
-        return nr !== 0 ? (Math.round((md[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
-      }
-      return this._money(md[key] || 0, currency);
-    }
-
-    /* rsMomDyn — actual per-month RS metrics from _monthlyPnl */
-    rsMomDyn(key, ym, currency, _v) {
-      const data = this._yoyData(key);
-      if (!ym || ym === 'total') {
-        const row = data[key];
-        return row ? this._rsVal(key, row[0] || 0, currency) : '—';
-      }
-      const mp = data._monthlyPnl;
-      if (!mp || !mp[ym]) return '—';
-      const md = mp[ym];
-      if (key === 'billedHours') {
-        return (md.billedHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      if (key === 'workingHours') {
-        return (md.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      const bh = md.billedHours || 0, wh = md.workingHours || 0;
-      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
-      let val = 0;
-      if      (key === 'grossBillRate')      val = rate(md.grossRevenue    || 0, bh);
-      else if (key === 'netBillRate')        val = rate(md.netRevenue      || 0, bh);
-      else if (key === 'totalDirectCostWH')  val = rate(md.totalDirectCosts|| 0, wh);
-      else if (key === 'totalDirectCostBH')  val = rate(md.totalDirectCosts|| 0, bh);
-      else if (key === 'laborCostWH')        val = rate(md.resourceCosts   || 0, wh);
-      else if (key === 'laborCostBH')        val = rate(md.resourceCosts   || 0, bh);
-      return this._rsVal(key, val, currency);
-    }
-
-    /* rsCyDyn — per-calendar-year RS metrics aggregated in _cyData */
-    rsCyDyn(key, year, currency, _v) {
-      const data = this._yoyData(key);
-      if (!year) return this.rsYoy(key, 'total', currency, _v);
-      const cyData = data._cyData;
-      if (!cyData || !cyData[year]) return '—';
-      const yd = cyData[year];
-      if (key === 'billedHours') {
-        return (yd.billedHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      if (key === 'workingHours') {
-        return (yd.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      const bh = yd.billedHours || 0, wh = yd.workingHours || 0;
-      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
-      let val = 0;
-      if      (key === 'grossBillRate')      val = rate(yd.grossRevenue    || 0, bh);
-      else if (key === 'netBillRate')        val = rate(yd.netRevenue      || 0, bh);
-      else if (key === 'totalDirectCostWH')  val = rate(yd.totalDirectCosts|| 0, wh);
-      else if (key === 'totalDirectCostBH')  val = rate(yd.totalDirectCosts|| 0, bh);
-      else if (key === 'laborCostWH')        val = rate(yd.resourceCosts   || 0, wh);
-      else if (key === 'laborCostBH')        val = rate(yd.resourceCosts   || 0, bh);
-      return this._rsVal(key, val, currency);
-    }
-
-    getMomPnlHtml(currency, _v) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
-      const TH  = 'padding:10px 8px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;min-width:60px;';
-      const TH0 = 'padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;min-width:200px;';
-      const THT = 'padding:10px 10px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;';
-      let h = '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
-      h += '<thead><tr style="background:#F8F7F6;border-bottom:2px solid #E5E3E0;">';
-      h += '<th style="' + TH0 + '">Metric</th><th style="' + THT + '">Total</th>';
-      months.forEach(m => { h += '<th style="' + TH + '">' + m.label + '</th>'; });
-      h += '</tr></thead><tbody>';
-      MOM_PNL_ROWS.forEach((row, idx) => {
-        const last = idx === MOM_PNL_ROWS.length - 1;
-        const trS  = row.bold ? 'border-bottom:2px solid #E5E3E0;background:#FAFAFA;' : last ? '' : 'border-bottom:1px solid #F1F5F9;';
-        const lp   = row.indent ? 'padding:9px 16px 9px 28px;' : 'padding:9px 16px;';
-        const tdL  = row.bold ? lp + 'font-weight:700;color:#1E293B;' : lp + 'color:#374151;';
-        const tdV  = row.bold ? 'padding:9px 10px;text-align:right;font-weight:700;color:#1E293B;' : 'padding:9px 10px;text-align:right;color:#1E293B;';
-        h += '<tr style="' + trS + '"><td style="' + tdL + '">' + row.label + '</td>';
-        h += '<td style="' + tdV + '">' + this.momDyn(row.key, 'total', currency, _v) + '</td>';
-        months.forEach(m => { h += '<td style="padding:9px 8px;text-align:right;color:#1E293B;">' + this.momDyn(row.key, m.ym, currency, _v) + '</td>'; });
-        h += '</tr>';
-      });
-      h += '</tbody></table>';
-      return h;
-    }
-
-    getMomRsHtml(currency, _v) {
-      const months = (_dynamicData && _dynamicData._momMonthList) || [];
-      const TH  = 'padding:10px 8px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;min-width:60px;';
-      const TH0 = 'padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;min-width:200px;';
-      const THT = 'padding:10px 10px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;';
-      let h = '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
-      h += '<thead><tr style="background:#F8F7F6;border-bottom:2px solid #E5E3E0;">';
-      h += '<th style="' + TH0 + '">Metric</th><th style="' + THT + '">Total</th>';
-      months.forEach(m => { h += '<th style="' + TH + '">' + m.label + '</th>'; });
-      h += '</tr></thead><tbody>';
-      RS_ROW_DEFS.forEach((row, idx) => {
-        const last = idx === RS_ROW_DEFS.length - 1;
-        const trS  = last ? '' : 'border-bottom:1px solid #F1F5F9;';
-        h += '<tr style="' + trS + '"><td style="padding:9px 16px;color:#374151;">' + row.label + '</td>';
-        h += '<td style="padding:9px 10px;text-align:right;font-weight:600;color:#1E293B;">' + this.rsMomDyn(row.key, 'total', currency, _v) + '</td>';
-        months.forEach(m => { h += '<td style="padding:9px 8px;text-align:right;color:#1E293B;">' + this.rsMomDyn(row.key, m.ym, currency, _v) + '</td>'; });
-        h += '</tr>';
-      });
-      h += '</tbody></table>';
-      return h;
-    }
-
-    getCyPnlHtml(currency, _v) {
-      const years = (_dynamicData && _dynamicData._cyYearList) || [];
-      const TH  = 'padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;';
-      const TH0 = 'padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;min-width:220px;';
-      let h = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
-      h += '<thead><tr style="background:#F8F7F6;border-bottom:2px solid #E5E3E0;">';
-      h += '<th style="' + TH0 + '">Metric</th><th style="' + TH + '">Total</th>';
-      years.forEach(y => { h += '<th style="' + TH + '">' + y.label + '</th>'; });
-      h += '</tr></thead><tbody>';
-      MOM_PNL_ROWS.forEach((row, idx) => {
-        const last = idx === MOM_PNL_ROWS.length - 1;
-        const trS  = row.bold ? 'border-bottom:2px solid #E5E3E0;background:#FAFAFA;' : last ? '' : 'border-bottom:1px solid #F1F5F9;';
-        const lp   = row.indent ? 'padding:9px 16px 9px 28px;' : 'padding:9px 16px;';
-        const tdL  = row.bold ? lp + 'font-weight:700;color:#1E293B;' : lp + 'color:#374151;';
-        const tdV  = row.bold ? 'padding:9px 16px;text-align:right;font-weight:700;color:#1E293B;' : 'padding:9px 16px;text-align:right;color:#1E293B;';
-        h += '<tr style="' + trS + '"><td style="' + tdL + '">' + row.label + '</td>';
-        h += '<td style="' + tdV + '">' + this.cy(row.key, 'total', currency, _v) + '</td>';
-        years.forEach(y => { h += '<td style="' + tdV + '">' + this.cy(row.key, 'cy' + y.year, currency, _v) + '</td>'; });
-        h += '</tr>';
-      });
-      h += '</tbody></table>';
-      return h;
-    }
-
-    getCyRsHtml(currency, _v) {
-      const years = (_dynamicData && _dynamicData._cyYearList) || [];
-      const TH  = 'padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;';
-      const TH0 = 'padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;min-width:220px;';
-      let h = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
-      h += '<thead><tr style="background:#F8F7F6;border-bottom:2px solid #E5E3E0;">';
-      h += '<th style="' + TH0 + '">Metric</th><th style="' + TH + '">Total</th>';
-      years.forEach(y => { h += '<th style="' + TH + '">' + y.label + '</th>'; });
-      h += '</tr></thead><tbody>';
-      RS_ROW_DEFS.forEach((row, idx) => {
-        const last = idx === RS_ROW_DEFS.length - 1;
-        const trS  = last ? '' : 'border-bottom:1px solid #F1F5F9;';
-        h += '<tr style="' + trS + '"><td style="padding:9px 16px;color:#374151;">' + row.label + '</td>';
-        h += '<td style="padding:9px 16px;text-align:right;font-weight:600;color:#1E293B;">' + this.rsCyDyn(row.key, null, currency, _v) + '</td>';
-        years.forEach(y => { h += '<td style="padding:9px 16px;text-align:right;color:#1E293B;">' + this.rsCyDyn(row.key, y.year, currency, _v) + '</td>'; });
-        h += '</tr>';
-      });
-      h += '</tbody></table>';
-      return h;
     }
 
     /*

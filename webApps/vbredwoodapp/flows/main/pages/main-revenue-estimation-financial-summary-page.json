@@ -23,9 +23,7 @@
           { "value": "2026", "label": "2026" }
         ]
       }
-    },
-    "momMonthList": { "type": "any", "defaultValue": [] },
-    "cyYearList":   { "type": "any", "defaultValue": [] }
+    }
   },
   "types": {},
   "eventListeners": {
@@ -42,8 +40,7 @@
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
-      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
-      "oj-bind-html":            { "path": "ojs/ojbindhtml" }
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" }
     }
   }
 }
