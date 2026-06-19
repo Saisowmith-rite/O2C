@@ -1,5 +1,5 @@
 {
-  "description": "Volume Based Revenue Calculation sub-page for a Revenue Estimation",
+  "description": "Volume Revenue Estimation sub-page (list + month-wise detail views) for a Revenue Estimation",
   "variables": {
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
@@ -19,23 +19,29 @@
 
     "isFetching": { "type": "boolean", "defaultValue": false },
 
-    "volLinesData": { "type": "any", "defaultValue": [], "input": "none" },
+    "activeView": { "type": "string", "defaultValue": "list", "input": "none" },
 
-    "selectedPeriod": {
-      "type": "string",
-      "defaultValue": "",
-      "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "renderVolPeriodChain" }] }
-    },
+    "volLines": { "type": "any", "defaultValue": [], "input": "none" },
+    "months":   { "type": "any", "defaultValue": [], "input": "none" },
 
-    "monthOptions": {
+    "selectedLineIdx":  { "type": "number", "defaultValue": -1, "input": "none" },
+    "selectedItemName": { "type": "string", "defaultValue": "", "input": "none" },
+    "selectedUnitName": { "type": "string", "defaultValue": "", "input": "none" },
+    "selectedBaseline": { "type": "number", "defaultValue": 0,  "input": "none" },
+    "monthFilter":      { "type": "string", "defaultValue": "", "input": "none" },
+
+    "monthFilterOptions": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "object", "keyAttributes": "value", "data": [] }
     },
 
-    "volRowsADP": {
+    "listRowsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    },
+    "detailRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "rowKey", "data": [] }
     }
   },
 

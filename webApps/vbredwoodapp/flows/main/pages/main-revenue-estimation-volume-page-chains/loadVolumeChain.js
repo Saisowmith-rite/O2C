@@ -4,101 +4,84 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   'use strict';
 
   var MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function parseYM(raw) {
-    var s = String(raw).substring(0, 10).split('-');
-    return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) };
-  }
+  function num(v) { return (v == null || v === '') ? null : Number(v); }
+  function parseYM(raw) { var s = String(raw).substring(0, 10).split('-'); return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) }; }
 
-  /* One row per volume line, pulling the selected period's monthly values.
-   * Baseline / rate come from the line itself; estimated revenue is taken from
-   * saved monthly data when present, else computed from estimated volume × rate. */
-  function buildRows(volLinesData, period) {
-    return (volLinesData || []).map(function(line) {
-      var m = (line.monthly && line.monthly[period]) || null;
-      var estVol = m && m.est_volume != null ? Number(m.est_volume) : null;
-      var estRev = (m && m.est_revenue != null) ? Number(m.est_revenue)
-                 : (estVol != null && line.rate != null) ? estVol * Number(line.rate)
-                 : null;
-      return {
-        line_id:         line.line_id,
-        item_name:       line.item_name || '—',
-        unit_name:       line.unit_name || '—',
-        baseline_volume: line.baseline_volume != null ? Number(line.baseline_volume) : null,
-        rate:            line.rate != null ? Number(line.rate) : null,
-        est_volume:      estVol,
-        est_revenue:     estRev
-      };
-    });
-  }
-
-  /* Pick the rate card whose opportunity (then client) matches this estimation —
-   * same priority order as onClientSelectedChain on the estimations list page. */
-  function matchRateCard(allRc, clientName, oppName) {
-    var clientL = (clientName || '').toLowerCase();
-    var oppL    = (oppName || '').toLowerCase();
-    var byOpp = oppL ? allRc.filter(function(rc) {
-      return (rc.client_name || '').toLowerCase() === clientL &&
-             (rc.opportunity_name || '').toLowerCase() === oppL;
-    }) : [];
-    if (byOpp.length) return byOpp[0];
-    var byClientApproved = allRc.filter(function(rc) {
-      return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL;
-    });
-    if (byClientApproved.length) return byClientApproved[0];
-    var anyApproved = allRc.filter(function(rc) { return rc.status === 'Approved'; });
-    return anyApproved.length ? anyApproved[0] : (allRc.length ? allRc[0] : null);
-  }
-
-  /* Fetch the matching Volume rate card and return its line items as volume rows.
-   * Used when the estimation has no saved Volume lines of its own. */
-  async function loadFromRateCard(context) {
-    const { $page } = context;
-    var clientName = $page.variables.clientName;
-    var oppName    = $page.variables.opportunityName;
-    if (!clientName) return [];
-
-    try {
-      var listResp = await Actions.callRest(context, {
-        endpoint:   'oc_ratecard/listRateCards',
-        uriParams:  {},
-        parameters: { client_name: clientName }
+  /* Volume billing engine — chain copy (kept in sync with the page module). */
+  function computeVolBilling(line, volume) {
+    var rateType = line.rateType || 'Flat';
+    var baseline = line.baseline || 0;
+    var mbg = (line.mbgApplicable === 'Yes') ? (line.mbg != null ? line.mbg : null) : null;
+    function applyMBG(rev) { return (mbg !== null && rev < mbg) ? mbg : rev; }
+    function rnd(n) { return Math.round(n * 100) / 100; }
+    var vol = (volume == null) ? 0 : Number(volume);
+    if (isNaN(vol)) vol = 0;
+    function tierAdj(vup, vlo) {
+      var isArc = vol > vup;
+      var refArc = (line.revenueCalcFrom === 'Baseline') ? baseline : vup;
+      var refRrc = (line.revenueCalcFrom === 'Baseline') ? baseline : vlo;
+      var offset = isArc ? (vol - refArc) : (refRrc - vol);
+      var rangeBased = (line.deadbandType === 'Tier Range Based');
+      var adj = 0;
+      (line.tiers || []).forEach(function (t) {
+        if (isArc && t.direction !== 'ARC') return;
+        if (!isArc && t.direction !== 'RRC') return;
+        var effTo = (t.to != null) ? t.to : offset;
+        if (offset >= t.from) {
+          var units = Math.min(offset, effTo) - t.from + 1;
+          if (units > 0) { var tr = rangeBased ? (t.amount || 0) : rnd(units * (t.unitRate || 0)); adj += isArc ? tr : -tr; }
+        }
       });
-      if (!listResp.ok) return [];
-      var listBody = listResp.body || {};
-      if (typeof listBody === 'string') { try { listBody = JSON.parse(listBody); } catch (e) { listBody = {}; } }
-      var allRc = Array.isArray(listBody.items) ? listBody.items : (Array.isArray(listBody) ? listBody : []);
-
-      var rc = matchRateCard(allRc, clientName, oppName);
-      if (!rc || !rc.rate_card_id) return [];
-
-      var rcResp = await Actions.callRest(context, {
-        endpoint: 'oc_ratecard/getRateCardById',
-        uriParams: { id: rc.rate_card_id }
-      });
-      if (!rcResp.ok) return [];
-      var rcBody = rcResp.body || {};
-      if (typeof rcBody === 'string') { try { rcBody = JSON.parse(rcBody); } catch (e) { rcBody = {}; } }
-      var rcLines = Array.isArray(rcBody.lines) ? rcBody.lines : [];
-
-      /* Keep only Volume line items (those with an itemName); skip Labor/Milestone rows. */
-      return rcLines
-        .filter(function(ln) { return ln.itemName; })
-        .map(function(ln, i) {
-          return {
-            line_id:         ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : i + 1),
-            item_name:       ln.itemName,
-            unit_name:       ln.unitName || '',
-            baseline_volume: ln.baselineVolume != null ? ln.baselineVolume : null,
-            rate:            ln.rate != null ? ln.rate : null,
-            monthly:         {}
-          };
-        });
-    } catch (e) {
-      console.warn('[loadVolumeChain] rate-card fallback failed:', e && (e.message || e));
-      return [];
+      return adj;
     }
+    if (rateType === 'Flat') {
+      var rate = line.rate || 0, base = rnd(vol * rate);
+      if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(base);
+      var vup = baseline * (1 + (line.upPct || 0) / 100), vlo = baseline * (1 - (line.dnPct || 0) / 100);
+      if (line.deadbandType === 'Flat') {
+        var adj = 0;
+        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
+        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+        return applyMBG(rnd(base + adj));
+      }
+      if (vol >= vlo && vol <= vup) return applyMBG(base);
+      return applyMBG(rnd(base + tierAdj(vup, vlo)));
+    }
+    if (rateType === 'Slab Incremental') {
+      var t2 = 0;
+      (line.slabs || []).forEach(function (s) { if (vol < s.from) return; var effTo = (s.to != null) ? s.to : vol; var u = Math.min(vol, effTo) - s.from + 1; if (u > 0) t2 += rnd(u * (s.rate || 0)); });
+      return applyMBG(rnd(t2));
+    }
+    if (rateType === 'Slab Bulk') {
+      var sr = 0;
+      (line.slabs || []).forEach(function (s) { if (vol >= s.from && (s.to == null || vol <= s.to)) sr = s.rate || 0; });
+      return applyMBG(rnd(vol * sr));
+    }
+    if (rateType === 'Fixed Amount') {
+      var fixed = line.fixedAmount || 0;
+      if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(fixed));
+      var vupF = baseline * (1 + (line.upPct || 0) / 100), vloF = baseline * (1 - (line.dnPct || 0) / 100);
+      if (line.deadbandType === 'Flat') {
+        var adjF = 0;
+        if (vol > vupF) adjF = rnd((vol - vupF) * (line.arcRate || 0));
+        else if (vol < vloF) adjF = -rnd((vloF - vol) * (line.rrcRate || 0));
+        return applyMBG(rnd(fixed + adjF));
+      }
+      if (vol >= vloF && vol <= vupF) return applyMBG(rnd(fixed));
+      return applyMBG(rnd(fixed + tierAdj(vupF, vloF)));
+    }
+    return applyMBG(rnd(vol * (line.rate || 0)));
+  }
+
+  function matchRateCard(allRc, clientName, oppName) {
+    var clientL = (clientName || '').toLowerCase(), oppL = (oppName || '').toLowerCase();
+    var byOpp = oppL ? allRc.filter(function (rc) { return (rc.client_name || '').toLowerCase() === clientL && (rc.opportunity_name || '').toLowerCase() === oppL; }) : [];
+    if (byOpp.length) return byOpp[0];
+    var byClient = allRc.filter(function (rc) { return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL; });
+    if (byClient.length) return byClient[0];
+    var anyAppr = allRc.filter(function (rc) { return rc.status === 'Approved'; });
+    return anyAppr.length ? anyAppr[0] : (allRc.length ? allRc[0] : null);
   }
 
   class loadVolumeChain extends ActionChain {
@@ -107,26 +90,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
-
       $page.variables.isFetching = true;
 
       try {
-        /* Backfill header / dates if they were not passed as nav params */
-        var startRaw = $page.variables.startDate;
-        var endRaw   = $page.variables.endDate;
+        /* Backfill header / dates if not passed as nav params */
+        var startRaw = $page.variables.startDate, endRaw = $page.variables.endDate;
         if (!startRaw || !endRaw || !$page.variables.clientName) {
           try {
-            var estResp = await Actions.callRest(context, {
-              endpoint: 'oc_estimation/getEstimationById',
-              uriParams: { id: estimationId }
-            });
+            var estResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } });
             if (estResp.ok) {
-              var eb = estResp.body;
-              if (typeof eb === 'string') { try { eb = JSON.parse(eb); } catch (e) { eb = {}; } }
+              var eb = estResp.body; if (typeof eb === 'string') { try { eb = JSON.parse(eb); } catch (e) { eb = {}; } }
               startRaw = startRaw || eb.startDate || eb.start_date || '';
               endRaw   = endRaw   || eb.endDate   || eb.end_date   || '';
-              $page.variables.startDate      = startRaw;
-              $page.variables.endDate        = endRaw;
+              $page.variables.startDate = startRaw; $page.variables.endDate = endRaw;
               $page.variables.transEndDate   = $page.variables.transEndDate   || eb.transitionEndDate || eb.transition_end_date || '';
               $page.variables.clientName      = $page.variables.clientName      || eb.clientName      || eb.client_name      || '';
               $page.variables.opportunityName = $page.variables.opportunityName || eb.opportunityName || eb.opportunity_name || '';
@@ -135,79 +111,107 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.contractNumber  = $page.variables.contractNumber  || eb.contractNumber  || eb.contract_number  || '';
               $page.variables.projectNumber   = $page.variables.projectNumber   || eb.projectNumber   || eb.project_number   || '';
             }
-          } catch (e) { /* continue with whatever we have */ }
+          } catch (e) { /* continue */ }
         }
 
-        /* 1. Saved Volume lines for this estimation */
-        var linesResp = await Actions.callRest(context, {
-          endpoint: 'oc_estimation/getVolLines',
-          uriParams: { id: estimationId }
-        });
-        var linesBody = (linesResp && linesResp.ok) ? (linesResp.body || {}) : {};
-        if (typeof linesBody === 'string') { try { linesBody = JSON.parse(linesBody); } catch (e) { linesBody = {}; } }
-        var lines = Array.isArray(linesBody.items) ? linesBody.items
-                  : (Array.isArray(linesBody) ? linesBody : []);
-
-        var volLinesData;
-
-        if (lines.length > 0) {
-          /* 2a. Estimation has its own Volume lines — fetch each line's monthly grid */
-          var monthlyResults = await Promise.all(lines.map(function(l) {
-            return Actions.callRest(context, {
-              endpoint: 'oc_estimation/getVolMonthly',
-              uriParams: { id: estimationId, line_id: l.line_id }
-            }).then(function(r) { return r; }).catch(function() { return null; });
-          }));
-
-          volLinesData = lines.map(function(l, i) {
-            var mBody = (monthlyResults[i] && monthlyResults[i].ok) ? (monthlyResults[i].body || {}) : {};
-            if (typeof mBody === 'string') { try { mBody = JSON.parse(mBody); } catch (e) { mBody = {}; } }
-            var mItems = Array.isArray(mBody.items) ? mBody.items : (Array.isArray(mBody) ? mBody : []);
-            var monthly = {};
-            mItems.forEach(function(row) {
-              var key = row.period_year + '-' + pad2(Number(row.period_month));
-              monthly[key] = { est_volume: row.est_volume, est_revenue: row.est_revenue };
-            });
-            return {
-              line_id:         l.line_id,
-              item_name:       l.item_name,
-              unit_name:       l.unit_name,
-              baseline_volume: l.baseline_volume != null ? l.baseline_volume : null,
-              rate:            l.rate != null ? l.rate : null,
-              monthly:         monthly
-            };
-          });
-        } else {
-          /* 2b. No saved Volume lines — derive the item list from the opportunity's
-           *     Volume rate card (Revenue Model Definition), exactly like the prototype. */
-          volLinesData = await loadFromRateCard(context);
-        }
-
-        $page.variables.volLinesData = volLinesData;
-
-        /* 3. Period options from project start → end */
-        var monthOpts = [];
+        /* Build project months */
+        var months = [];
         if (startRaw && endRaw) {
-          var s = parseYM(startRaw), e = parseYM(endRaw);
-          var cy = s.year, cm = s.month;
+          var s = parseYM(startRaw), e = parseYM(endRaw), cy = s.year, cm = s.month;
           while (cy < e.year || (cy === e.year && cm <= e.month)) {
-            monthOpts.push({ value: cy + '-' + pad2(cm), label: MONTH_NAMES[cm] + ' ' + cy });
+            months.push({ key: cy + '-' + pad2(cm), label: MONTH_NAMES[cm] + ' ' + String(cy).slice(2) });
             cm++; if (cm > 12) { cm = 1; cy++; }
           }
         }
-        $page.variables.monthOptions.data = monthOpts;
+        var monthKeys = months.map(function (m) { return m.key; });
+        var monthLabels = months.map(function (m) { return m.label; });
 
-        /* 4. Default to the first period and render its rows */
-        var period = (monthOpts.length > 0) ? monthOpts[0].value : '';
-        $page.variables.selectedPeriod = period;
-        $page.variables.volRowsADP.data = buildRows(volLinesData, period);
+        /* Source line configs from the matching Volume rate card */
+        var cfgLines = [];
+        try {
+          var listResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/listRateCards', uriParams: {}, parameters: { client_name: $page.variables.clientName } });
+          if (listResp.ok) {
+            var lb = listResp.body; if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch (e) { lb = {}; } }
+            var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
+            var rc = matchRateCard(allRc, $page.variables.clientName, $page.variables.opportunityName);
+            if (rc && rc.rate_card_id) {
+              var rcResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: rc.rate_card_id } });
+              if (rcResp.ok) {
+                var rb = rcResp.body; if (typeof rb === 'string') { try { rb = JSON.parse(rb); } catch (e) { rb = {}; } }
+                cfgLines = (Array.isArray(rb.lines) ? rb.lines : []).filter(function (ln) { return ln.itemName; });
+              }
+            }
+          }
+        } catch (e) { console.warn('[loadVolume] rate-card fetch failed:', e && (e.message || e)); }
+
+        /* Read any previously-entered volumes for this estimation */
+        var saved = {};
+        try { var raw = window.sessionStorage.getItem('volEst_' + estimationId); if (raw) saved = JSON.parse(raw) || {}; } catch (e) {}
+
+        /* Build engine-ready line objects with a per-month estimate map */
+        var volLines = cfgLines.map(function (ln, i) {
+          var lineId = (ln.lineId != null) ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+          var monthly = {};
+          var savedLine = saved[lineId] || {};
+          monthKeys.forEach(function (mk) {
+            var sv = savedLine[mk];
+            monthly[mk] = sv ? { v: sv.v, m: !!sv.m } : { v: null, m: false };
+          });
+          return {
+            line_id: lineId,
+            item_name: ln.itemName,
+            unit_name: ln.unitName || '',
+            rateType: ln.rateType || 'Flat',
+            rate: num(ln.rate) || 0,
+            fixedAmount: num(ln.fixedAmount) || 0,
+            baseline: num(ln.baselineVolume) || 0,
+            mbgApplicable: ln.mbgApplicable || 'No',
+            mbg: num(ln.mbgAmount),
+            deadbandApplicable: ln.deadbandApplicable || 'No',
+            deadbandType: ln.deadbandType || null,
+            upPct: num(ln.upsidePct) || 0,
+            dnPct: num(ln.downsidePct) || 0,
+            arcRate: num(ln.arcUnitRate) || 0,
+            rrcRate: num(ln.rrcUnitRate) || 0,
+            revenueCalcFrom: ln.revenueCalcFrom || null,
+            slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
+            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom) || 0, to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
+            months: monthKeys,
+            monthLabels: monthLabels,
+            monthly: monthly
+          };
+        });
+
+        $page.variables.volLines = volLines;
+        $page.variables.months = months;
+
+        /* Month filter options for the detail view */
+        $page.variables.monthFilterOptions.data = [{ value: '', label: 'All Months' }].concat(
+          months.map(function (m) { return { value: m.key, label: m.label }; })
+        );
+
+        /* Build the list rows */
+        var mc = monthKeys.length;
+        $page.variables.listRowsADP.data = volLines.map(function (line, i) {
+          var firstKey = line.months[0];
+          var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
+          var total = 0;
+          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += computeVolBilling(line, m.v || 0); });
+          return {
+            line_id: line.line_id, line_idx: i,
+            item_name: line.item_name || '—', unit_name: line.unit_name || '—',
+            baseline_total: (line.baseline || 0) * mc,
+            est_volume: (ev == null ? null : Number(ev)),
+            total_est_revenue: total
+          };
+        });
+
+        $page.variables.activeView = 'list';
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Load Error',
-          message: (err && err.message) || 'Failed to load Volume Based Revenue Calculation.',
-          type: 'error',
-          displayMode: 'transient'
+          summary: 'Load Error', message: (err && err.message) || 'Failed to load Volume Revenue Estimation.',
+          type: 'error', displayMode: 'transient'
         });
       } finally {
         $page.variables.isFetching = false;
