@@ -33,8 +33,9 @@
       "input": "none"
     },
 
-    "gi_countries":         { "type": "any[]", "defaultValue": [], "input": "none" },
-    "gi_selectedCountries": { "type": "any[]", "defaultValue": [], "input": "none" },
+    "gi_countries":                   { "type": "any[]", "defaultValue": [], "input": "none" },
+    "gi_annualRateDiscountCountries": { "type": "any[]", "defaultValue": [], "input": "none" },
+    "gi_contractorColaCountries":     { "type": "any[]", "defaultValue": [], "input": "none" },
 
     "gi_saveTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",

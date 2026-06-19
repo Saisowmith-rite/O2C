@@ -362,7 +362,7 @@
               <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
                 <oj-combobox-many label-hint="Countries" label-edge="inside"
                                   options="[[ $variables.gi_countries ]]"
-                                  value="{{ $variables.gi_selectedCountries }}"
+                                  value="{{ $variables.gi_annualRateDiscountCountries }}"
                                   placeholder="Select countries" style="width:100%;">
                 </oj-combobox-many>
               </div>
@@ -399,11 +399,11 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — same multi-select as Annual Rate Discount (shared selection) -->
+              <!-- Countries — independent multi-select for the Contractor COLA row -->
               <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
                 <oj-combobox-many label-hint="Countries" label-edge="inside"
                                   options="[[ $variables.gi_countries ]]"
-                                  value="{{ $variables.gi_selectedCountries }}"
+                                  value="{{ $variables.gi_contractorColaCountries }}"
                                   placeholder="Select countries" style="width:100%;">
                 </oj-combobox-many>
               </div>

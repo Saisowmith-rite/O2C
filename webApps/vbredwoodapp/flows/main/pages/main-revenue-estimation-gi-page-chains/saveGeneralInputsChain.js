@@ -14,11 +14,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         var vals = $page.variables.gi_values || {};
-        /* Applicable countries are captured in gi_selectedCountries, but the
+        /* Applicable countries are captured per country-specific row
+         * (gi_annualRateDiscountCountries / gi_contractorColaCountries), but the
          * general-inputs/save endpoint only persists the % factors below.
          * Persisting country scope would use the country-cola/save endpoint. */
-        var countries = Array.isArray($page.variables.gi_selectedCountries)
-          ? $page.variables.gi_selectedCountries
+        var annualRateDiscountCountries = Array.isArray($page.variables.gi_annualRateDiscountCountries)
+          ? $page.variables.gi_annualRateDiscountCountries
+          : [];
+        var contractorColaCountries = Array.isArray($page.variables.gi_contractorColaCountries)
+          ? $page.variables.gi_contractorColaCountries
           : [];
 
         /* Trim arrays to the active year count to avoid sending unused zeros */
