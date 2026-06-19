@@ -1,0 +1,153 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="volumeCalcPage"
+  page-title="Volume Based Revenue Calculation"
+  display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <span title="Back to Estimation"
+          style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
+          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
+
+    <div style="flex:1;"></div>
+
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 48px;">
+
+    <!-- KPI CARDS -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Total Cost</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Revenue</div>
+        <div style="font-size:26px; font-weight:700; color:#1E293B;">
+          <oj-bind-text value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div style="background:#fff; border-radius:10px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+        <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:8px;">Gross Margin %</div>
+        <div style="[[ 'font-size:26px; font-weight:700; color:' + (($variables.grossMarginPct || 0) >= 0 ? '#16A34A' : '#DC2626') ]]">
+          <oj-bind-text value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"></oj-bind-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULATION HEADER (read-only) -->
+    <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Calculation Header</div>
+
+      <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Revenue Model"    value="{{ $variables.revenueModel }}"    readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Client Name"       value="{{ $variables.clientName }}"      readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Opportunity Name"  value="{{ $variables.opportunityName }}" readonly="true"></oj-input-text>
+      </oj-form-layout>
+
+      <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+        <oj-input-text label-hint="Currency"          value="{{ $variables.currencyCode }}"    readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Contract Number"   value="{{ $variables.contractNumber }}"  readonly="true" placeholder="—"></oj-input-text>
+        <oj-input-text label-hint="Project Number"    value="{{ $variables.projectNumber }}"   readonly="true" placeholder="—"></oj-input-text>
+      </oj-form-layout>
+
+      <oj-form-layout max-columns="4" label-edge="top">
+        <oj-input-text label-hint="Project Start Date"  value="{{ $variables.startDate }}"     readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project End Date"    value="{{ $variables.endDate }}"       readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Transition End Date" value="{{ $variables.transEndDate }}"  readonly="true" placeholder="—"></oj-input-text>
+        <oj-select-single label-hint="Period *"
+                          data="[[ $variables.monthOptions ]]"
+                          item-text="label"
+                          value="{{ $variables.selectedPeriod }}"></oj-select-single>
+      </oj-form-layout>
+    </div>
+
+    <!-- Loading -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:60px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- VOLUME CALCULATION TABLE -->
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
+        <div style="padding:16px 24px 0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Based Revenue Calculation</div>
+        <div style="overflow-x:auto; padding:12px 0 0;">
+          <oj-table id="volTable" aria-label="Volume Based Revenue Calculation"
+            data="[[ $variables.volRowsADP ]]"
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 50}'
+            columns='[
+              {"headerText": "Item",              "field": "item_name", "width": "16%"},
+              {"headerText": "Unit",              "field": "unit_name", "width": "14%"},
+              {"headerText": "Baseline Volume",   "template": "baselineTmpl",  "width": "14%", "sortable": "disabled"},
+              {"headerText": "Estimated Volume",  "template": "estVolTmpl",    "width": "14%", "sortable": "disabled"},
+              {"headerText": "Estimated Revenue", "template": "estRevTmpl",    "width": "14%", "sortable": "disabled"},
+              {"headerText": "Actual Volume",     "template": "actualVolTmpl", "width": "14%", "sortable": "disabled"},
+              {"headerText": "Actual Revenue",    "template": "actualRevTmpl", "width": "14%", "sortable": "disabled"}
+            ]'
+            style="width:100%; min-height:160px;">
+
+            <template slot="baselineTmpl" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.baseline_volume != null ]]">
+                <span style="display:block; text-align:right;"><oj-bind-text value="[[ Number(cell.row.baseline_volume).toLocaleString('en-IN', { maximumFractionDigits: 0 }) ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.baseline_volume == null ]]">
+                <span style="display:block; text-align:right; color:#94A3B8;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="estVolTmpl" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.est_volume != null ]]">
+                <span style="display:block; text-align:right;"><oj-bind-text value="[[ Number(cell.row.est_volume).toLocaleString('en-IN', { maximumFractionDigits: 0 }) ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.est_volume == null ]]">
+                <span style="display:block; text-align:right; color:#94A3B8;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="estRevTmpl" data-oj-as="cell">
+              <oj-bind-if test="[[ cell.row.est_revenue != null ]]">
+                <span style="display:block; text-align:right; font-weight:500;"><oj-bind-text value="[[ $page.functions.formatCurrency(cell.row.est_revenue, $variables.currencyCode) ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ cell.row.est_revenue == null ]]">
+                <span style="display:block; text-align:right; color:#94A3B8;">—</span>
+              </oj-bind-if>
+            </template>
+
+            <template slot="actualVolTmpl" data-oj-as="cell">
+              <span style="display:block; text-align:right; color:#94A3B8;">—</span>
+            </template>
+
+            <template slot="actualRevTmpl" data-oj-as="cell">
+              <span style="display:block; text-align:right; color:#94A3B8;">—</span>
+            </template>
+
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>

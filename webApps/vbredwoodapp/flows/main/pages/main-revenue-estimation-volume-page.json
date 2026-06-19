@@ -1,0 +1,63 @@
+{
+  "description": "Volume Based Revenue Calculation sub-page for a Revenue Estimation",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "clientName":       { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "opportunityName":  { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "contractNumber":   { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectNumber":    { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+
+    "isFetching": { "type": "boolean", "defaultValue": false },
+
+    "volLinesData": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "selectedPeriod": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "renderVolPeriodChain" }] }
+    },
+
+    "monthOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "object", "keyAttributes": "value", "data": [] }
+    },
+
+    "volRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    }
+  },
+
+  "types": {},
+
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadVolumeChain" }]
+    }
+  },
+
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
+      "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}
