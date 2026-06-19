@@ -50,7 +50,7 @@
     <!-- Action buttons -->
     <oj-button label="Revenue Model Definition" chroming="outlined"
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
-               on-oj-action="[[ function(){ /* TODO: navigate to rate card definition */ } ]]"></oj-button>
+               on-oj-action="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]"></oj-button>
 
     <oj-bind-if test="[[ !$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted' ]]">
       <oj-button label="Save Draft" chroming="outlined"

@@ -1,0 +1,67 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  /* Pick the rate card for this estimation — opportunity match first, then client. */
+  function matchRateCard(allRc, clientName, oppName) {
+    var clientL = (clientName || '').toLowerCase();
+    var oppL    = (oppName || '').toLowerCase();
+    var byOpp = oppL ? allRc.filter(function (rc) {
+      return (rc.client_name || '').toLowerCase() === clientL &&
+             (rc.opportunity_name || '').toLowerCase() === oppL;
+    }) : [];
+    if (byOpp.length) return byOpp[0];
+    var byClientApproved = allRc.filter(function (rc) {
+      return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL;
+    });
+    if (byClientApproved.length) return byClientApproved[0];
+    var anyApproved = allRc.filter(function (rc) { return rc.status === 'Approved'; });
+    return anyApproved.length ? anyApproved[0] : null;
+  }
+
+  class navigateToRmdChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      var clientName = $page.variables.estClientName || '';
+      var oppName    = $page.variables.estOpportunityName || '';
+
+      var rcId = null;
+      try {
+        var listResp = await Actions.callRest(context, {
+          endpoint:   'oc_ratecard/listRateCards',
+          uriParams:  {},
+          parameters: { client_name: clientName }
+        });
+        if (listResp && listResp.ok) {
+          var body = listResp.body || {};
+          if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+          var allRc = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
+          var rc = matchRateCard(allRc, clientName, oppName);
+          if (rc && rc.rate_card_id) rcId = rc.rate_card_id;
+        }
+      } catch (e) {
+        console.warn('[navigateToRmd] listRateCards failed:', e && (e.message || e));
+      }
+
+      if (rcId) {
+        // Open the matching Revenue Model Definition (rate card) detail.
+        await Actions.navigateToPage(context, {
+          page: 'main-rc-detail',
+          params: { rateCardId: rcId }
+        });
+      } else {
+        // No rate card yet for this opportunity — open the create flow and inform the user.
+        await Actions.fireNotificationEvent(context, {
+          summary: 'No Revenue Model Definition found',
+          message: 'No rate card exists for this opportunity yet. Opening a new Revenue Model Definition.',
+          type: 'warning', displayMode: 'transient'
+        });
+        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
+      }
+    }
+  }
+
+  return navigateToRmdChain;
+});

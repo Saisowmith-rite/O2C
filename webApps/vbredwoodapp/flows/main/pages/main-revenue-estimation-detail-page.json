@@ -80,6 +80,14 @@
         "chains": [{ "chain": "navigateToAdjChain" }]
       }
     },
+    "rmdNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToRmdChain" }]
+      }
+    },
     "estEstimationNumber": { "type": "string",  "defaultValue": "", "input": "none" },
     "estClientName":        { "type": "string",  "defaultValue": "", "input": "none" },
     "estOpportunityName":   { "type": "string",  "defaultValue": "", "input": "none" },
