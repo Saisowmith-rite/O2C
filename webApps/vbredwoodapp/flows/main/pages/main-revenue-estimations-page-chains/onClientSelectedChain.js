@@ -10,6 +10,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var selectedName    = $page.variables.newEst_client;
       var opportunityId   = $page.variables.newEst_opportunityId;   // set when opp is selected from LOV
+      // Capture model the user may have pre-selected before choosing opportunity
+      var preSelectedModel = $page.variables.newEst_model || null;
 
       // Clear all auto-filled fields first
       $page.variables.newEst_rateCardId     = null;
@@ -39,7 +41,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var firstRc = null;
 
         if (opportunityId) {
-          // Direct FK match: exactly the rate card for this opportunity
+          // Direct FK match: all rate cards for this opportunity
           rcResp = await Actions.callRest(context, {
             endpoint:   'oc_ratecard/listRateCards',
             uriParams:  {},
@@ -47,7 +49,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           if (rcResp.ok) {
             var items = rcResp.body.items || [];
-            firstRc = items.length ? items[0] : null;
+            // If user pre-selected a revenue model, find the RC for that model;
+            // otherwise fall back to the first (newest) rate card.
+            if (preSelectedModel && items.length > 1) {
+              firstRc = items.find(function(rc) {
+                return rc.revenue_model === preSelectedModel;
+              }) || items[0];
+            } else {
+              firstRc = items.length ? items[0] : null;
+            }
           }
         } else {
           // Freetext opportunity — fetch by client name then prioritise by name match
