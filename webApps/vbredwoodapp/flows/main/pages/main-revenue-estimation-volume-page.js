@@ -128,7 +128,8 @@ define([], () => {
         var total = 0;
         (line.months || []).forEach(function (mk) {
           var m = line.monthly[mk] || {};
-          total += self.computeVolBilling(line, m.v || 0);
+          /* Un-entered month contributes 0 — don't run deadband/billing on a blank estimate */
+          total += (m.v == null) ? 0 : self.computeVolBilling(line, m.v);
         });
         return {
           line_id: line.line_id,
@@ -150,7 +151,8 @@ define([], () => {
       (line.months || []).forEach(function (mk, i) {
         var m = (line.monthly && line.monthly[mk]) || { v: null };
         var ev = (m.v == null) ? null : Number(m.v);
-        var er = self.computeVolBilling(line, ev || 0);
+        /* Un-entered month contributes 0 revenue (no deadband on a blank estimate) */
+        var er = (ev == null) ? 0 : self.computeVolBilling(line, ev);
         totVol += (ev || 0);
         totRev += er;
         if (monthFilter && mk !== monthFilter) return;

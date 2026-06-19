@@ -196,7 +196,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var firstKey = line.months[0];
           var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
           var total = 0;
-          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += computeVolBilling(line, m.v || 0); });
+          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.v == null) ? 0 : computeVolBilling(line, m.v); });
           return {
             line_id: line.line_id, line_idx: i,
             item_name: line.item_name || '—', unit_name: line.unit_name || '—',
