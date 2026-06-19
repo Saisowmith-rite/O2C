@@ -279,6 +279,7 @@
     },
     "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
+    "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
     "newEst_model":               { "type": "any",     "defaultValue": null },
     "newEst_currency":            { "type": "any",     "defaultValue": null },
     "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
