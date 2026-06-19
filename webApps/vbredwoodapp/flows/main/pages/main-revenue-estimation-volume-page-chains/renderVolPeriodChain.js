@@ -7,13 +7,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function buildRows(volLinesData, period) {
     return (volLinesData || []).map(function(line) {
       var m = (line.monthly && line.monthly[period]) || null;
+      var estVol = m && m.est_volume != null ? Number(m.est_volume) : null;
+      var estRev = (m && m.est_revenue != null) ? Number(m.est_revenue)
+                 : (estVol != null && line.rate != null) ? estVol * Number(line.rate)
+                 : null;
       return {
         line_id:         line.line_id,
         item_name:       line.item_name || '—',
         unit_name:       line.unit_name || '—',
-        baseline_volume: null,
-        est_volume:      m && m.est_volume  != null ? Number(m.est_volume)  : null,
-        est_revenue:     m && m.est_revenue != null ? Number(m.est_revenue) : null
+        baseline_volume: line.baseline_volume != null ? Number(line.baseline_volume) : null,
+        est_volume:      estVol,
+        est_revenue:     estRev
       };
     });
   }
