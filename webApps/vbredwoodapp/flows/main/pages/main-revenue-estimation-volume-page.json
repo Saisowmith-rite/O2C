@@ -51,6 +51,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },

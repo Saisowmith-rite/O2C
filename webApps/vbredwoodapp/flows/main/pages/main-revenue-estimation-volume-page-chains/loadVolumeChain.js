@@ -26,6 +26,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         item_name:       line.item_name || '—',
         unit_name:       line.unit_name || '—',
         baseline_volume: line.baseline_volume != null ? Number(line.baseline_volume) : null,
+        rate:            line.rate != null ? Number(line.rate) : null,
         est_volume:      estVol,
         est_revenue:     estRev
       };

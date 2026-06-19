@@ -118,12 +118,34 @@
             </template>
 
             <template slot="estVolTmpl" data-oj-as="cell">
-              <oj-bind-if test="[[ cell.row.est_volume != null ]]">
-                <span style="display:block; text-align:right;"><oj-bind-text value="[[ Number(cell.row.est_volume).toLocaleString('en-IN', { maximumFractionDigits: 0 }) ]]"></oj-bind-text></span>
-              </oj-bind-if>
-              <oj-bind-if test="[[ cell.row.est_volume == null ]]">
-                <span style="display:block; text-align:right; color:#94A3B8;">—</span>
-              </oj-bind-if>
+              <!-- Editable on Draft / Not Yet Submitted / Rejected; read-only once locked -->
+              <oj-input-number
+                value="[[ cell.row.est_volume ]]"
+                readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+                min="0" step="1"
+                placeholder="0"
+                style="max-width:130px;"
+                on-value-changed="[[ function(e){
+                  var rows = ($page.variables.volRowsADP.data || []).slice();
+                  var idx = cell.index;
+                  if (idx == null || !rows[idx]) return;
+                  var r = Object.assign({}, rows[idx]);
+                  var v = (e.detail.value === '' || e.detail.value == null) ? null : Number(e.detail.value);
+                  if (r.est_volume === v) return;
+                  r.est_volume  = v;
+                  r.est_revenue = (v != null && r.rate != null) ? v * Number(r.rate) : null;
+                  rows[idx] = r;
+                  $page.variables.volRowsADP.data = rows;
+                  var data = $page.variables.volLinesData || [];
+                  for (var i = 0; i < data.length; i++) {
+                    if (data[i].line_id === r.line_id) {
+                      data[i].monthly = data[i].monthly || {};
+                      data[i].monthly[$page.variables.selectedPeriod] = { est_volume: v, est_revenue: r.est_revenue };
+                      break;
+                    }
+                  }
+                } ]]">
+              </oj-input-number>
             </template>
 
             <template slot="estRevTmpl" data-oj-as="cell">
