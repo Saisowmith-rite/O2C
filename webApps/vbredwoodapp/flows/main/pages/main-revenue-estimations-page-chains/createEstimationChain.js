@@ -64,7 +64,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             client_name:         client,
             opportunity_name:    opportunity,
             opportunity_id:      opportunityId ? Number(opportunityId) : null,
-            rate_card_id:        rateCardId    ? Number(rateCardId)    : null,
+            rateCardId:          rateCardId    ? Number(rateCardId)    : null,
             revenue_model:       model,
             currency_code:       currency,
             contract_number:     contractNumber || null,
