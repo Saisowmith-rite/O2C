@@ -13,9 +13,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isSaving = true;
 
       try {
-        var vals      = $page.variables.gi_values || {};
-        var giCountry = $page.variables.gi_country || '';
-        var countries = giCountry ? [giCountry] : [];
+        var vals = $page.variables.gi_values || {};
+        /* Applicable countries are captured in gi_selectedCountries, but the
+         * general-inputs/save endpoint only persists the % factors below.
+         * Persisting country scope would use the country-cola/save endpoint. */
+        var countries = Array.isArray($page.variables.gi_selectedCountries)
+          ? $page.variables.gi_selectedCountries
+          : [];
 
         /* Trim arrays to the active year count to avoid sending unused zeros */
         var activeCount = ($page.variables.gi_hasYear0 ? 1 : 0) + ($page.variables.gi_yearCount || 1);

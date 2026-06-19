@@ -33,8 +33,8 @@
       "input": "none"
     },
 
-    "gi_countries": { "type": "any", "defaultValue": [], "input": "none" },
-    "gi_country":   { "type": "string", "defaultValue": "", "input": "none" },
+    "gi_countries":         { "type": "any[]", "defaultValue": [], "input": "none" },
+    "gi_selectedCountries": { "type": "any[]", "defaultValue": [], "input": "none" },
 
     "gi_saveTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -46,6 +46,7 @@
     "vbEnter": {
       "chains": [
         { "chain": "computeYearSlotsChain" },
+        { "chain": "loadCountriesChain" },
         { "chain": "loadGeneralInputsChain" }
       ]
     }
@@ -55,8 +56,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
-      "oj-select-single":        { "path": "ojs/ojselectsingle" },
-      "oj-option":               { "path": "ojs/ojoption" },
+      "oj-combobox-many":        { "path": "ojs/ojselectcombobox" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },

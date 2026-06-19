@@ -358,13 +358,13 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — oj-select-single matching prototype -->
+              <!-- Countries — multi-select sourced from Country master (oc_masters/getCountries) -->
               <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
-                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
-                  <oj-option value="India">India</oj-option>
-                  <oj-option value="USA">USA</oj-option>
-                  <oj-option value="UK">UK</oj-option>
-                </oj-select-single>
+                <oj-combobox-many label-hint="Countries" label-edge="inside"
+                                  options="[[ $variables.gi_countries ]]"
+                                  value="{{ $variables.gi_selectedCountries }}"
+                                  placeholder="Select countries" style="width:100%;">
+                </oj-combobox-many>
               </div>
             </div>
 
@@ -399,13 +399,13 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.contractorCOLA?$variables.gi_values.contractorCOLA[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'contractorCOLA',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — same oj-select-single as Annual Rate Discount -->
+              <!-- Countries — same multi-select as Annual Rate Discount (shared selection) -->
               <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
-                <oj-select-single label-hint="Country" label-edge="inside" value="{{ $variables.gi_country }}" style="width:100%;">
-                  <oj-option value="India">India</oj-option>
-                  <oj-option value="USA">USA</oj-option>
-                  <oj-option value="UK">UK</oj-option>
-                </oj-select-single>
+                <oj-combobox-many label-hint="Countries" label-edge="inside"
+                                  options="[[ $variables.gi_countries ]]"
+                                  value="{{ $variables.gi_selectedCountries }}"
+                                  placeholder="Select countries" style="width:100%;">
+                </oj-combobox-many>
               </div>
             </div>
             <!-- /FLEX GRID -->
