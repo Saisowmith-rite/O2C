@@ -12,7 +12,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var volLines     = $page.variables.volLines || [];
       var months       = $page.variables.months   || [];
 
-      if (!estimationId || !volLines.length) return;
+      console.log('[saveVolumesChain] fired — estimationId:', estimationId, '| volLines.length:', volLines.length, '| months.length:', months.length);
+
+      if (!estimationId || !volLines.length) {
+        console.warn('[saveVolumesChain] early exit — estimationId or volLines missing');
+        return;
+      }
 
       $page.variables.isSaving = true;
 

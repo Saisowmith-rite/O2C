@@ -17,8 +17,12 @@
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
 
-    "isFetching": { "type": "boolean", "defaultValue": false },
-    "isSaving":   { "type": "boolean", "defaultValue": false },
+    "isFetching":     { "type": "boolean", "defaultValue": false },
+    "isSaving":       { "type": "boolean", "defaultValue": false },
+    "saveVolTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveVolumesChain" }] }
+    },
 
     "activeView": { "type": "string", "defaultValue": "list", "input": "none" },
 
@@ -51,9 +55,6 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [{ "chain": "loadVolumeChain" }]
-    },
-    "saveVolBtn:ojAction": {
-      "chains": [{ "chain": "saveVolumesChain" }]
     }
   },
 
