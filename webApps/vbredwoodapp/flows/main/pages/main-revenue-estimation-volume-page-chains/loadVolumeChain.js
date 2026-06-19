@@ -74,16 +74,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     return applyMBG(rnd(vol * (line.rate || 0)));
   }
 
-  function matchRateCard(allRc, clientName, oppName) {
-    var clientL = (clientName || '').toLowerCase(), oppL = (oppName || '').toLowerCase();
-    var byOpp = oppL ? allRc.filter(function (rc) { return (rc.client_name || '').toLowerCase() === clientL && (rc.opportunity_name || '').toLowerCase() === oppL; }) : [];
-    if (byOpp.length) return byOpp[0];
-    var byClient = allRc.filter(function (rc) { return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL; });
-    if (byClient.length) return byClient[0];
-    var anyAppr = allRc.filter(function (rc) { return rc.status === 'Approved'; });
-    return anyAppr.length ? anyAppr[0] : (allRc.length ? allRc[0] : null);
-  }
-
   class loadVolumeChain extends ActionChain {
 
     async run(context) {
@@ -95,24 +85,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         /* Backfill header / dates if not passed as nav params */
         var startRaw = $page.variables.startDate, endRaw = $page.variables.endDate;
-        if (!startRaw || !endRaw || !$page.variables.clientName) {
-          try {
-            var estResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } });
-            if (estResp.ok) {
-              var eb = estResp.body; if (typeof eb === 'string') { try { eb = JSON.parse(eb); } catch (e) { eb = {}; } }
-              startRaw = startRaw || eb.startDate || eb.start_date || '';
-              endRaw   = endRaw   || eb.endDate   || eb.end_date   || '';
-              $page.variables.startDate = startRaw; $page.variables.endDate = endRaw;
-              $page.variables.transEndDate   = $page.variables.transEndDate   || eb.transitionEndDate || eb.transition_end_date || '';
-              $page.variables.clientName      = $page.variables.clientName      || eb.clientName      || eb.client_name      || '';
-              $page.variables.opportunityName = $page.variables.opportunityName || eb.opportunityName || eb.opportunity_name || '';
-              $page.variables.revenueModel    = $page.variables.revenueModel    || eb.model           || eb.revenue_model    || '';
-              $page.variables.currencyCode    = $page.variables.currencyCode    || eb.currencyCode    || eb.currency_code    || 'INR';
-              $page.variables.contractNumber  = $page.variables.contractNumber  || eb.contractNumber  || eb.contract_number  || '';
-              $page.variables.projectNumber   = $page.variables.projectNumber   || eb.projectNumber   || eb.project_number   || '';
-            }
-          } catch (e) { /* continue */ }
-        }
+        var rcIdFromEst = null;
+        try {
+          var estResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } });
+          if (estResp.ok) {
+            var eb = estResp.body; if (typeof eb === 'string') { try { eb = JSON.parse(eb); } catch (e) { eb = {}; } }
+            startRaw = startRaw || eb.startDate || eb.start_date || '';
+            endRaw   = endRaw   || eb.endDate   || eb.end_date   || '';
+            $page.variables.startDate = startRaw; $page.variables.endDate = endRaw;
+            $page.variables.transEndDate   = $page.variables.transEndDate   || eb.transitionEndDate || eb.transition_end_date || '';
+            $page.variables.clientName      = $page.variables.clientName      || eb.clientName      || eb.client_name      || '';
+            $page.variables.opportunityName = $page.variables.opportunityName || eb.opportunityName || eb.opportunity_name || '';
+            $page.variables.revenueModel    = $page.variables.revenueModel    || eb.model           || eb.revenue_model    || '';
+            $page.variables.currencyCode    = $page.variables.currencyCode    || eb.currencyCode    || eb.currency_code    || 'INR';
+            $page.variables.contractNumber  = $page.variables.contractNumber  || eb.contractNumber  || eb.contract_number  || '';
+            $page.variables.projectNumber   = $page.variables.projectNumber   || eb.projectNumber   || eb.project_number   || '';
+            rcIdFromEst = eb.rateCardId || eb.rate_card_id || null;
+          }
+        } catch (e) { /* continue with nav params */ }
 
         /* Build project months */
         var months = [];
@@ -126,20 +116,42 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var monthKeys = months.map(function (m) { return m.key; });
         var monthLabels = months.map(function (m) { return m.label; });
 
-        /* Source line configs from the matching Volume rate card */
+        /* Source line configs from the rate card linked to this estimation.
+           Prefer the direct FK stored on the estimation (rcIdFromEst).
+           Fall back to name-based matching for estimations created before
+           migration 12 (where RATE_CARD_ID was NULL). */
         var cfgLines = [];
         try {
-          var listResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/listRateCards', uriParams: {}, parameters: { client_name: $page.variables.clientName } });
-          if (listResp.ok) {
-            var lb = listResp.body; if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch (e) { lb = {}; } }
-            var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
-            var rc = matchRateCard(allRc, $page.variables.clientName, $page.variables.opportunityName);
-            if (rc && rc.rate_card_id) {
-              var rcResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: rc.rate_card_id } });
-              if (rcResp.ok) {
-                var rb = rcResp.body; if (typeof rb === 'string') { try { rb = JSON.parse(rb); } catch (e) { rb = {}; } }
-                cfgLines = (Array.isArray(rb.lines) ? rb.lines : []).filter(function (ln) { return ln.itemName; });
-              }
+          var resolvedRcId = rcIdFromEst;
+
+          if (!resolvedRcId) {
+            // Legacy fallback: find rate card by client + opportunity name
+            var listResp = await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/listRateCards', uriParams: {},
+              parameters: { client_name: $page.variables.clientName }
+            });
+            if (listResp.ok) {
+              var lb = listResp.body; if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch (e) { lb = {}; } }
+              var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
+              var clientL = ($page.variables.clientName || '').toLowerCase();
+              var oppL    = ($page.variables.opportunityName || '').toLowerCase();
+              var byOpp = oppL ? allRc.filter(function(rc) {
+                return (rc.client_name || '').toLowerCase() === clientL &&
+                       (rc.opportunity_name || '').toLowerCase() === oppL;
+              }) : [];
+              var matched = byOpp.length ? byOpp[0]
+                : allRc.filter(function(rc) { return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL; })[0]
+                || allRc.filter(function(rc) { return rc.status === 'Approved'; })[0]
+                || (allRc.length ? allRc[0] : null);
+              if (matched) resolvedRcId = matched.rate_card_id;
+            }
+          }
+
+          if (resolvedRcId) {
+            var rcResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: resolvedRcId } });
+            if (rcResp.ok) {
+              var rb = rcResp.body; if (typeof rb === 'string') { try { rb = JSON.parse(rb); } catch (e) { rb = {}; } }
+              cfgLines = (Array.isArray(rb.lines) ? rb.lines : []).filter(function (ln) { return ln.itemName; });
             }
           }
         } catch (e) { console.warn('[loadVolume] rate-card fetch failed:', e && (e.message || e)); }

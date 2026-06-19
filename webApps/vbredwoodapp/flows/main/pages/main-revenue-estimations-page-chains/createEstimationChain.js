@@ -11,6 +11,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var client          = $page.variables.newEst_client;
       var opportunity     = $page.variables.newEst_opportunity;
       var opportunityId   = $page.variables.newEst_opportunityId;
+      var rateCardId      = $page.variables.newEst_rateCardId;
       var model           = $page.variables.newEst_model;
       var currency        = $page.variables.newEst_currency;
       var startDate       = $page.variables.newEst_startDate;
@@ -63,6 +64,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             client_name:         client,
             opportunity_name:    opportunity,
             opportunity_id:      opportunityId ? Number(opportunityId) : null,
+            rate_card_id:        rateCardId    ? Number(rateCardId)    : null,
             revenue_model:       model,
             currency_code:       currency,
             contract_number:     contractNumber || null,
@@ -86,6 +88,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.newEst_client            = '';
         $page.variables.newEst_opportunity       = '';
         $page.variables.newEst_opportunityId     = null;
+        $page.variables.newEst_rateCardId        = null;
         $page.variables.newEst_model             = null;
         $page.variables.newEst_currency          = null;
         $page.variables.newEst_contractNumber    = '';

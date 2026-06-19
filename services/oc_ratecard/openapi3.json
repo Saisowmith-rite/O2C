@@ -58,8 +58,9 @@
         "summary": "List rate cards (summary view with filters)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
-          { "name": "status",      "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by status (Draft, PendingL1, PendingL2, Approved, Rejected, Cancelled)" },
-          { "name": "client_name", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Partial match on client name" }
+          { "name": "status",         "in": "query", "required": false, "schema": { "type": "string" },  "description": "Filter by status (Draft, PendingL1, PendingL2, Approved, Rejected, Cancelled)" },
+          { "name": "client_name",    "in": "query", "required": false, "schema": { "type": "string" },  "description": "Partial match on client name" },
+          { "name": "opportunity_id", "in": "query", "required": false, "schema": { "type": "integer" }, "description": "Exact match on opportunity_id — direct FK lookup, no name guessing" }
         ],
         "responses": {
           "200": {
@@ -827,9 +828,13 @@
           "rate_card_number": { "type": "string" },
           "client_name":      { "type": "string" },
           "opportunity_name": { "type": "string" },
+          "opportunity_id":   { "type": "integer" },
           "currency_code":    { "type": "string" },
           "contract_number":  { "type": "string" },
           "status":           { "type": "string" },
+          "revenue_model":    { "type": "string" },
+          "effective_start_date": { "type": "string" },
+          "effective_end_date":   { "type": "string" },
           "created_by":       { "type": "string" },
           "created_on":       { "type": "string", "format": "date-time" },
           "line_count":       { "type": "integer" }

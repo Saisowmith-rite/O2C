@@ -611,6 +611,7 @@
           "start_date":        { "type": "string" },
           "end_date":          { "type": "string" },
           "transition_end":    { "type": "string" },
+          "rate_card_id":      { "type": "integer" },
           "created_by":        { "type": "string" }
         }
       },
