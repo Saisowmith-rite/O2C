@@ -40,15 +40,15 @@
           <span class="chip chip-cancelled" style="margin-left:6px;">Cancelled</span>
         </oj-bind-if>
       </oj-bind-if>
-      <!-- Back to Estimation — shown only when opened from an estimation's Revenue Model Definition -->
+      <div style="flex:1;"></div>
+      <!-- Back to Estimation — leads the right-side action group; shown only when opened from an estimation's Revenue Model Definition -->
       <oj-bind-if test="[[ $variables.returnEstimationId ]]">
         <oj-button chroming="outlined"
                    label="[[ '← Back to Estimation ' + ($variables.returnEstimationNumber || '') ]]"
                    on-oj-action="[[ $listeners.returnToEstimation ]]"
-                   style="margin-left:10px; --oj-button-outlined-chrome-text-color:var(--rw-red); --oj-button-outlined-chrome-border-color:var(--rw-red);">
+                   style="margin-right:10px; --oj-button-outlined-chrome-text-color:var(--rw-red); --oj-button-outlined-chrome-border-color:var(--rw-red);">
         </oj-button>
       </oj-bind-if>
-      <div style="flex:1;"></div>
       <!-- Save Draft -->
       <oj-bind-if test="[[ !$variables.rateCardId || $variables.headerRecord.status === 'Draft' ]]">
         <oj-button label="Save as Draft" chroming="outlined" on-oj-action="[[$listeners.saveRateCard]]">
