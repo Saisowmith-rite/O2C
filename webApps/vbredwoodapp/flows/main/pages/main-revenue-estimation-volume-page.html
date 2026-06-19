@@ -2,7 +2,7 @@
 
 <oj-sp-smart-search-page
   id="volumeCalcPage"
-  page-title="Volume Based Revenue Calculation"
+  page-title="Volume Revenue Estimation"
   display-mode="mixed">
 
   <!-- HEADER -->
@@ -91,17 +91,17 @@
     <!-- VOLUME CALCULATION TABLE -->
     <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div style="padding:16px 24px 0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Based Revenue Calculation</div>
+        <div style="padding:16px 24px 0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Revenue Estimation</div>
         <div style="overflow-x:auto; padding:12px 0 0;">
-          <oj-table id="volTable" aria-label="Volume Based Revenue Calculation"
+          <oj-table id="volTable" aria-label="Volume Revenue Estimation"
             data="[[ $variables.volRowsADP ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 50}'
             columns='[
               {"headerText": "Item",              "field": "item_name", "width": "16%"},
               {"headerText": "Unit",              "field": "unit_name", "width": "14%"},
-              {"headerText": "Baseline Volume",   "template": "baselineTmpl",  "width": "14%", "sortable": "disabled"},
-              {"headerText": "Estimated Volume",  "template": "estVolTmpl",    "width": "14%", "sortable": "disabled"},
+              {"headerText": "Monthly Baseline Volume",   "template": "baselineTmpl",  "width": "14%", "sortable": "disabled"},
+              {"headerText": "Monthly Estimated Volume",  "template": "estVolTmpl",    "width": "14%", "sortable": "disabled"},
               {"headerText": "Estimated Revenue", "template": "estRevTmpl",    "width": "14%", "sortable": "disabled"},
               {"headerText": "Actual Volume",     "template": "actualVolTmpl", "width": "14%", "sortable": "disabled"},
               {"headerText": "Actual Revenue",    "template": "actualRevTmpl", "width": "14%", "sortable": "disabled"}

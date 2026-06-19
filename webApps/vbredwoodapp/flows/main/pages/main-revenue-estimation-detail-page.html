@@ -176,7 +176,7 @@
       </div>
 
       <!-- SECTION NAVIGATION — each card navigates to its own page.
-           A 5th "Volume Based Revenue Calculation" card appears only for the Volume model. -->
+           A 5th "Volume Revenue Estimation" card appears only for the Volume model. -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:24px;">
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
@@ -215,14 +215,14 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
-        <!-- Volume Based Revenue Calculation — only for the Volume revenue model -->
+        <!-- Volume Revenue Estimation — only for the Volume revenue model -->
         <oj-bind-if test="[[ $variables.estRevenueModel === 'Volume' ]]">
           <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
                on-click="[[ function(){ $page.variables.volNavTrigger = ($page.variables.volNavTrigger || 0) + 1; } ]]">
             <div>
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                 <span class="oj-ux-ico-chart-bar" style="font-size:18px; color:#64748B;"></span>
-                <span style="font-weight:600; color:#1E293B; font-size:14px;">Volume Based Revenue Calculation</span>
+                <span style="font-weight:600; color:#1E293B; font-size:14px;">Volume Revenue Estimation</span>
               </div>
               <div style="font-size:12px; color:#64748B; padding-left:28px;">Estimated volume &amp; revenue by month</div>
             </div>
