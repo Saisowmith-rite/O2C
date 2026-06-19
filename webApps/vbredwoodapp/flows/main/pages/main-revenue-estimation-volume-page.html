@@ -100,11 +100,11 @@
             columns='[
               {"headerText": "Item",                    "template": "itemTmpl", "width": "16%"},
               {"headerText": "Unit",                    "field": "unit_name",   "width": "13%"},
-              {"headerText": "Baseline Volume",         "template": "baseTmpl", "width": "13%", "sortable": "disabled"},
-              {"headerText": "Estimated Volume",        "template": "evTmpl",   "width": "14%", "sortable": "disabled"},
-              {"headerText": "Total Estimated Revenue", "template": "terTmpl",  "width": "16%", "sortable": "disabled"},
-              {"headerText": "Total Actual Volume",     "template": "tavTmpl",  "width": "14%", "sortable": "disabled"},
-              {"headerText": "Total Actual Revenue",    "template": "tarTmpl",  "width": "14%", "sortable": "disabled"}
+              {"headerText": "Baseline Volume",         "template": "baseTmpl", "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Estimated Volume",        "template": "evTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Estimated Revenue", "template": "terTmpl",  "width": "16%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Actual Volume",     "template": "tavTmpl",  "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Actual Revenue",    "template": "tarTmpl",  "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"}
             ]'
             style="width:100%; min-height:140px;">
 
@@ -131,22 +131,24 @@
             </template>
 
             <template slot="evTmpl" data-oj-as="cell">
-              <oj-input-number
-                value="[[ cell.row.est_volume ]]"
-                readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
-                min="0" step="1" placeholder="0" style="max-width:130px;"
-                on-value-changed="[[ function(e){
-                  var v = (e.detail.value === '' || e.detail.value == null) ? null : Number(e.detail.value);
-                  var line = $page.variables.volLines[cell.row.line_idx];
-                  if (!line) return;
-                  var fk = line.months[0];
-                  var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
-                  if (cur === v) return;
-                  line.months.forEach(function(mk){ line.monthly[mk] = { v: v, m: false }; });
-                  $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
-                  $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
-                } ]]">
-              </oj-input-number>
+              <div style="display:flex; justify-content:flex-end;">
+                <oj-input-number class="oj-form-control-text-align-right"
+                  value="[[ cell.row.est_volume ]]"
+                  readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+                  min="0" step="1" placeholder="0" style="max-width:130px;"
+                  on-value-changed="[[ function(e){
+                    var v = (e.detail.value === '' || e.detail.value == null) ? null : Number(e.detail.value);
+                    var line = $page.variables.volLines[cell.row.line_idx];
+                    if (!line) return;
+                    var fk = line.months[0];
+                    var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
+                    if (cur === v) return;
+                    line.months.forEach(function(mk){ line.monthly[mk] = { v: v, m: false }; });
+                    $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
+                    $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                  } ]]">
+                </oj-input-number>
+              </div>
             </template>
 
             <template slot="terTmpl" data-oj-as="cell">
@@ -207,11 +209,11 @@
               {"headerText": "#",                 "template": "seqTmpl",   "width": "5%",  "sortable": "disabled"},
               {"headerText": "Month",             "template": "monTmpl",   "width": "13%", "sortable": "disabled"},
               {"headerText": "Rate Type",         "field": "rateType",     "width": "12%", "sortable": "disabled"},
-              {"headerText": "Baseline Volume",   "template": "dBaseTmpl", "width": "13%", "sortable": "disabled"},
-              {"headerText": "Estimated Volume",  "template": "dEvTmpl",   "width": "14%", "sortable": "disabled"},
-              {"headerText": "Estimated Revenue", "template": "dErTmpl",   "width": "14%", "sortable": "disabled"},
-              {"headerText": "Actual Volume",     "template": "dAvTmpl",   "width": "13%", "sortable": "disabled"},
-              {"headerText": "Actual Revenue",    "template": "dArTmpl",   "width": "13%", "sortable": "disabled"}
+              {"headerText": "Baseline Volume",   "template": "dBaseTmpl", "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Estimated Volume",  "template": "dEvTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Estimated Revenue", "template": "dErTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Actual Volume",     "template": "dAvTmpl",   "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Actual Revenue",    "template": "dArTmpl",   "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"}
             ]'
             style="width:100%; min-height:160px;">
 
@@ -232,7 +234,8 @@
                 <span style="display:block; text-align:right; font-weight:700;"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_volume) ]]"></oj-bind-text></span>
               </oj-bind-if>
               <oj-bind-if test="[[ !cell.row.isTotal ]]">
-                <oj-input-number
+                <div style="display:flex; justify-content:flex-end;">
+                <oj-input-number class="oj-form-control-text-align-right"
                   value="[[ cell.row.est_volume ]]"
                   readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
                   min="0" step="1" placeholder="0" style="max-width:120px;"
@@ -253,6 +256,7 @@
                     $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter);
                   } ]]">
                 </oj-input-number>
+                </div>
               </oj-bind-if>
             </template>
 
