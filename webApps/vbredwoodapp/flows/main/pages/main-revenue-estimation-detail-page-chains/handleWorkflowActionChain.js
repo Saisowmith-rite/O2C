@@ -11,6 +11,77 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const estimationId = $page.variables.estimationId;
       if (!action || !estimationId) return;
 
+      var actor = $application.variables.currentEmail || $application.variables.userName || 'system';
+
+      // ── Save Draft ────────────────────────────────────────────────────────
+      // Header fields on this page are read-only; calling updateEstimation
+      // with the current values confirms the save and refreshes calculated totals.
+      if (action === 'saveDraft') {
+        try {
+          var saveResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/updateEstimation',
+            uriParams: { id: estimationId },
+            body: {
+              opportunityName:   $page.variables.estOpportunityName   || '',
+              currencyCode:      $page.variables.estCurrencyCode      || '',
+              contractNumber:    $page.variables.estContractNumber    || '',
+              startDate:         $page.variables.estStartDate         || '',
+              endDate:           $page.variables.estEndDate           || '',
+              transitionEndDate: $page.variables.estTransitionEndDate || '',
+              updatedBy:         actor
+            }
+          });
+          if (!saveResp.ok) {
+            throw new Error((saveResp.body && saveResp.body.error) || 'HTTP ' + saveResp.status);
+          }
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Saved',
+            message: 'Estimation saved as draft.',
+            type: 'confirmation',
+            displayMode: 'transient'
+          });
+          await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+        } catch (err) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Save Failed',
+            message: err.message || 'Could not save draft.',
+            type: 'error',
+            displayMode: 'transient'
+          });
+        }
+        return;
+      }
+
+      // ── Copy ─────────────────────────────────────────────────────────────
+      if (action === 'copy') {
+        try {
+          var copyResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/copyEstimation',
+            uriParams: { id: estimationId }
+          });
+          if (!copyResp.ok) {
+            throw new Error((copyResp.body && copyResp.body.error) || 'HTTP ' + copyResp.status);
+          }
+          var newNum = (copyResp.body && copyResp.body.estimation_number) || '';
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Copied',
+            message: 'New draft created' + (newNum ? ': ' + newNum : '.'),
+            type: 'confirmation',
+            displayMode: 'transient'
+          });
+          await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+        } catch (err) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Copy Failed',
+            message: err.message || 'Could not copy estimation.',
+            type: 'error',
+            displayMode: 'transient'
+          });
+        }
+        return;
+      }
+
+      // ── Workflow state transitions ─────────────────────────────────────────
       var endpointMap = {
         'submit':    'oc_estimation/submitEstimation',
         'approveL1': 'oc_estimation/approveL1Estimation',
@@ -22,15 +93,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!endpoint) return;
 
       var body = {
-        actor:    $application.variables.currentEmail || $application.variables.userName,
+        actor:    actor,
         comments: action === 'reject' ? ($page.variables.rejectComments || '') : ''
       };
 
       try {
         var response = await Actions.callRest(context, {
-          endpoint: endpoint,
+          endpoint:  endpoint,
           uriParams: { id: estimationId },
-          body: body
+          body:      body
         });
 
         if (!response.ok) {
