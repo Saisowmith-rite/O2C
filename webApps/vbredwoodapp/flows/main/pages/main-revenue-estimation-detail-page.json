@@ -72,6 +72,14 @@
         "chains": [{ "chain": "navigateToVolChain" }]
       }
     },
+    "adjNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToAdjChain" }]
+      }
+    },
     "estEstimationNumber": { "type": "string",  "defaultValue": "", "input": "none" },
     "estClientName":        { "type": "string",  "defaultValue": "", "input": "none" },
     "estOpportunityName":   { "type": "string",  "defaultValue": "", "input": "none" },
