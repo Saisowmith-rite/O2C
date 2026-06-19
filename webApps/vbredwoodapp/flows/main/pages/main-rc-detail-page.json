@@ -61,6 +61,16 @@
       "defaultValue": null,
       "input": "fromCaller"
     },
+    "returnEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "returnEstimationNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
     "canEdit": {
       "type": "boolean",
       "defaultValue": true
@@ -670,6 +680,13 @@
       "chains": [
         {
           "chain": "navigateBackChain"
+        }
+      ]
+    },
+    "returnToEstimation": {
+      "chains": [
+        {
+          "chain": "returnToEstimationChain"
         }
       ]
     },

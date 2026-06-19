@@ -26,6 +26,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var clientName = $page.variables.estClientName || '';
       var oppName    = $page.variables.estOpportunityName || '';
+      var estId      = $page.variables.estimationId;
+      var estNumber  = $page.variables.estEstimationNumber || '';
 
       var rcId = null;
       try {
@@ -49,7 +51,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // Open the matching Revenue Model Definition (rate card) detail.
         await Actions.navigateToPage(context, {
           page: 'main-rc-detail',
-          params: { rateCardId: rcId }
+          params: {
+            rateCardId: rcId,
+            returnEstimationId: estId,
+            returnEstimationNumber: estNumber
+          }
         });
       } else {
         // No rate card yet for this opportunity — open the create flow and inform the user.
@@ -58,7 +64,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           message: 'No rate card exists for this opportunity yet. Opening a new Revenue Model Definition.',
           type: 'warning', displayMode: 'transient'
         });
-        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
+        await Actions.navigateToPage(context, {
+          page: 'main-rc-detail',
+          params: {
+            returnEstimationId: estId,
+            returnEstimationNumber: estNumber
+          }
+        });
       }
     }
   }
