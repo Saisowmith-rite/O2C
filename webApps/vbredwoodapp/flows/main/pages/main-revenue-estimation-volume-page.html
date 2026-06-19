@@ -89,9 +89,21 @@
 
       <!-- VOLUME TABLE -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div style="padding:16px 24px 0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">
-          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Revenue Estimation</div>
-          <span style="font-size:12px; color:#94A3B8; font-style:italic;">Enter estimated volume to apply across all months · click an item for month-wise customisation</span>
+        <div style="padding:16px 24px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Revenue Estimation</div>
+            <span style="font-size:12px; color:#94A3B8; font-style:italic;">Enter estimated volume to apply across all months · click an item for month-wise customisation</span>
+          </div>
+          <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
+            <oj-button chroming="callToAction"
+                       disabled="[[ $variables.isSaving ]]"
+                       on-oj-action="[[ function(){
+                         $page.variables.saveVolTrigger = ($page.variables.saveVolTrigger || 0) + 1;
+                       } ]]">
+              <oj-bind-if test="[[ !$variables.isSaving ]]">Save Volumes</oj-bind-if>
+              <oj-bind-if test="[[ $variables.isSaving ]]">Saving…</oj-bind-if>
+            </oj-button>
+          </oj-bind-if>
         </div>
         <div style="overflow-x:auto; padding:12px 0 0;">
           <oj-table id="volListTable" aria-label="Volume Revenue Estimation"

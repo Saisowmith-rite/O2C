@@ -170,7 +170,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             monthly[mk] = sv ? { v: sv.v, m: !!sv.m } : { v: null, m: false };
           });
           return {
-            line_id: lineId,
+            line_id: lineId,        // oc_rc_vol_line.LINE_ID — used as rateCardLineId in upsert
+            line_no: ln.lineNo || (i + 1),
+            item_id: ln.itemId || null,
+            unit_id: ln.unitId || null,
             item_name: ln.itemName,
             unit_name: ln.unitName || '',
             rateType: ln.rateType || 'Flat',
