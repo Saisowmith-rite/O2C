@@ -213,9 +213,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Row definitions matching Financial Summary line items in order  */
         var PNL_DEFS = [
           { id: 'hdr_rev',   label: 'REVENUE',                     field: null,                    type: 'header'   },
-          { id: 'labor_rev', label: 'Labor Revenue',                field: 'labor_revenue',         type: 'normal'   },
-          { id: 'vol_rev',   label: 'Volume Revenue',               field: 'volume_revenue',        type: 'normal'   },
-          { id: 'gross_rev', label: 'GROSS REVENUE',                field: 'gross_revenue',         type: 'total'    },
+          { id: 'labor_rev', label: 'Labor Revenue',                field: 'labor_revenue',         type: 'normal',  note: 'Billed hrs × bill rate per resource (see Section 1)' },
+          { id: 'vol_rev',   label: 'Volume Revenue',               field: 'volume_revenue',        type: 'normal',  note: 'Rate card billing per line per month (see Section 4)' },
+          { id: 'other_rev', label: 'Other Revenue',                field: '_other_revenue',        type: 'normal',  note: 'OCR Revenue-type lines (see Section 2)' },
+          { id: 'gross_rev', label: 'GROSS REVENUE',                field: 'gross_revenue',         type: 'total',   note: 'Labor + Volume + Other Revenue' },
           { id: 'discount',  label: 'Discount',                     field: 'discount',              type: 'normal'   },
           { id: 'net_rev',   label: 'NET REVENUE',                  field: 'net_revenue',           type: 'total'    },
           { id: 'hdr_dc',    label: 'DIRECT COSTS',                 field: null,                    type: 'header'   },
@@ -237,9 +238,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           { id: 'om',        label: 'OPERATING MARGIN',             field: 'operating_margin',      type: 'total'    }
         ];
 
-        /* Index PNL rows by YYYY-MM key */
+        /* Index PNL rows by YYYY-MM key; inject computed _other_revenue per row */
         var pnlByMk = {};
-        pnlRows.forEach(function(r) { pnlByMk[r.period_year + '-' + pad2(r.period_month)] = r; });
+        pnlRows.forEach(function(r) {
+          /* Other Revenue = Gross Revenue minus Labor and Volume (OCR revenue-type lines) */
+          r._other_revenue = rnd(num(r.gross_revenue) - num(r.labor_revenue) - num(r.volume_revenue));
+          pnlByMk[r.period_year + '-' + pad2(r.period_month)] = r;
+        });
 
         /* Build dynamic columns: fixed label col + one per project month + TOTAL */
         var pnlCols = [
@@ -250,7 +255,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         pnlCols.push({ headerText: 'TOTAL', field: 'pnl_total', width: '130px' });
 
         var pnlTableRows = PNL_DEFS.map(function(def) {
-          var row = { row_id: def.id, row_label: (def.type === 'header' ? '── ' + def.label + ' ──' : (def.type !== 'normal' ? '▶ ' + def.label : '  ' + def.label)), row_note: def.note || '' };
+          var row = { row_id: def.id, row_label: (def.type === 'header' ? '── ' + def.label + ' ──' : (def.type === 'total' ? '= ' + def.label : (def.type === 'subtotal' ? '= ' + def.label : '    ' + def.label))), row_note: def.note || '' };
           if (!def.field) {
             months.forEach(function(m) { row['mk_' + m.key.replace('-','_')] = ''; });
             row.pnl_total = '';
