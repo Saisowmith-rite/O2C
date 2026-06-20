@@ -29,22 +29,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estId      = $page.variables.estimationId;
       var estNumber  = $page.variables.estEstimationNumber || '';
 
-      var rcId = null;
-      try {
-        var listResp = await Actions.callRest(context, {
-          endpoint:   'oc_ratecard/listRateCards',
-          uriParams:  {},
-          parameters: { client_name: clientName }
-        });
-        if (listResp && listResp.ok) {
-          var body = listResp.body || {};
-          if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-          var allRc = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
-          var rc = matchRateCard(allRc, clientName, oppName);
-          if (rc && rc.rate_card_id) rcId = rc.rate_card_id;
+      // Prefer the FK stored on the estimation; fall back to name-matching for
+      // records created before RATE_CARD_ID was backfilled (pre-migration 12).
+      var rcId = $page.variables.estRateCardId || null;
+      if (!rcId) {
+        try {
+          var listResp = await Actions.callRest(context, {
+            endpoint:   'oc_ratecard/listRateCards',
+            uriParams:  {},
+            parameters: { client_name: clientName }
+          });
+          if (listResp && listResp.ok) {
+            var body = listResp.body || {};
+            if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+            var allRc = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
+            var rc = matchRateCard(allRc, clientName, oppName);
+            if (rc && rc.rate_card_id) rcId = rc.rate_card_id;
+          }
+        } catch (e) {
+          console.warn('[navigateToRmd] listRateCards failed:', e && (e.message || e));
         }
-      } catch (e) {
-        console.warn('[navigateToRmd] listRateCards failed:', e && (e.message || e));
       }
 
       if (rcId) {

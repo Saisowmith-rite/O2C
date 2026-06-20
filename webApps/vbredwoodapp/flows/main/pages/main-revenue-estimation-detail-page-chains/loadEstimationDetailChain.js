@@ -110,6 +110,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
 
         // ── FLAT PRIMITIVE VARIABLES (set FIRST — direct KO observables, always
         //    reactive regardless of typed-variable behaviour or VB Studio version) ──
+        $page.variables.estRateCardId        = src.rateCardId        || src.rate_card_id       || null;
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';
         $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';
