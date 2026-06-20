@@ -572,9 +572,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     -- within band → base = 10000×5=50000 (no adj)
     v_r := compute_flat_flat_db(10500, 5, 10000, 10, 10, 2, 1, 'Baseline Volume');
     assert_eq('5b Within band V=10500 (baseline base)',        v_r.final_billing_amount, 50000);
-    -- MBG: V=500, base=10000×5=50000 well above MBG=5000 → no override
+    -- MBG: V=500, base=10000×5=50000; RRC=(9000-500)×1=8500; final=41500 > MBG=5000 → no override
     v_r := compute_flat_flat_db(500, 5, 10000, 10, 10, 2, 1, 'Baseline Volume', 'Yes', 5000);
-    assert_eq('5b RRC + MBG V=500 baseline base (no override)',v_r.final_billing_amount, 50000);
+    assert_eq('5b RRC + MBG V=500 baseline base (no override)',v_r.final_billing_amount, 41500);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('======================================================');

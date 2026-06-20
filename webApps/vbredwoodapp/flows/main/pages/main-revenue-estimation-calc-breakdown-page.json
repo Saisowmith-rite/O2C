@@ -1,0 +1,82 @@
+{
+  "description": "Calculation Breakdown — read-only view of all 4 estimation sections",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+
+    "isFetching": { "type": "boolean", "defaultValue": false },
+
+    "summaryKpis": {
+      "type": "any",
+      "defaultValue": {
+        "laborRevenue": 0, "volumeRevenue": 0,
+        "grossRevenue": 0, "totalCost": 0, "grossMarginPct": 0
+      },
+      "input": "none"
+    },
+
+    "rlsOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+    "ocrOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+    "giOpen":  { "type": "boolean", "defaultValue": true,  "input": "none" },
+    "volOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+
+    "rlsTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
+    "ocrTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "rlsTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "role_name", "data": [] }
+    },
+    "ocrTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "description", "data": [] }
+    },
+    "volParamsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "vp_key", "data": [] }
+    },
+    "volDetailADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "vd_key", "data": [] }
+    },
+
+    "gi_hasYear0":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "gi_yearCount": { "type": "number",  "defaultValue": 1,     "input": "none" },
+    "gi_values": {
+      "type": "any",
+      "defaultValue": {
+        "travel":             [0,0,0,0,0,0],
+        "contingency":        [0,0,0,0,0,0],
+        "commissions":        [0,0,0,0,0,0],
+        "innovFund":          [0,0,0,0,0,0],
+        "mgmtOverheads":      [0,0,0,0,0,0],
+        "sgaCosts":           [0,0,0,0,0,0],
+        "annualRateDiscount": [0,0,0,0,0,0],
+        "contractorCOLA":     [0,0,0,0,0,0]
+      },
+      "input": "none"
+    }
+  },
+
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadCalcBreakdownChain" }]
+    }
+  },
+
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

@@ -1,0 +1,424 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function rnd(n) { return Math.round(n * 100) / 100; }
+  function num(v) { return (v == null || v === '') ? 0 : Number(v) || 0; }
+
+  function parseDate(raw) {
+    if (!raw) return null;
+    var s = String(raw).substring(0, 10).split('-');
+    if (s.length === 3) return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) };
+    return null;
+  }
+
+  function buildProjectMonths(startRaw, endRaw) {
+    var s = parseDate(startRaw), e = parseDate(endRaw);
+    if (!s || !e) return [];
+    var months = [], cy = s.year, cm = s.month;
+    while (cy < e.year || (cy === e.year && cm <= e.month)) {
+      months.push({ key: cy + '-' + pad2(cm), label: MONTH_NAMES[cm] + ' ' + String(cy).slice(2), year: cy, month: cm });
+      cm++; if (cm > 12) { cm = 1; cy++; }
+    }
+    return months;
+  }
+
+  /* Extended billing engine — returns detail fields alongside revenue total */
+  function computeVolDetail(line, volume) {
+    var rateType = line.rateType || 'Flat';
+    var baseline = line.baseline || 0;
+    var mbgAmt   = (line.mbgApplicable === 'Yes') ? (line.mbg != null ? num(line.mbg) : null) : null;
+    var vol      = (volume == null) ? 0 : Number(volume);
+    if (isNaN(vol)) vol = 0;
+
+    var dbApplicable = (line.deadbandApplicable || 'No') === 'Yes';
+    var vup = dbApplicable ? rnd(baseline * (1 + (line.upPct || 0) / 100)) : null;
+    var vlo = dbApplicable ? rnd(baseline * (1 - (line.dnPct || 0) / 100)) : null;
+
+    var zone = '—';
+    if (dbApplicable && vup != null && vlo != null) {
+      zone = vol > vup ? 'ARC' : vol < vlo ? 'RRC' : 'Within Band';
+    }
+
+    var base = 0, adj = 0, total = 0;
+
+    if (rateType === 'Flat') {
+      var rate    = line.rate || 0;
+      var baseVol = (line.revenueCalcFrom === 'Baseline Volume') ? baseline : vol;
+      base = rnd(baseVol * rate);
+      if (dbApplicable && line.deadbandType === 'Flat') {
+        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
+        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+      }
+      total = rnd(base + adj);
+    } else if (rateType === 'Fixed Amount') {
+      base  = num(line.fixedAmount);
+      if (dbApplicable && line.deadbandType === 'Flat') {
+        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
+        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+      }
+      total = rnd(base + adj);
+    } else if (rateType === 'Slab Incremental') {
+      var t2 = 0;
+      (line.slabs || []).forEach(function(s) {
+        if (vol < s.from) return;
+        var effTo = (s.to != null) ? s.to : vol;
+        var u = Math.min(vol, effTo) - s.from + 1;
+        if (u > 0) t2 += rnd(u * (s.rate || 0));
+      });
+      total = base = rnd(t2);
+    } else if (rateType === 'Slab Bulk') {
+      var sr = 0;
+      (line.slabs || []).forEach(function(s) { if (vol >= s.from && (s.to == null || vol <= s.to)) sr = s.rate || 0; });
+      total = base = rnd(vol * sr);
+    } else {
+      total = base = rnd(vol * (line.rate || 0));
+    }
+
+    var finalTotal = (mbgAmt !== null && total < mbgAmt) ? mbgAmt : total;
+    return {
+      vol: vol, vup: vup, vlo: vlo, zone: zone,
+      base: base, adj: adj, total: total,
+      finalTotal: finalTotal, mbgLifted: finalTotal !== total
+    };
+  }
+
+  class loadCalcBreakdownChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      var estimationId = $page.variables.estimationId;
+      if (!estimationId) return;
+      $page.variables.isFetching = true;
+
+      try {
+        /* ── 1. Estimation header ─────────────────────────────────────── */
+        var est = {};
+        try {
+          var estResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } });
+          if (estResp.ok) {
+            var rb = estResp.body;
+            if (typeof rb === 'string') { try { rb = JSON.parse(rb); } catch (e) { rb = {}; } }
+            est = rb || {};
+          }
+        } catch (e) { console.warn('[calcBreakdown] header fetch failed:', e && e.message); }
+
+        var startRaw    = est.startDate    || est.start_date    || $page.variables.startDate    || '';
+        var endRaw      = est.endDate      || est.end_date      || $page.variables.endDate      || '';
+        var transRaw    = est.transitionEndDate || est.transition_end_date || $page.variables.transEndDate || '';
+        var currencyCode = est.currencyCode || est.currency_code || $page.variables.currencyCode || 'INR';
+        var rcIdFromEst  = est.rateCardId  || est.rate_card_id  || null;
+
+        $page.variables.currencyCode     = currencyCode;
+        $page.variables.estimationNumber = est.estimationNumber || est.estimation_number || $page.variables.estimationNumber || '';
+        $page.variables.estimationStatus = est.status           || $page.variables.estimationStatus || '';
+
+        var months = buildProjectMonths(startRaw, endRaw);
+
+        /* ── 2. Trigger PNL save + load PNL rows ─────────────────────── */
+        var laborRevTotal = 0, volRevTotal = 0, grossRevTotal = 0, totalCostTotal = 0, grossMarginTotal = 0;
+        try {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ actor: 'VBCS', comments: '' })
+          });
+        } catch (e) { console.warn('[calcBreakdown] save non-fatal:', e && e.message); }
+
+        try {
+          var pnlResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl', { credentials: 'include', headers: { 'Accept': 'application/json' } });
+          if (pnlResp.ok) {
+            var pnlJson = await pnlResp.json();
+            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            pnlRows.forEach(function(r) {
+              laborRevTotal  += num(r.labor_revenue);
+              volRevTotal    += num(r.volume_revenue);
+              grossRevTotal  += num(r.gross_revenue);
+              totalCostTotal += num(r.total_cost);
+              grossMarginTotal += num(r.gross_margin);
+            });
+          }
+        } catch (e) { console.warn('[calcBreakdown] pnl fetch failed:', e && e.message); }
+
+        $page.variables.summaryKpis = {
+          laborRevenue:  rnd(laborRevTotal),
+          volumeRevenue: rnd(volRevTotal),
+          grossRevenue:  rnd(grossRevTotal),
+          totalCost:     rnd(totalCostTotal),
+          grossMarginPct: grossRevTotal !== 0 ? rnd(grossMarginTotal / grossRevTotal * 100) : 0
+        };
+
+        /* ── 3. Resource Loading ──────────────────────────────────────── */
+        try {
+          var rlsResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
+          if (rlsResp.ok) {
+            var rlsBody  = rlsResp.body || {};
+            var rlsItems = Array.isArray(rlsBody.items) ? rlsBody.items : (Array.isArray(rlsBody) ? rlsBody : []);
+
+            /* Build month cols spanning the resource date range */
+            var rlsMinStart = null, rlsMaxEnd = null;
+            rlsItems.forEach(function(item) {
+              if (item.eff_start_date) { var d = new Date(item.eff_start_date); if (!rlsMinStart || d < rlsMinStart) rlsMinStart = d; }
+              if (item.eff_end_date)   { var d2 = new Date(item.eff_end_date);  if (!rlsMaxEnd  || d2 > rlsMaxEnd)   rlsMaxEnd  = d2; }
+            });
+
+            var rlsMonthCols = [];
+            if (rlsMinStart && rlsMaxEnd) {
+              var cy = rlsMinStart.getFullYear(), cm = rlsMinStart.getMonth() + 1;
+              var ey = rlsMaxEnd.getFullYear(),   em = rlsMaxEnd.getMonth() + 1;
+              while (cy < ey || (cy === ey && cm <= em)) {
+                var lbl = MONTH_NAMES[cm] + ' ' + String(cy).slice(2);
+                rlsMonthCols.push({ label: lbl, field: 'hc_' + cy + '_' + pad2(cm), year: cy, month: cm });
+                cm++; if (cm > 12) { cm = 1; cy++; }
+              }
+            }
+
+            var rlsCols = [
+              { headerText: 'Role',         field: 'role_name',    width: '180px', frozenEdge: 'start' },
+              { headerText: 'Grade',        field: 'grade',        width: '80px'  },
+              { headerText: 'Country',      field: 'country',      width: '110px' },
+              { headerText: 'Type',         field: 'res_type',     width: '110px' },
+              { headerText: 'Alloc %',      field: 'alloc_pct',    width: '80px'  },
+              { headerText: 'Corp Rate/hr', field: 'corp_rate',    width: '110px' },
+              { headerText: 'Bill Rate/hr', field: 'bill_rate',    width: '110px' }
+            ];
+            rlsMonthCols.forEach(function(m) { rlsCols.push({ headerText: m.label, field: m.field, width: '80px' }); });
+
+            var rlsRows = rlsItems.map(function(item) {
+              var iStart = item.eff_start_date ? new Date(item.eff_start_date) : null;
+              var iEnd   = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+              var rc     = item.resource_count  || 1;
+              var alloc  = (item.allocation_pct || 100) / 100;
+              var row = {
+                role_name: item.role_name || ('Line ' + item.line_no),
+                grade:     item.grade     || '—',
+                country:   item.country_name || '—',
+                res_type:  item.resource_type || '—',
+                alloc_pct: (item.allocation_pct != null ? item.allocation_pct : 100) + '%',
+                corp_rate: num(item.corp_rate_per_hr).toFixed(2),
+                bill_rate: num(item.bill_rate_per_hr).toFixed(2)
+              };
+              rlsMonthCols.forEach(function(m) {
+                if (!iStart || !iEnd) { row[m.field] = ''; return; }
+                var mS = new Date(m.year, m.month - 1, 1);
+                var mE = new Date(m.year, m.month, 0);
+                if (iEnd < mS || iStart > mE) { row[m.field] = ''; return; }
+                var oS = iStart > mS ? iStart : mS;
+                var oE = iEnd   < mE ? iEnd   : mE;
+                var days = Math.round((oE - oS) / 86400000) + 1;
+                var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
+                row[m.field] = hc > 0 ? hc : '';
+              });
+              return row;
+            });
+
+            $page.variables.rlsTableColumns = rlsCols;
+            $page.variables.rlsTableADP.data = rlsRows;
+          }
+        } catch (e) { console.warn('[calcBreakdown] RLS fetch failed:', e && e.message); }
+
+        /* ── 4. Other Cost & Revenue ──────────────────────────────────── */
+        try {
+          var ocrResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts', uriParams: { id: estimationId } });
+          if (ocrResp.ok) {
+            var ocrBody  = ocrResp.body || {};
+            if (typeof ocrBody === 'string') { try { ocrBody = JSON.parse(ocrBody); } catch(e) { ocrBody = {}; } }
+            var ocrItems = Array.isArray(ocrBody.items) ? ocrBody.items : (Array.isArray(ocrBody) ? ocrBody : []);
+
+            var ocrCols = [
+              { headerText: 'Category',    field: 'category',    width: '110px', frozenEdge: 'start' },
+              { headerText: 'Type',        field: 'cost_type',   width: '140px' },
+              { headerText: 'Vendor',      field: 'vendor_name', width: '140px' },
+              { headerText: 'Description', field: 'description', width: '200px' }
+            ];
+            months.forEach(function(m) { ocrCols.push({ headerText: m.label, field: 'amt_' + m.key.replace('-', '_'), width: '110px' }); });
+
+            var ocrRows = ocrItems.map(function(item) {
+              var row = {
+                category:    item.category    || '—',
+                cost_type:   item.cost_type   || item.cost_type_name || '—',
+                vendor_name: item.vendor_name || '—',
+                description: item.description || '—'
+              };
+              months.forEach(function(m) {
+                var mk   = m.year + '-' + pad2(m.month);
+                var amts = item.monthly_amounts || {};
+                var amt  = amts[mk] != null ? amts[mk] : (amts[m.key] != null ? amts[m.key] : null);
+                row['amt_' + m.key.replace('-', '_')] = amt != null ? rnd(amt) : '—';
+              });
+              return row;
+            });
+
+            $page.variables.ocrTableColumns = ocrCols;
+            $page.variables.ocrTableADP.data = ocrRows;
+          }
+        } catch (e) { console.warn('[calcBreakdown] OCR fetch failed:', e && e.message); }
+
+        /* ── 5. General Inputs (by year) ─────────────────────────────── */
+        try {
+          /* Compute year slots (same as computeYearSlotsChain) */
+          var start = parseDate(startRaw), end2 = parseDate(endRaw), trans = transRaw ? parseDate(transRaw) : null;
+          var totalMonths = start && end2 ? (end2.year - start.year) * 12 + (end2.month - start.month) : 0;
+          var transMonths = (trans && start && trans.year >= start.year)
+            ? (trans.year - start.year) * 12 + (trans.month - start.month) : 0;
+          var normalMonths = totalMonths - transMonths;
+          $page.variables.gi_hasYear0  = transMonths > 0;
+          $page.variables.gi_yearCount = Math.min(5, Math.max(1, Math.ceil(Math.max(1, normalMonths) / 12)));
+
+          var giResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getGeneralInputs', uriParams: { id: estimationId } });
+          if (giResp.ok) {
+            var giBody = giResp.body || {};
+            var giRows = Array.isArray(giBody.items) ? giBody.items : (Array.isArray(giBody) ? giBody : []);
+            giRows.sort(function(a, b) { return (a.year_index || 0) - (b.year_index || 0); });
+
+            if (giRows.length > 0) {
+              var COL_MAP = {
+                travel: 'travel_pct', contingency: 'contingency_pct', commissions: 'commissions_pct',
+                innovFund: 'innovation_fund_pct', mgmtOverheads: 'mgmt_overheads_pct', sgaCosts: 'sga_costs_pct',
+                annualRateDiscount: 'annual_rate_discount_pct', contractorCOLA: 'contractor_cola_pct'
+              };
+              var gi_vals = {};
+              Object.keys(COL_MAP).forEach(function(f) {
+                gi_vals[f] = giRows.map(function(r) { return Number(r[COL_MAP[f]]) || 0; }).concat([0,0,0,0,0,0]).slice(0, 6);
+              });
+              $page.variables.gi_values = gi_vals;
+            }
+          }
+        } catch (e) { console.warn('[calcBreakdown] GI fetch failed:', e && e.message); }
+
+        /* ── 6. Volume Revenue (deadband detail) ─────────────────────── */
+        if (months.length > 0) {
+          try {
+            /* Resolve rate card */
+            var resolvedRcId = rcIdFromEst;
+            if (!resolvedRcId) {
+              var listResp = await Actions.callRest(context, {
+                endpoint: 'oc_ratecard/listRateCards', uriParams: {},
+                parameters: { client_name: est.clientName || est.client_name || '' }
+              });
+              if (listResp.ok) {
+                var lb = listResp.body;
+                if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch(e) { lb = {}; } }
+                var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
+                var oppL = (est.opportunityName || est.opportunity_name || '').toLowerCase();
+                var clientL = (est.clientName || est.client_name || '').toLowerCase();
+                var byOpp = oppL ? allRc.filter(function(rc) {
+                  return (rc.client_name||'').toLowerCase() === clientL && (rc.opportunity_name||'').toLowerCase() === oppL;
+                }) : [];
+                var matched = byOpp.length ? byOpp[0]
+                  : allRc.filter(function(rc) { return rc.status === 'Approved' && (rc.client_name||'').toLowerCase() === clientL; })[0]
+                  || (allRc.length ? allRc[0] : null);
+                if (matched) resolvedRcId = matched.rate_card_id;
+              }
+            }
+
+            var cfgLines = [];
+            if (resolvedRcId) {
+              var rcResp = await Actions.callRest(context, { endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: resolvedRcId } });
+              if (rcResp.ok) {
+                var rcb = rcResp.body;
+                if (typeof rcb === 'string') { try { rcb = JSON.parse(rcb); } catch(e) { rcb = {}; } }
+                cfgLines = (Array.isArray(rcb.lines) ? rcb.lines : []).filter(function(ln) { return ln.itemName; });
+              }
+            }
+
+            /* Load saved volumes */
+            var saved = {};
+            var volMResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getAllVolMonthly', uriParams: { id: estimationId } });
+            if (volMResp.ok) {
+              var vmb = volMResp.body;
+              if (typeof vmb === 'string') { try { vmb = JSON.parse(vmb); } catch(e) { vmb = {}; } }
+              (Array.isArray(vmb.items) ? vmb.items : []).forEach(function(row) {
+                var rcId = row.rate_card_line_id;
+                if (!rcId) return;
+                if (!saved[rcId]) saved[rcId] = {};
+                saved[rcId][row.period_year + '-' + pad2(row.period_month)] = num(row.est_volume);
+              });
+            }
+
+            /* Build params table rows (one per rate card line) */
+            var volParamRows = cfgLines.map(function(ln, i) {
+              var lineId = ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+              return {
+                vp_key:          String(lineId),
+                item_name:       ln.itemName || '—',
+                unit_name:       ln.unitName || '—',
+                rate_type:       ln.rateType || 'Flat',
+                rate:            num(ln.rate).toFixed(4),
+                baseline:        num(ln.baselineVolume),
+                up_pct:          num(ln.upsidePct),
+                dn_pct:          num(ln.downsidePct),
+                arc_rate:        num(ln.arcUnitRate),
+                rrc_rate:        num(ln.rrcUnitRate),
+                rev_calc_from:   ln.revenueCalcFrom || 'Entered Volume',
+                deadband_type:   ln.deadbandApplicable === 'Yes' ? (ln.deadbandType || 'Flat') : 'None',
+                mbg:             ln.mbgApplicable === 'Yes' ? (num(ln.mbgAmount) || '—') : '—'
+              };
+            });
+
+            /* Build monthly detail rows (one per line × month) */
+            var volDetailRows = [];
+            cfgLines.forEach(function(ln, i) {
+              var lineId   = ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+              var lineObj  = {
+                rateType:         ln.rateType || 'Flat',
+                rate:             num(ln.rate),
+                fixedAmount:      num(ln.fixedAmount),
+                baseline:         num(ln.baselineVolume),
+                upPct:            num(ln.upsidePct),
+                dnPct:            num(ln.downsidePct),
+                arcRate:          num(ln.arcUnitRate),
+                rrcRate:          num(ln.rrcUnitRate),
+                deadbandApplicable: ln.deadbandApplicable || 'No',
+                deadbandType:     ln.deadbandType || 'Flat',
+                revenueCalcFrom:  ln.revenueCalcFrom || 'Entered Volume',
+                mbgApplicable:    ln.mbgApplicable || 'No',
+                mbg:              num(ln.mbgAmount),
+                slabs:            (ln.slabs || []).map(function(s) { return { from: num(s.volumeFrom), to: s.volumeTo != null ? Number(s.volumeTo) : null, rate: num(s.slabRate) }; }),
+                tiers:            (ln.tiers || []).map(function(t) { return { direction: t.direction, from: num(t.volumeFrom), to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; })
+              };
+              var savedLine = saved[lineId] || {};
+              months.forEach(function(m) {
+                var vol = savedLine[m.key] != null ? savedLine[m.key] : null;
+                var d   = computeVolDetail(lineObj, vol);
+                volDetailRows.push({
+                  vd_key:    lineId + '_' + m.key,
+                  item_name: ln.itemName || '—',
+                  month_lbl: m.label,
+                  vol:       vol != null ? vol : '—',
+                  vup:       d.vup != null ? d.vup : '—',
+                  vlo:       d.vlo != null ? d.vlo : '—',
+                  zone:      d.zone,
+                  base_rev:  vol != null ? d.base : '—',
+                  adj:       vol != null ? d.adj  : '—',
+                  total_rev: vol != null ? d.finalTotal : '—',
+                  mbg_flag:  d.mbgLifted ? 'MBG' : ''
+                });
+              });
+            });
+
+            $page.variables.volParamsADP.data   = volParamRows;
+            $page.variables.volDetailADP.data   = volDetailRows;
+
+          } catch (e) { console.warn('[calcBreakdown] Volume fetch failed:', e && e.message); }
+        }
+
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Load Error',
+          message: (err && err.message) || 'Failed to load Calculation Breakdown.',
+          type: 'error', displayMode: 'transient'
+        });
+      } finally {
+        $page.variables.isFetching = false;
+      }
+    }
+  }
+
+  return loadCalcBreakdownChain;
+});

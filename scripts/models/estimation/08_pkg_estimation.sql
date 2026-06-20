@@ -246,6 +246,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           v_eval_vol, v_rc_line.rate, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
+          NVL(v_rc_line.revenue_calc_from, 'Entered Volume'),
           v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
