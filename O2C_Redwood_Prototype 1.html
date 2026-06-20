@@ -2292,7 +2292,7 @@ body.tweak-palette-forest .page-band {
         <div class="page-band">
           <div class="page-band-header">
             <button class="page-band-back" onclick="showScreen('estimation-detail')" title="Back">←</button>
-            <div class="page-band-title">Volume Based Revenue Calculation</div>
+            <div class="page-band-title">Volume Revenue Estimation</div>
             <span data-est-id-chip class="chip" style="background:rgba(255,255,255,0.16);color:#fff;margin-right:8px;"></span>
             <span data-est-status-chip class="chip chip-draft" style="margin-right:8px;"></span>
           </div>
@@ -2313,30 +2313,84 @@ body.tweak-palette-forest .page-band {
               <div><div class="form-label">Contract Number</div><div id="vol-h-contract" style="font-size:13px;">—</div></div>
               <div><div class="form-label">Project Number</div><div id="vol-h-project" style="font-size:13px;">—</div></div>
             </div>
-            <div class="grid-4" style="margin-top:14px;">
+            <div class="grid-3" style="margin-top:14px;">
               <div><div class="form-label">Project Start Date</div><div id="vol-h-start" style="font-size:13px;">—</div></div>
               <div><div class="form-label">Project End Date</div><div id="vol-h-end" style="font-size:13px;">—</div></div>
               <div><div class="form-label">Transition End Date</div><div id="vol-h-transition" style="font-size:13px;">—</div></div>
-              <div>
-                <label class="form-label">Period <span class="required">*</span></label>
-                <select class="form-select" id="vol-calc-month" onchange="renderVolumeCalc()"></select>
-              </div>
             </div>
           </div>
 
           <div class="detail-section">
-            <div class="section-title">Volume Based Revenue Calculation</div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:12px;">
+              <div class="section-title" style="margin-bottom:0;">Volume Revenue Estimation</div>
+              <span style="font-size:11.5px;color:var(--rw-slate);font-style:italic;">Enter estimated volume to apply across all months · click an item for month-wise customisation</span>
+            </div>
+            <div class="tbl-wrap" style="overflow-x:auto;">
+              <table style="min-width:950px;width:100%;">
+                <thead>
+                  <tr>
+                    <th>Item</th><th>Unit</th>
+                    <th style="text-align:right;">Monthly Baseline Volume</th>
+                    <th style="text-align:right;">Monthly Estimated Volume</th>
+                    <th style="text-align:right;">Total Estimated Revenue</th>
+                    <th style="text-align:right;">Total Actual Volume</th>
+                    <th style="text-align:right;">Total Actual Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="vol-calc-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           ESTIMATION: VOLUME LINE ITEM DETAIL
+      ══════════════════════════════════════ -->
+      <div id="screen-vol-line-detail" class="screen">
+        <div class="page-band">
+          <div class="page-band-header">
+            <button class="page-band-back" onclick="showScreen('est-volume')" title="Back">←</button>
+            <div class="page-band-title" id="vol-line-title">Month-wise Details</div>
+            <span data-est-id-chip class="chip" style="background:rgba(255,255,255,0.16);color:#fff;margin-right:8px;"></span>
+            <span data-est-status-chip class="chip chip-draft" style="margin-right:8px;"></span>
+          </div>
+        </div>
+        <div style="padding-top:14px;">
+          <!-- Toolbar: back + month filter -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;">
+            <button class="btn btn-outline btn-sm" onclick="showScreen('est-volume')">← Back</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;font-weight:600;color:var(--rw-slate);text-transform:uppercase;letter-spacing:.05em;">Month</span>
+              <select class="form-select" id="vol-line-month-filter" style="width:150px;" onchange="renderVolumeLineDetail()">
+                <option value="">All Months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div class="section-title">Line Item</div>
+            <div class="grid-3">
+              <div><div class="form-label">Item</div><div id="vol-line-item" style="font-size:13px;">—</div></div>
+              <div><div class="form-label">Unit</div><div id="vol-line-unit" style="font-size:13px;">—</div></div>
+              <div><div class="form-label">Baseline Volume</div><div id="vol-line-baseline" style="font-size:13px;">—</div></div>
+            </div>
+          </div>
+          <div class="detail-section">
+            <div class="section-title">Month-wise Revenue</div>
             <div class="tbl-wrap" style="overflow-x:auto;">
               <table style="min-width:950px;width:100%;">
                 <thead><tr>
-                  <th>Item</th><th>Unit</th>
+                  <th style="width:40px;">#</th>
+                  <th>Month</th>
+                  <th>Rate Type</th>
                   <th style="text-align:right;">Baseline Volume</th>
                   <th style="text-align:right;">Estimated Volume</th>
                   <th style="text-align:right;">Estimated Revenue</th>
                   <th style="text-align:right;">Actual Volume</th>
                   <th style="text-align:right;">Actual Revenue</th>
                 </tr></thead>
-                <tbody id="vol-calc-tbody"></tbody>
+                <tbody id="vol-line-tbody"></tbody>
               </table>
             </div>
           </div>
@@ -5612,13 +5666,12 @@ function applyDiscountUniformly() {
 }
 
 // ── Volume Based Revenue Calculation tab ────────────
-// Reached only from the Estimation flow, so Actual Volume / Actual Revenue
-// are always read-only here — they are populated later from Revenue Generation.
+var currentVolLineIdx = null;
+
 function renderVolumeCalc() {
   var est = getCurrentEst();
-  var monthSel = document.getElementById('vol-calc-month');
   var tbody = document.getElementById('vol-calc-tbody');
-  if (!monthSel || !tbody) return;
+  if (!tbody) return;
 
   document.getElementById('vol-h-model').textContent = est.model || '—';
   document.getElementById('vol-h-client').textContent = est.client || '—';
@@ -5631,32 +5684,196 @@ function renderVolumeCalc() {
   document.getElementById('vol-h-transition').textContent = fmtDate(est.transitionEnd);
 
   var months = projectMonths(est);
-  if (!months.length) { monthSel.innerHTML = ''; tbody.innerHTML = ''; return; }
-  var prevVal = monthSel.value;
-  monthSel.innerHTML = months.map(function(m){ return '<option value="'+m.key+'">'+m.label+'</option>'; }).join('');
-  monthSel.value = (prevVal && months.some(function(m){ return m.key===prevVal; })) ? prevVal : months[0].key;
-  var monthKey = monthSel.value;
-  var isLocked = ['PendingL1','PendingL2','Approved'].indexOf(est.status) !== -1;
 
   var rows = (est.volumeLines||[]).map(function(line, idx) {
-    // Only show line items applicable (per their rate card effective period) to the selected month
-    if (line.effStart && monthKey < line.effStart.slice(0,7)) return null;
-    if (line.effEnd && monthKey > line.effEnd.slice(0,7)) return null;
-    if (!line.monthly[monthKey]) line.monthly[monthKey] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
-    var m = line.monthly[monthKey];
-    var estVol = m.estVolume;
-    var estRev = computeVolBilling(line, estVol || 0);
+    // filter to months this line is active for
+    var appMonths = months.filter(function(mo) {
+      if (line.effStart && mo.key < line.effStart.slice(0,7)) return false;
+      if (line.effEnd   && mo.key > line.effEnd.slice(0,7))   return false;
+      return true;
+    });
+    // propagate first-month value to empty months (mirrors detail-page logic)
+    if (appMonths.length > 0) {
+      var fk = appMonths[0].key;
+      if (!line.monthly[fk]) line.monthly[fk] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+      var fv = line.monthly[fk].estVolume;
+      if (fv !== null && fv !== undefined) {
+        appMonths.forEach(function(mo) {
+          if (!line.monthly[mo.key]) line.monthly[mo.key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+          var m = line.monthly[mo.key];
+          if (!m.estManual && (m.estVolume === null || m.estVolume === undefined)) m.estVolume = fv;
+        });
+      }
+    }
+    var totalEstVol = 0, totalEstRev = 0, totalActVol = 0, totalActRev = 0;
+    var hasAct = false;
+    appMonths.forEach(function(mo) {
+      var m = line.monthly[mo.key] || {};
+      var v = m.estVolume || 0;
+      totalEstVol += v;
+      totalEstRev += computeVolBilling(line, v);
+      if (m.actualVolume  != null) { totalActVol += m.actualVolume;  hasAct = true; }
+      if (m.actualRevenue != null) { totalActRev += m.actualRevenue; }
+    });
+    var totalBaseline = (line.baseline || 0) * appMonths.length;
+    // per-month uniform value shown in the editable input (first applicable month's value)
+    var perMonthEst = appMonths.length ? (line.monthly[appMonths[0].key] || {}).estVolume : null;
     return '<tr>'
-      + '<td>'+line.item+'</td>'
+      + '<td><a href="#" onclick="openVolumeLineDetail('+idx+');return false;" style="color:var(--rw-red);font-weight:500;">'+line.item+'</a></td>'
       + '<td>'+line.unit+'</td>'
-      + '<td style="text-align:right;">'+fmtNum(line.baseline,0)+'</td>'
-      + '<td style="text-align:right;"><input class="form-input" type="number" min="0" step="1" style="text-align:right;" value="'+(estVol===null||estVol===undefined?'':estVol)+'"'+(isLocked?' disabled':'')+' onchange="onVolumeEstChange('+idx+',\''+monthKey+'\',this.value)"></td>'
-      + '<td style="text-align:right;">'+fmtNum(estRev,0)+'</td>'
-      + '<td style="text-align:right;">—</td>'
-      + '<td style="text-align:right;">—</td>'
+      + '<td style="text-align:right;">'+fmtNum(totalBaseline,0)+'</td>'
+      + '<td style="text-align:right;"><input class="form-input" type="number" min="0" step="1" style="text-align:right;max-width:130px;" value="'+(perMonthEst===null||perMonthEst===undefined?'':perMonthEst)+'" placeholder="—" onchange="onParentEstVolumeChange('+idx+',this.value)"></td>'
+      + '<td style="text-align:right;">'+fmtNum(totalEstRev,0)+'</td>'
+      + '<td style="text-align:right;">'+(hasAct ? fmtNum(totalActVol,0) : '—')+'</td>'
+      + '<td style="text-align:right;">'+(hasAct ? fmtNum(totalActRev,0) : '—')+'</td>'
       + '</tr>';
-  }).filter(function(r){ return r !== null; });
-  tbody.innerHTML = rows.join('') || '<tr><td colspan="7" style="text-align:center;color:var(--rw-slate);padding:20px;">No volume line items applicable for the selected period.</td></tr>';
+  });
+  tbody.innerHTML = rows.join('') || '<tr><td colspan="7" style="text-align:center;color:var(--rw-slate);padding:20px;">No volume line items found.</td></tr>';
+}
+
+function onParentEstVolumeChange(lineIdx, val) {
+  var est = getCurrentEst();
+  var line = est.volumeLines[lineIdx];
+  var v = null;
+  if (val !== '') {
+    v = Number(val);
+    if (isNaN(v) || !Number.isInteger(v) || v < 0) {
+      showToast('Estimated Volume must be a whole number (0 or greater).', 'error');
+      renderVolumeCalc(); return;
+    }
+  }
+  // apply value to every applicable month, clearing manual overrides
+  var months = projectMonths(est).filter(function(mo) {
+    if (line.effStart && mo.key < line.effStart.slice(0,7)) return false;
+    if (line.effEnd   && mo.key > line.effEnd.slice(0,7))   return false;
+    return true;
+  });
+  months.forEach(function(mo) {
+    if (!line.monthly[mo.key]) line.monthly[mo.key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+    line.monthly[mo.key].estVolume = v;
+    line.monthly[mo.key].estManual = false;  // reset so first-month logic still works in detail
+  });
+  renderVolumeCalc();
+}
+
+function openVolumeLineDetail(idx) {
+  currentVolLineIdx = idx;
+  renderVolumeLineDetail();
+  showScreen('vol-line-detail');
+}
+
+function renderVolumeLineDetail() {
+  var est = getCurrentEst();
+  if (!est) return;
+  var line = (est.volumeLines||[])[currentVolLineIdx];
+  if (!line) return;
+
+  var isLocked = est.status === 'Approved';
+  var months = projectMonths(est).filter(function(mo) {
+    if (line.effStart && mo.key < line.effStart.slice(0,7)) return false;
+    if (line.effEnd   && mo.key > line.effEnd.slice(0,7))   return false;
+    return true;
+  });
+
+  document.getElementById('vol-line-title').textContent = line.item + ' — Month-wise Details';
+  document.getElementById('vol-line-item').textContent     = line.item || '—';
+  document.getElementById('vol-line-unit').textContent     = line.unit || '—';
+  document.getElementById('vol-line-baseline').textContent = fmtNum(line.baseline, 0);
+
+  // sync chips
+  document.querySelectorAll('[data-est-id-chip]').forEach(function(el){ el.textContent = est.id || ''; });
+  document.querySelectorAll('[data-est-status-chip]').forEach(function(el){
+    el.textContent = est.status || '';
+    el.className = 'chip chip-'+(est.status||'draft').toLowerCase().replace(/\s+/g,'');
+  });
+
+  // populate month filter (preserve selection)
+  var filterSel = document.getElementById('vol-line-month-filter');
+  var prevFilter = filterSel ? filterSel.value : '';
+  if (filterSel) {
+    filterSel.innerHTML = '<option value="">All Months</option>'
+      + months.map(function(mo){ return '<option value="'+mo.key+'">'+mo.label+'</option>'; }).join('');
+    filterSel.value = (prevFilter && months.some(function(m){ return m.key===prevFilter; })) ? prevFilter : '';
+  }
+  var activeFilter = filterSel ? filterSel.value : '';
+
+  // Auto-propagate first month's value to all empty (non-manually-set) months on load
+  if (months.length > 0) {
+    if (!line.monthly[months[0].key]) line.monthly[months[0].key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+    var fv = line.monthly[months[0].key].estVolume;
+    if (fv !== null && fv !== undefined) {
+      months.forEach(function(mo) {
+        if (!line.monthly[mo.key]) line.monthly[mo.key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+        var m = line.monthly[mo.key];
+        if (!m.estManual && (m.estVolume === null || m.estVolume === undefined)) m.estVolume = fv;
+      });
+    }
+  }
+
+  var totalEstVol = 0, totalEstRev = 0, totalActVol = 0, totalActRev = 0, hasAct = false;
+  var rateType = line.rateType || 'Flat';
+  var baseline = line.baseline || 0;
+  var rows = [];
+  months.forEach(function(mo, i) {
+    if (!line.monthly[mo.key]) line.monthly[mo.key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null };
+    var m = line.monthly[mo.key];
+    var ev = m.estVolume; var er = computeVolBilling(line, ev || 0);
+    totalEstVol += (ev || 0); totalEstRev += er;
+    if (m.actualVolume != null) { totalActVol += m.actualVolume; hasAct = true; }
+    if (m.actualRevenue != null) { totalActRev += m.actualRevenue; }
+    if (activeFilter && mo.key !== activeFilter) return;   // apply month filter
+    rows.push('<tr>'
+      + '<td style="text-align:center;">'+(i+1)+'</td>'
+      + '<td>'+mo.label+'</td>'
+      + '<td>'+rateType+'</td>'
+      + '<td style="text-align:right;">'+fmtNum(baseline,0)+'</td>'
+      + '<td style="text-align:right;"><input class="form-input" type="number" min="0" step="1" style="text-align:right;max-width:120px;" value="'+(ev===null||ev===undefined?'':ev)+'"'+(isLocked?' disabled':'')+' onchange="onVolumeLineMonthChange('+currentVolLineIdx+',\''+mo.key+'\',this.value)"></td>'
+      + '<td style="text-align:right;">'+fmtNum(er,0)+'</td>'
+      + '<td style="text-align:right;">'+(m.actualVolume!=null ? fmtNum(m.actualVolume,0) : '—')+'</td>'
+      + '<td style="text-align:right;">'+(m.actualRevenue!=null ? fmtNum(m.actualRevenue,0) : '—')+'</td>'
+      + '</tr>');
+  });
+  // show Total row only when all months are visible
+  if (!activeFilter) {
+    rows.push('<tr style="font-weight:700;background:var(--rw-oyster);border-top:2px solid var(--rw-border);">'
+      + '<td colspan="4">Total</td>'
+      + '<td style="text-align:right;">'+fmtNum(totalEstVol,0)+'</td>'
+      + '<td style="text-align:right;">'+fmtNum(totalEstRev,0)+'</td>'
+      + '<td style="text-align:right;">'+(hasAct ? fmtNum(totalActVol,0) : '—')+'</td>'
+      + '<td style="text-align:right;">'+(hasAct ? fmtNum(totalActRev,0) : '—')+'</td>'
+      + '</tr>');
+  }
+
+  document.getElementById('vol-line-tbody').innerHTML = rows.join('') || '<tr><td colspan="8" style="text-align:center;color:var(--rw-slate);padding:20px;">No months applicable.</td></tr>';
+}
+
+function onVolumeLineMonthChange(lineIdx, monthKey, val) {  // first-month entry auto-propagates to all un-overridden months
+  var est = getCurrentEst();
+  var line = est.volumeLines[lineIdx];
+  var months = projectMonths(est).filter(function(mo) {
+    if (line.effStart && mo.key < line.effStart.slice(0,7)) return false;
+    if (line.effEnd   && mo.key > line.effEnd.slice(0,7))   return false;
+    return true;
+  });
+  var v = null;
+  if (val !== '') {
+    v = Number(val);
+    if (isNaN(v) || !Number.isInteger(v) || v < 0) {
+      showToast('Estimated Volume must be a whole number (0 or greater).', 'error');
+      renderVolumeLineDetail(); return;
+    }
+  }
+  var firstKey = months.length ? months[0].key : monthKey;
+  if (monthKey === firstKey) {
+    months.forEach(function(mo) {
+      var e = line.monthly[mo.key] || (line.monthly[mo.key] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null });
+      if (!e.estManual) e.estVolume = v;
+    });
+  } else {
+    var e = line.monthly[monthKey] || (line.monthly[monthKey] = { estVolume:null, estManual:false, actualVolume:null, actualRevenue:null });
+    e.estVolume = v; e.estManual = true;
+  }
+  renderVolumeLineDetail();
 }
 
 // Estimated Volume must be a whole number. Editing the first project month
@@ -6195,6 +6412,7 @@ function syncMdActive() {
   var target = current.replace(/^screen-/, '');
   // Map est sub-screens back to their parent list entry
   if (['est-rls','est-other','est-general','est-adjust','est-volume','est-financial',
+       'vol-line-detail',
        'estimation-detail','estimation-approval-history','estimation-version-history','estimation-version-view'].indexOf(target) !== -1) {
     target = 'estimation-list';
   }

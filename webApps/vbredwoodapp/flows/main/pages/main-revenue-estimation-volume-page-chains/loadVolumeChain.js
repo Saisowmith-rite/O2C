@@ -36,7 +36,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       return adj;
     }
     if (rateType === 'Flat') {
-      var rate = line.rate || 0, base = rnd(vol * rate);
+      var rate = line.rate || 0;
+      var baseVol = (line.revenueCalcFrom === 'Baseline Volume') ? baseline : vol;
+      var base = rnd(baseVol * rate);
       if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(base);
       var vup = baseline * (1 + (line.upPct || 0) / 100), vlo = baseline * (1 - (line.dnPct || 0) / 100);
       if (line.deadbandType === 'Flat') {

@@ -123,16 +123,18 @@ CREATE OR REPLACE PACKAGE pkg_oc_calc AS
   ) RETURN t_result;
 
   -- Case 5b: Flat Rate + Flat deadband
+  -- p_revenue_calc_from: 'Baseline Volume' → base = baseline×rate; else base = volume×rate
   FUNCTION compute_flat_flat_db(
-    p_volume          NUMBER,
-    p_rate            NUMBER,
-    p_baseline        NUMBER,
-    p_up_pct          NUMBER,
-    p_dn_pct          NUMBER,
-    p_arc_rate        NUMBER,
-    p_rrc_rate        NUMBER,
-    p_mbg_applicable  VARCHAR2 DEFAULT 'No',
-    p_mbg             NUMBER   DEFAULT NULL
+    p_volume              NUMBER,
+    p_rate                NUMBER,
+    p_baseline            NUMBER,
+    p_up_pct              NUMBER,
+    p_dn_pct              NUMBER,
+    p_arc_rate            NUMBER,
+    p_rrc_rate            NUMBER,
+    p_revenue_calc_from   VARCHAR2 DEFAULT 'Entered Volume',
+    p_mbg_applicable      VARCHAR2 DEFAULT 'No',
+    p_mbg                 NUMBER   DEFAULT NULL
   ) RETURN t_result;
 
   -- Cases 5a / 5c: Flat Rate + Tier deadband (5c = range-based).
@@ -406,7 +408,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
   -- ---------------------------------------------------------------
   -- Case 5b — Flat Rate + Flat deadband
   --
-  -- Base billing = p_volume × p_rate for all zones.
+  -- p_revenue_calc_from = 'Baseline Volume': base = baseline × rate (take-or-pay)
+  -- otherwise: base = volume × rate
   -- ARC: base + (volume above upper boundary) × p_arc_rate
   -- RRC: base - (shortfall below lower boundary) × p_rrc_rate
   -- ---------------------------------------------------------------
@@ -414,12 +417,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     p_volume NUMBER, p_rate NUMBER, p_baseline NUMBER,
     p_up_pct NUMBER, p_dn_pct NUMBER,
     p_arc_rate NUMBER, p_rrc_rate NUMBER,
+    p_revenue_calc_from VARCHAR2 DEFAULT 'Entered Volume',
     p_mbg_applicable VARCHAR2 DEFAULT 'No', p_mbg NUMBER DEFAULT NULL
   ) RETURN t_result IS
     r      t_result;
     v_up   NUMBER := p_baseline * (1 + NVL(p_up_pct,0)/100);
     v_lo   NUMBER := p_baseline * (1 - NVL(p_dn_pct,0)/100);
-    v_base NUMBER := ROUND(p_volume * p_rate, 2);
+    v_base NUMBER := ROUND(
+      CASE WHEN p_revenue_calc_from = 'Baseline Volume'
+           THEN p_baseline * p_rate
+           ELSE p_volume  * p_rate
+      END, 2);
     v_adj  NUMBER := 0;
   BEGIN
     IF p_volume > v_up THEN
@@ -607,6 +615,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
           v_eval_vol, v_rc_line.rate, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
+          NVL(v_rc_line.revenue_calc_from, 'Entered Volume'),
           v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
       ELSE
         -- Cases 5a (Tier Based) and 5c (Tier Range Based)
