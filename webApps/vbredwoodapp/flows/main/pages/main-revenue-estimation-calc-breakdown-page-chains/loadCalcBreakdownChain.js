@@ -108,11 +108,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     var mbg_formula = (mbgAmt !== null && finalTotal !== total)
       ? 'MBG floor(' + fmt(mbgAmt) + ') applied — raised from ' + fmt(total) : '';
 
+    var final_calc;
+    if (adj === 0) {
+      final_calc = 'Base(' + fmt(base) + ') = ' + fmt(finalTotal);
+    } else if (adj > 0) {
+      final_calc = fmt(base) + ' + ' + fmt(adj) + ' = ' + fmt(total) + (finalTotal !== total ? ' → MBG(' + fmt(finalTotal) + ')' : '');
+    } else {
+      final_calc = fmt(base) + ' − ' + fmt(Math.abs(adj)) + ' = ' + fmt(total) + (finalTotal !== total ? ' → MBG(' + fmt(finalTotal) + ')' : '');
+    }
+
     return {
       vol: vol, vup: vup, vlo: vlo, zone: zone,
       base: base, adj: adj, total: total,
       finalTotal: finalTotal, mbgLifted: finalTotal !== total,
-      base_formula: base_formula, adj_formula: adj_formula, mbg_formula: mbg_formula
+      base_formula: base_formula, adj_formula: adj_formula,
+      mbg_formula: mbg_formula, final_calc: final_calc
     };
   }
 
@@ -483,8 +493,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               };
             });
 
-            /* Build monthly detail rows (one per line × month) */
+            /* Build monthly detail rows (one per line × month) + per-item subtotals */
             var volDetailRows = [];
+            var grandTotalRev = 0;
             cfgLines.forEach(function(ln, i) {
               var lineId   = ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
               var lineObj  = {
@@ -505,9 +516,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 tiers:            (ln.tiers || []).map(function(t) { return { direction: t.direction, from: num(t.volumeFrom), to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; })
               };
               var savedLine = saved[lineId] || {};
+              var itemTotal = 0;
               months.forEach(function(m) {
                 var vol = savedLine[m.key] != null ? savedLine[m.key] : null;
                 var d   = computeVolDetail(lineObj, vol);
+                if (vol != null) itemTotal += d.finalTotal;
                 volDetailRows.push({
                   vd_key:       lineId + '_' + m.key,
                   item_name:    ln.itemName || '—',
@@ -520,11 +533,35 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   base_rev:     vol != null ? d.base : '—',
                   adj_formula:  vol != null ? d.adj_formula  : '—',
                   adj:          vol != null ? d.adj          : '—',
+                  final_calc:   vol != null ? d.final_calc   : '—',
                   total_rev:    vol != null ? d.finalTotal   : '—',
                   mbg_formula:  vol != null ? d.mbg_formula  : '',
                   mbg_flag:     d.mbgLifted ? 'MBG' : ''
                 });
               });
+              /* Per-item subtotal row */
+              var itemTotalR = rnd(itemTotal);
+              grandTotalRev += itemTotalR;
+              volDetailRows.push({
+                vd_key:      lineId + '_SUBTOTAL',
+                item_name:   (ln.itemName || '—') + ' — SUBTOTAL',
+                month_lbl:   months.length + ' months',
+                vol: '—', vup: '—', vlo: '—', zone: '—',
+                base_formula: '—', base_rev: '—', adj_formula: '—', adj: '—',
+                final_calc:  '∑ ' + months.length + ' months',
+                total_rev:   itemTotalR,
+                mbg_formula: '', mbg_flag: ''
+              });
+            });
+            /* Grand total row */
+            volDetailRows.push({
+              vd_key:      'VOL_GRAND_TOTAL',
+              item_name:   '= VOLUME REVENUE TOTAL',
+              month_lbl:   '', vol: '', vup: '', vlo: '', zone: '',
+              base_formula: '', base_rev: '', adj_formula: '', adj: '',
+              final_calc:  '∑ all lines',
+              total_rev:   rnd(grandTotalRev),
+              mbg_formula: '', mbg_flag: ''
             });
 
             $page.variables.volParamsADP.data   = volParamRows;
