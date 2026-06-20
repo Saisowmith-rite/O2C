@@ -20,14 +20,20 @@
       "input": "none"
     },
 
-    "rlsOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
-    "ocrOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
-    "giOpen":  { "type": "boolean", "defaultValue": true,  "input": "none" },
-    "volOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+    "pnlOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+    "rlsOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "ocrOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "giOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "volOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
 
+    "pnlTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
     "rlsTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
     "ocrTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
 
+    "pnlTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "row_id", "data": [] }
+    },
     "rlsTableADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "any", "keyAttributes": "role_name", "data": [] }

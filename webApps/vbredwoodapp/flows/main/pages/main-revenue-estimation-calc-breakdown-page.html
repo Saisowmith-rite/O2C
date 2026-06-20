@@ -98,6 +98,38 @@
 
       </div>
 
+      <!-- ═══════════════════ P&L RECONCILIATION ══════════════════════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; cursor:pointer; background:#1E293B;"
+             on-click="[[ function(){ $page.variables.pnlOpen = !$page.variables.pnlOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-report" style="font-size:16px; color:#94A3B8;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#F1F5F9;">P&amp;L Reconciliation — Evidence for Financial Summary</span>
+          </div>
+          <span style="font-size:18px; color:#94A3B8; font-weight:300;">
+            <oj-bind-text value="[[ $variables.pnlOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.pnlOpen ]]">
+          <div style="padding:10px 20px 6px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+            <span style="font-size:11px; color:#64748B;">Each row traces directly to a Financial Summary line item. Columns sum to the TOTAL which matches the summary above. Overhead rows derive from the GI % inputs applied per year.</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="pnlTable"
+              data="[[ $variables.pnlTableADP ]]"
+              columns="[[ $variables.pnlTableColumns ]]"
+              style="width:100%; min-width:600px;"
+              display="grid"
+              density="compact">
+            </oj-table>
+          </div>
+        </oj-bind-if>
+
+      </div>
+
       <!-- ═══════════════════ SECTION 1: RESOURCE LOADING ═══════════ -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
 
@@ -106,7 +138,7 @@
              on-click="[[ function(){ $page.variables.rlsOpen = !$page.variables.rlsOpen; } ]]">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="oj-ux-ico-user-group" style="font-size:16px; color:#475569;"></span>
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">1. Resource Loading</span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">1. Resource Loading <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Labor Revenue &amp; Resource Costs)</span></span>
           </div>
           <span style="font-size:18px; color:#64748B; font-weight:300;">
             <oj-bind-text value="[[ $variables.rlsOpen ? '▲' : '▼' ]]"></oj-bind-text>
@@ -138,7 +170,7 @@
              on-click="[[ function(){ $page.variables.ocrOpen = !$page.variables.ocrOpen; } ]]">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="oj-ux-ico-add" style="font-size:16px; color:#475569;"></span>
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">2. Other Cost &amp; Revenue</span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">2. Other Cost &amp; Revenue <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Other Direct Labor/Non-Labor rows)</span></span>
           </div>
           <span style="font-size:18px; color:#64748B; font-weight:300;">
             <oj-bind-text value="[[ $variables.ocrOpen ? '▲' : '▼' ]]"></oj-bind-text>
@@ -170,7 +202,7 @@
              on-click="[[ function(){ $page.variables.giOpen = !$page.variables.giOpen; } ]]">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="oj-ux-ico-settings" style="font-size:16px; color:#475569;"></span>
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">3. Other Estimation Inputs</span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">3. Other Estimation Inputs <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Travel, Contingency, Commission, Innovation, Mgmt, SGA rows)</span></span>
           </div>
           <span style="font-size:18px; color:#64748B; font-weight:300;">
             <oj-bind-text value="[[ $variables.giOpen ? '▲' : '▼' ]]"></oj-bind-text>
@@ -376,7 +408,7 @@
              on-click="[[ function(){ $page.variables.volOpen = !$page.variables.volOpen; } ]]">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="oj-ux-ico-chart-bar" style="font-size:16px; color:#475569;"></span>
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">4. Volume Revenue</span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">4. Volume Revenue <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Volume Revenue row)</span></span>
           </div>
           <span style="font-size:18px; color:#64748B; font-weight:300;">
             <oj-bind-text value="[[ $variables.volOpen ? '▲' : '▼' ]]"></oj-bind-text>

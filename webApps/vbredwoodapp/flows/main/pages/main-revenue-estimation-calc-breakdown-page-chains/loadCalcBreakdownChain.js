@@ -150,6 +150,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ── 2. Trigger PNL save + load PNL rows ─────────────────────── */
         var laborRevTotal = 0, volRevTotal = 0, grossRevTotal = 0, totalCostTotal = 0, grossMarginTotal = 0, otherRevTotal = 0, discountTotal = 0;
+        var pnlRows = [];
         try {
           await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',
@@ -162,7 +163,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var pnlResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl', { credentials: 'include', headers: { 'Accept': 'application/json' } });
           if (pnlResp.ok) {
             var pnlJson = await pnlResp.json();
-            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
             pnlRows.forEach(function(r) {
               laborRevTotal    += num(r.labor_revenue);
               volRevTotal      += num(r.volume_revenue);
@@ -201,13 +202,73 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost:       tcR,
           grossMargin:     gmR,
           grossMarginPct:  gmpct,
-          /* formula strings */
           laborRevFormula:  'Sum of monthly (billed hrs × bill rate) per resource',
           volumeRevFormula: 'Sum of monthly billing per rate card line',
           grossRevFormula:  grFormula,
           totalCostFormula: 'Resource cost + Direct costs + Overhead allocations',
           grossMarginFormula: gmFormula
         };
+
+        /* ── 2b. P&L Reconciliation Table ────────────────────────────── */
+        /* Row definitions matching Financial Summary line items in order  */
+        var PNL_DEFS = [
+          { id: 'hdr_rev',   label: 'REVENUE',                     field: null,                    type: 'header'   },
+          { id: 'labor_rev', label: 'Labor Revenue',                field: 'labor_revenue',         type: 'normal'   },
+          { id: 'vol_rev',   label: 'Volume Revenue',               field: 'volume_revenue',        type: 'normal'   },
+          { id: 'gross_rev', label: 'GROSS REVENUE',                field: 'gross_revenue',         type: 'total'    },
+          { id: 'discount',  label: 'Discount',                     field: 'discount',              type: 'normal'   },
+          { id: 'net_rev',   label: 'NET REVENUE',                  field: 'net_revenue',           type: 'total'    },
+          { id: 'hdr_dc',    label: 'DIRECT COSTS',                 field: null,                    type: 'header'   },
+          { id: 'res_cost',  label: 'Resource Costs',               field: 'resource_cost',         type: 'normal',  note: 'Corp rate × billed hours per resource' },
+          { id: 'od_lab',    label: 'Other Direct Labor',           field: 'other_direct_labor',    type: 'normal',  note: 'Other Cost & Revenue lines (Labor)' },
+          { id: 'od_nlab',   label: 'Other Direct Non-Labor',       field: 'other_direct_non_labor',type: 'normal',  note: 'Other Cost & Revenue lines (Non-Labor)' },
+          { id: 'tdc',       label: 'TOTAL DIRECT COSTS',           field: 'total_direct_cost',     type: 'subtotal' },
+          { id: 'dgm',       label: 'DIRECT GROSS MARGIN',          field: 'direct_gm',             type: 'subtotal' },
+          { id: 'hdr_oh',    label: 'OVERHEAD & ADJUSTMENTS',       field: null,                    type: 'header'   },
+          { id: 'travel',    label: 'Travel',                       field: 'travel_cost',           type: 'normal',  note: 'Travel % (GI) × Net Revenue' },
+          { id: 'cont',      label: 'Contingency',                  field: 'contingency_cost',      type: 'normal',  note: 'Contingency % (GI) × Net Revenue' },
+          { id: 'comm',      label: 'Commission',                   field: 'commission_cost',       type: 'normal',  note: 'Commissions % (GI) × Net Revenue' },
+          { id: 'innov',     label: 'Innovation Fund',              field: 'innovation_cost',       type: 'normal',  note: 'Innovation Fund % (GI) × Net Revenue' },
+          { id: 'mgmt',      label: 'Mgmt Overhead',                field: 'mgmt_overhead',         type: 'normal',  note: 'Mgmt Overheads % (GI) × Net Revenue' },
+          { id: 'gm',        label: 'GROSS MARGIN',                 field: 'gross_margin',          type: 'total'    },
+          { id: 'hdr_sga',   label: 'SGA & TOTAL',                  field: null,                    type: 'header'   },
+          { id: 'sga',       label: 'SGA Costs',                    field: 'sga_cost',              type: 'normal',  note: 'SGA % (GI) × Net Revenue' },
+          { id: 'tc',        label: 'TOTAL COSTS',                  field: 'total_cost',            type: 'total'    },
+          { id: 'om',        label: 'OPERATING MARGIN',             field: 'operating_margin',      type: 'total'    }
+        ];
+
+        /* Index PNL rows by YYYY-MM key */
+        var pnlByMk = {};
+        pnlRows.forEach(function(r) { pnlByMk[r.period_year + '-' + pad2(r.period_month)] = r; });
+
+        /* Build dynamic columns: fixed label col + one per project month + TOTAL */
+        var pnlCols = [
+          { headerText: 'P&L Line Item', field: 'row_label', width: '230px', frozenEdge: 'start' },
+          { headerText: 'Source',        field: 'row_note',  width: '240px' }
+        ];
+        months.forEach(function(m) { pnlCols.push({ headerText: m.label, field: 'mk_' + m.key.replace('-','_'), width: '110px' }); });
+        pnlCols.push({ headerText: 'TOTAL', field: 'pnl_total', width: '130px' });
+
+        var pnlTableRows = PNL_DEFS.map(function(def) {
+          var row = { row_id: def.id, row_label: (def.type === 'header' ? '── ' + def.label + ' ──' : (def.type !== 'normal' ? '▶ ' + def.label : '  ' + def.label)), row_note: def.note || '' };
+          if (!def.field) {
+            months.forEach(function(m) { row['mk_' + m.key.replace('-','_')] = ''; });
+            row.pnl_total = '';
+          } else {
+            var total = 0;
+            months.forEach(function(m) {
+              var r = pnlByMk[m.key];
+              var val = r ? rnd(num(r[def.field])) : 0;
+              row['mk_' + m.key.replace('-','_')] = val !== 0 ? val : 0;
+              total += val;
+            });
+            row.pnl_total = rnd(total);
+          }
+          return row;
+        });
+
+        $page.variables.pnlTableColumns = pnlCols;
+        $page.variables.pnlTableADP.data = pnlTableRows;
 
         /* ── 3. Resource Loading ──────────────────────────────────────── */
         try {
