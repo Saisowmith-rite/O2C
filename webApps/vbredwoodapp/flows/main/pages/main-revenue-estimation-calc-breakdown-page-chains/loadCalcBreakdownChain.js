@@ -29,15 +29,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     return months;
   }
 
-  /* Extended billing engine — returns detail fields + formula strings */
+  /* Extended billing engine — covers all 18 rate-type × deadband scenarios */
   function computeVolDetail(line, volume) {
-    var rateType = line.rateType || 'Flat';
+    var rateType = (line.rateType || 'Flat').trim();
     var baseline = line.baseline || 0;
     var mbgAmt   = (line.mbgApplicable === 'Yes') ? (line.mbg != null ? num(line.mbg) : null) : null;
     var vol      = (volume == null) ? 0 : Number(volume);
     if (isNaN(vol)) vol = 0;
 
     var dbApplicable = (line.deadbandApplicable || 'No') === 'Yes';
+    var dbType       = (line.deadbandType || 'Flat').trim();      // 'Flat' | 'Tier Based' | 'Tier Range Based'
+    /* 'From Deadband volume' → DBVol: adj starts at vUp/vLo boundary
+       'From Baseline Volume' → BLVol: adj starts at baseline (includes deadband zone) */
+    var useBLVol = (line.deadbandCalcBasis || '').indexOf('Baseline') !== -1;
+
     var vup = dbApplicable ? rnd(baseline * (1 + (line.upPct || 0) / 100)) : null;
     var vlo = dbApplicable ? rnd(baseline * (1 - (line.dnPct || 0) / 100)) : null;
 
@@ -50,67 +55,141 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     var base_formula = '—';
     var adj_formula  = dbApplicable ? 'Within Band → 0' : 'No Deadband';
 
-    if (rateType === 'Flat') {
+    /* ── BASE REVENUE ─────────────────────────────────────────────────── */
+    if (rateType === 'Flat' || rateType === 'Flat Rate') {
       var rate    = line.rate || 0;
       var baseVol = (line.revenueCalcFrom === 'Baseline Volume') ? baseline : vol;
       base = rnd(baseVol * rate);
       base_formula = (line.revenueCalcFrom === 'Baseline Volume')
         ? 'Baseline(' + fmt(baseline) + ') × ' + fmt(rate) + ' = ' + fmt(base)
         : 'Vol(' + fmt(vol) + ') × ' + fmt(rate) + ' = ' + fmt(base);
-      if (dbApplicable && line.deadbandType === 'Flat') {
-        if (vol > vup) {
-          adj = rnd((vol - vup) * (line.arcRate || 0));
-          adj_formula = '(' + fmt(vol) + ' − vUp(' + fmt(vup) + ')) × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
-        } else if (vol < vlo) {
-          adj = -rnd((vlo - vol) * (line.rrcRate || 0));
-          adj_formula = '(vLo(' + fmt(vlo) + ') − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
-        } else {
-          adj_formula = 'Within Band → 0';
-        }
-      }
-      total = rnd(base + adj);
+
     } else if (rateType === 'Fixed Amount') {
-      base  = num(line.fixedAmount);
-      base_formula = 'Fixed Amount = ' + fmt(base);
-      if (dbApplicable && line.deadbandType === 'Flat') {
-        if (vol > vup) {
-          adj = rnd((vol - vup) * (line.arcRate || 0));
-          adj_formula = '(' + fmt(vol) + ' − vUp(' + fmt(vup) + ')) × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
-        } else if (vol < vlo) {
-          adj = -rnd((vlo - vol) * (line.rrcRate || 0));
-          adj_formula = '(vLo(' + fmt(vlo) + ') − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
-        } else {
-          adj_formula = 'Within Band → 0';
-        }
-      }
-      total = rnd(base + adj);
+      base = num(line.fixedAmount);
+      base_formula = 'Fixed Amt = ' + fmt(base);
+
     } else if (rateType === 'Slab Incremental') {
       var t2 = 0, slabParts = [];
-      (line.slabs || []).forEach(function(s) {
+      (line.slabs || []).forEach(function(s, si) {
         if (vol < s.from) return;
         var effTo = (s.to != null) ? s.to : vol;
         var u = Math.min(vol, effTo) - s.from + 1;
-        if (u > 0) { t2 += rnd(u * (s.rate || 0)); slabParts.push(fmt(u) + '×' + fmt(s.rate)); }
+        if (u > 0) {
+          var amt = rnd(u * (s.rate || 0));
+          t2 += amt;
+          slabParts.push((si === 0 ? 'First ' : 'Next ') + fmt(u) + ' units @ ' + fmt(s.rate) + ' = ' + fmt(amt));
+        }
       });
       total = base = rnd(t2);
-      base_formula = slabParts.length ? '(' + slabParts.join(' + ') + ') = ' + fmt(total) : 'Slab Incr = ' + fmt(total);
+      base_formula = slabParts.length ? slabParts.join('; ') + ' → Total: ' + fmt(total) : 'Slab Incr = ' + fmt(total);
+
     } else if (rateType === 'Slab Bulk') {
-      var sr = 0;
-      (line.slabs || []).forEach(function(s) { if (vol >= s.from && (s.to == null || vol <= s.to)) sr = s.rate || 0; });
+      var sr = 0, slabLabel = '—';
+      (line.slabs || []).forEach(function(s) {
+        if (vol >= s.from && (s.to == null || vol <= s.to)) {
+          sr = s.rate || 0;
+          slabLabel = s.to != null ? (fmt(s.from) + '–' + fmt(s.to)) : ('≥' + fmt(s.from));
+        }
+      });
       total = base = rnd(vol * sr);
-      base_formula = 'Vol(' + fmt(vol) + ') × SlabRate(' + fmt(sr) + ') = ' + fmt(total);
+      base_formula = 'Vol ' + fmt(vol) + ' in slab [' + slabLabel + '] → all ' + fmt(vol) + ' × ' + fmt(sr) + ' = ' + fmt(total);
+
     } else {
       total = base = rnd(vol * (line.rate || 0));
       base_formula = 'Vol(' + fmt(vol) + ') × ' + fmt(line.rate || 0) + ' = ' + fmt(total);
     }
 
-    var finalTotal = (mbgAmt !== null && total < mbgAmt) ? mbgAmt : total;
+    /* ── DEADBAND ADJUSTMENT (Flat Rate & Fixed Amount only) ──────────── */
+    if (dbApplicable && (rateType === 'Flat' || rateType === 'Flat Rate' || rateType === 'Fixed Amount')) {
+      /* Adjustment start points differ by calc basis */
+      var arcStart = useBLVol ? baseline : vup; // ARC: from baseline (BLVol) or from vUp (DBVol)
+      var rrcStart = useBLVol ? baseline : vlo; // RRC: from baseline (BLVol) or from vLo (DBVol)
+
+      if (zone === 'ARC') {
+        var excess = rnd(vol - arcStart);
+        var basisLbl = useBLVol ? 'Vol−BL(' + fmt(baseline) + ')' : 'Vol−vUp(' + fmt(vup) + ')';
+
+        if (dbType === 'Flat') {
+          adj = rnd(excess * (line.arcRate || 0));
+          adj_formula = '(' + fmt(vol) + ' − ' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vUp(' + fmt(vup) + ')') + ') × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
+
+        } else if (dbType === 'Tier Based') {
+          /* Incremental: walk ARC tiers from closest to arcStart outward, cumulative buckets */
+          var arcTiers = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
+          arcTiers.sort(function(a, b) { return a.from - b.from; });
+          var remEx = excess, parts = [];
+          arcTiers.forEach(function(t) {
+            if (remEx <= 0) return;
+            var cap = t.to != null ? rnd(t.to - t.from) : remEx;
+            var u   = Math.min(remEx, cap);
+            if (u > 0) { adj += rnd(u * t.unitRate); parts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = ' + fmt(rnd(u * t.unitRate))); remEx -= u; }
+          });
+          adj_formula = basisLbl + ' excess=' + fmt(excess) + ' → ' + (parts.join(' + ') || '0');
+
+        } else if (dbType === 'Tier Range Based') {
+          /* Bulk: all excess units at the rate of whichever tier vol falls in */
+          var arcTiersR = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
+          var mT = null;
+          arcTiersR.forEach(function(t) { if (vol >= t.from && (t.to == null || vol <= t.to)) mT = t; });
+          if (mT) {
+            adj = rnd(excess * mT.unitRate);
+            adj_formula = basisLbl + ' excess=' + fmt(excess) + ' × ARC tier rate ' + fmt(mT.unitRate) + ' = +' + fmt(adj);
+          } else {
+            adj_formula = 'ARC: no matching tier for vol=' + fmt(vol);
+          }
+        }
+
+      } else if (zone === 'RRC') {
+        var deficit = rnd(rrcStart - vol);
+        var basisLblR = useBLVol ? 'BL(' + fmt(baseline) + ')−Vol' : 'vLo(' + fmt(vlo) + ')−Vol';
+
+        if (dbType === 'Flat') {
+          adj = -rnd(deficit * (line.rrcRate || 0));
+          adj_formula = '(' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vLo(' + fmt(vlo) + ')') + ' − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
+
+        } else if (dbType === 'Tier Based') {
+          /* Incremental: walk RRC tiers from closest to rrcStart outward, cumulative buckets */
+          var rrcTiers = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
+          rrcTiers.sort(function(a, b) { return b.from - a.from; }); // DESC — highest `from` is closest to rrcStart
+          var remDef = deficit, rparts = [];
+          rrcTiers.forEach(function(t) {
+            if (remDef <= 0) return;
+            var cap = t.to != null ? rnd(t.to - t.from) : remDef;
+            var u   = Math.min(remDef, cap);
+            if (u > 0) { adj -= rnd(u * t.unitRate); rparts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = −' + fmt(rnd(u * t.unitRate))); remDef -= u; }
+          });
+          adj_formula = basisLblR + ' deficit=' + fmt(deficit) + ' → ' + (rparts.join(' + ') || '0');
+
+        } else if (dbType === 'Tier Range Based') {
+          /* Bulk: all deficit units at the rate of whichever tier vol falls in */
+          var rrcTiersR = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
+          var mR = null;
+          rrcTiersR.forEach(function(t) { if (vol >= t.from && (t.to == null || vol <= t.to)) mR = t; });
+          if (mR) {
+            adj = -rnd(deficit * mR.unitRate);
+            adj_formula = basisLblR + ' deficit=' + fmt(deficit) + ' × RRC tier rate ' + fmt(mR.unitRate) + ' = ' + fmt(adj);
+          } else {
+            adj_formula = 'RRC: no matching tier for vol=' + fmt(vol);
+          }
+        }
+
+      } else {
+        adj_formula = 'Within Band [' + fmt(vlo) + '–' + fmt(vup) + '] → 0';
+      }
+
+      adj   = rnd(adj);
+      total = rnd(base + adj);
+    } else if (rateType !== 'Slab Incremental' && rateType !== 'Slab Bulk') {
+      total = rnd(base); // no deadband for these types
+    }
+
+    var finalTotal  = (mbgAmt !== null && total < mbgAmt) ? mbgAmt : total;
     var mbg_formula = (mbgAmt !== null && finalTotal !== total)
-      ? 'MBG floor(' + fmt(mbgAmt) + ') applied — raised from ' + fmt(total) : '';
+      ? 'MBG floor(' + fmt(mbgAmt) + ') → raised from ' + fmt(total) : '';
 
     var final_calc;
     if (adj === 0) {
-      final_calc = 'Base(' + fmt(base) + ') = ' + fmt(finalTotal);
+      final_calc = finalTotal !== total ? fmt(total) + ' → MBG(' + fmt(finalTotal) + ')' : fmt(finalTotal);
     } else if (adj > 0) {
       final_calc = fmt(base) + ' + ' + fmt(adj) + ' = ' + fmt(total) + (finalTotal !== total ? ' → MBG(' + fmt(finalTotal) + ')' : '');
     } else {
@@ -499,21 +578,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             cfgLines.forEach(function(ln, i) {
               var lineId   = ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
               var lineObj  = {
-                rateType:         ln.rateType || 'Flat',
-                rate:             num(ln.rate),
-                fixedAmount:      num(ln.fixedAmount),
-                baseline:         num(ln.baselineVolume),
-                upPct:            num(ln.upsidePct),
-                dnPct:            num(ln.downsidePct),
-                arcRate:          num(ln.arcUnitRate),
-                rrcRate:          num(ln.rrcUnitRate),
+                rateType:           ln.rateType || 'Flat',
+                rate:               num(ln.rate),
+                fixedAmount:        num(ln.fixedAmount),
+                baseline:           num(ln.baselineVolume),
+                upPct:              num(ln.upsidePct),
+                dnPct:              num(ln.downsidePct),
+                arcRate:            num(ln.arcUnitRate),
+                rrcRate:            num(ln.rrcUnitRate),
                 deadbandApplicable: ln.deadbandApplicable || 'No',
-                deadbandType:     ln.deadbandType || 'Flat',
-                revenueCalcFrom:  ln.revenueCalcFrom || 'Entered Volume',
-                mbgApplicable:    ln.mbgApplicable || 'No',
-                mbg:              num(ln.mbgAmount),
-                slabs:            (ln.slabs || []).map(function(s) { return { from: num(s.volumeFrom), to: s.volumeTo != null ? Number(s.volumeTo) : null, rate: num(s.slabRate) }; }),
-                tiers:            (ln.tiers || []).map(function(t) { return { direction: t.direction, from: num(t.volumeFrom), to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; })
+                deadbandType:       ln.deadbandType || 'Flat',
+                deadbandCalcBasis:  ln.deadbandCalcBasis || ln.deadband_calc_basis || ln.deadBandCalcBasis || 'From Deadband volume',
+                revenueCalcFrom:    ln.revenueCalcFrom || 'Entered Volume',
+                mbgApplicable:      ln.mbgApplicable || 'No',
+                mbg:                num(ln.mbgAmount),
+                slabs:              (ln.slabs || []).map(function(s) { return { from: num(s.volumeFrom), to: s.volumeTo != null ? Number(s.volumeTo) : null, rate: num(s.slabRate) }; }),
+                tiers:              (ln.tiers || []).map(function(t) { return { direction: t.direction, from: num(t.volumeFrom), to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; })
               };
               var savedLine = saved[lineId] || {};
               var itemTotal = 0;
