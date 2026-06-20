@@ -163,47 +163,53 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var hcMon  = groups.reduce(function(s, g) { return s + g.head_count * g.month_count; }, 0);
         var monCnt = groups.reduce(function(s, g) { return s + g.month_count; }, 0);
 
-        var pnl = { headCount: [monCnt > 0 ? Math.round(hcMon / monCnt * 100) / 100 : 0] };
-        groups.forEach(function(g) { pnl.headCount.push(g.head_count); });
-
+        /* Build fixed 3-slot arrays [total, y0/transition, y1+] so yoy()'s
+           idx mapping (y0→1, y1→2) always aligns: year_index=0→slot1, ≥1→slot2. */
+        var hcMon0 = 0, hcSum0 = 0, hcMon1 = 0, hcSum1 = 0;
+        groups.forEach(function(g) {
+          if (g.year_index === 0) { hcSum0 += g.head_count * g.month_count; hcMon0 += g.month_count; }
+          else                    { hcSum1 += g.head_count * g.month_count; hcMon1 += g.month_count; }
+        });
+        var pnl = { headCount: [
+          monCnt > 0 ? Math.round(hcMon  / monCnt * 100) / 100 : 0,
+          hcMon0 > 0 ? Math.round(hcSum0 / hcMon0 * 100) / 100 : 0,
+          hcMon1 > 0 ? Math.round(hcSum1 / hcMon1 * 100) / 100 : 0
+        ]};
         FIELDS.forEach(function(f) {
-          var key = f[0], col = f[1];
-          pnl[key] = [Math.round(totals[col] * 100) / 100];
-          groups.forEach(function(g) { pnl[key].push(g[col]); });
+          var key = f[0], col = f[1], s1 = 0, s2 = 0;
+          groups.forEach(function(g) { if (g.year_index === 0) s1 += g[col]; else s2 += g[col]; });
+          pnl[key] = [Math.round(totals[col] * 100) / 100, s1, s2];
         });
 
         /* Step 7: Derived percentages */
         function pct(num, denom) { return denom !== 0 ? Math.round(num / denom * 10000) / 100 : 0; }
-        pnl.directGrossMarginPct = [pct(pnl.directGrossMargin[0], pnl.netRevenue[0])];
-        pnl.grossMarginPct       = [pct(pnl.grossMargin[0],       pnl.netRevenue[0])];
-        pnl.operatingMarginPct   = [pct(pnl.operatingMargin[0],   pnl.netRevenue[0])];
-        groups.forEach(function(g) {
-          var nr = g.net_revenue;
-          pnl.directGrossMarginPct.push(pct(g.direct_gm,       nr));
-          pnl.grossMarginPct.push(      pct(g.gross_margin,     nr));
-          pnl.operatingMarginPct.push(  pct(g.operating_margin, nr));
-        });
+        pnl.directGrossMarginPct = [pct(pnl.directGrossMargin[0], pnl.netRevenue[0]),
+                                    pct(pnl.directGrossMargin[1], pnl.netRevenue[1]),
+                                    pct(pnl.directGrossMargin[2], pnl.netRevenue[2])];
+        pnl.grossMarginPct       = [pct(pnl.grossMargin[0],       pnl.netRevenue[0]),
+                                    pct(pnl.grossMargin[1],       pnl.netRevenue[1]),
+                                    pct(pnl.grossMargin[2],       pnl.netRevenue[2])];
+        pnl.operatingMarginPct   = [pct(pnl.operatingMargin[0],   pnl.netRevenue[0]),
+                                    pct(pnl.operatingMargin[1],   pnl.netRevenue[1]),
+                                    pct(pnl.operatingMargin[2],   pnl.netRevenue[2])];
 
         /* Step 8: Derived rate metrics (per billed/working hour) */
         function rate(num, hrs) { return hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0; }
-        var tBH = pnl.billedHours[0],      tWH = pnl.workingHours[0];
-        var tGR = pnl.grossRevenue[0],     tNR = pnl.netRevenue[0];
+        var tBH = pnl.billedHours[0], tWH = pnl.workingHours[0];
+        var tGR = pnl.grossRevenue[0], tNR = pnl.netRevenue[0];
         var tDC = pnl.totalDirectCosts[0], tRC = pnl.resourceCosts[0];
-        pnl.grossBillRate     = [rate(tGR, tBH)];
-        pnl.netBillRate       = [rate(tNR, tBH)];
-        pnl.totalDirectCostWH = [rate(tDC, tWH)];
-        pnl.totalDirectCostBH = [rate(tDC, tBH)];
-        pnl.laborCostWH       = [rate(tRC, tWH)];
-        pnl.laborCostBH       = [rate(tRC, tBH)];
-        groups.forEach(function(g) {
-          var bh = g.billed_hrs, wh = g.working_hrs;
-          pnl.grossBillRate.push(    rate(g.gross_revenue,     bh));
-          pnl.netBillRate.push(      rate(g.net_revenue,       bh));
-          pnl.totalDirectCostWH.push(rate(g.total_direct_cost, wh));
-          pnl.totalDirectCostBH.push(rate(g.total_direct_cost, bh));
-          pnl.laborCostWH.push(      rate(g.resource_cost,     wh));
-          pnl.laborCostBH.push(      rate(g.resource_cost,     bh));
-        });
+        var bh0 = pnl.billedHours[1], wh0 = pnl.workingHours[1];
+        var gr0 = pnl.grossRevenue[1], nr0 = pnl.netRevenue[1];
+        var dc0 = pnl.totalDirectCosts[1], rc0 = pnl.resourceCosts[1];
+        var bh1 = pnl.billedHours[2], wh1 = pnl.workingHours[2];
+        var gr1 = pnl.grossRevenue[2], nr1 = pnl.netRevenue[2];
+        var dc1 = pnl.totalDirectCosts[2], rc1 = pnl.resourceCosts[2];
+        pnl.grossBillRate     = [rate(tGR, tBH), rate(gr0, bh0), rate(gr1, bh1)];
+        pnl.netBillRate       = [rate(tNR, tBH), rate(nr0, bh0), rate(nr1, bh1)];
+        pnl.totalDirectCostWH = [rate(tDC, tWH), rate(dc0, wh0), rate(dc1, wh1)];
+        pnl.totalDirectCostBH = [rate(tDC, tBH), rate(dc0, bh0), rate(dc1, bh1)];
+        pnl.laborCostWH       = [rate(tRC, tWH), rate(rc0, wh0), rate(rc1, wh1)];
+        pnl.laborCostBH       = [rate(tRC, tBH), rate(rc0, bh0), rate(rc1, bh1)];
 
         /* Step 8c: Per-month actual P&L lookup for dynamic MoM/CY columns.
          * Each PNL row is one calendar month — store values keyed by 'year_month'. */
@@ -268,7 +274,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          * whether the pnl values are in USD or INR.
          * Also pass actual month counts per year group so mom() divides correctly
          * instead of using hardcoded /3 and /9. */
-        pnl._groupMonths    = groups.map(function(g) { return g.month_count; });
+        pnl._groupMonths    = [hcMon0 || 0, hcMon1 || 0];
         pnl._hasTransition  = !!(transEndDate);
         $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
