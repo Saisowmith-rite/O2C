@@ -156,9 +156,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         } catch (e) { console.warn('[loadVolume] rate-card fetch failed:', e && (e.message || e)); }
 
-        /* Read any previously-entered volumes for this estimation */
+        /* Read previously-saved volumes from DB (keyed by rate_card_line_id → monthKey → {v,m}) */
         var saved = {};
-        try { var raw = window.sessionStorage.getItem('volEst_' + estimationId); if (raw) saved = JSON.parse(raw) || {}; } catch (e) {}
+        try {
+          var monthResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/getVolMonthly',
+            uriParams: { id: estimationId }
+          });
+          if (monthResp.ok) {
+            var mb = monthResp.body;
+            if (typeof mb === 'string') { try { mb = JSON.parse(mb); } catch (e2) { mb = {}; } }
+            var dbRows = (mb && Array.isArray(mb.items)) ? mb.items : [];
+            dbRows.forEach(function (row) {
+              var rcId = row.rate_card_line_id;
+              if (!rcId) return;
+              if (!saved[rcId]) saved[rcId] = {};
+              var mk = row.period_year + '-' + pad2(row.period_month);
+              saved[rcId][mk] = { v: row.est_volume, m: false };
+            });
+          }
+        } catch (e) { console.warn('[loadVolume] vol-monthly DB fetch failed:', e && (e.message || e)); }
 
         /* Build engine-ready line objects with a per-month estimate map */
         var volLines = cfgLines.map(function (ln, i) {

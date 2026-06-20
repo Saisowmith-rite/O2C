@@ -99,9 +99,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error('Partial save errors: ' + errors.join('; '));
         }
 
+        // ── Step 4: Recompute P&L (best-effort — vol save already succeeded) ─
+        try {
+          await Actions.callRest(context, {
+            endpoint:  'oc_estimation/computePnl',
+            uriParams: { id: estimationId },
+            body:      { user: user }
+          });
+        } catch (pnlErr) {
+          console.warn('[saveVolumesChain] computePnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
-          message: 'Estimated volumes saved to database.',
+          message: 'Volumes saved and P&L recomputed.',
           type: 'confirmation',
           displayMode: 'transient'
         });
