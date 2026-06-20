@@ -44,12 +44,15 @@
     <oj-bind-if test="[[ !$variables.isFetching ]]">
 
       <!-- ═══════════════════ SUMMARY KPIs ══════════════════════════ -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:28px 0 24px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:28px 0 24px;">
 
         <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Labor Revenue</div>
           <div style="font-size:22px; font-weight:700; color:#1E293B;">
             <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.laborRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.laborRevFormula || '' ]]"></oj-bind-text>
           </div>
         </div>
 
@@ -58,12 +61,18 @@
           <div style="font-size:22px; font-weight:700; color:#1E293B;">
             <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.volumeRevenue, $variables.currencyCode) ]]"></oj-bind-text>
           </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.volumeRevFormula || '' ]]"></oj-bind-text>
+          </div>
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Gross Revenue</div>
           <div style="font-size:22px; font-weight:700; color:#1E293B;">
             <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.grossRevFormula || '' ]]"></oj-bind-text>
           </div>
         </div>
 
@@ -72,12 +81,18 @@
           <div style="font-size:22px; font-weight:700; color:#1E293B;">
             <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.totalCost, $variables.currencyCode) ]]"></oj-bind-text>
           </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.totalCostFormula || '' ]]"></oj-bind-text>
+          </div>
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
           <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Gross Margin %</div>
           <div style="[[ 'font-size:22px; font-weight:700; color:' + (($variables.summaryKpis.grossMarginPct || 0) >= 0 ? '#16A34A' : '#DC2626') ]]">
             <oj-bind-text value="[[ ($variables.summaryKpis.grossMarginPct || 0).toFixed(2) + '%' ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.grossMarginFormula || '' ]]"></oj-bind-text>
           </div>
         </div>
 
@@ -407,18 +422,20 @@
               id="volDetailTable"
               data="[[ $variables.volDetailADP ]]"
               columns='[
-                {"headerText":"Item",      "field":"item_name", "width":"150px", "frozenEdge":"start"},
-                {"headerText":"Month",     "field":"month_lbl", "width":"80px"},
-                {"headerText":"Vol",       "field":"vol",       "width":"80px"},
-                {"headerText":"vUp",       "field":"vup",       "width":"80px"},
-                {"headerText":"vLo",       "field":"vlo",       "width":"80px"},
-                {"headerText":"Zone",      "field":"zone",      "width":"110px"},
-                {"headerText":"Base Rev",  "field":"base_rev",  "width":"100px"},
-                {"headerText":"Adj",       "field":"adj",       "width":"90px"},
-                {"headerText":"Total Rev", "field":"total_rev", "width":"100px"},
-                {"headerText":"MBG?",      "field":"mbg_flag",  "width":"70px"}
+                {"headerText":"Item",             "field":"item_name",    "width":"150px", "frozenEdge":"start"},
+                {"headerText":"Month",            "field":"month_lbl",    "width":"75px"},
+                {"headerText":"Vol",              "field":"vol",          "width":"70px"},
+                {"headerText":"vUp",              "field":"vup",          "width":"70px"},
+                {"headerText":"vLo",              "field":"vlo",          "width":"70px"},
+                {"headerText":"Zone",             "field":"zone",         "width":"105px"},
+                {"headerText":"Base Formula",     "field":"base_formula", "width":"280px"},
+                {"headerText":"Base Rev",         "field":"base_rev",     "width":"90px"},
+                {"headerText":"Deadband Formula", "field":"adj_formula",  "width":"360px"},
+                {"headerText":"Adj",              "field":"adj",          "width":"80px"},
+                {"headerText":"Total Rev",        "field":"total_rev",    "width":"90px"},
+                {"headerText":"MBG Note",         "field":"mbg_formula",  "width":"260px"}
               ]'
-              style="width:100%; min-width:700px;"
+              style="width:100%; min-width:900px;"
               display="grid"
               density="compact">
             </oj-table>

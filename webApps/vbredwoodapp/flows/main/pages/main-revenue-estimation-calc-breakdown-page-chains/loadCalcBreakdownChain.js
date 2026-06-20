@@ -9,6 +9,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function rnd(n) { return Math.round(n * 100) / 100; }
   function num(v) { return (v == null || v === '') ? 0 : Number(v) || 0; }
+  function fmt(n) { var x = Number(n); return isNaN(x) ? String(n) : x.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 }); }
 
   function parseDate(raw) {
     if (!raw) return null;
@@ -28,7 +29,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     return months;
   }
 
-  /* Extended billing engine — returns detail fields alongside revenue total */
+  /* Extended billing engine — returns detail fields + formula strings */
   function computeVolDetail(line, volume) {
     var rateType = line.rateType || 'Flat';
     var baseline = line.baseline || 0;
@@ -46,45 +47,72 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     }
 
     var base = 0, adj = 0, total = 0;
+    var base_formula = '—';
+    var adj_formula  = dbApplicable ? 'Within Band → 0' : 'No Deadband';
 
     if (rateType === 'Flat') {
       var rate    = line.rate || 0;
       var baseVol = (line.revenueCalcFrom === 'Baseline Volume') ? baseline : vol;
       base = rnd(baseVol * rate);
+      base_formula = (line.revenueCalcFrom === 'Baseline Volume')
+        ? 'Baseline(' + fmt(baseline) + ') × ' + fmt(rate) + ' = ' + fmt(base)
+        : 'Vol(' + fmt(vol) + ') × ' + fmt(rate) + ' = ' + fmt(base);
       if (dbApplicable && line.deadbandType === 'Flat') {
-        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
-        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+        if (vol > vup) {
+          adj = rnd((vol - vup) * (line.arcRate || 0));
+          adj_formula = '(' + fmt(vol) + ' − vUp(' + fmt(vup) + ')) × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
+        } else if (vol < vlo) {
+          adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+          adj_formula = '(vLo(' + fmt(vlo) + ') − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
+        } else {
+          adj_formula = 'Within Band → 0';
+        }
       }
       total = rnd(base + adj);
     } else if (rateType === 'Fixed Amount') {
       base  = num(line.fixedAmount);
+      base_formula = 'Fixed Amount = ' + fmt(base);
       if (dbApplicable && line.deadbandType === 'Flat') {
-        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
-        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+        if (vol > vup) {
+          adj = rnd((vol - vup) * (line.arcRate || 0));
+          adj_formula = '(' + fmt(vol) + ' − vUp(' + fmt(vup) + ')) × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
+        } else if (vol < vlo) {
+          adj = -rnd((vlo - vol) * (line.rrcRate || 0));
+          adj_formula = '(vLo(' + fmt(vlo) + ') − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
+        } else {
+          adj_formula = 'Within Band → 0';
+        }
       }
       total = rnd(base + adj);
     } else if (rateType === 'Slab Incremental') {
-      var t2 = 0;
+      var t2 = 0, slabParts = [];
       (line.slabs || []).forEach(function(s) {
         if (vol < s.from) return;
         var effTo = (s.to != null) ? s.to : vol;
         var u = Math.min(vol, effTo) - s.from + 1;
-        if (u > 0) t2 += rnd(u * (s.rate || 0));
+        if (u > 0) { t2 += rnd(u * (s.rate || 0)); slabParts.push(fmt(u) + '×' + fmt(s.rate)); }
       });
       total = base = rnd(t2);
+      base_formula = slabParts.length ? '(' + slabParts.join(' + ') + ') = ' + fmt(total) : 'Slab Incr = ' + fmt(total);
     } else if (rateType === 'Slab Bulk') {
       var sr = 0;
       (line.slabs || []).forEach(function(s) { if (vol >= s.from && (s.to == null || vol <= s.to)) sr = s.rate || 0; });
       total = base = rnd(vol * sr);
+      base_formula = 'Vol(' + fmt(vol) + ') × SlabRate(' + fmt(sr) + ') = ' + fmt(total);
     } else {
       total = base = rnd(vol * (line.rate || 0));
+      base_formula = 'Vol(' + fmt(vol) + ') × ' + fmt(line.rate || 0) + ' = ' + fmt(total);
     }
 
     var finalTotal = (mbgAmt !== null && total < mbgAmt) ? mbgAmt : total;
+    var mbg_formula = (mbgAmt !== null && finalTotal !== total)
+      ? 'MBG floor(' + fmt(mbgAmt) + ') applied — raised from ' + fmt(total) : '';
+
     return {
       vol: vol, vup: vup, vlo: vlo, zone: zone,
       base: base, adj: adj, total: total,
-      finalTotal: finalTotal, mbgLifted: finalTotal !== total
+      finalTotal: finalTotal, mbgLifted: finalTotal !== total,
+      base_formula: base_formula, adj_formula: adj_formula, mbg_formula: mbg_formula
     };
   }
 
@@ -121,7 +149,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var months = buildProjectMonths(startRaw, endRaw);
 
         /* ── 2. Trigger PNL save + load PNL rows ─────────────────────── */
-        var laborRevTotal = 0, volRevTotal = 0, grossRevTotal = 0, totalCostTotal = 0, grossMarginTotal = 0;
+        var laborRevTotal = 0, volRevTotal = 0, grossRevTotal = 0, totalCostTotal = 0, grossMarginTotal = 0, otherRevTotal = 0, discountTotal = 0;
         try {
           await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',
@@ -136,21 +164,49 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var pnlJson = await pnlResp.json();
             var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
             pnlRows.forEach(function(r) {
-              laborRevTotal  += num(r.labor_revenue);
-              volRevTotal    += num(r.volume_revenue);
-              grossRevTotal  += num(r.gross_revenue);
-              totalCostTotal += num(r.total_cost);
+              laborRevTotal    += num(r.labor_revenue);
+              volRevTotal      += num(r.volume_revenue);
+              grossRevTotal    += num(r.gross_revenue);
+              totalCostTotal   += num(r.total_cost);
               grossMarginTotal += num(r.gross_margin);
+              otherRevTotal    += num(r.other_revenue) || 0;
+              discountTotal    += num(r.discount) || 0;
             });
           }
         } catch (e) { console.warn('[calcBreakdown] pnl fetch failed:', e && e.message); }
 
+        var labR  = rnd(laborRevTotal);
+        var volR  = rnd(volRevTotal);
+        var othR  = rnd(otherRevTotal || (grossRevTotal - laborRevTotal - volRevTotal));
+        var discR = rnd(discountTotal);
+        var grR   = rnd(grossRevTotal);
+        var tcR   = rnd(totalCostTotal);
+        var gmR   = rnd(grossMarginTotal);
+        var gmpct = grR !== 0 ? rnd(gmR / grR * 100) : 0;
+
+        /* Build formula strings for each KPI */
+        var grParts = [fmt(labR) + ' (labor)'];
+        if (volR) grParts.push(fmt(volR) + ' (volume)');
+        if (othR) grParts.push(fmt(othR) + ' (other)');
+        if (discR) grParts.push('−' + fmt(Math.abs(discR)) + ' (discount)');
+        var grFormula = grParts.join(' + ') + ' = ' + fmt(grR);
+
+        var gmFormula = '(' + fmt(grR) + ' − ' + fmt(tcR) + ') ÷ ' + fmt(grR) + ' × 100 = ' + gmpct.toFixed(2) + '%';
+
         $page.variables.summaryKpis = {
-          laborRevenue:  rnd(laborRevTotal),
-          volumeRevenue: rnd(volRevTotal),
-          grossRevenue:  rnd(grossRevTotal),
-          totalCost:     rnd(totalCostTotal),
-          grossMarginPct: grossRevTotal !== 0 ? rnd(grossMarginTotal / grossRevTotal * 100) : 0
+          laborRevenue:    labR,
+          volumeRevenue:   volR,
+          otherRevenue:    othR,
+          grossRevenue:    grR,
+          totalCost:       tcR,
+          grossMargin:     gmR,
+          grossMarginPct:  gmpct,
+          /* formula strings */
+          laborRevFormula:  'Sum of monthly (billed hrs × bill rate) per resource',
+          volumeRevFormula: 'Sum of monthly billing per rate card line',
+          grossRevFormula:  grFormula,
+          totalCostFormula: 'Resource cost + Direct costs + Overhead allocations',
+          grossMarginFormula: gmFormula
         };
 
         /* ── 3. Resource Loading ──────────────────────────────────────── */
@@ -387,17 +443,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 var vol = savedLine[m.key] != null ? savedLine[m.key] : null;
                 var d   = computeVolDetail(lineObj, vol);
                 volDetailRows.push({
-                  vd_key:    lineId + '_' + m.key,
-                  item_name: ln.itemName || '—',
-                  month_lbl: m.label,
-                  vol:       vol != null ? vol : '—',
-                  vup:       d.vup != null ? d.vup : '—',
-                  vlo:       d.vlo != null ? d.vlo : '—',
-                  zone:      d.zone,
-                  base_rev:  vol != null ? d.base : '—',
-                  adj:       vol != null ? d.adj  : '—',
-                  total_rev: vol != null ? d.finalTotal : '—',
-                  mbg_flag:  d.mbgLifted ? 'MBG' : ''
+                  vd_key:       lineId + '_' + m.key,
+                  item_name:    ln.itemName || '—',
+                  month_lbl:    m.label,
+                  vol:          vol != null ? vol : '—',
+                  vup:          d.vup != null ? d.vup : '—',
+                  vlo:          d.vlo != null ? d.vlo : '—',
+                  zone:         d.zone,
+                  base_formula: vol != null ? d.base_formula : '—',
+                  base_rev:     vol != null ? d.base : '—',
+                  adj_formula:  vol != null ? d.adj_formula  : '—',
+                  adj:          vol != null ? d.adj          : '—',
+                  total_rev:    vol != null ? d.finalTotal   : '—',
+                  mbg_formula:  vol != null ? d.mbg_formula  : '',
+                  mbg_flag:     d.mbgLifted ? 'MBG' : ''
                 });
               });
             });
