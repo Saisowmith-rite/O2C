@@ -381,6 +381,41 @@
       }
     },
 
+    "/oc/estimations/{id}/vol-monthly": {
+      "get": {
+        "operationId": "getAllVolMonthly",
+        "summary": "Get all monthly volume rows for every active vol-line of an estimation",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "All vol-monthly rows (keyed by rate_card_line_id)",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AllVolMonthlyCollection" } } }
+          }
+        }
+      }
+    },
+
+    "/oc/estimations/{id}/compute-pnl": {
+      "post": {
+        "operationId": "computePnl",
+        "summary": "Recompute monthly P&L for an estimation (calls pkg_oc_estimation.save_estimation)",
+        "x-vb": { "actionHint": "custom" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ComputePnlPayload" } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
+        }
+      }
+    },
+
     "/oc/estimations/{id}/vol-lines/{line_id}/monthly": {
       "get": {
         "operationId": "getVolMonthly",
@@ -892,6 +927,28 @@
           "adjusted_revenue": { "type": "number" },
           "apply_uniformly":  { "type": "string" },
           "user":             { "type": "string" }
+        }
+      },
+
+      "AllVolMonthlyCollection": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": {
+            "type": "object",
+            "properties": {
+              "rate_card_line_id": { "type": "integer" },
+              "line_id":           { "type": "integer" },
+              "period_year":       { "type": "integer" },
+              "period_month":      { "type": "integer" },
+              "est_volume":        { "type": "number" }
+            }
+          }}
+        }
+      },
+      "ComputePnlPayload": {
+        "type": "object",
+        "properties": {
+          "user": { "type": "string" }
         }
       },
 

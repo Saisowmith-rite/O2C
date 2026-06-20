@@ -160,7 +160,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var saved = {};
         try {
           var monthResp = await Actions.callRest(context, {
-            endpoint:  'oc_estimation/getVolMonthly',
+            endpoint:  'oc_estimation/getAllVolMonthly',
             uriParams: { id: estimationId }
           });
           if (monthResp.ok) {
