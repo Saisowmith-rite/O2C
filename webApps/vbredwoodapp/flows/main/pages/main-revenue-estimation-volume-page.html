@@ -13,7 +13,7 @@
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
           on-click="[[ function(){
             if ($page.variables.activeView === 'detail') {
-              $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+              $page.variables.listRowsADP = { itemType: 'any', keyAttributes: 'line_id', data: $page.functions.buildListRows($page.variables.volLines, $page.variables.months) };
               $page.variables.activeView = 'list';
             } else { history.back(); }
           } ]]">&#8592;</span>
@@ -131,7 +131,7 @@
                       $page.variables.selectedUnitName = line.unit_name;
                       $page.variables.selectedBaseline = line.baseline;
                       $page.variables.monthFilter = '';
-                      $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, '');
+                      $page.variables.detailRowsADP = { itemType: 'any', keyAttributes: 'rowKey', data: $page.functions.buildDetailRows(line, '') };
                       $page.variables.activeView = 'detail';
                     } ]]">
                 <oj-bind-text value="[[ cell.row.item_name ]]"></oj-bind-text>
@@ -159,7 +159,7 @@
                     if (cur === v) return;
                     line.months.forEach(function(mk){ line.monthly[mk] = { v: v, m: false }; });
                     $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
-                    $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                    $page.variables.listRowsADP = { itemType: 'any', keyAttributes: 'line_id', data: $page.functions.buildListRows($page.variables.volLines, $page.variables.months) };
                   } ]]">
                 </oj-input-text>
               </div>
@@ -185,7 +185,7 @@
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:24px 0 16px;">
         <oj-button label="Back" chroming="outlined"
                    on-oj-action="[[ function(){
-                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                     $page.variables.listRowsADP = { itemType: 'any', keyAttributes: 'line_id', data: $page.functions.buildListRows($page.variables.volLines, $page.variables.months) };
                      $page.variables.activeView = 'list';
                    } ]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
@@ -197,7 +197,7 @@
             value="{{ $variables.monthFilter }}"
             on-value-changed="[[ function(e){
               var line = $page.variables.volLines[$page.variables.selectedLineIdx];
-              if (line) $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, e.detail.value || '');
+              if (line) $page.variables.detailRowsADP = { itemType: 'any', keyAttributes: 'rowKey', data: $page.functions.buildDetailRows(line, e.detail.value || '') };
             } ]]"></oj-select-single>
         </div>
       </div>
@@ -269,7 +269,7 @@
                       var e2 = line.monthly[mk] || (line.monthly[mk] = {v:null,m:false}); e2.v = v; e2.m = true;
                     }
                     $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
-                    $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter);
+                    $page.variables.detailRowsADP = { itemType: 'any', keyAttributes: 'rowKey', data: $page.functions.buildDetailRows(line, $page.variables.monthFilter) };
                   } ]]">
                 </oj-input-text>
                 </div>
