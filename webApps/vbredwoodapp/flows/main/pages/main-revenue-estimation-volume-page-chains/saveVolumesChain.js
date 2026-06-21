@@ -99,66 +99,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error('Partial save errors: ' + errors.join('; '));
         }
 
-        // ── Step 4: Recompute P&L (best-effort — vol save already succeeded) ─
+        // ── Step 4: Recompute P&L via direct fetch (same as loadCalcBreakdownChain)
+        // Actions.callRest is not used here because computePnl is not in the VBCS
+        // service catalog — direct fetch mirrors the pattern that is confirmed to work.
         try {
-          await Actions.callRest(context, {
-            endpoint:  'oc_estimation/computePnl',
-            uriParams: { id: estimationId },
-            body:      { user: user }
+          await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ actor: user, comments: '' })
           });
         } catch (pnlErr) {
-          console.warn('[saveVolumesChain] computePnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
+          console.warn('[saveVolumesChain] save/pnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
         }
 
-        // ── Step 5: Reload est_revenue from DB and rebuild list rows ─────────
-        try {
-          var vmResp = await Actions.callRest(context, {
-            endpoint:  'oc_estimation/getAllVolMonthly',
-            uriParams: { id: estimationId }
-          });
-          if (vmResp.ok) {
-            var vmb = vmResp.body;
-            if (typeof vmb === 'string') { try { vmb = JSON.parse(vmb); } catch (ex) { vmb = {}; } }
-            var vmRows = (vmb && Array.isArray(vmb.items)) ? vmb.items : [];
-            // Build map: rate_card_line_id → monthKey → { v, r }
-            var revMap = {};
-            vmRows.forEach(function (row) {
-              var rcId = row.rate_card_line_id;
-              if (!rcId) return;
-              if (!revMap[rcId]) revMap[rcId] = {};
-              var mk2 = row.period_year + '-' + (row.period_month < 10 ? '0' : '') + row.period_month;
-              revMap[rcId][mk2] = { v: row.est_volume, r: row.est_revenue };
-            });
-            // Patch r on volLines in-place
-            volLines.forEach(function (vl) {
-              var lineMap = revMap[vl.line_id] || {};
-              months.forEach(function (mo) {
-                var mk2 = mo.key;
-                var dbEntry = lineMap[mk2];
-                if (!dbEntry) return;
-                if (!vl.monthly[mk2]) vl.monthly[mk2] = { v: null, r: null, m: false };
-                vl.monthly[mk2].r = dbEntry.r;
-              });
-            });
-            // Rebuild ADP with fresh revenue (inline — $page.functions not accessible in chains)
-            $page.variables.volLines = volLines;
-            $page.variables.listRowsADP.data = volLines.map(function (line, li) {
-              var fk = line.months[0];
-              var ev = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
-              var total = 0;
-              line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
-              return {
-                line_id: line.line_id, line_idx: li,
-                item_name: line.item_name || '—', unit_name: line.unit_name || '—',
-                baseline_total: line.baseline || 0,
-                est_volume: (ev == null ? null : Number(ev)),
-                total_est_revenue: total
-              };
-            });
-          }
-        } catch (reloadErr) {
-          console.warn('[saveVolumesChain] revenue reload failed (non-fatal):', reloadErr && (reloadErr.message || reloadErr));
-        }
+        // ── Step 5: Reload — fire loadVolumeChain via reactive trigger ───────
+        $page.variables.reloadTrigger = ($page.variables.reloadTrigger || 0) + 1;
 
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',

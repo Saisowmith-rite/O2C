@@ -23,6 +23,10 @@
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "saveVolumesChain" }] }
     },
+    "reloadTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "loadVolumeChain" }] }
+    },
 
     "activeView": { "type": "string", "defaultValue": "list", "input": "none" },
 
