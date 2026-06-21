@@ -243,7 +243,7 @@ BEGIN
 
   INSERT INTO oc_estimation (
     estimation_name, client_id, opportunity_name, opportunity_id,
-    contract_number, model, currency_code,
+    contract_number, model, currency_code, rate_card_id,
     start_date, end_date, transition_end_date, created_by
   ) VALUES (
     l_est_name,
@@ -253,6 +253,11 @@ BEGIN
     NVL(JSON_VALUE(l_body,'$.contractNumber'),   JSON_VALUE(l_body,'$.contract_number')),
     l_model,
     l_cur_code,
+    (SELECT om.rate_card_id
+       FROM oc_opportunities_master om
+      WHERE om.opportunity_id = TO_NUMBER(NVL(JSON_VALUE(l_body,'$.opportunityId'),
+                                              JSON_VALUE(l_body,'$.opportunity_id')))
+        AND ROWNUM = 1),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.startDate'),   JSON_VALUE(l_body,'$.start_date')),   'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.endDate'),     JSON_VALUE(l_body,'$.end_date')),     'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.transitionEndDate'), JSON_VALUE(l_body,'$.transition_end_date')), 'YYYY-MM-DD'),

@@ -39,9 +39,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // client-name filter + local priority matching.
         var rcResp;
         var firstRc = null;
+        var canonicalRcId = null;
 
         if (opportunityId) {
-          // Direct FK match: all rate cards for this opportunity
+          // Get canonical rate_card_id from LOV data (driven by oc_opportunities_master.rate_card_id)
+          var oppLovData = ($page.variables.opportunityOptionsForNew && $page.variables.opportunityOptionsForNew.data) || [];
+          var oppEntry = oppLovData.find(function(o) { return String(o.opportunity_id) === String(opportunityId); });
+          canonicalRcId = oppEntry ? oppEntry.rate_card_id : null;
+
+          // Fetch RC list for auto-fill details
           rcResp = await Actions.callRest(context, {
             endpoint:   'oc_ratecard/listRateCards',
             uriParams:  {},
@@ -49,9 +55,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           if (rcResp.ok) {
             var items = rcResp.body.items || [];
-            // If user pre-selected a revenue model, find the RC for that model;
-            // otherwise fall back to the first (newest) rate card.
-            if (preSelectedModel && items.length > 1) {
+            if (canonicalRcId) {
+              // Use the RC that matches the canonical mapping from oc_opportunities_master
+              firstRc = items.find(function(rc) { return String(rc.rate_card_id) === String(canonicalRcId); }) || items[0];
+            } else if (preSelectedModel && items.length > 1) {
               firstRc = items.find(function(rc) {
                 return rc.revenue_model === preSelectedModel;
               }) || items[0];
@@ -95,13 +102,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (firstRc) {
-          // Store the exact rate card ID — sent to DB on estimation create
-          $page.variables.newEst_rateCardId     = firstRc.rate_card_id;
+          // Prefer canonical rate_card_id from oc_opportunities_master; fall back to list item
+          $page.variables.newEst_rateCardId     = canonicalRcId || firstRc.rate_card_id;
           if (firstRc.revenue_model)        $page.variables.newEst_model          = firstRc.revenue_model;
           if (firstRc.currency_code)        $page.variables.newEst_currency       = firstRc.currency_code;
           if (firstRc.contract_number)      $page.variables.newEst_contractNumber = firstRc.contract_number;
           if (firstRc.effective_start_date) $page.variables.newEst_startDate      = toDate(firstRc.effective_start_date);
           if (firstRc.effective_end_date)   $page.variables.newEst_endDate        = toDate(firstRc.effective_end_date);
+        } else if (canonicalRcId) {
+          $page.variables.newEst_rateCardId = canonicalRcId;
         }
 
         // ── Project number lookup ─────────────────────────────────────────────

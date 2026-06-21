@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volume Billing — Rate Card Reference (All Combinations)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:13px;background:#f0f2f5;color:#1a1a1a;padding:16px}
+h1{font-size:20px;font-weight:700;margin-bottom:4px;color:#0f172a}
+.subtitle{color:#64748b;margin-bottom:20px;font-size:12px}
+h2{font-size:13px;font-weight:700;margin:28px 0 8px;padding:7px 12px;background:#1e3a5f;color:#fff;border-radius:5px;display:flex;align-items:center;gap:8px}
+h2 .cnt{background:rgba(255,255,255,0.25);padding:1px 8px;border-radius:10px;font-size:11px}
+h3{font-size:12px;font-weight:700;margin:14px 0 6px;color:#1e3a5f;text-transform:uppercase;letter-spacing:.4px;padding-left:2px}
+.params-box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.param-item label{display:block;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.param-item span{font-size:13px;font-weight:600;color:#0f172a}
+.note{font-size:11px;color:#7c5e00;padding:7px 12px;background:#fefce8;border-left:3px solid #eab308;border-radius:0 4px 4px 0;margin-bottom:10px}
+.warn{font-size:11px;color:#7f1d1d;padding:7px 12px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:0 4px 4px 0;margin-bottom:10px}
+.info{font-size:11px;color:#1e3a8a;padding:7px 12px;background:#eff6ff;border-left:3px solid #3b82f6;border-radius:0 4px 4px 0;margin-bottom:10px}
+
+/* Main table */
+.tbl-wrap{overflow-x:auto;margin-bottom:20px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+table{border-collapse:collapse;background:#fff;white-space:nowrap;font-size:11.5px;min-width:100%}
+thead th{background:#1e3a5f;color:#fff;padding:6px 9px;text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:1}
+thead th.num{text-align:center}
+tbody td{padding:5px 9px;border-bottom:1px solid #e8edf2;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+tbody tr:nth-child(even){background:#f9fafb}
+tbody tr:nth-child(even):hover{background:#f1f5f9}
+td.num{text-align:center;font-weight:700;color:#64748b}
+td.rc-name{font-weight:600;color:#1e3a5f;max-width:220px;white-space:normal;min-width:180px}
+td.na{color:#b0b8c1;font-style:italic;font-size:10.5px}
+.yes{color:#15803d;font-weight:700}
+.no{color:#b91c1c;font-weight:700}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.2px}
+.badge-db{background:#dbeafe;color:#1d4ed8}
+.badge-bl{background:#dcfce7;color:#15803d}
+.badge-adhoc{background:#fef9c3;color:#854d0e}
+.badge-mbg{background:#fce7f3;color:#9d174d}
+.sub-hdr td{background:#e2e8f0!important;font-weight:700;font-size:11px;color:#334155;padding:4px 9px}
+
+/* Slab / tier config tables */
+.config-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:20px}
+.config-card{background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.1);overflow:hidden}
+.config-card .ch{background:#334155;color:#fff;padding:8px 12px;font-size:12px;font-weight:700}
+.config-card table{box-shadow:none;border-radius:0}
+.config-card thead th{background:#475569;font-size:10px;padding:5px 8px}
+.config-card tbody td{padding:4px 8px;font-size:11.5px;border-bottom:1px solid #f1f5f9}
+.config-card tbody tr:last-child td{border-bottom:none}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-size:11px}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<h1>Volume Billing — Rate Card Reference (All Combinations)</h1>
+<p class="subtitle">
+  Source: <strong>Volume Billing - All possible combinations.xlsx</strong> (54 combinations) &nbsp;·&nbsp;
+  <strong>Volume Billing Calculations.xlsx</strong> (calculation logic) &nbsp;·&nbsp;
+  Customer: <strong>ABC ENTERPRISES</strong> (Test) &nbsp;·&nbsp; Dates: <strong>01-Jun-2026 → 01-Jun-2027</strong> &nbsp;·&nbsp;
+  Use this guide to create rate cards manually in the UI
+</p>
+
+<!-- ═══════════════════════ COMMON PARAMS ═══════════════════════════ -->
+<h2>Common Parameters — Enter on Every Rate Card</h2>
+<div class="params-box">
+  <div class="param-item"><label>Customer</label><span>ABC ENTERPRISES <small style="font-weight:400;color:#64748b">(Test Customer)</small></span></div>
+  <div class="param-item"><label>Opportunity ID</label><span>600</span></div>
+  <div class="param-item"><label>Order ID</label><span>700</span></div>
+  <div class="param-item"><label>Contract No</label><span>1000318</span></div>
+  <div class="param-item"><label>Project Name</label><span>Project Volume Billing</span></div>
+  <div class="param-item"><label>Project No</label><span>10100079</span></div>
+  <div class="param-item"><label>Rate Currency</label><span>USD</span></div>
+  <div class="param-item"><label>Effective Start</label><span>01-Jun-2026</span></div>
+  <div class="param-item"><label>Effective End</label><span>01-Jun-2027</span></div>
+  <div class="param-item"><label>Baseline Volume</label><span>4,000</span></div>
+  <div class="param-item"><label>Upside Deadband %</label><span>10% → upper = 4,400</span></div>
+  <div class="param-item"><label>Downside Deadband %</label><span>5% → lower = 3,800</span></div>
+</div>
+
+<div class="note"><strong>Naming convention for Service Track:</strong> The value in column "SERVICE_TRACK" is used as the rate card name in the UI. Use it exactly as shown in each group below.</div>
+
+<!-- ═══════════════════════ GROUP 1 ═══════════════════════════════════ -->
+<h2>Group 1 — Flat Rate · No Deadband <span class="cnt">2 cards</span></h2>
+<p class="info">Resource Unit: <strong>Resource Unit 1</strong> &nbsp;|&nbsp; Header No: <strong>1</strong> &nbsp;|&nbsp; Rate = 12 per unit &nbsp;|&nbsp; No slabs, no deadband</p>
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th class="num">#</th>
+  <th>Service Track (Rate Card Name)</th>
+  <th>Rate Type</th>
+  <th>Rate</th>
+  <th>Deadband</th>
+  <th>MBG</th>
+  <th>MBG Amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td class="num">1</td>
+  <td class="rc-name">Flat Rate MBG-No</td>
+  <td>Flat Rate</td>
+  <td>12</td>
+  <td class="no">No</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">2</td>
+  <td class="rc-name">Flat Rate MBG-Yes</td>
+  <td>Flat Rate</td>
+  <td>12</td>
+  <td class="no">No</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ GROUP 2 ═══════════════════════════════════ -->
+<h2>Group 2 — Slab Incremental · No Deadband <span class="cnt">2 cards</span></h2>
+<p class="info">Resource Unit: <strong>Resource Unit 2</strong> &nbsp;|&nbsp; Header No: <strong>2</strong> &nbsp;|&nbsp; Rates defined by slabs (see Slab Config section below)</p>
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th class="num">#</th>
+  <th>Service Track (Rate Card Name)</th>
+  <th>Rate Type</th>
+  <th>Rate</th>
+  <th>Deadband</th>
+  <th>MBG</th>
+  <th>MBG Amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td class="num">3</td>
+  <td class="rc-name">Slab Incremental MBG-No</td>
+  <td>Slab Incremental</td>
+  <td class="na">—  (slabs)</td>
+  <td class="no">No</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">4</td>
+  <td class="rc-name">Slab Incremental MBG-Yes</td>
+  <td>Slab Incremental</td>
+  <td class="na">—  (slabs)</td>
+  <td class="no">No</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ GROUP 3 ═══════════════════════════════════ -->
+<h2>Group 3 — Slab Bulk · No Deadband <span class="cnt">2 cards</span></h2>
+<p class="info">Resource Unit: <strong>Resource Unit 3</strong> &nbsp;|&nbsp; Header No: <strong>3</strong> &nbsp;|&nbsp; Rates defined by slabs (see Slab Config section below)</p>
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th class="num">#</th>
+  <th>Service Track (Rate Card Name)</th>
+  <th>Rate Type</th>
+  <th>Rate</th>
+  <th>Deadband</th>
+  <th>MBG</th>
+  <th>MBG Amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td class="num">5</td>
+  <td class="rc-name">Slab Bulk MBG-No</td>
+  <td>Slab Bulk</td>
+  <td class="na">—  (slabs)</td>
+  <td class="no">No</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">6</td>
+  <td class="rc-name">Slab Bulk MBG-Yes</td>
+  <td>Slab Bulk</td>
+  <td class="na">—  (slabs)</td>
+  <td class="no">No</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ GROUP 4 ═══════════════════════════════════ -->
+<h2>Group 4 — Fixed Amount · With Deadband <span class="cnt">24 cards</span></h2>
+<p class="info">
+  Resource Units: <strong>4a</strong> (Tier Based) · <strong>4b</strong> (Flat) · <strong>4c</strong> (Tier Range Based) &nbsp;|&nbsp;
+  Header No: <strong>4</strong> &nbsp;|&nbsp; Fixed Amount = <strong>15,000</strong> &nbsp;|&nbsp;
+  Baseline = 4,000 | Upside 10% | Downside 5%
+</p>
+<p class="warn">Slab rate type is NOT compatible with deadband — do not set deadband on Slab cards.</p>
+
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th class="num">#</th>
+  <th>Service Track (Rate Card Name)</th>
+  <th>Resource Unit</th>
+  <th>Rate Type</th>
+  <th>Fixed Amt</th>
+  <th>Rate (base)</th>
+  <th>ARC Rate</th>
+  <th>RRC Rate</th>
+  <th>DB Type</th>
+  <th>DB Calc Basis</th>
+  <th>Adhoc</th>
+  <th>MBG</th>
+  <th>MBG Amount</th>
+</tr>
+</thead>
+<tbody>
+<!-- Tier Based sub-group -->
+<tr class="sub-hdr"><td colspan="13">Sub-group 4a — Tier Based deadband (ARC / RRC defined by tier config — see Section 5)</td></tr>
+<tr>
+  <td class="num">7</td>
+  <td class="rc-name">Fixed Amount Tier Based DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">8</td>
+  <td class="rc-name">Fixed Amount Tier Based BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">9</td>
+  <td class="rc-name">Fixed Amount Tier Based DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">10</td>
+  <td class="rc-name">Fixed Amount Tier Based BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">11</td>
+  <td class="rc-name">Fixed Amount Tier Based DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">12</td>
+  <td class="rc-name">Fixed Amount Tier Based BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">13</td>
+  <td class="rc-name">Fixed Amount Tier Based DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">14</td>
+  <td class="rc-name">Fixed Amount Tier Based BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4a</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+
+<!-- Flat sub-group -->
+<tr class="sub-hdr"><td colspan="13">Sub-group 4b — Flat deadband (ARC = 11 · RRC = 12 · Base Rate = 50)</td></tr>
+<tr>
+  <td class="num">15</td>
+  <td class="rc-name">Fixed Amount Flat DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">16</td>
+  <td class="rc-name">Fixed Amount Flat BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">17</td>
+  <td class="rc-name">Fixed Amount Flat DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">18</td>
+  <td class="rc-name">Fixed Amount Flat BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">19</td>
+  <td class="rc-name">Fixed Amount Flat DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">20</td>
+  <td class="rc-name">Fixed Amount Flat BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">21</td>
+  <td class="rc-name">Fixed Amount Flat DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">22</td>
+  <td class="rc-name">Fixed Amount Flat BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4b</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+
+<!-- Tier Range Based sub-group -->
+<tr class="sub-hdr"><td colspan="13">Sub-group 4c — Tier Range Based deadband (ARC / RRC defined by range tier config — see Section 5)</td></tr>
+<tr>
+  <td class="num">23</td>
+  <td class="rc-name">Fixed Amount Tier Range Based DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">24</td>
+  <td class="rc-name">Fixed Amount Tier Range Based BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">25</td>
+  <td class="rc-name">Fixed Amount Tier Range Based DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">26</td>
+  <td class="rc-name">Fixed Amount Tier Range Based BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">27</td>
+  <td class="rc-name">Fixed Amount Tier Range Based DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">28</td>
+  <td class="rc-name">Fixed Amount Tier Range Based BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">29</td>
+  <td class="rc-name">Fixed Amount Tier Range Based DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+<tr>
+  <td class="num">30</td>
+  <td class="rc-name">Fixed Amount Tier Range Based BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 4c</td>
+  <td>Fixed Amount</td>
+  <td>15,000</td>
+  <td class="na">—</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>12,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ GROUP 5 ═══════════════════════════════════ -->
+<h2>Group 5 — Flat Rate · With Deadband <span class="cnt">24 cards</span></h2>
+<p class="info">
+  Resource Units: <strong>5a</strong> (Tier Based) · <strong>5b</strong> (Flat) · <strong>5c</strong> (Tier Range Based) &nbsp;|&nbsp;
+  Header No: <strong>5</strong> &nbsp;|&nbsp; Base Rate = <strong>50</strong> per unit &nbsp;|&nbsp;
+  MBG Amount when applicable = <strong>170,000</strong>
+</p>
+
+<div class="tbl-wrap">
+<table>
+<thead>
+<tr>
+  <th class="num">#</th>
+  <th>Service Track (Rate Card Name)</th>
+  <th>Resource Unit</th>
+  <th>Rate Type</th>
+  <th>Rate</th>
+  <th>ARC Rate</th>
+  <th>RRC Rate</th>
+  <th>DB Type</th>
+  <th>DB Calc Basis</th>
+  <th>Adhoc</th>
+  <th>MBG</th>
+  <th>MBG Amount</th>
+</tr>
+</thead>
+<tbody>
+<!-- Tier Based -->
+<tr class="sub-hdr"><td colspan="12">Sub-group 5a — Tier Based deadband (ARC / RRC defined by tier config — see Section 5)</td></tr>
+<tr>
+  <td class="num">31</td>
+  <td class="rc-name">Flat Rate Tier Based DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">32</td>
+  <td class="rc-name">Flat Rate Tier Based BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">33</td>
+  <td class="rc-name">Flat Rate Tier Based DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">34</td>
+  <td class="rc-name">Flat Rate Tier Based BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">35</td>
+  <td class="rc-name">Flat Rate Tier Based DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">36</td>
+  <td class="rc-name">Flat Rate Tier Based BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">37</td>
+  <td class="rc-name">Flat Rate Tier Based DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">38</td>
+  <td class="rc-name">Flat Rate Tier Based BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5a</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (tiers)</td>
+  <td class="na">— (tiers)</td>
+  <td>Tier Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+
+<!-- Flat Deadband -->
+<tr class="sub-hdr"><td colspan="12">Sub-group 5b — Flat deadband (ARC = 11 · RRC = 12 · Base Rate = 50)</td></tr>
+<tr>
+  <td class="num">39</td>
+  <td class="rc-name">Flat Rate Flat DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">40</td>
+  <td class="rc-name">Flat Rate Flat BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">41</td>
+  <td class="rc-name">Flat Rate Flat DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">42</td>
+  <td class="rc-name">Flat Rate Flat BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">43</td>
+  <td class="rc-name">Flat Rate Flat DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">44</td>
+  <td class="rc-name">Flat Rate Flat BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">45</td>
+  <td class="rc-name">Flat Rate Flat DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">46</td>
+  <td class="rc-name">Flat Rate Flat BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5b</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td>11</td>
+  <td>12</td>
+  <td>Flat</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+
+<!-- Tier Range Based -->
+<tr class="sub-hdr"><td colspan="12">Sub-group 5c — Tier Range Based deadband (ARC / RRC defined by range tier config — see Section 5)</td></tr>
+<tr>
+  <td class="num">47</td>
+  <td class="rc-name">Flat Rate Tier Range Based DBVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">48</td>
+  <td class="rc-name">Flat Rate Tier Range Based BLVol MBG-No Adhoc-No</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">49</td>
+  <td class="rc-name">Flat Rate Tier Range Based DBVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">50</td>
+  <td class="rc-name">Flat Rate Tier Range Based BLVol MBG-Yes Adhoc-No</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="no">N</td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">51</td>
+  <td class="rc-name">Flat Rate Tier Range Based DBVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">52</td>
+  <td class="rc-name">Flat Rate Tier Range Based BLVol MBG-No Adhoc-Yes</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="no">N</td>
+  <td class="na">—</td>
+</tr>
+<tr>
+  <td class="num">53</td>
+  <td class="rc-name">Flat Rate Tier Range Based DBVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-db">From Deadband Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+<tr>
+  <td class="num">54</td>
+  <td class="rc-name">Flat Rate Tier Range Based BLVol MBG-Yes Adhoc-Yes</td>
+  <td>Resource Unit 5c</td>
+  <td>Flat Rate</td>
+  <td>50</td>
+  <td class="na">— (ranges)</td>
+  <td class="na">— (ranges)</td>
+  <td>Tier Range Based</td>
+  <td><span class="badge badge-bl">From Baseline Vol</span></td>
+  <td class="yes">Y <span class="badge badge-adhoc">Adhoc</span></td>
+  <td class="yes">Y</td>
+  <td>170,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ SLAB CONFIG ═══════════════════════════════ -->
+<h2>Slab Configuration — for Groups 2 &amp; 3 (Slab Incremental / Slab Bulk)</h2>
+<p class="note">Add these slabs on the Rate Card Line after saving the header. Same slabs apply to both Slab Incremental and Slab Bulk cards — and to both MBG-No and MBG-Yes variants.</p>
+
+<div class="config-grid">
+  <div class="config-card">
+    <div class="ch">Slab Incremental · Rate Card Line Slabs</div>
+    <table>
+      <thead><tr><th>#</th><th>From Volume</th><th>To Volume</th><th>Rate per Unit</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>0</td><td>10,000</td><td>10.00</td></tr>
+        <tr><td>S2</td><td>10,001</td><td>50,000</td><td>9.00</td></tr>
+        <tr><td>S3</td><td>50,001</td><td>999,999,999</td><td>8.50</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="config-card">
+    <div class="ch">Slab Bulk · Rate Card Line Slabs</div>
+    <table>
+      <thead><tr><th>#</th><th>From Volume</th><th>To Volume</th><th>Rate per Unit</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>0</td><td>10,000</td><td>10.00</td></tr>
+        <tr><td>S2</td><td>10,001</td><td>50,000</td><td>9.00</td></tr>
+        <tr><td>S3</td><td>50,001</td><td>999,999,999</td><td>8.50</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="info"><strong>Slab Incremental:</strong> Each slab rate applies only to the volume within that band. Total billing = sum of each band portion × its rate.<br>
+<strong>Slab Bulk:</strong> The entire volume is billed at the rate of the band it falls into (the highest applicable slab rate determines billing for ALL units).</p>
+
+<!-- ═══════════════════════ TIER CONFIG ═══════════════════════════════ -->
+<h2>Tier Configuration — for Tier Based &amp; Tier Range Based Deadband Cards</h2>
+<p class="note">Add these tiers via the Tier configuration section of the Rate Card Line. Apply to all cards using Tier Based or Tier Range Based deadband type, regardless of rate type (Flat Rate or Fixed Amount).</p>
+
+<h3>Tier Based — From Deadband Volume (DB Calc Basis = From Deadband Vol)</h3>
+<p class="info">ARC/RRC is measured from the deadband boundary. Upper = 4,400 · Lower = 3,800. Volume within the band → no ARC/RRC adjustment.</p>
+<div class="config-grid">
+  <div class="config-card">
+    <div class="ch">ARC Tiers — vol ABOVE upper boundary (4,400)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>Volume Range</th><th>% Chg</th><th>Unit Rate</th></tr></thead>
+      <tbody>
+        <tr><td>ARC T1</td><td>4,401 – 4,800</td><td>10%</td><td><strong>45</strong></td></tr>
+        <tr><td>ARC T2</td><td>4,801 – 5,200</td><td>20%</td><td><strong>40</strong></td></tr>
+        <tr><td>ARC T3</td><td>5,201+</td><td>30%</td><td><strong>35</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="config-card">
+    <div class="ch">RRC Tiers — vol BELOW lower boundary (3,800)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>Volume Range</th><th>% Chg</th><th>Unit Rate</th></tr></thead>
+      <tbody>
+        <tr><td>RRC T1</td><td>3,600 – 3,799</td><td>5%</td><td><strong>47.5</strong></td></tr>
+        <tr><td>RRC T2</td><td>3,400 – 3,599</td><td>10%</td><td><strong>45</strong></td></tr>
+        <tr><td>RRC T3</td><td>≤ 3,399</td><td>15%</td><td><strong>42.5</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="note"><strong>Example (DBVol, vol = 4,600):</strong> 200 units above 4,400 → billed at ARC T1 rate 45 → ARC = 200 × 45 = 9,000<br>
+<strong>Example (DBVol, vol = 3,700):</strong> 100 units below 3,800 → billed at RRC T1 rate 47.5 → credit = 100 × 47.5 = 4,750</p>
+
+<h3>Tier Based — From Baseline Volume (DB Calc Basis = From Baseline Vol)</h3>
+<p class="info">All volume movement from baseline (4,000) is billed — including the zone between baseline and the deadband boundary. <strong>Tier 0</strong> covers the in-band zone; outer tiers kick in beyond the deadband boundaries.</p>
+<div class="config-grid">
+  <div class="config-card">
+    <div class="ch">ARC Tiers — vol &gt; baseline (4,000)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>Volume Range</th><th>% Chg</th><th>Unit Rate</th></tr></thead>
+      <tbody>
+        <tr><td style="background:#fff9c4">ARC T0</td><td style="background:#fff9c4">4,001 – 4,400</td><td style="background:#fff9c4">10%</td><td style="background:#fff9c4"><strong>50</strong></td></tr>
+        <tr><td>ARC T1</td><td>4,401 – 4,800</td><td>10%</td><td><strong>45</strong></td></tr>
+        <tr><td>ARC T2</td><td>4,801 – 5,200</td><td>20%</td><td><strong>40</strong></td></tr>
+        <tr><td>ARC T3</td><td>5,201+</td><td>30%</td><td><strong>35</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="config-card">
+    <div class="ch">RRC Tiers — vol &lt; baseline (4,000)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>Volume Range</th><th>% Chg</th><th>Unit Rate</th></tr></thead>
+      <tbody>
+        <tr><td style="background:#fff9c4">RRC T0</td><td style="background:#fff9c4">3,800 – 4,000</td><td style="background:#fff9c4">5%</td><td style="background:#fff9c4"><strong>50</strong></td></tr>
+        <tr><td>RRC T1</td><td>3,600 – 3,799</td><td>5%</td><td><strong>47.5</strong></td></tr>
+        <tr><td>RRC T2</td><td>3,400 – 3,599</td><td>10%</td><td><strong>45</strong></td></tr>
+        <tr><td>RRC T3</td><td>≤ 3,399</td><td>15%</td><td><strong>42.5</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="note"><strong>Example (BLVol, vol = 4,600, Flat Rate base = 50):</strong> Baseline cost = 4,000 × 50 = 200,000. Add: T0 zone (4,001–4,400) = 400 × 50 = 20,000 + T1 zone (4,401–4,600) = 200 × 45 = 9,000. Total = 229,000<br>
+<strong>Example (BLVol, vol = 3,700, Flat Rate base = 50):</strong> Baseline cost = 200,000. Credit: T0 zone (3,801–4,000) = 200 × 50 = −10,000 + T1 zone (3,700–3,799) = 100 × 47.5 = −4,750. Total = 185,250</p>
+
+<h3>Tier Range Based — Fixed Amount per Tier (applies to all Tier Range Based cards)</h3>
+<p class="info"><strong>Key difference from Tier Based:</strong> For Tier Range Based, the tier entry defines a <em>fixed amount</em> for the entire tier range — NOT a per-unit rate. The volume range determines <em>which tier applies</em>, then the flat amount is added/credited.</p>
+<div class="config-grid">
+  <div class="config-card">
+    <div class="ch">ARC Tier Ranges — vol &gt; upper boundary (4,400)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>% Chg</th><th>Volume Range</th><th>Flat Amount</th></tr></thead>
+      <tbody>
+        <tr><td>ARC T1</td><td>10%</td><td>4,401 – 4,800</td><td><strong>500</strong></td></tr>
+        <tr><td>ARC T2</td><td>20%</td><td>4,801 – 5,200</td><td><strong>1,800</strong></td></tr>
+        <tr><td>ARC T3</td><td>30%</td><td>5,201+</td><td><strong>3,000</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="config-card">
+    <div class="ch">RRC Tier Ranges — vol &lt; lower boundary (3,800)</div>
+    <table>
+      <thead><tr><th>Tier</th><th>% Chg</th><th>Volume Range</th><th>Flat Amount</th></tr></thead>
+      <tbody>
+        <tr><td>RRC T1</td><td>5%</td><td>3,600 – 3,799</td><td><strong>500</strong> (credit)</td></tr>
+        <tr><td>RRC T2</td><td>10%</td><td>3,400 – 3,599</td><td><strong>1,800</strong> (credit)</td></tr>
+        <tr><td>RRC T3</td><td>15%</td><td>≤ 3,399</td><td><strong>3,000</strong> (credit)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="note"><strong>Example (DBVol, vol = 4,600, Fixed Amt = 15,000):</strong> Vol falls in ARC T1 (4,401–4,800) → add flat 500 → Total = 15,500<br>
+<strong>Example (DBVol, vol = 4,900, Fixed Amt = 15,000):</strong> Vol falls in ARC T2 (4,801–5,200) → add flat 1,800 → Total = 16,800<br>
+<strong>Example (DBVol, vol = 3,700):</strong> Vol falls in RRC T1 (3,600–3,799) → credit 500 → Total = 14,500</p>
+
+<!-- ═══════════════════════ NOTES ════════════════════════════════════ -->
+<h2>Field-by-Field Entry Notes</h2>
+
+<h3>Deadband Applicable</h3>
+<p class="info">
+  Set to <strong>Yes</strong> for all cards in Groups 4 and 5.<br>
+  Leave as <strong>No</strong> for Groups 1, 2, 3 (Flat Rate no-DB, Slab Incremental, Slab Bulk).<br>
+  <strong>Slab types (Incremental / Bulk) cannot have deadband</strong> — the DB constraint will reject it.
+</p>
+
+<h3>Deadband Calc Basis (Revenue Calc From)</h3>
+<p class="info">
+  <span class="badge badge-db">From Deadband Volume</span> — ARC/RRC % calculated from the deadband boundary.
+  At vol = 5,000: deviation = 5,000 − 4,400 = 600 units. That 600 is billed at the ARC tier rate.<br><br>
+  <span class="badge badge-bl">From Baseline Volume</span> — ARC/RRC calculated from the baseline (4,000).
+  At vol = 5,000: full 5,000 units billed — Tier 0 for the 3,800–4,400 band, then ARC tier for 4,401–5,000.
+  Includes a Tier 0 entry for the in-band zone.
+</p>
+
+<h3>Quarterly Adhoc Deadband Calc</h3>
+<p class="info">
+  <span class="badge badge-adhoc">Adhoc = Y</span> — Deadband is calculated quarterly (or on an ad-hoc basis) rather than monthly.
+  Cards 11–14, 19–22, 27–30, 35–38, 43–46, 51–54 have this enabled.
+  Cards with Adhoc = N (default) calculate deadband monthly.
+</p>
+
+<h3>Fixed Amount (for Fixed Amount rate type)</h3>
+<p class="info">
+  The <strong>Fixed Amount = 15,000</strong> is a fixed monthly charge applied in addition to any variable volume-based billing.
+  For Fixed+Flat deadband cards, Rate = 50 is the per-unit rate for in-band volume (and the base for ARC/RRC calculations).
+  For Fixed+Tier Based cards, the variable portion is calculated via tiers only — no per-unit base rate is entered separately.
+</p>
+
+<h3>MBG (Minimum Business Guarantee)</h3>
+<p class="info">
+  When <strong>MBG = Yes</strong>, the final billing amount is floored at the MBG Amount.<br>
+  <strong>Groups 1–4:</strong> MBG Amount = <strong>12,000</strong><br>
+  <strong>Group 5 (Flat Rate with deadband):</strong> MBG Amount = <strong>170,000</strong> (higher because base billing at vol × 50 is much larger)
+</p>
+
+<!-- ═══════════════════════ SUMMARY ══════════════════════════════════ -->
+<h2>Summary — 54 Rate Card Breakdown</h2>
+<div class="tbl-wrap">
+<table style="min-width:auto">
+<thead>
+<tr>
+  <th>Group</th>
+  <th>Rate Type</th>
+  <th>Deadband</th>
+  <th>Count</th>
+  <th>Card Numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Flat Rate</td><td>No deadband</td><td>2</td><td>1 – 2</td></tr>
+<tr><td>2</td><td>Slab Incremental</td><td>No deadband</td><td>2</td><td>3 – 4</td></tr>
+<tr><td>3</td><td>Slab Bulk</td><td>No deadband</td><td>2</td><td>5 – 6</td></tr>
+<tr><td>4</td><td>Fixed Amount</td><td>Tier Based (4a) · Flat (4b) · Tier Range Based (4c) × 2 Calc Basis × 2 MBG × 2 Adhoc</td><td>24</td><td>7 – 30</td></tr>
+<tr><td>5</td><td>Flat Rate</td><td>Tier Based (5a) · Flat (5b) · Tier Range Based (5c) × 2 Calc Basis × 2 MBG × 2 Adhoc</td><td>24</td><td>31 – 54</td></tr>
+<tr style="font-weight:700;background:#e2e8f0"><td colspan="3">Total</td><td>54</td><td>1 – 54</td></tr>
+</tbody>
+</table>
+</div>
+
+</body>
+</html>

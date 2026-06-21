@@ -121,9 +121,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     /* ── BASE REVENUE ─────────────────────────────────────────────────── */
     if (rateType === 'Flat' || rateType === 'Flat Rate') {
       var rate    = line.rate || 0;
-      var baseVol = (line.revenueCalcFrom === 'Baseline Volume') ? baseline : vol;
-      base = rnd(baseVol * rate);
-      base_formula = (line.revenueCalcFrom === 'Baseline Volume')
+      /* Base is always baseline × rate when deadband is active.
+         revenueCalcFrom controls where ARC/RRC reference starts, not the base. */
+      base = rnd((dbApplicable ? baseline : vol) * rate);
+      base_formula = dbApplicable
         ? 'Baseline(' + fmt(baseline) + ') × ' + fmt(rate) + ' = ' + fmt(base)
         : 'Vol(' + fmt(vol) + ') × ' + fmt(rate) + ' = ' + fmt(base);
 
