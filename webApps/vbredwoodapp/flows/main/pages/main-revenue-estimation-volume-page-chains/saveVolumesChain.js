@@ -110,6 +110,52 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           console.warn('[saveVolumesChain] computePnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
         }
 
+        // ── Step 5: Refresh est_revenue in memory from DB ───────────────────
+        try {
+          var pad2 = function(n) { return (n < 10 ? '0' : '') + n; };
+          var refreshResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/getAllVolMonthly',
+            uriParams: { id: estimationId }
+          });
+          if (refreshResp.ok) {
+            var rBody = refreshResp.body;
+            if (typeof rBody === 'string') { try { rBody = JSON.parse(rBody); } catch (e3) { rBody = {}; } }
+            var revRows = (rBody && Array.isArray(rBody.items)) ? rBody.items : [];
+            var revMap = {};
+            revRows.forEach(function(row) {
+              var rcId = row.rate_card_line_id;
+              if (!rcId) return;
+              if (!revMap[rcId]) revMap[rcId] = {};
+              revMap[rcId][row.period_year + '-' + pad2(row.period_month)] = row.est_revenue;
+            });
+            var newVolLines = volLines.map(function(line) {
+              var rm = revMap[line.line_id] || {};
+              var newMonthly = {};
+              Object.keys(line.monthly).forEach(function(mk) {
+                newMonthly[mk] = Object.assign({}, line.monthly[mk],
+                  { r: (rm[mk] !== undefined ? rm[mk] : line.monthly[mk].r) });
+              });
+              return Object.assign({}, line, { monthly: newMonthly });
+            });
+            $page.variables.volLines = newVolLines;
+            $page.variables.listRowsADP.data = newVolLines.map(function(line, idx) {
+              var firstKey = (line.months || [])[0];
+              var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
+              var total = 0;
+              (line.months || []).forEach(function(mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
+              return {
+                line_id: line.line_id, line_idx: idx,
+                item_name: line.item_name || '—', unit_name: line.unit_name || '—',
+                baseline_total: line.baseline || 0,
+                est_volume: (ev == null ? null : Number(ev)),
+                total_est_revenue: total
+              };
+            });
+          }
+        } catch (e) {
+          console.warn('[saveVolumesChain] revenue refresh failed (non-fatal):', e && (e.message || e));
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
           message: 'Volumes saved and P&L recomputed.',
