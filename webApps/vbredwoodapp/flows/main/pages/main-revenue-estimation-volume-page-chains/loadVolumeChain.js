@@ -8,91 +8,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function num(v) { return (v == null || v === '') ? null : Number(v); }
   function parseYM(raw) { var s = String(raw).substring(0, 10).split('-'); return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) }; }
 
-  /* Volume billing engine — chain copy (kept in sync with the page module). */
-  function computeVolBilling(line, volume) {
-    var rateType = line.rateType || 'Flat';
-    var baseline = line.baseline || 0;
-    var mbg = (line.mbgApplicable === 'Yes') ? (line.mbg != null ? line.mbg : null) : null;
-    function applyMBG(rev) { return (mbg !== null && rev < mbg) ? mbg : rev; }
-    function rnd(n) { return Math.round(n * 100) / 100; }
-    var vol = (volume == null) ? 0 : Number(volume);
-    if (isNaN(vol)) vol = 0;
-    function tierAdj(vup, vlo) {
-      var isArc = vol > vup;
-      var adj = 0;
-      if (line.deadbandType === 'Tier Range Based') {
-        /* Find the single volume range that vol falls into; apply its flat amount */
-        (line.tiers || []).forEach(function (t) {
-          if (isArc && t.direction !== 'ARC') return;
-          if (!isArc && t.direction !== 'RRC') return;
-          var loOk = (t.from == null || vol >= t.from);
-          var hiOk = (t.to == null || vol <= t.to);
-          if (loOk && hiOk) { adj += isArc ? (t.amount || 0) : -(t.amount || 0); }
-        });
-        return adj;
-      }
-      /* Tier Based: offset-based accumulation from deadband boundary */
-      var refArc = (line.revenueCalcFrom === 'Baseline') ? baseline : vup;
-      var refRrc = (line.revenueCalcFrom === 'Baseline') ? baseline : vlo;
-      var offset = isArc ? (vol - refArc) : (refRrc - vol);
-      (line.tiers || []).forEach(function (t) {
-        if (isArc && t.direction !== 'ARC') return;
-        if (!isArc && t.direction !== 'RRC') return;
-        var effTo = (t.to != null) ? t.to : offset;
-        if (offset >= t.from) {
-          var units = Math.min(offset, effTo) - t.from + 1;
-          if (units > 0) { var tr = rnd(units * (t.unitRate || 0)); adj += isArc ? tr : -tr; }
-        }
-      });
-      return adj;
-    }
-    if (rateType === 'Flat') {
-      var rate = line.rate || 0;
-      if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(vol * rate));
-      var vup = baseline * (1 + (line.upPct || 0) / 100), vlo = baseline * (1 - (line.dnPct || 0) / 100);
-      if (line.deadbandType === 'Flat') {
-        var base = rnd(vol * rate);
-        var adj = 0;
-        if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
-        else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
-        return applyMBG(rnd(base + adj));
-      }
-      if (line.deadbandType === 'Tier Range Based') {
-        var base = rnd(baseline * rate);
-        if (vol >= vlo && vol <= vup) return applyMBG(base);
-        return applyMBG(rnd(base + tierAdj(vup, vlo)));
-      }
-      /* Tier Based */
-      var base = rnd(vol * rate);
-      if (vol >= vlo && vol <= vup) return applyMBG(base);
-      return applyMBG(rnd(base + tierAdj(vup, vlo)));
-    }
-    if (rateType === 'Slab Incremental') {
-      var t2 = 0;
-      (line.slabs || []).forEach(function (s) { if (vol < s.from) return; var effTo = (s.to != null) ? s.to : vol; var u = Math.min(vol, effTo) - s.from + 1; if (u > 0) t2 += rnd(u * (s.rate || 0)); });
-      return applyMBG(rnd(t2));
-    }
-    if (rateType === 'Slab Bulk') {
-      var sr = 0;
-      (line.slabs || []).forEach(function (s) { if (vol >= s.from && (s.to == null || vol <= s.to)) sr = s.rate || 0; });
-      return applyMBG(rnd(vol * sr));
-    }
-    if (rateType === 'Fixed Amount') {
-      var fixed = line.fixedAmount || 0;
-      if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(fixed));
-      var vupF = baseline * (1 + (line.upPct || 0) / 100), vloF = baseline * (1 - (line.dnPct || 0) / 100);
-      if (line.deadbandType === 'Flat') {
-        var adjF = 0;
-        if (vol > vupF) adjF = rnd((vol - vupF) * (line.arcRate || 0));
-        else if (vol < vloF) adjF = -rnd((vloF - vol) * (line.rrcRate || 0));
-        return applyMBG(rnd(fixed + adjF));
-      }
-      if (vol >= vloF && vol <= vupF) return applyMBG(rnd(fixed));
-      return applyMBG(rnd(fixed + tierAdj(vupF, vloF)));
-    }
-    return applyMBG(rnd(vol * (line.rate || 0)));
-  }
-
   class loadVolumeChain extends ActionChain {
 
     async run(context) {
@@ -191,7 +106,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               if (!rcId) return;
               if (!saved[rcId]) saved[rcId] = {};
               var mk = row.period_year + '-' + pad2(row.period_month);
-              saved[rcId][mk] = { v: row.est_volume, m: false };
+              saved[rcId][mk] = { v: row.est_volume, r: row.est_revenue, m: false };
             });
           }
         } catch (e) { console.warn('[loadVolume] vol-monthly DB fetch failed:', e && (e.message || e)); }
@@ -203,7 +118,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var savedLine = saved[lineId] || {};
           monthKeys.forEach(function (mk) {
             var sv = savedLine[mk];
-            monthly[mk] = sv ? { v: sv.v, m: !!sv.m } : { v: null, m: false };
+            monthly[mk] = sv ? { v: sv.v, r: sv.r, m: !!sv.m } : { v: null, r: null, m: false };
           });
           return {
             line_id: lineId,        // oc_rc_vol_line.LINE_ID — used as rateCardLineId in upsert
@@ -226,7 +141,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             rrcRate: num(ln.rrcUnitRate) || 0,
             revenueCalcFrom: ln.revenueCalcFrom || null,
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
-            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom) || 0, to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
+            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
             months: monthKeys,
             monthLabels: monthLabels,
             monthly: monthly
@@ -247,7 +162,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var firstKey = line.months[0];
           var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
           var total = 0;
-          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.v == null) ? 0 : computeVolBilling(line, m.v); });
+          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
           return {
             line_id: line.line_id, line_idx: i,
             item_name: line.item_name || '—', unit_name: line.unit_name || '—',

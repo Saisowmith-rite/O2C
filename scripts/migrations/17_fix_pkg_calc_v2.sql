@@ -321,8 +321,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_bd  := v_bd||p_tiers(i).tier_label||': range match => +'||v_tier_rev||CHR(10);
           END IF;
         ELSE
-          -- Tier Based: absolute volume matching, only tiers at/above reference
-          IF p_tiers(i).volume_from >= v_ref_arc AND p_volume >= p_tiers(i).volume_from THEN
+          IF p_tiers(i).volume_from IS NULL THEN
+            v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
+            v_units    := LEAST(p_volume, v_eff_to) - v_ref_arc;
+            IF v_units > 0 THEN
+              v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
+              v_adj := v_adj + v_tier_rev;
+              v_bd  := v_bd||p_tiers(i).tier_label||': '||v_units||' x '||p_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
+            END IF;
+          ELSIF p_tiers(i).volume_from >= v_ref_arc AND p_volume >= p_tiers(i).volume_from THEN
             v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
             v_units    := LEAST(p_volume, v_eff_to) - p_tiers(i).volume_from + 1;
             IF v_units > 0 THEN
@@ -342,9 +349,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_bd  := v_bd||p_tiers(i).tier_label||': range match => -'||v_tier_rev||CHR(10);
           END IF;
         ELSE
-          -- Tier Based: shortfall units within this tier's absolute range
-          v_units := LEAST(NVL(p_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
-                     - GREATEST(p_volume, p_tiers(i).volume_from - 1);
+          IF p_tiers(i).volume_from IS NULL THEN
+            v_units := v_ref_rrc - p_volume;
+          ELSE
+            v_units := LEAST(NVL(p_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
+                       - GREATEST(p_volume, p_tiers(i).volume_from - 1);
+          END IF;
           IF v_units > 0 THEN
             v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
             v_adj := v_adj - v_tier_rev;
@@ -469,7 +479,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_bd  := v_bd||p_tiers(i).tier_label||': range match => +'||v_tier_rev||CHR(10);
           END IF;
         ELSE
-          IF p_tiers(i).volume_from >= v_ref_arc AND p_volume >= p_tiers(i).volume_from THEN
+          IF p_tiers(i).volume_from IS NULL THEN
+            v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
+            v_units    := LEAST(p_volume, v_eff_to) - v_ref_arc;
+            IF v_units > 0 THEN
+              v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
+              v_adj := v_adj + v_tier_rev;
+              v_bd  := v_bd||p_tiers(i).tier_label||': '||v_units||' x '||p_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
+            END IF;
+          ELSIF p_tiers(i).volume_from >= v_ref_arc AND p_volume >= p_tiers(i).volume_from THEN
             v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
             v_units    := LEAST(p_volume, v_eff_to) - p_tiers(i).volume_from + 1;
             IF v_units > 0 THEN
@@ -488,8 +506,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_bd  := v_bd||p_tiers(i).tier_label||': range match => -'||v_tier_rev||CHR(10);
           END IF;
         ELSE
-          v_units := LEAST(NVL(p_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
-                     - GREATEST(p_volume, p_tiers(i).volume_from - 1);
+          IF p_tiers(i).volume_from IS NULL THEN
+            v_units := v_ref_rrc - p_volume;
+          ELSE
+            v_units := LEAST(NVL(p_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
+                       - GREATEST(p_volume, p_tiers(i).volume_from - 1);
+          END IF;
           IF v_units > 0 THEN
             v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
             v_adj := v_adj - v_tier_rev;
@@ -737,6 +759,34 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     -- BLVol: base=4000×50=200000; Tier0(400×50=20000)+Tier1(200×45=9000) → 229000
     v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume');
     assert_eq('flat_tier_db BLVol ARC: 4000x50+20000+9000=229000',v_r.final_billing_amount, 229000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- NULL volume_from: tiers without volume boundaries --');
+    v_tiers.DELETE; v_i := 0;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).volume_from:=NULL;
+      v_tiers(v_i).volume_to:=NULL;           v_tiers(v_i).tier_unit_rate:=45;
+      v_tiers(v_i).tier_amount:=NULL;         v_tiers(v_i).unit_rate_change_pct:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).volume_from:=NULL;
+      v_tiers(v_i).volume_to:=NULL;           v_tiers(v_i).tier_unit_rate:=40;
+      v_tiers(v_i).tier_amount:=NULL;         v_tiers(v_i).unit_rate_change_pct:=NULL;
+
+    -- Vol=5000 > v_up=4400(DBVol); v_units=5000-4400=600; base=4000x50=200000; +600x45=27000 → 227000
+    v_r := compute_flat_tier_db(5000, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('flat_tier_db NULL vf ARC: 200000+600x45=227000',   v_r.final_billing_amount, 227000);
+
+    -- Vol=3500 < v_lo=3800(DBVol); v_units=3800-3500=300; base=200000; -300x40=12000 → 188000
+    v_r := compute_flat_tier_db(3500, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('flat_tier_db NULL vf RRC: 200000-300x40=188000',   v_r.final_billing_amount, 188000);
+
+    -- fixed: Vol=5000 > v_up=4400; v_units=600; 15000+600x45=42000
+    v_r := compute_fixed_tier_db(5000, 15000, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('fixed_tier_db NULL vf ARC: 15000+600x45=42000',    v_r.final_billing_amount, 42000);
+
+    -- fixed: Vol=3500 < v_lo=3800; v_units=300; 15000-300x40=3000
+    v_r := compute_fixed_tier_db(3500, 15000, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('fixed_tier_db NULL vf RRC: 15000-300x40=3000',     v_r.final_billing_amount, 3000);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('======================================================');
