@@ -306,7 +306,7 @@ BEGIN
 
       IF ln.slabs_json IS NOT NULL AND ln.slabs_json != '[]' THEN
         INSERT INTO oc_rc_vol_slab (line_id, slab_no, volume_from, volume_to, slab_rate, created_by, created_on)
-        SELECT l_line_id, s.slab_no, s.volume_from, s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
+        SELECT l_line_id, s.slab_no, GREATEST(NVL(s.volume_from,1),1), s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
           FROM JSON_TABLE(ln.slabs_json,'$[*]' COLUMNS (
                slab_no     NUMBER PATH '$.slabNo',
                volume_from NUMBER PATH '$.volumeFrom',
@@ -466,8 +466,9 @@ DECLARE
   l_bump        VARCHAR2(1) := 'N';
   l_snapshot    CLOB;
   l_lines_json  CLOB;
-  l_bph         NUMBER;
-  l_hours       NUMBER;
+  l_bph             NUMBER;
+  l_hours           NUMBER;
+  l_processed_lines SYS.ODCINUMBERLIST := SYS.ODCINUMBERLIST();
 BEGIN
   SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
     INTO l_prev_status, l_prev_ver, l_model
@@ -569,9 +570,17 @@ BEGIN
          rejection_reason     = CASE WHEN l_reset='Y' THEN NULL ELSE rejection_reason END
    WHERE rate_card_id = l_rc_id;
 
+  -- Cascade opportunity name to all estimations linked to this RC
+  IF JSON_VALUE(l_body,'$.opportunityName') IS NOT NULL THEN
+    UPDATE oc_estimation
+       SET opportunity_name = JSON_VALUE(l_body,'$.opportunityName'),
+           updated_on       = SYSTIMESTAMP
+     WHERE rate_card_id = l_rc_id;
+  END IF;
+
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
-  DELETE FROM oc_rc_vol_line   WHERE rate_card_id = l_rc_id;
+  -- Labor and milestone lines have no FK references from estimations — safe to delete/re-insert
   DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
   DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
@@ -600,36 +609,77 @@ BEGIN
         slabs_json          CLOB FORMAT JSON PATH '$.slabs',
         tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
     ) LOOP
-      INSERT INTO oc_rc_vol_line (
-        rate_card_id, line_no, item_id, unit_id,
-        rate_type, rate, fixed_amount,
-        mbg_applicable, mbg_amount,
-        deadband_applicable, deadband_type,
-        baseline_volume, upside_pct, downside_pct,
-        arc_unit_rate, rrc_unit_rate,
-        revenue_calc_from, quarterly_adhoc,
-        effective_start_date, effective_end_date,
-        created_by, created_on)
-      VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
-              ln.rate_type, ln.rate, ln.fixed_amount,
-              NVL(ln.mbg_applicable,'No'), ln.mbg_amount,
-              NVL(ln.deadband_applicable,'No'), ln.deadband_type,
-              ln.baseline_volume, ln.upside_pct, ln.downside_pct,
-              ln.arc_unit_rate, ln.rrc_unit_rate,
-              ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
-              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
-              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
-              l_user, SYSTIMESTAMP)
-      RETURNING line_id INTO l_line_id;
+      -- UPSERT: update existing line (preserves line_id so FK from estimations stays valid);
+      -- insert only when line_no is new on this rate card.
+      UPDATE oc_rc_vol_line
+         SET item_id              = ln.item_id,
+             unit_id              = ln.unit_id,
+             rate_type            = ln.rate_type,
+             rate                 = ln.rate,
+             fixed_amount         = ln.fixed_amount,
+             mbg_applicable       = NVL(ln.mbg_applicable,'No'),
+             mbg_amount           = ln.mbg_amount,
+             deadband_applicable  = NVL(ln.deadband_applicable,'No'),
+             deadband_type        = ln.deadband_type,
+             baseline_volume      = ln.baseline_volume,
+             upside_pct           = ln.upside_pct,
+             downside_pct         = ln.downside_pct,
+             arc_unit_rate        = ln.arc_unit_rate,
+             rrc_unit_rate        = ln.rrc_unit_rate,
+             revenue_calc_from    = ln.revenue_calc_from,
+             quarterly_adhoc      = NVL(ln.quarterly_adhoc,'No'),
+             effective_start_date = CASE WHEN ln.eff_start_str IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+             effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+             updated_by           = l_user,
+             updated_on           = SYSTIMESTAMP
+       WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
 
+      IF SQL%ROWCOUNT = 0 THEN
+        INSERT INTO oc_rc_vol_line (
+          rate_card_id, line_no, item_id, unit_id,
+          rate_type, rate, fixed_amount,
+          mbg_applicable, mbg_amount,
+          deadband_applicable, deadband_type,
+          baseline_volume, upside_pct, downside_pct,
+          arc_unit_rate, rrc_unit_rate,
+          revenue_calc_from, quarterly_adhoc,
+          effective_start_date, effective_end_date,
+          created_by, created_on)
+        VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
+                ln.rate_type, ln.rate, ln.fixed_amount,
+                NVL(ln.mbg_applicable,'No'), ln.mbg_amount,
+                NVL(ln.deadband_applicable,'No'), ln.deadband_type,
+                ln.baseline_volume, ln.upside_pct, ln.downside_pct,
+                ln.arc_unit_rate, ln.rrc_unit_rate,
+                ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
+                CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+                CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                l_user, SYSTIMESTAMP)
+        RETURNING line_id INTO l_line_id;
+      ELSE
+        SELECT line_id INTO l_line_id
+          FROM oc_rc_vol_line
+         WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
+      END IF;
+
+      l_processed_lines.EXTEND;
+      l_processed_lines(l_processed_lines.LAST) := ln.line_no;
+
+      -- Slabs: delete+insert is safe (nothing FKs to oc_rc_vol_slab).
+      -- GREATEST guard ensures volume_from is never stored as 0.
+      DELETE FROM oc_rc_vol_slab WHERE line_id = l_line_id;
       IF ln.slabs_json IS NOT NULL AND ln.slabs_json != '[]' THEN
         INSERT INTO oc_rc_vol_slab (line_id, slab_no, volume_from, volume_to, slab_rate, created_by, created_on)
-        SELECT l_line_id, s.slab_no, s.volume_from, s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
+        SELECT l_line_id, s.slab_no, GREATEST(NVL(s.volume_from,1),1), s.volume_to, s.slab_rate, l_user, SYSTIMESTAMP
           FROM JSON_TABLE(ln.slabs_json,'$[*]' COLUMNS (
                slab_no NUMBER PATH '$.slabNo', volume_from NUMBER PATH '$.volumeFrom',
                volume_to NUMBER PATH '$.volumeTo', slab_rate NUMBER PATH '$.slabRate')) s;
       END IF;
 
+      -- Tiers: delete+insert is safe (nothing FKs to oc_rc_vol_tier).
+      DELETE FROM oc_rc_vol_tier WHERE line_id = l_line_id;
       IF ln.tiers_json IS NOT NULL AND ln.tiers_json != '[]' THEN
         INSERT INTO oc_rc_vol_tier (
           line_id, direction, tier_no, tier_label,
@@ -646,6 +696,13 @@ BEGIN
                volume_from NUMBER PATH '$.volumeFrom', volume_to NUMBER PATH '$.volumeTo')) t;
       END IF;
     END LOOP;
+
+    -- Drop vol lines removed from the payload only when they are not referenced by any estimation.
+    -- Lines still linked to an estimation are intentionally left in place.
+    DELETE FROM oc_rc_vol_line vl
+     WHERE vl.rate_card_id = l_rc_id
+       AND vl.line_no NOT IN (SELECT COLUMN_VALUE FROM TABLE(l_processed_lines))
+       AND NOT EXISTS (SELECT 1 FROM oc_est_vol_line ev WHERE ev.rate_card_line_id = vl.line_id);
 
   ELSIF l_new_model = 'Labor / T&M' THEN
     FOR ln IN (

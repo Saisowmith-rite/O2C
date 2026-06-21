@@ -11,6 +11,58 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function num(v) { return (v == null || v === '') ? 0 : Number(v) || 0; }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n) : x.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 }); }
 
+  function buildFormulaStr(ln) {
+    var rt    = (ln.rateType || 'Flat').trim();
+    var db    = ln.deadbandApplicable === 'Yes';
+    var dbT   = (ln.deadbandType || 'Flat').trim();
+    var bl    = num(ln.baselineVolume);
+    var up    = num(ln.upsidePct);
+    var dn    = num(ln.downsidePct);
+    var vup   = db ? Math.round(bl * (1 + up / 100) * 100) / 100 : 0;
+    var vlo   = db ? Math.round(bl * (1 - dn / 100) * 100) / 100 : 0;
+    var mbgPart = ln.mbgApplicable === 'Yes' ? ' | MBG floor: ' + fmt(num(ln.mbgAmount)) : '';
+
+    var basePart = '';
+    if (rt === 'Flat' || rt === 'Flat Rate') {
+      basePart = ln.revenueCalcFrom === 'Baseline Volume'
+        ? 'Baseline(' + fmt(bl) + ') × ' + fmt(num(ln.rate))
+        : 'Vol × ' + fmt(num(ln.rate));
+    } else if (rt === 'Fixed Amount') {
+      basePart = 'Fixed = ' + fmt(num(ln.fixedAmount));
+    } else if (rt === 'Slab Incremental') {
+      basePart = (ln.slabs || []).map(function(s, si) {
+        var fr = s.volumeFrom != null ? fmt(Number(s.volumeFrom)) : '1';
+        var to = s.volumeTo   != null ? fmt(Number(s.volumeTo))   : '∞';
+        return (si === 0 ? 'First ' : 'Next ') + fr + '–' + to + ' @ ' + fmt(num(s.slabRate));
+      }).join(', ') + ' (incremental)';
+    } else if (rt === 'Slab Bulk') {
+      basePart = 'Bulk: ' + (ln.slabs || []).map(function(s) {
+        var fr = s.volumeFrom != null ? fmt(Number(s.volumeFrom)) : '1';
+        var to = s.volumeTo   != null ? fmt(Number(s.volumeTo))   : '∞';
+        return fr + '–' + to + ' @ ' + fmt(num(s.slabRate));
+      }).join(' | ') + ' (all units × matched slab rate)';
+    }
+
+    var dbPart = '';
+    if (db) {
+      var bandStr = ' | Band: ' + fmt(vlo) + '–' + fmt(vup) + ' (BL ' + fmt(bl) + ' −' + dn + '%/+' + up + '%)';
+      if (dbT === 'Flat') {
+        dbPart = ' | ARC: excess × ' + fmt(num(ln.arcUnitRate)) + '; RRC: deficit × ' + fmt(num(ln.rrcUnitRate)) + bandStr;
+      } else {
+        var arcT = (ln.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
+        var rrcT = (ln.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
+        var tierFmt = function(t) {
+          return fmt(num(t.volumeFrom)) + '–' + (t.volumeTo != null ? fmt(Number(t.volumeTo)) : '∞') + ' @ ' + fmt(num(t.tierUnitRate));
+        };
+        var label = dbT === 'Tier Range Based' ? 'range' : 'tiers';
+        dbPart = ' | ARC ' + label + ': [' + arcT.map(tierFmt).join(', ') + ']'
+               + '; RRC ' + label + ': [' + rrcT.map(tierFmt).join(', ') + ']' + bandStr;
+      }
+    }
+
+    return basePart + dbPart + mbgPart;
+  }
+
   function parseDate(raw) {
     if (!raw) return null;
     var s = String(raw).substring(0, 10).split('-');
@@ -555,12 +607,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             /* Build params table rows (one per rate card line) */
             var volParamRows = cfgLines.map(function(ln, i) {
               var lineId = ln.lineId != null ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+              var rt = ln.rateType || 'Flat';
+              var isSlabType = rt === 'Slab Incremental' || rt === 'Slab Bulk';
+              var rateDisplay = isSlabType
+                ? (ln.slabs || []).map(function(s) {
+                    var fr = s.volumeFrom != null ? fmt(Number(s.volumeFrom)) : '1';
+                    var to = s.volumeTo   != null ? fmt(Number(s.volumeTo))   : '∞';
+                    return fr + '–' + to + ' @ ' + fmt(num(s.slabRate));
+                  }).join(' | ') || '—'
+                : num(ln.rate).toFixed(4);
               return {
                 vp_key:          String(lineId),
                 item_name:       ln.itemName || '—',
                 unit_name:       ln.unitName || '—',
-                rate_type:       ln.rateType || 'Flat',
-                rate:            num(ln.rate).toFixed(4),
+                rate_type:       rt,
+                rate:            rateDisplay,
                 baseline:        num(ln.baselineVolume),
                 up_pct:          num(ln.upsidePct),
                 dn_pct:          num(ln.downsidePct),
@@ -568,7 +629,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 rrc_rate:        num(ln.rrcUnitRate),
                 rev_calc_from:   ln.revenueCalcFrom || 'Entered Volume',
                 deadband_type:   ln.deadbandApplicable === 'Yes' ? (ln.deadbandType || 'Flat') : 'None',
-                mbg:             ln.mbgApplicable === 'Yes' ? (num(ln.mbgAmount) || '—') : '—'
+                mbg:             ln.mbgApplicable === 'Yes' ? (num(ln.mbgAmount) || '—') : '—',
+                formula:         buildFormulaStr(ln)
               };
             });
 

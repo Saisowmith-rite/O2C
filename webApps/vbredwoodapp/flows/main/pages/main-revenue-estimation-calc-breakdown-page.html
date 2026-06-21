@@ -445,6 +445,19 @@
             </oj-table>
           </div>
 
+          <!-- Billing formula summary -->
+          <div style="padding:10px 20px 12px; border-top:1px solid #F1F5F9; background:#F8FAFC;">
+            <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Billing Formula</div>
+            <oj-bind-for-each data="[[ $variables.volParamsADP.data ]]">
+              <template>
+                <div style="display:flex; gap:12px; padding:4px 0; font-size:12px; border-bottom:1px solid #EFF2F5; align-items:baseline;">
+                  <span style="font-weight:600; color:#374151; min-width:160px; flex-shrink:0;"><oj-bind-text value="[[ $current.data.item_name ]]"></oj-bind-text></span>
+                  <span style="color:#475569;"><oj-bind-text value="[[ $current.data.formula ]]"></oj-bind-text></span>
+                </div>
+              </template>
+            </oj-bind-for-each>
+          </div>
+
           <!-- Monthly deadband detail -->
           <div style="padding:12px 20px 4px; border-top:1px solid #F1F5F9; border-bottom:1px solid #F1F5F9;">
             <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Monthly Billing Breakdown</div>

@@ -1512,6 +1512,125 @@ BEGIN
 END;
 /
 
+-- ================================================================
+-- APPROVE L1  POST /oc/estimations/:id/approve-l1
+-- Moves estimation from PendingL1 → PendingL2
+-- Body: {"actor":"...", "comments":"..."}
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/approve-l1');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation', p_pattern => ':id/approve-l1', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body  CLOB          := :body_text;
+  l_actor VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.actor'), JSON_VALUE(l_body,'$.user'));
+  l_note  VARCHAR2(1000):= JSON_VALUE(l_body,'$.comments');
+BEGIN
+  pkg_oc_estimation.approve_estimation(:id, NVL(l_actor,'system'), 1, l_note);
+  HTP.P('{"status":"PendingL2"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- APPROVE L2  POST /oc/estimations/:id/approve-l2
+-- Moves estimation from PendingL2 → Approved (final Finance sign-off)
+-- Body: {"actor":"...", "comments":"..."}
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/approve-l2');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation', p_pattern => ':id/approve-l2', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body  CLOB          := :body_text;
+  l_actor VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.actor'), JSON_VALUE(l_body,'$.user'));
+  l_note  VARCHAR2(1000):= JSON_VALUE(l_body,'$.comments');
+BEGIN
+  pkg_oc_estimation.approve_estimation(:id, NVL(l_actor,'system'), 2, l_note);
+  HTP.P('{"status":"Approved"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- COMPUTE P&L  POST /oc/estimations/:id/compute-pnl
+-- Recomputes monthly P&L snapshot (alias for /save — same package call)
+-- Body: {"actor":"..."} (optional)
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/compute-pnl');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation', p_pattern => ':id/compute-pnl', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_actor VARCHAR2(100) := NVL(
+    JSON_VALUE(:body_text,'$.actor'),
+    JSON_VALUE(:body_text,'$.user')
+  );
+BEGIN
+  pkg_oc_estimation.save_estimation(:id, NVL(l_actor,'system'));
+  HTP.P('{"status":"computed","estimationId":' || :id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- VOL MONTHLY (ALL LINES)  GET /oc/estimations/:id/vol-monthly
+-- Returns every monthly volume row for all active vol-lines of
+-- the estimation, keyed by line_id + rate_card_line_id
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/vol-monthly');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/vol-monthly', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT vm.monthly_id,
+             vm.line_id,
+             vl.line_no,
+             vl.rate_card_line_id,
+             vm.period_year,
+             vm.period_month,
+             vm.month_index,
+             vm.est_volume,
+             vm.est_revenue
+        FROM oc_est_vol_monthly vm
+        JOIN oc_est_vol_line    vl ON vm.line_id = vl.line_id
+       WHERE vl.estimation_id = :id
+         AND vl.is_active = 'Y'
+       ORDER BY vl.line_no, vm.period_year, vm.period_month
+    ]');
+  COMMIT;
+END;
+/
+
+
 -- ==============================================================
 -- GET :id/pnl-by-year
 -- Returns oc_est_pnl_monthly aggregated by year_index
@@ -1519,7 +1638,7 @@ END;
 -- ==============================================================
 BEGIN
   ORDS.define_handler(
-    p_module_name    => 'oc.estimations',
+    p_module_name    => 'oc.estimation',
     p_pattern        => ':id/pnl-by-year',
     p_method         => 'GET',
     p_source_type    => ORDS.source_type_collection_feed,
