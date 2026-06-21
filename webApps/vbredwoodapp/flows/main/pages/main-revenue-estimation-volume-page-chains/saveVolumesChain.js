@@ -140,9 +140,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 vl.monthly[mk2].r = dbEntry.r;
               });
             });
-            // Rebuild ADP with fresh revenue
-            $page.variables.listRowsADP.data = $page.functions.buildListRows(volLines, months);
+            // Rebuild ADP with fresh revenue (inline — $page.functions not accessible in chains)
             $page.variables.volLines = volLines;
+            $page.variables.listRowsADP.data = volLines.map(function (line, li) {
+              var fk = line.months[0];
+              var ev = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
+              var total = 0;
+              line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
+              return {
+                line_id: line.line_id, line_idx: li,
+                item_name: line.item_name || '—', unit_name: line.unit_name || '—',
+                baseline_total: line.baseline || 0,
+                est_volume: (ev == null ? null : Number(ev)),
+                total_est_revenue: total
+              };
+            });
           }
         } catch (reloadErr) {
           console.warn('[saveVolumesChain] revenue reload failed (non-fatal):', reloadErr && (reloadErr.message || reloadErr));
