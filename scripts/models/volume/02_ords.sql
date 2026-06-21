@@ -570,13 +570,19 @@ BEGIN
          rejection_reason     = CASE WHEN l_reset='Y' THEN NULL ELSE rejection_reason END
    WHERE rate_card_id = l_rc_id;
 
-  -- Cascade opportunity name to all estimations linked to this RC
-  IF JSON_VALUE(l_body,'$.opportunityName') IS NOT NULL THEN
-    UPDATE oc_estimation
-       SET opportunity_name = JSON_VALUE(l_body,'$.opportunityName'),
-           updated_on       = SYSTIMESTAMP
-     WHERE rate_card_id = l_rc_id;
-  END IF;
+  -- Cascade opportunity name and effective dates to all estimations linked to this RC
+  UPDATE oc_estimation
+     SET opportunity_name = CASE WHEN JSON_VALUE(l_body,'$.opportunityName') IS NOT NULL
+                                 THEN JSON_VALUE(l_body,'$.opportunityName')
+                                 ELSE opportunity_name END,
+         start_date       = CASE WHEN JSON_VALUE(l_body,'$.effectiveStartDate') IS NOT NULL
+                                 THEN TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveStartDate'),1,10),'YYYY-MM-DD')
+                                 ELSE start_date END,
+         end_date         = CASE WHEN JSON_VALUE(l_body,'$.effectiveEndDate') IS NOT NULL
+                                 THEN TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveEndDate'),1,10),'YYYY-MM-DD')
+                                 ELSE end_date END,
+         updated_on       = SYSTIMESTAMP
+   WHERE rate_card_id = l_rc_id;
 
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
