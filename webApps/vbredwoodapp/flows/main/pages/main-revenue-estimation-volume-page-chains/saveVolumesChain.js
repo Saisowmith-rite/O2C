@@ -102,14 +102,37 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // ── Step 4: Recompute P&L via direct fetch (same as loadCalcBreakdownChain)
         // Actions.callRest is not used here because computePnl is not in the VBCS
         // service catalog — direct fetch mirrors the pattern that is confirmed to work.
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
         try {
-          await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/save', {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({ actor: user, comments: '' })
           });
         } catch (pnlErr) {
           console.warn('[saveVolumesChain] save/pnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
+        }
+
+        // ── Step 4b: Refresh P&L summary cards from DB ───────────────────────
+        try {
+          var pnlResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl', {
+            credentials: 'include', headers: { 'Accept': 'application/json' }
+          });
+          if (pnlResp.ok) {
+            var pnlJson = await pnlResp.json();
+            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            var grossRev = 0, totalCost = 0, grossMargin = 0;
+            pnlRows.forEach(function(r) {
+              grossRev    += (r.gross_revenue  != null ? Number(r.gross_revenue)  : 0);
+              totalCost   += (r.total_cost     != null ? Number(r.total_cost)     : 0);
+              grossMargin += (r.gross_margin   != null ? Number(r.gross_margin)   : 0);
+            });
+            $page.variables.grossRevenue   = Math.round(grossRev    * 100) / 100;
+            $page.variables.totalCost      = Math.round(totalCost   * 100) / 100;
+            $page.variables.grossMarginPct = grossRev !== 0 ? Math.round(grossMargin / grossRev * 10000) / 100 : 0;
+          }
+        } catch (pnlFetchErr) {
+          console.warn('[saveVolumesChain] pnl refresh failed (non-fatal):', pnlFetchErr && (pnlFetchErr.message || pnlFetchErr));
         }
 
         // ── Step 5: Reload — fire loadVolumeChain via reactive trigger ───────
