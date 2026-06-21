@@ -40,7 +40,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                        (context.$application.variables.currentEmail || context.$application.variables.userName)) || 'VBCS_USER';
           var oppCreate = await Actions.callRest(context, {
             endpoint: 'oc_masters/createOpportunity',
-            body: { opportunityName: hdr.opportunityName.trim(), clientId: Number(hdr.clientId), status: 'Open', createdBy: actor0 }
+            body: {
+              opportunityName: hdr.opportunityName.trim(),
+              clientId: Number(hdr.clientId),
+              status: 'Open',
+              createdBy: actor0,
+              rateCardId: ($page.variables.isEditMode && $page.variables.rateCardId) ? Number($page.variables.rateCardId) : null
+            }
           });
           if (!oppCreate.ok) {
             throw new Error((oppCreate.body && oppCreate.body.error) || 'Failed to create opportunity.');
