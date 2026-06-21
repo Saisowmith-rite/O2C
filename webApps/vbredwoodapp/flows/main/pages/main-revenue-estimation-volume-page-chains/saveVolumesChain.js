@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['vb/action/actionChain', 'vb/action/actions', './loadVolumeChain'], (ActionChain, Actions, LoadVolumeChain) => {
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
   class saveVolumesChain extends ActionChain {
@@ -110,11 +110,42 @@ define(['vb/action/actionChain', 'vb/action/actions', './loadVolumeChain'], (Act
           console.warn('[saveVolumesChain] computePnl failed (non-fatal):', pnlErr && (pnlErr.message || pnlErr));
         }
 
-        // ── Step 5: Reload page data to pick up fresh est_revenue from DB ───
+        // ── Step 5: Reload est_revenue from DB and rebuild list rows ─────────
         try {
-          await new LoadVolumeChain().run(context);
-        } catch (e) {
-          console.warn('[saveVolumesChain] reload failed (non-fatal):', e && (e.message || e));
+          var vmResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/getAllVolMonthly',
+            uriParams: { id: estimationId }
+          });
+          if (vmResp.ok) {
+            var vmb = vmResp.body;
+            if (typeof vmb === 'string') { try { vmb = JSON.parse(vmb); } catch (ex) { vmb = {}; } }
+            var vmRows = (vmb && Array.isArray(vmb.items)) ? vmb.items : [];
+            // Build map: rate_card_line_id → monthKey → { v, r }
+            var revMap = {};
+            vmRows.forEach(function (row) {
+              var rcId = row.rate_card_line_id;
+              if (!rcId) return;
+              if (!revMap[rcId]) revMap[rcId] = {};
+              var mk2 = row.period_year + '-' + (row.period_month < 10 ? '0' : '') + row.period_month;
+              revMap[rcId][mk2] = { v: row.est_volume, r: row.est_revenue };
+            });
+            // Patch r on volLines in-place
+            volLines.forEach(function (vl) {
+              var lineMap = revMap[vl.line_id] || {};
+              months.forEach(function (mo) {
+                var mk2 = mo.key;
+                var dbEntry = lineMap[mk2];
+                if (!dbEntry) return;
+                if (!vl.monthly[mk2]) vl.monthly[mk2] = { v: null, r: null, m: false };
+                vl.monthly[mk2].r = dbEntry.r;
+              });
+            });
+            // Rebuild ADP with fresh revenue
+            $page.variables.listRowsADP.data = $page.functions.buildListRows(volLines, months);
+            $page.variables.volLines = volLines;
+          }
+        } catch (reloadErr) {
+          console.warn('[saveVolumesChain] revenue reload failed (non-fatal):', reloadErr && (reloadErr.message || reloadErr));
         }
 
         await Actions.fireNotificationEvent(context, {
