@@ -429,7 +429,7 @@
                 {"headerText":"Item",             "field":"item_name",     "width":"160px", "frozenEdge":"start"},
                 {"headerText":"Unit",             "field":"unit_name",     "width":"90px"},
                 {"headerText":"Rate Type",        "field":"rate_type",     "width":"130px"},
-                {"headerText":"Rate",             "field":"rate",          "width":"90px"},
+                {"headerText":"Rate / Slabs",     "field":"rate",          "width":"220px"},
                 {"headerText":"Baseline",         "field":"baseline",      "width":"90px"},
                 {"headerText":"Up %",             "field":"up_pct",        "width":"70px"},
                 {"headerText":"Down %",           "field":"dn_pct",        "width":"70px"},
@@ -446,13 +446,13 @@
           </div>
 
           <!-- Billing formula summary -->
-          <div style="padding:10px 20px 12px; border-top:1px solid #F1F5F9; background:#F8FAFC;">
-            <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Billing Formula</div>
+          <div style="padding:10px 20px 14px; border-top:1px solid #F1F5F9; background:#F8FAFC;">
+            <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Billing Formula</div>
             <oj-bind-for-each data="[[ $variables.volParamsADP.data ]]">
               <template>
-                <div style="display:flex; gap:12px; padding:4px 0; font-size:12px; border-bottom:1px solid #EFF2F5; align-items:baseline;">
-                  <span style="font-weight:600; color:#374151; min-width:160px; flex-shrink:0;"><oj-bind-text value="[[ $current.data.item_name ]]"></oj-bind-text></span>
-                  <span style="color:#475569;"><oj-bind-text value="[[ $current.data.formula ]]"></oj-bind-text></span>
+                <div style="display:flex; gap:16px; padding:8px 0; border-bottom:1px solid #EFF2F5; align-items:flex-start;">
+                  <span style="font-weight:600; color:#374151; min-width:170px; flex-shrink:0; font-size:12px; padding-top:1px;"><oj-bind-text value="[[ $current.data.item_name ]]"></oj-bind-text></span>
+                  <span style="font-family:monospace; font-size:12px; color:#1E3A5F; white-space:pre-line; line-height:1.7;"><oj-bind-text value="[[ $current.data.formula ]]"></oj-bind-text></span>
                 </div>
               </template>
             </oj-bind-for-each>

@@ -12,55 +12,66 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n) : x.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 }); }
 
   function buildFormulaStr(ln) {
-    var rt    = (ln.rateType || 'Flat').trim();
-    var db    = ln.deadbandApplicable === 'Yes';
-    var dbT   = (ln.deadbandType || 'Flat').trim();
-    var bl    = num(ln.baselineVolume);
-    var up    = num(ln.upsidePct);
-    var dn    = num(ln.downsidePct);
-    var vup   = db ? Math.round(bl * (1 + up / 100) * 100) / 100 : 0;
-    var vlo   = db ? Math.round(bl * (1 - dn / 100) * 100) / 100 : 0;
-    var mbgPart = ln.mbgApplicable === 'Yes' ? ' | MBG floor: ' + fmt(num(ln.mbgAmount)) : '';
+    var rt  = (ln.rateType || 'Flat').trim();
+    var db  = ln.deadbandApplicable === 'Yes';
+    var dbT = (ln.deadbandType || 'Flat').trim();
+    var bl  = num(ln.baselineVolume);
+    var up  = num(ln.upsidePct);
+    var dn  = num(ln.downsidePct);
+    var vup = db ? Math.round(bl * (1 + up / 100) * 100) / 100 : 0;
+    var vlo = db ? Math.round(bl * (1 - dn / 100) * 100) / 100 : 0;
+    var lines = [];
 
-    var basePart = '';
     if (rt === 'Flat' || rt === 'Flat Rate') {
-      basePart = ln.revenueCalcFrom === 'Baseline Volume'
-        ? 'Baseline(' + fmt(bl) + ') × ' + fmt(num(ln.rate))
-        : 'Vol × ' + fmt(num(ln.rate));
+      var r = fmt(num(ln.rate));
+      lines.push(ln.revenueCalcFrom === 'Baseline Volume'
+        ? 'Revenue = Baseline(' + fmt(bl) + ') × ' + r
+        : 'Revenue = Vol × ' + r);
     } else if (rt === 'Fixed Amount') {
-      basePart = 'Fixed = ' + fmt(num(ln.fixedAmount));
+      lines.push('Revenue = ' + fmt(num(ln.fixedAmount)));
     } else if (rt === 'Slab Incremental') {
-      basePart = (ln.slabs || []).map(function(s, si) {
+      lines.push('Revenue = Σ [ band_units × band_rate ]');
+      (ln.slabs || []).forEach(function(s, si) {
         var fr = s.volumeFrom != null ? fmt(Number(s.volumeFrom)) : '1';
         var to = s.volumeTo   != null ? fmt(Number(s.volumeTo))   : '∞';
-        return (si === 0 ? 'First ' : 'Next ') + fr + '–' + to + ' @ ' + fmt(num(s.slabRate));
-      }).join(', ') + ' (incremental)';
+        lines.push('  Band ' + (si + 1) + ': ' + fr + ' – ' + to + ' units @ ' + fmt(num(s.slabRate)));
+      });
     } else if (rt === 'Slab Bulk') {
-      basePart = 'Bulk: ' + (ln.slabs || []).map(function(s) {
+      lines.push('Revenue = Vol × rate (of matched slab band)');
+      (ln.slabs || []).forEach(function(s, si) {
         var fr = s.volumeFrom != null ? fmt(Number(s.volumeFrom)) : '1';
         var to = s.volumeTo   != null ? fmt(Number(s.volumeTo))   : '∞';
-        return fr + '–' + to + ' @ ' + fmt(num(s.slabRate));
-      }).join(' | ') + ' (all units × matched slab rate)';
+        lines.push('  Band ' + (si + 1) + ': ' + fr + ' – ' + to + ' @ ' + fmt(num(s.slabRate)));
+      });
     }
 
-    var dbPart = '';
     if (db) {
-      var bandStr = ' | Band: ' + fmt(vlo) + '–' + fmt(vup) + ' (BL ' + fmt(bl) + ' −' + dn + '%/+' + up + '%)';
+      var bandLine = '  Deadband: ' + fmt(vlo) + ' – ' + fmt(vup)
+                   + '  (BL ' + fmt(bl) + ' −' + dn + '% / +' + up + '%)';
       if (dbT === 'Flat') {
-        dbPart = ' | ARC: excess × ' + fmt(num(ln.arcUnitRate)) + '; RRC: deficit × ' + fmt(num(ln.rrcUnitRate)) + bandStr;
+        lines.push('ARC (Vol > ' + fmt(vup) + '): Revenue += (Vol − ' + fmt(vup) + ') × ' + fmt(num(ln.arcUnitRate)));
+        lines.push('RRC (Vol < ' + fmt(vlo) + '): Revenue −= (' + fmt(vlo) + ' − Vol) × ' + fmt(num(ln.rrcUnitRate)));
       } else {
         var arcT = (ln.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
         var rrcT = (ln.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
-        var tierFmt = function(t) {
-          return fmt(num(t.volumeFrom)) + '–' + (t.volumeTo != null ? fmt(Number(t.volumeTo)) : '∞') + ' @ ' + fmt(num(t.tierUnitRate));
-        };
-        var label = dbT === 'Tier Range Based' ? 'range' : 'tiers';
-        dbPart = ' | ARC ' + label + ': [' + arcT.map(tierFmt).join(', ') + ']'
-               + '; RRC ' + label + ': [' + rrcT.map(tierFmt).join(', ') + ']' + bandStr;
+        var tl = dbT === 'Tier Range Based' ? 'range' : 'tier';
+        lines.push('ARC (Vol > ' + fmt(vup) + '): Revenue += Σ excess_units × ARC_' + tl + '_rate');
+        arcT.forEach(function(t) {
+          lines.push('  ARC ' + tl + ': excess ' + fmt(num(t.volumeFrom)) + '–' + (t.volumeTo != null ? fmt(Number(t.volumeTo)) : '∞') + ' @ ' + fmt(num(t.tierUnitRate)));
+        });
+        lines.push('RRC (Vol < ' + fmt(vlo) + '): Revenue −= Σ deficit_units × RRC_' + tl + '_rate');
+        rrcT.forEach(function(t) {
+          lines.push('  RRC ' + tl + ': deficit ' + fmt(num(t.volumeFrom)) + '–' + (t.volumeTo != null ? fmt(Number(t.volumeTo)) : '∞') + ' @ ' + fmt(num(t.tierUnitRate)));
+        });
       }
+      lines.push(bandLine);
     }
 
-    return basePart + dbPart + mbgPart;
+    if (ln.mbgApplicable === 'Yes') {
+      lines.push('Revenue = max(Revenue, MBG floor ' + fmt(num(ln.mbgAmount)) + ')');
+    }
+
+    return lines.join('\n');
   }
 
   function parseDate(raw) {
