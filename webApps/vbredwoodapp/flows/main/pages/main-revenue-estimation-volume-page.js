@@ -44,16 +44,24 @@ define([], () => {
 
       if (rateType === 'Flat') {
         var rate = line.rate || 0;
-        var base = rnd(vol * rate);
-        if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(base);
+        if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(vol * rate));
         var vup = baseline * (1 + (line.upPct || 0) / 100);
         var vlo = baseline * (1 - (line.dnPct || 0) / 100);
         if (line.deadbandType === 'Flat') {
+          var base = rnd(vol * rate);
           var adj = 0;
           if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
           else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
           return applyMBG(rnd(base + adj));
         }
+        if (line.deadbandType === 'Tier Range Based') {
+          /* Base = baseline × rate (committed revenue); tier flat amounts adjust on top */
+          var base = rnd(baseline * rate);
+          if (vol >= vlo && vol <= vup) return applyMBG(base);
+          return applyMBG(rnd(base + this._tierAdj(line, vol, vup, vlo, baseline)));
+        }
+        /* Tier Based */
+        var base = rnd(vol * rate);
         if (vol >= vlo && vol <= vup) return applyMBG(base);
         return applyMBG(rnd(base + this._tierAdj(line, vol, vup, vlo, baseline)));
       }
@@ -88,6 +96,7 @@ define([], () => {
           else if (vol < vloF) adjF = -rnd((vloF - vol) * (line.rrcRate || 0));
           return applyMBG(rnd(fixed + adjF));
         }
+        /* Tier Based and Tier Range Based both use _tierAdj; base is always fixed */
         if (vol >= vloF && vol <= vupF) return applyMBG(rnd(fixed));
         return applyMBG(rnd(fixed + this._tierAdj(line, vol, vupF, vloF, baseline)));
       }
@@ -98,21 +107,31 @@ define([], () => {
     _tierAdj(line, vol, vup, vlo, baseline) {
       function rnd(n) { return Math.round(n * 100) / 100; }
       var isArc = vol > vup;
+      var adj = 0;
+
+      if (line.deadbandType === 'Tier Range Based') {
+        /* Find the single volume range that vol falls into; apply its flat amount */
+        (line.tiers || []).forEach(function (t) {
+          if (isArc && t.direction !== 'ARC') return;
+          if (!isArc && t.direction !== 'RRC') return;
+          var loOk = (t.from == null || vol >= t.from);
+          var hiOk = (t.to == null || vol <= t.to);
+          if (loOk && hiOk) { adj += isArc ? (t.amount || 0) : -(t.amount || 0); }
+        });
+        return adj;
+      }
+
+      /* Tier Based: accumulate tier adjustments based on offset from deadband boundary */
       var refArc = (line.revenueCalcFrom === 'Baseline') ? baseline : vup;
       var refRrc = (line.revenueCalcFrom === 'Baseline') ? baseline : vlo;
       var offset = isArc ? (vol - refArc) : (refRrc - vol);
-      var rangeBased = (line.deadbandType === 'Tier Range Based');
-      var adj = 0;
       (line.tiers || []).forEach(function (t) {
         if (isArc && t.direction !== 'ARC') return;
         if (!isArc && t.direction !== 'RRC') return;
         var effTo = (t.to != null) ? t.to : offset;
         if (offset >= t.from) {
           var units = Math.min(offset, effTo) - t.from + 1;
-          if (units > 0) {
-            var tr = rangeBased ? (t.amount || 0) : rnd(units * (t.unitRate || 0));
-            adj += isArc ? tr : -tr;
-          }
+          if (units > 0) { var tr = rnd(units * (t.unitRate || 0)); adj += isArc ? tr : -tr; }
         }
       });
       return adj;
@@ -136,7 +155,7 @@ define([], () => {
           line_idx: i,
           item_name: line.item_name || '—',
           unit_name: line.unit_name || '—',
-          baseline_total: (line.baseline || 0) * mc,
+          baseline_total: line.baseline || 0,
           est_volume: (ev == null ? null : Number(ev)),
           total_est_revenue: total
         };
