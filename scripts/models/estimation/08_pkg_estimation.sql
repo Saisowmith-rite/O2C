@@ -203,8 +203,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_tiers     pkg_oc_calc.t_tier_tab;
     v_i         PLS_INTEGER := 0;
   BEGIN
-    SELECT * INTO v_vol_line FROM oc_est_vol_line    WHERE line_id = p_line_id;
-    SELECT * INTO v_rc_line  FROM oc_rc_vol_line     WHERE line_id = v_vol_line.rate_card_line_id;
+    SELECT * INTO v_vol_line FROM oc_est_vol_line WHERE line_id = p_line_id;
+    -- Always resolve to the CURRENT rate card's line for this item (matches calc breakdown logic).
+    -- MAX(line_id) picks the most recently inserted line when orphan lines exist from pre-UPSERT era.
+    -- Falls back to rate_card_line_id only when the estimation has no linked rate card.
+    SELECT * INTO v_rc_line FROM oc_rc_vol_line
+     WHERE line_id = NVL(
+             (SELECT MAX(rcl.line_id)
+                FROM oc_rc_vol_line rcl
+                JOIN oc_estimation  est ON est.rate_card_id = rcl.rate_card_id
+               WHERE est.estimation_id = v_vol_line.estimation_id
+                 AND rcl.item_id       = v_vol_line.item_id),
+             v_vol_line.rate_card_line_id);
 
     -- Estimated volume for this period (NULL = not entered yet → 0)
     BEGIN
@@ -290,7 +300,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           v_eval_vol, v_rc_line.fixed_amount, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
-          NVL(v_rc_line.revenue_calc_from, 'Deadband'),
           v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
@@ -433,7 +442,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
                r.corp_rate_per_hr, r.cost_rate_per_hr,
                r.contractor_cost_per_hr, r.country_id,
                r.eff_start_date, r.transition_end_date AS line_trans_end,
-               r.eff_end_date
+               r.eff_end_date, r.rc_labor_line_id
           FROM oc_est_rls_line r
          WHERE r.estimation_id = p_estimation_id
            AND r.is_active     = 'Y'
@@ -462,7 +471,21 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
 
         -- Labor Revenue (billable lines only)
         IF rls.billing_status = 'Billable' THEN
-          v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
+          -- For T&M: resolve current bill rate live from the rate card labor line.
+          -- Falls back to the stored value for non-T&M models or unlinked lines.
+          IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
+            BEGIN
+              SELECT NVL(bill_rate_per_hour, NVL(rls.bill_rate_per_hr, 0))
+                INTO v_eff_rate
+                FROM oc_rc_labor_line
+               WHERE line_id = rls.rc_labor_line_id;
+            EXCEPTION
+              WHEN NO_DATA_FOUND THEN v_eff_rate := NVL(rls.bill_rate_per_hr, 0);
+            END;
+          ELSE
+            v_eff_rate := NVL(rls.bill_rate_per_hr, 0);
+          END IF;
+          v_eff_rate   := v_eff_rate
                           * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
           v_billed_hrs := v_billed_hrs +
                           v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
@@ -862,14 +885,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
         bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
         eff_start_date, transition_end_date, eff_end_date,
-        is_active, created_by
+        rc_labor_line_id, is_active, created_by
       ) VALUES (
         v_new_id, src.line_no, src.role_id, src.client_role_id, src.resource_type,
         src.client_interview, src.billing_status, src.country_id,
         src.resource_count, src.allocation_pct, src.billable_hrs_per_day, src.utilization_pct,
         src.bill_rate_per_hr, src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
         src.eff_start_date, src.transition_end_date, src.eff_end_date,
-        src.is_active, p_user
+        src.rc_labor_line_id, src.is_active, p_user
       ) RETURNING line_id INTO v_new_line_id;
       v_rls_map(src.line_id) := v_new_line_id;
     END LOOP;
