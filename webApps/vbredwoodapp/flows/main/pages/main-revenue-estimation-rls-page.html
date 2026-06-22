@@ -148,7 +148,7 @@
                              $page.variables.newRls_grade           = r.grade || '';
                              $page.variables.newRls_description     = r.description || '';
                              $page.variables.newRls_resourceType    = r.resource_type || null;
-                             $page.variables.newRls_clientInterview = r.client_interview || 'Yes';
+                             $page.variables.newRls_clientInterview = r.client_interview === 'Y' ? 'Yes' : r.client_interview === 'N' ? 'No' : 'Yes';
                              $page.variables.newRls_country         = r.country_id || null;
                              $page.variables.newRls_city            = r.city || '';
                              $page.variables.newRls_billingStatus   = r.billing_status || 'Billable';
@@ -169,11 +169,11 @@
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Copy" title="Copy Resource"
-                           on-oj-action="[[ function(){ $page.variables.pendingCopyRlsId = null; $page.variables.pendingCopyRlsId = cell.row.rls_id; } ]]">
+                           on-oj-action="[[ function(){ $page.variables.pendingCopyRlsId = null; $page.variables.pendingCopyRlsId = cell.row.line_id; } ]]">
                   <span slot="startIcon" class="oj-ux-ico-copy"></span>
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Resource"
-                           on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.rls_id; $page.variables.deleteConfirmOpen = true; } ]]">
+                           on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.line_id; $page.variables.deleteConfirmOpen = true; } ]]">
                   <span slot="startIcon" class="oj-ux-ico-delete"></span>
                 </oj-button>
               </div>
@@ -228,7 +228,7 @@
   <oj-dialog initial-visibility="show" dialog-title="[[ $variables.editRlsRow ? 'Edit Resource — Resource Loading' : 'Add Resource — Resource Loading' ]]"
              style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountYears = []; } ]]">
+             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountYears = []; } ]]">
     <div slot="body" style="padding:8px 16px; max-height:72vh; overflow-y:auto;">
 
       <!-- Row 1: Role Name | Grade -->
