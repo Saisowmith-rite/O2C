@@ -367,33 +367,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var tmItems = Array.isArray(tmBody.items) ? tmBody.items
                         : (Array.isArray(tmBody) ? tmBody : []);
 
-            /* Build a lookup: rc_labor_line_id → uom_bill_rate from rate card lines */
-            /* We fetch the rate card once using the estimation's rate_card_id         */
-            var uomRateMap = {};
-            try {
-              var rcResp2 = await Actions.callRest(context, {
-                endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId }
-              });
-              var rcId = null;
-              if (rcResp2.ok) {
-                var rcB = rcResp2.body || {};
-                if (typeof rcB === 'string') { try { rcB = JSON.parse(rcB); } catch(e3) { rcB = {}; } }
-                rcId = rcB.rateCardId || rcB.rate_card_id || null;
-              }
-              if (rcId) {
-                var rcDetailResp = await Actions.callRest(context, {
-                  endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: rcId }
-                });
-                if (rcDetailResp.ok) {
-                  var rcDetail = rcDetailResp.body || {};
-                  if (typeof rcDetail === 'string') { try { rcDetail = JSON.parse(rcDetail); } catch(e4) { rcDetail = {}; } }
-                  (Array.isArray(rcDetail.lines) ? rcDetail.lines : []).forEach(function(ln) {
-                    var lid = ln.lineId != null ? ln.lineId : ln.line_id;
-                    if (lid != null) uomRateMap[lid] = num(ln.uomBillRate || ln.uom_bill_rate || ln.uomUnitRate || 0);
-                  });
-                }
-              }
-            } catch(e5) { console.warn('[tmBreakdown] rate card lookup failed:', e5 && e5.message); }
+            /* uom_bill_rate is already returned by getRlsLines via LEFT JOIN oc_rc_labor_line */
+            /* No separate rate card fetch needed — it's live on each item already            */
 
             /* Fixed columns — Option B: monthly flat amount, no hours columns */
             var tmCols = [
@@ -419,11 +394,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var alloc    = num(item.allocation_pct) || 100;
               var corpRate = num(item.corp_rate_per_hr);
               var utilPct  = num(item.utilization_pct) != null ? num(item.utilization_pct) : 100;
-              /* uom_bill_rate: live from rate card map; fallback to stored bill_rate_per_hr × 168 */
-              var rcLineId   = item.rc_labor_line_id != null ? item.rc_labor_line_id : null;
-              var uomBillRate = rcLineId != null && uomRateMap[rcLineId] != null
-                ? uomRateMap[rcLineId]
-                : num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS;
+              /* uom_bill_rate comes directly from getRlsLines (LEFT JOIN oc_rc_labor_line) */
+              var uomBillRate = num(item.uom_bill_rate) || num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS;
 
               var roleLabRev  = 0;
               var roleResCost = 0;
