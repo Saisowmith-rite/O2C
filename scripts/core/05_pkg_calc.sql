@@ -368,8 +368,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     WHILE i IS NOT NULL LOOP
       IF v_is_arc AND p_tiers(i).direction = 'ARC' THEN
         v_eff_to := NVL(p_tiers(i).volume_to, v_offset);
-        IF v_offset >= p_tiers(i).volume_from THEN
-          v_units := LEAST(v_offset, v_eff_to) - p_tiers(i).volume_from + 1;
+        IF v_offset >= NVL(p_tiers(i).volume_from, 1) THEN
+          v_units := LEAST(v_offset, v_eff_to) - NVL(p_tiers(i).volume_from, 1) + 1;
           IF v_units > 0 THEN
             v_tier_rev := CASE WHEN p_range_based = 'Y'
                                THEN ROUND(p_tiers(i).tier_amount, 2)
@@ -377,12 +377,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_adj := v_adj + v_tier_rev;
             v_bd  := v_bd || p_tiers(i).tier_label||': '|| v_units ||' x '||
                      NVL(p_tiers(i).tier_unit_rate, p_tiers(i).tier_amount)||' = +'|| v_tier_rev || CHR(10);
+            IF p_tiers(i).volume_to IS NULL THEN EXIT; END IF;
           END IF;
         END IF;
       ELSIF NOT v_is_arc AND p_tiers(i).direction = 'RRC' THEN
         v_eff_to := NVL(p_tiers(i).volume_to, v_offset);
-        IF v_offset >= p_tiers(i).volume_from THEN
-          v_units := LEAST(v_offset, v_eff_to) - p_tiers(i).volume_from + 1;
+        IF v_offset >= NVL(p_tiers(i).volume_from, 1) THEN
+          v_units := LEAST(v_offset, v_eff_to) - NVL(p_tiers(i).volume_from, 1) + 1;
           IF v_units > 0 THEN
             v_tier_rev := CASE WHEN p_range_based = 'Y'
                                THEN ROUND(p_tiers(i).tier_amount, 2)
@@ -390,6 +391,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_adj := v_adj - v_tier_rev;
             v_bd  := v_bd || p_tiers(i).tier_label||': '|| v_units ||' x '||
                      NVL(p_tiers(i).tier_unit_rate, p_tiers(i).tier_amount)||' = -'|| v_tier_rev || CHR(10);
+            IF p_tiers(i).volume_to IS NULL THEN EXIT; END IF;
           END IF;
         END IF;
       END IF;
@@ -511,8 +513,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     WHILE i IS NOT NULL LOOP
       IF v_is_arc AND p_tiers(i).direction = 'ARC' THEN
         v_eff_to := NVL(p_tiers(i).volume_to, v_offset);
-        IF v_offset >= p_tiers(i).volume_from THEN
-          v_units := LEAST(v_offset, v_eff_to) - p_tiers(i).volume_from + 1;
+        IF v_offset >= NVL(p_tiers(i).volume_from, 1) THEN
+          v_units := LEAST(v_offset, v_eff_to) - NVL(p_tiers(i).volume_from, 1) + 1;
           IF v_units > 0 THEN
             v_tier_rev := CASE WHEN p_range_based = 'Y'
                                THEN ROUND(p_tiers(i).tier_amount, 2)
@@ -520,12 +522,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_adj := v_adj + v_tier_rev;
             v_bd  := v_bd || p_tiers(i).tier_label||': '|| v_units ||' x '||
                      NVL(p_tiers(i).tier_unit_rate, p_tiers(i).tier_amount)||' = +'|| v_tier_rev || CHR(10);
+            IF p_tiers(i).volume_to IS NULL THEN EXIT; END IF;
           END IF;
         END IF;
       ELSIF NOT v_is_arc AND p_tiers(i).direction = 'RRC' THEN
         v_eff_to := NVL(p_tiers(i).volume_to, v_offset);
-        IF v_offset >= p_tiers(i).volume_from THEN
-          v_units := LEAST(v_offset, v_eff_to) - p_tiers(i).volume_from + 1;
+        IF v_offset >= NVL(p_tiers(i).volume_from, 1) THEN
+          v_units := LEAST(v_offset, v_eff_to) - NVL(p_tiers(i).volume_from, 1) + 1;
           IF v_units > 0 THEN
             v_tier_rev := CASE WHEN p_range_based = 'Y'
                                THEN ROUND(p_tiers(i).tier_amount, 2)
@@ -533,6 +536,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
             v_adj := v_adj - v_tier_rev;
             v_bd  := v_bd || p_tiers(i).tier_label||': '|| v_units ||' x '||
                      NVL(p_tiers(i).tier_unit_rate, p_tiers(i).tier_amount)||' = -'|| v_tier_rev || CHR(10);
+            IF p_tiers(i).volume_to IS NULL THEN EXIT; END IF;
           END IF;
         END IF;
       END IF;

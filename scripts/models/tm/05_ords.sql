@@ -238,6 +238,7 @@ BEGIN
     p_source => q'~
 DECLARE
   l_body    CLOB   := :body_text;
+  l_user    VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.updatedBy'), 'system');
   l_bph     NUMBER;
   l_country VARCHAR2(50) := JSON_VALUE(l_body,'$.country');
   l_uom     VARCHAR2(30) := JSON_VALUE(l_body,'$.uom');
@@ -267,12 +268,39 @@ BEGIN
                                      ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveStartDate'),1,10),'YYYY-MM-DD') END,
          effective_end_date   = CASE WHEN JSON_VALUE(l_body,'$.effectiveEndDate')   IS NULL THEN effective_end_date
                                      ELSE TO_DATE(SUBSTR(JSON_VALUE(l_body,'$.effectiveEndDate'),  1,10),'YYYY-MM-DD') END,
-         updated_by         = JSON_VALUE(l_body,'$.updatedBy'),
+         updated_by         = l_user,
          updated_on         = SYSTIMESTAMP
    WHERE line_id = :line_id AND rate_card_id = :rc_id;
+
   IF SQL%ROWCOUNT = 0 THEN
-    :status_code := 404; HTP.P('{"error":"Labor line not found"}');
-  ELSE COMMIT; HTP.P('{"status":"updated","billRatePerHour":' || NVL(l_bph,0) || '}'); END IF;
+    :status_code := 404;
+    HTP.P('{"error":"Labor line not found"}');
+    RETURN;
+  END IF;
+
+  -- Cascade: refresh bill_rate_per_hr on every estimation RLS line pinned to this
+  -- labor line, then recompute P&L for each affected estimation.
+  UPDATE oc_est_rls_line
+     SET bill_rate_per_hr = NVL(l_bph, bill_rate_per_hr),
+         updated_by       = l_user,
+         updated_on       = SYSTIMESTAMP
+   WHERE rc_labor_line_id = :line_id
+     AND is_active        = 'Y';
+
+  FOR v_est IN (
+    SELECT DISTINCT rls.estimation_id
+      FROM oc_est_rls_line rls
+     WHERE rls.rc_labor_line_id = :line_id
+       AND rls.is_active        = 'Y'
+  ) LOOP
+    BEGIN
+      pkg_oc_estimation.save_estimation(v_est.estimation_id, l_user);
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+  END LOOP;
+
+  COMMIT;
+  HTP.P('{"status":"updated","billRatePerHour":' || NVL(l_bph,0) || '}');
 EXCEPTION WHEN OTHERS THEN
   ROLLBACK; :status_code := 400;
   HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
