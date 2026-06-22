@@ -595,6 +595,7 @@ BEGIN
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
+        line_id                NUMBER        PATH '$.lineId',
         line_no                NUMBER        PATH '$.lineNo',
         role_id                NUMBER        PATH '$.roleId',
         role_name              VARCHAR2(200) PATH '$.roleName',
@@ -620,12 +621,22 @@ BEGIN
         rc_labor_line_id       NUMBER        PATH '$.rcLaborLineId'
       )) jt
   ) LOOP
-    /* Auto-generate line_no for new records */
-    IF rec.line_no IS NULL THEN
-      SELECT NVL(MAX(line_no), 0) + 1 INTO l_next_no
-        FROM oc_est_rls_line WHERE estimation_id = :id;
-    ELSE
-      l_next_no := rec.line_no;
+    /* Resolve line_no: prefer line_id lookup (PK) over client-sent line_no */
+    IF rec.line_id IS NOT NULL THEN
+      BEGIN
+        SELECT line_no INTO l_next_no
+          FROM oc_est_rls_line
+         WHERE line_id = rec.line_id AND estimation_id = :id;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_next_no := NULL;
+      END;
+    END IF;
+    IF l_next_no IS NULL THEN
+      IF rec.line_no IS NULL THEN
+        SELECT NVL(MAX(line_no), 0) + 1 INTO l_next_no
+          FROM oc_est_rls_line WHERE estimation_id = :id;
+      ELSE
+        l_next_no := rec.line_no;
+      END IF;
     END IF;
 
     MERGE INTO oc_est_rls_line dest
@@ -1827,9 +1838,16 @@ BEGIN
      ORDER BY line_no
   ) LOOP
     /* Resolve country */
-    l_cty_id := NVL(l_def_country_id,
-                    (SELECT country_id FROM oc_country
-                      WHERE UPPER(country_name) = UPPER(ll.country) AND ROWNUM = 1));
+    IF l_def_country_id IS NOT NULL THEN
+      l_cty_id := l_def_country_id;
+    ELSE
+      BEGIN
+        SELECT country_id INTO l_cty_id
+          FROM oc_country
+         WHERE UPPER(country_name) = UPPER(ll.country) AND ROWNUM = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_cty_id := NULL;
+      END;
+    END IF;
 
     /* Match corp role by role name; fall back to any active role */
     BEGIN
@@ -1838,8 +1856,11 @@ BEGIN
        WHERE UPPER(role_name) = UPPER(ll.role_name)
          AND status = 'Active' AND ROWNUM = 1;
     EXCEPTION WHEN NO_DATA_FOUND THEN
-      SELECT MIN(role_id) INTO l_crole_id
-        FROM oc_corp_role_master WHERE status = 'Active';
+      BEGIN
+        SELECT MIN(role_id) INTO l_crole_id
+          FROM oc_corp_role_master WHERE status = 'Active';
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_crole_id := NULL;
+      END;
     END;
 
     /* Resolve corp cost rate for this role + country */
