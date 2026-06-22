@@ -859,6 +859,18 @@ BEGIN
             END);
   END IF;
 
+  -- Recalculate stored revenues for all estimations whose vol lines reference this rate card
+  FOR v_est IN (
+    SELECT DISTINCT evl.estimation_id
+      FROM oc_est_vol_line evl
+      JOIN oc_rc_vol_line  rcl ON rcl.line_id = evl.rate_card_line_id
+     WHERE rcl.rate_card_id = l_rc_id AND evl.is_active = 'Y'
+  ) LOOP
+    BEGIN
+      pkg_oc_estimation.save_estimation(v_est.estimation_id, l_user);
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+  END LOOP;
+
   COMMIT;
   :status_code := 200;
   HTP.P('{"rateCardId":' || l_rc_id ||

@@ -184,6 +184,10 @@ PROMPT
 PROMPT [ESTIMATION 9/9] Estimation ORDS handlers (oc.estimation module)...
 @@models/estimation/09_ords.sql
 
+PROMPT
+PROMPT [MIGRATION] T&M estimation wiring (RC_LABOR_LINE_ID on RLS line)...
+@@migrations/26_tm_estimation_wiring.sql
+
 -- ============================================================
 
 PROMPT
