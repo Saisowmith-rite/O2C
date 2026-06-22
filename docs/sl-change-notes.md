@@ -113,3 +113,20 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** Within-header validation messages embedded the raw ISO date (e.g. `2026-08-31`), not the app date format shown in the header/grid.
 - **Changes:** Added a `fmtD()` helper that runs header dates through `$page.functions.formatDateForDisplay(date, appDateFormat)` (app date format from `$application.variables.appDateFormat`), and applied it to every header date shown in the Target Date and Line Start/End within-header messages.
 - **Summary:** Validation messages now show dates in the same format as the header (e.g. `31-Aug-2026`).
+
+---
+
+## Submit pre-validation — check mandatory fields before the confirmation dialog
+
+**Feature:** Rate Card detail — Submit for Approval
+**Observation:** Clicking "Submit for Approval" opened the confirmation dialog immediately; mandatory-field validation only ran afterward in `saveAndSubmitChain`, so a card could reach the confirm/submit step with empty required header fields (e.g. Effective Start/End dates).
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.js`
+- **Reason:** Needed a single, reusable rule set to validate before the confirm dialog.
+- **Changes:** Added `firstSubmitValidationError(hdr, lines)` returning the first blocking message (or '') — mirrors `saveAndSubmitChain` (revenue model, client, opportunity, currency, both effective dates, end-after-start, ≤3-months-past, ≥1 line, milestone sum/uniqueness).
+- **Summary:** Single source of truth for submit prerequisites.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** Submit button opened `confirmSubmitDialog` with no pre-check.
+- **Changes:** The Submit `on-oj-action` now calls `firstSubmitValidationError` first; on any error it sets `submitValidationError` and opens the existing `submitValidationDialog` ("Cannot Submit for Approval") and returns — the confirmation dialog never opens. Valid cards proceed unchanged. `saveAndSubmitChain` left as defense-in-depth. Save as Draft already validated before its confirm dialog (unchanged).
+- **Summary:** Mandatory fields are now validated before the user is asked to confirm submission.

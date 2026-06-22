@@ -59,6 +59,13 @@
       <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.canEdit && $variables.headerRecord.status !== 'Cancelled' && (($variables.headerRecord.status !== 'PendingL1' && $variables.headerRecord.status !== 'PendingL2') || $variables.isDirty) ]]">
         <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
+                     // Validate all mandatory fields BEFORE showing the confirmation dialog.
+                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || []);
+                     if (preErr) {
+                       $page.variables.submitValidationError = preErr;
+                       document.getElementById('submitValidationDialog').open();
+                       return;
+                     }
                      var status  = $page.variables.headerRecord.status;
                      var version = $page.variables.headerRecord.versionNo || 1;
                      if (status === 'Approved') {

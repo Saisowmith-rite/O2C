@@ -137,6 +137,31 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       return 'e.g. 12/31/2026';
     }
 
+    // Returns the first blocking submit-validation message, or '' when valid.
+    // Mirrors saveAndSubmitChain so the same rules can run BEFORE the confirm dialog.
+    firstSubmitValidationError(hdr, lines) {
+      hdr = hdr || {}; lines = lines || [];
+      if (!hdr.revenueModel) return 'Revenue Model is required.';
+      if (!hdr.clientId) return 'Client is required.';
+      if (!hdr.opportunityName || !hdr.opportunityName.trim()) return 'Opportunity is required.';
+      if (!hdr.currencyCode) return 'Currency is required.';
+      if (!hdr.effectiveStartDate) return 'Effective Start Date is required.';
+      if (!hdr.effectiveEndDate) return 'Effective End Date is required.';
+      var s = new Date(hdr.effectiveStartDate), e = new Date(hdr.effectiveEndDate);
+      if (e <= s) return 'Effective End Date must be after Effective Start Date.';
+      var today = new Date(), threeMoAgo = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+      if (s < threeMoAgo) return 'Effective Start Date cannot be more than 3 months in the past.';
+      if (lines.length === 0) return 'At least one line is required.';
+      if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
+        var sum = lines.reduce(function(a, l){ return a + (Number(l.fixedAmount) || 0); }, 0);
+        var est = Number(hdr.estimatedRevenue) || 0;
+        if (Math.abs(sum - est) > 0.001) return 'Milestone values must sum to Estimated Revenue (' + est.toLocaleString() + '). Current sum: ' + sum.toLocaleString() + '.';
+        var names = lines.map(function(l){ return (l.itemName || '').trim().toLowerCase(); });
+        if (names.some(function(n, i){ return n && names.indexOf(n) !== i; })) return 'Milestone names must be unique.';
+      }
+      return '';
+    }
+
     formatDateForDisplay(isoDateStr, appDateFormat) {
       if (!isoDateStr) return '';
       var d = new Date(isoDateStr + 'T00:00:00');
