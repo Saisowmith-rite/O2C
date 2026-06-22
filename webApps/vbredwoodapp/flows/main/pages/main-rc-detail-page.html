@@ -143,6 +143,7 @@
           </div>
           <oj-select-single
             label-hint="Revenue Model"
+            label-edge="none"
             data="[[ $variables.revenueModelsADP ]]"
             value="{{ $variables.headerRecord.revenueModel }}"
             item-text="display_name"
@@ -164,6 +165,7 @@
             data="[[ $variables.customersADP ]]"
             value="{{ $variables.headerRecord.clientId }}"
             label-hint="Client"
+            label-edge="none"
             item-text="customer_name"
             required
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
@@ -187,6 +189,7 @@
               data="[[ $variables.opportunitiesADP ]]"
               value="{{ $variables.headerRecord.opportunityId }}"
               label-hint="Opportunity Name"
+              label-edge="none"
               item-text="opportunity_name"
               required
               readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
@@ -219,6 +222,7 @@
             <oj-input-text
               value="{{ $variables.headerRecord.opportunityName }}"
               label-hint="Opportunity Name"
+              label-edge="none"
               required
               readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Enter new opportunity name"
@@ -243,6 +247,7 @@
             data="[[ $variables.currenciesADP ]]"
             value="{{ $variables.headerRecord.currencyCode }}"
             label-hint="Rate Card Currency"
+            label-edge="none"
             item-text="currency_code"
             value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
             required
@@ -261,6 +266,7 @@
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
+            label-edge="none"
             readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="e.g. CONT001"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -278,6 +284,7 @@
           </div>
           <oj-input-date
             label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+            label-edge="none"
             value="{{ $variables.headerRecord.effectiveStartDate }}"
             converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
             converter-hint="none"
@@ -298,6 +305,7 @@
           </div>
           <oj-input-date
             label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
+            label-edge="none"
             value="{{ $variables.headerRecord.effectiveEndDate }}"
             converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
             converter-hint="none"
@@ -320,6 +328,7 @@
             </div>
             <oj-select-single
               label-hint="UOM"
+              label-edge="none"
               data="[[ $variables.uomValuesADP ]]"
               value="{{ $variables.headerRecord.uom }}"
               item-text="label"
@@ -349,6 +358,7 @@
             </div>
             <oj-input-number
               label-hint="Estimated Revenue"
+              label-edge="none"
               value="{{ $variables.headerRecord.estimatedRevenue }}"
               required
               readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"

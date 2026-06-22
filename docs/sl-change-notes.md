@@ -153,6 +153,11 @@ records **Reason**, **Changes**, and **Summary**.
 - **Changes:** Repointed the Header-Details field `readonly` bindings (and the “Create new opportunity” visibility bind-if) to `hdrLocked` — **except Contract Number**, which stays editable when Approved (locked only when Cancelled), since it's commonly entered after approval to flow to Revenue Generation. Repointed the 31 line-dialog field `readonly` bindings to `lineLocked`; the line End/Target Date input to `lineEndLocked`. Wrapped the line **Delete** button in all four action templates with `oj-bind-if test="status !== 'Approved'"` so it disappears for Approved. Add Line, the line Save/Update button, and the save chains are unchanged (Add already enabled for Approved; amend-save already re-versions).
 - **Summary:** On an Approved card, header is read-only, existing lines expose only the end/target date (no Delete), and new lines can still be added fully; Draft/Pending/Cancelled behave as before.
 
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html` (duplicate header labels)
+- **Reason:** Each Header-Details field shows a styled uppercase `<div>` label **and** the component's own `label-hint`; in read-only (locked) mode OJ stacks the `label-hint` above the value, so the field name appeared twice (e.g. "CLIENT NAME" then "Client").
+- **Changes:** Added `label-edge="none"` to all 10 header field components (Revenue Model, Client, Opportunity ×2, Currency, Contract Number, Eff Start/End, UOM, Estimated Revenue) so the component renders no label of its own (the `label-hint` remains for accessibility). The styled `<div>` is now the single visible label in both locked and editable states.
+- **Summary:** Header field names display once when locked (and editable).
+
 ---
 
 ## RF-sl-46 — Restrict Cancel to Draft/Rejected and require a cancellation reason
