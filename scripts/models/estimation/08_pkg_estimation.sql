@@ -355,6 +355,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_eff_cost      NUMBER;
     v_cola_pow      NUMBER;  -- (1+cola%)^max(0,year_idx-1)
 
+    -- HC proration for partial months
+    v_days_in_month NUMBER;
+    v_act_start_day NUMBER;
+    v_act_end_day   NUMBER;
+    v_prorate       NUMBER;
+
     -- HC
     v_hc            NUMBER;
     v_hc_monthly    NUMBER;
@@ -452,6 +458,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         IF rls.eff_end_date IS NOT NULL
            AND v_cur > TRUNC(rls.eff_end_date, 'MM') THEN CONTINUE; END IF;
 
+        -- Proration: active days in month / total days in month
+        v_days_in_month := TO_NUMBER(TO_CHAR(LAST_DAY(v_cur), 'DD'));
+        v_act_start_day := CASE WHEN TRUNC(rls.eff_start_date, 'MM') = v_cur
+                                THEN EXTRACT(DAY FROM rls.eff_start_date) ELSE 1 END;
+        v_act_end_day   := CASE WHEN rls.eff_end_date IS NOT NULL
+                                     AND TRUNC(rls.eff_end_date, 'MM') = v_cur
+                                THEN EXTRACT(DAY FROM rls.eff_end_date)
+                                ELSE v_days_in_month END;
+        v_prorate := (v_act_end_day - v_act_start_day + 1) / v_days_in_month;
+
         -- Headcount
         BEGIN
           SELECT headcount, is_override
@@ -459,10 +475,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
             FROM oc_est_rls_monthly
            WHERE line_id = rls.line_id AND period_year = v_year AND period_month = v_month;
           v_hc := CASE WHEN v_is_override = 'Y' THEN v_hc_monthly
-                       ELSE rls.resource_count * NVL(rls.allocation_pct, 100) / 100 END;
+                       ELSE rls.resource_count * NVL(rls.allocation_pct, 100) / 100 * v_prorate END;
         EXCEPTION
           WHEN NO_DATA_FOUND THEN
-            v_hc := rls.resource_count * NVL(rls.allocation_pct, 100) / 100;
+            v_hc := rls.resource_count * NVL(rls.allocation_pct, 100) / 100 * v_prorate;
         END;
 
         -- COLA factors for this country + year
@@ -578,10 +594,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       v_net_rev     := v_gross_rev - v_discount;
 
       -- ---- [6] Costs & margins ----------------------------------
-      v_total_direct := ROUND(v_res_cost + v_oth_dir_lab + v_oth_dir_nlab, 2);
-      v_direct_gm    := v_net_rev - v_total_direct;
-
-      -- General Input % factors for this year index
+      -- Fetch General Input % factors first — bases differ per Excel spec
       v_gi_found := FALSE;
       BEGIN
         SELECT * INTO v_gi
@@ -601,21 +614,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       END;
 
       IF v_gi_found THEN
-        v_travel       := ROUND(v_net_rev * v_gi.travel_pct          / 100, 2);
-        v_contingency  := ROUND(v_net_rev * v_gi.contingency_pct     / 100, 2);
-        v_commission   := ROUND(v_net_rev * v_gi.commissions_pct     / 100, 2);
-        v_innovation   := ROUND(v_net_rev * v_gi.innovation_fund_pct / 100, 2);
-        v_mgmt_oh      := ROUND(v_net_rev * v_gi.mgmt_overheads_pct  / 100, 2);
-        v_sga          := ROUND(v_net_rev * v_gi.sga_costs_pct       / 100, 2);
+        -- Travel / Contingency / Innovation: % of Resource Cost
+        -- Commission / Mgmt OH / SGA: % of Net Revenue
+        v_travel       := ROUND(v_res_cost * v_gi.travel_pct          / 100, 2);
+        v_contingency  := ROUND(v_res_cost * v_gi.contingency_pct     / 100, 2);
+        v_commission   := ROUND(v_net_rev  * v_gi.commissions_pct     / 100, 2);
+        v_innovation   := ROUND(v_res_cost * v_gi.innovation_fund_pct / 100, 2);
+        v_mgmt_oh      := ROUND(v_net_rev  * v_gi.mgmt_overheads_pct  / 100, 2);
+        v_sga          := ROUND(v_net_rev  * v_gi.sga_costs_pct       / 100, 2);
       ELSE
         v_travel      := 0; v_contingency := 0; v_commission := 0;
         v_innovation  := 0; v_mgmt_oh     := 0; v_sga        := 0;
       END IF;
 
-      v_gross_margin := v_direct_gm - v_travel - v_contingency - v_commission
-                        - v_innovation - v_mgmt_oh;
-      v_total_cost   := v_total_direct + v_travel + v_contingency + v_commission
-                        + v_innovation + v_mgmt_oh + v_sga;
+      -- Total Direct Cost = Resource Cost + Other Direct (Lab+NonLab) + Total Other Cost
+      -- Total Other Cost = Travel + Contingency + Commission + Innovation
+      v_total_direct := ROUND(v_res_cost + v_oth_dir_lab + v_oth_dir_nlab
+                              + v_travel + v_contingency + v_commission + v_innovation, 2);
+      v_direct_gm    := v_net_rev - v_total_direct;
+      v_gross_margin := v_direct_gm - v_mgmt_oh;
+      v_total_cost   := v_total_direct + v_mgmt_oh + v_sga;
       v_oper_margin  := v_gross_margin - v_sga;
 
       -- ---- [7] Write P&L row ------------------------------------
