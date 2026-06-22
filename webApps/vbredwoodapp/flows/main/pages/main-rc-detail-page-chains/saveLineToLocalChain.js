@@ -161,7 +161,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
           }
           if (tierErrors.length > 0) {
-            fail(tierErrors.join(' '));
+            fail(tierErrors.join('\n'));
             return;
           }
         }

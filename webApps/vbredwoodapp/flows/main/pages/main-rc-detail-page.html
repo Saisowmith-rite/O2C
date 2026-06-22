@@ -819,9 +819,9 @@
   <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px;">
 
     <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
-      <div style="display:flex; align-items:center; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
+      <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
         <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
-        <span><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+        <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
       </div>
     </oj-bind-if>
 
