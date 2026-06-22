@@ -405,7 +405,7 @@
              on-click="[[ function(){ $page.variables.tmOpen = !$page.variables.tmOpen; } ]]">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="oj-ux-ico-clock" style="font-size:16px; color:#475569;"></span>
-            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">4. T&amp;M Labor Billing <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Labor Revenue row — HC × Bill Rate × 8 hrs × 21 days × Util%)</span></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">4. T&amp;M Labor Billing <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Labor Revenue row — HC × UOM Bill Rate/month × Util%)</span></span>
           </div>
           <span style="font-size:18px; color:#64748B; font-weight:300;">
             <oj-bind-text value="[[ $variables.tmOpen ? '▲' : '▼' ]]"></oj-bind-text>
