@@ -84,7 +84,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var newId = response.body && response.body.estimation_id;
+        var newId = response.body && (response.body.estimationId || response.body.estimation_id);
 
         /* Reset all new-estimation form fields */
         $page.variables.newEst_isNewOpp          = false;
