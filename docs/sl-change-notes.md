@@ -108,3 +108,8 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** The within-header date-range check only ran for non-milestone models, so a Milestone/Capacity **Target Date** could fall outside the Rate Card header's effective dates.
 - **Changes:** Added a range guard in the `isMilestoneModel` block — Target Date (`effectiveEndDate`) must be `>= header.effectiveStartDate` and `<= header.effectiveEndDate`, else save is blocked with a boundary-specific message (mirrors the non-milestone within-header validation).
 - **Summary:** Milestone/Capacity Target Dates are now constrained to the Rate Card header effective date range.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveLineToLocalChain.js` (date format in messages)
+- **Reason:** Within-header validation messages embedded the raw ISO date (e.g. `2026-08-31`), not the app date format shown in the header/grid.
+- **Changes:** Added a `fmtD()` helper that runs header dates through `$page.functions.formatDateForDisplay(date, appDateFormat)` (app date format from `$application.variables.appDateFormat`), and applied it to every header date shown in the Target Date and Line Start/End within-header messages.
+- **Summary:** Validation messages now show dates in the same format as the header (e.g. `31-Aug-2026`).

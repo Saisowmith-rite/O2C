@@ -27,6 +27,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.lineDialogError = msg;
       }
 
+      // Format an ISO date the same way the header displays it (app date format).
+      var appFmt = (context.$application && context.$application.variables && context.$application.variables.appDateFormat) || null;
+      function fmtD(d) {
+        return ($page.functions && $page.functions.formatDateForDisplay) ? $page.functions.formatDateForDisplay(d, appFmt) : d;
+      }
+
       var isMilestoneModel = revenueModel === 'Milestone' || revenueModel === 'Capacity';
       if (isMilestoneModel) { cl.rateType = 'Fixed Amount'; }
 
@@ -38,13 +44,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // Target Date must fall within the Rate Card header effective dates.
         var hdrM = $page.variables.headerRecord;
         if (hdrM && hdrM.effectiveStartDate && new Date(cl.effectiveEndDate) < new Date(hdrM.effectiveStartDate)) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be before Rate Card start (' + hdrM.effectiveStartDate + ').' }];
-          fail('Target Date cannot be before the Rate Card Effective Start Date (' + hdrM.effectiveStartDate + ').');
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be before Rate Card start (' + fmtD(hdrM.effectiveStartDate) + ').' }];
+          fail('Target Date cannot be before the Rate Card Effective Start Date (' + fmtD(hdrM.effectiveStartDate) + ').');
           return;
         }
         if (hdrM && hdrM.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdrM.effectiveEndDate)) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after Rate Card end (' + hdrM.effectiveEndDate + ').' }];
-          fail('Target Date cannot be after the Rate Card Effective End Date (' + hdrM.effectiveEndDate + ').');
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after Rate Card end (' + fmtD(hdrM.effectiveEndDate) + ').' }];
+          fail('Target Date cannot be after the Rate Card Effective End Date (' + fmtD(hdrM.effectiveEndDate) + ').');
           return;
         }
       } else {
@@ -96,13 +102,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var hdr = $page.variables.headerRecord;
         if (hdr && hdr.effectiveStartDate && hdr.effectiveEndDate) {
           if (cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
-            $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + hdr.effectiveStartDate + ').' }];
-            fail('Line Start Date cannot be before the Rate Card Effective Start Date (' + hdr.effectiveStartDate + ').');
+            $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' }];
+            fail('Line Start Date cannot be before the Rate Card Effective Start Date (' + fmtD(hdr.effectiveStartDate) + ').');
             return;
           }
           if (cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
-            $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + hdr.effectiveEndDate + ').' }];
-            fail('Line End Date cannot be after the Rate Card Effective End Date (' + hdr.effectiveEndDate + ').');
+            $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' }];
+            fail('Line End Date cannot be after the Rate Card Effective End Date (' + fmtD(hdr.effectiveEndDate) + ').');
             return;
           }
         }
