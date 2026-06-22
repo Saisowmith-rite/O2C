@@ -54,17 +54,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // SL 25: line-level effective dates are mandatory (non-milestone models).
+      // When both are missing, show a single combined message.
       if (!isMilestoneModel) {
-        if (!cl.effectiveStartDate) {
+        var missingStart = !cl.effectiveStartDate;
+        var missingEnd   = !cl.effectiveEndDate;
+        if (missingStart) {
           $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective Start Date is required.' }];
-          fail('Effective Start Date is required.');
-          return;
         }
-        if (!cl.effectiveEndDate) {
+        if (missingEnd) {
           $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective End Date is required.' }];
-          fail('Effective End Date is required.');
+        }
+        if (missingStart && missingEnd) {
+          fail('Effective Start Date and End Date are required.');
           return;
         }
+        if (missingStart) { fail('Effective Start Date is required.'); return; }
+        if (missingEnd)   { fail('Effective End Date is required.');   return; }
       }
 
       if (!isMilestoneModel && cl.effectiveStartDate && cl.effectiveEndDate) {

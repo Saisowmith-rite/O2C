@@ -101,5 +101,5 @@ records **Reason**, **Changes**, and **Summary**.
 
 ### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveLineToLocalChain.js`
 - **Reason:** The date validation only ran when dates were present; it never enforced their presence.
-- **Changes:** Added presence guards for non-milestone models — blocks save with "Effective Start Date is required." / "Effective End Date is required." (via the existing `fail()` + inline `lineStartDateMessages`/`lineEndDateMessages` pattern) before the existing end-after-start and within-header-range checks. Milestone/Capacity keep their existing Target Date required check.
+- **Changes:** Added presence guards for non-milestone models, before the existing end-after-start and within-header-range checks. When **both** dates are missing it shows a single combined message *"Effective Start Date and End Date are required."*; when only one is missing it shows that field's specific message. Uses the existing `fail()` + inline `lineStartDateMessages`/`lineEndDateMessages` pattern. Milestone/Capacity keep their existing Target Date required check.
 - **Summary:** Line-level effective dates are now mandatory and authoritatively enforced on save.
