@@ -150,7 +150,7 @@ records **Reason**, **Changes**, and **Summary**.
 
 ### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
 - **Reason:** 41 inputs + a visibility bind-if keyed editability off `status === 'Cancelled'` only; line Delete was always available.
-- **Changes:** Repointed the 9 Header-Details field `readonly` bindings (and the Contract/“Create new opportunity” visibility bind-if) to `hdrLocked`; repointed the 31 line-dialog field `readonly` bindings to `lineLocked`; the line End/Target Date input to `lineEndLocked`. Wrapped the line **Delete** button in all four action templates with `oj-bind-if test="status !== 'Approved'"` so it disappears for Approved. Add Line, the line Save/Update button, and the save chains are unchanged (Add already enabled for Approved; amend-save already re-versions).
+- **Changes:** Repointed the Header-Details field `readonly` bindings (and the “Create new opportunity” visibility bind-if) to `hdrLocked` — **except Contract Number**, which stays editable when Approved (locked only when Cancelled), since it's commonly entered after approval to flow to Revenue Generation. Repointed the 31 line-dialog field `readonly` bindings to `lineLocked`; the line End/Target Date input to `lineEndLocked`. Wrapped the line **Delete** button in all four action templates with `oj-bind-if test="status !== 'Approved'"` so it disappears for Approved. Add Line, the line Save/Update button, and the save chains are unchanged (Add already enabled for Approved; amend-save already re-versions).
 - **Summary:** On an Approved card, header is read-only, existing lines expose only the end/target date (no Delete), and new lines can still be added fully; Draft/Pending/Cancelled behave as before.
 
 ---

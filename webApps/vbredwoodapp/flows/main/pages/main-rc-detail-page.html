@@ -261,7 +261,7 @@
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
-            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
             placeholder="e.g. CONT001"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-text>
