@@ -35,6 +35,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (/[<>"`;]/.test(cl.itemName)) { fail('Milestone Name contains invalid characters. Characters < > " ` ; are not allowed.'); return; }
         if (!cl.effectiveEndDate) { fail('Target Date is required.'); return; }
         if (cl.fixedAmount === null || cl.fixedAmount === undefined) { fail('Value is required.'); return; }
+        // Target Date must fall within the Rate Card header effective dates.
+        var hdrM = $page.variables.headerRecord;
+        if (hdrM && hdrM.effectiveStartDate && new Date(cl.effectiveEndDate) < new Date(hdrM.effectiveStartDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be before Rate Card start (' + hdrM.effectiveStartDate + ').' }];
+          fail('Target Date cannot be before the Rate Card Effective Start Date (' + hdrM.effectiveStartDate + ').');
+          return;
+        }
+        if (hdrM && hdrM.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdrM.effectiveEndDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after Rate Card end (' + hdrM.effectiveEndDate + ').' }];
+          fail('Target Date cannot be after the Rate Card Effective End Date (' + hdrM.effectiveEndDate + ').');
+          return;
+        }
       } else {
         if (!cl.itemId) { fail('Item is required.'); return; }
         if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }

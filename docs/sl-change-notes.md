@@ -103,3 +103,8 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** The date validation only ran when dates were present; it never enforced their presence.
 - **Changes:** Added presence guards for non-milestone models, before the existing end-after-start and within-header-range checks. When **both** dates are missing it shows a single combined message *"Effective Start Date and End Date are required."*; when only one is missing it shows that field's specific message. Uses the existing `fail()` + inline `lineStartDateMessages`/`lineEndDateMessages` pattern. Milestone/Capacity keep their existing Target Date required check.
 - **Summary:** Line-level effective dates are now mandatory and authoritatively enforced on save.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveLineToLocalChain.js` (Milestone/Capacity Target Date within header)
+- **Reason:** The within-header date-range check only ran for non-milestone models, so a Milestone/Capacity **Target Date** could fall outside the Rate Card header's effective dates.
+- **Changes:** Added a range guard in the `isMilestoneModel` block — Target Date (`effectiveEndDate`) must be `>= header.effectiveStartDate` and `<= header.effectiveEndDate`, else save is blocked with a boundary-specific message (mirrors the non-milestone within-header validation).
+- **Summary:** Milestone/Capacity Target Dates are now constrained to the Rate Card header effective date range.
