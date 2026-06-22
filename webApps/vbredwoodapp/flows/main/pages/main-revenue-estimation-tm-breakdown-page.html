@@ -418,9 +418,9 @@
           <div style="padding:10px 20px 12px; background:#EFF6FF; border-bottom:1px solid #DBEAFE;">
             <div style="font-size:11px; font-weight:700; color:#1E40AF; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Billing Formula</div>
             <div style="font-family:monospace; font-size:12px; color:#1E3A5F; line-height:1.8;">
-              Labor Revenue = HC (prorated) × Bill Rate/hr × Billable Hrs/day × Working Days/month × Utilization %<br>
+              Labor Revenue = HC (prorated) × UOM Bill Rate/month × Utilization %<br>
               Resource Cost = HC (prorated) × Corp Rate/hr × 8 hrs/day × 21 days/month × Utilization %<br>
-              <span style="color:#64748B; font-family:sans-serif; font-size:11px;">Working days default: 21 days/month (C_STD_DAYS). Bill Rate/hr from Corporate Rate Master (Revenue/hr).</span>
+              <span style="color:#64748B; font-family:sans-serif; font-size:11px;">UOM Bill Rate = client-negotiated monthly rate from Rate Card (live lookup — always current). Corp Rate from Corporate Rate Master (cost benchmark).</span>
             </div>
           </div>
 

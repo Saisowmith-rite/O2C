@@ -367,34 +367,63 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var tmItems = Array.isArray(tmBody.items) ? tmBody.items
                         : (Array.isArray(tmBody) ? tmBody : []);
 
-            /* Fixed columns */
+            /* Build a lookup: rc_labor_line_id → uom_bill_rate from rate card lines */
+            /* We fetch the rate card once using the estimation's rate_card_id         */
+            var uomRateMap = {};
+            try {
+              var rcResp2 = await Actions.callRest(context, {
+                endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId }
+              });
+              var rcId = null;
+              if (rcResp2.ok) {
+                var rcB = rcResp2.body || {};
+                if (typeof rcB === 'string') { try { rcB = JSON.parse(rcB); } catch(e3) { rcB = {}; } }
+                rcId = rcB.rateCardId || rcB.rate_card_id || null;
+              }
+              if (rcId) {
+                var rcDetailResp = await Actions.callRest(context, {
+                  endpoint: 'oc_ratecard/getRateCardById', uriParams: { id: rcId }
+                });
+                if (rcDetailResp.ok) {
+                  var rcDetail = rcDetailResp.body || {};
+                  if (typeof rcDetail === 'string') { try { rcDetail = JSON.parse(rcDetail); } catch(e4) { rcDetail = {}; } }
+                  (Array.isArray(rcDetail.lines) ? rcDetail.lines : []).forEach(function(ln) {
+                    var lid = ln.lineId != null ? ln.lineId : ln.line_id;
+                    if (lid != null) uomRateMap[lid] = num(ln.uomBillRate || ln.uom_bill_rate || ln.uomUnitRate || 0);
+                  });
+                }
+              }
+            } catch(e5) { console.warn('[tmBreakdown] rate card lookup failed:', e5 && e5.message); }
+
+            /* Fixed columns — Option B: monthly flat amount, no hours columns */
             var tmCols = [
-              { headerText: 'Role',            field: 'role_name',   width: '170px', frozenEdge: 'start' },
-              { headerText: 'Grade',           field: 'grade',       width: '80px'  },
-              { headerText: 'Country',         field: 'country',     width: '110px' },
-              { headerText: 'Month',           field: 'month_lbl',   width: '75px'  },
-              { headerText: 'HC (prorated)',   field: 'hc_pro',      width: '100px' },
-              { headerText: 'Bill Rate/hr',    field: 'bill_rate',   width: '105px' },
-              { headerText: 'Hrs/Day',         field: 'hrs_day',     width: '75px'  },
-              { headerText: 'Work Days',       field: 'work_days',   width: '85px'  },
-              { headerText: 'Util %',          field: 'util_pct',    width: '70px'  },
-              { headerText: 'Formula',         field: 'formula',     width: '290px' },
-              { headerText: 'Labor Revenue',   field: 'labor_rev',   width: '115px' },
-              { headerText: 'Corp Rate/hr',    field: 'corp_rate',   width: '105px' },
-              { headerText: 'Resource Cost',   field: 'res_cost',    width: '115px' }
+              { headerText: 'Role',              field: 'role_name',    width: '170px', frozenEdge: 'start' },
+              { headerText: 'Grade',             field: 'grade',        width: '80px'  },
+              { headerText: 'Country',           field: 'country',      width: '110px' },
+              { headerText: 'Month',             field: 'month_lbl',    width: '75px'  },
+              { headerText: 'HC (prorated)',     field: 'hc_pro',       width: '100px' },
+              { headerText: 'UOM Bill Rate/mo',  field: 'uom_rate',     width: '130px' },
+              { headerText: 'Util %',            field: 'util_pct',     width: '70px'  },
+              { headerText: 'Formula',           field: 'formula',      width: '280px' },
+              { headerText: 'Labor Revenue',     field: 'labor_rev',    width: '115px' },
+              { headerText: 'Corp Rate/hr',      field: 'corp_rate',    width: '105px' },
+              { headerText: 'Resource Cost',     field: 'res_cost',     width: '115px' }
             ];
 
-            var tmRows     = [];
-            var grandLabRev = 0;
+            var tmRows      = [];
+            var grandLabRev  = 0;
             var grandResCost = 0;
 
             tmItems.forEach(function(item) {
-              var rc        = num(item.resource_count)  || 1;
-              var alloc     = num(item.allocation_pct)  || 100;
-              var billRate  = num(item.bill_rate_per_hr);
-              var corpRate  = num(item.corp_rate_per_hr);
-              var hrsPDay   = num(item.billable_hrs_per_day) || STD_HRS_DAY;
-              var utilPct   = num(item.utilization_pct) != null ? num(item.utilization_pct) : 100;
+              var rc       = num(item.resource_count) || 1;
+              var alloc    = num(item.allocation_pct) || 100;
+              var corpRate = num(item.corp_rate_per_hr);
+              var utilPct  = num(item.utilization_pct) != null ? num(item.utilization_pct) : 100;
+              /* uom_bill_rate: live from rate card map; fallback to stored bill_rate_per_hr × 168 */
+              var rcLineId   = item.rc_labor_line_id != null ? item.rc_labor_line_id : null;
+              var uomBillRate = rcLineId != null && uomRateMap[rcLineId] != null
+                ? uomRateMap[rcLineId]
+                : num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS;
 
               var roleLabRev  = 0;
               var roleResCost = 0;
@@ -404,13 +433,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 if (pro <= 0) return;
 
                 var hcPro   = rnd(rc * (alloc / 100) * pro);
-                var labRev  = rnd(hcPro * billRate * hrsPDay * STD_DAYS * (utilPct / 100));
-                var resCost = rnd(hcPro * corpRate  * STD_HRS_DAY * STD_DAYS * (utilPct / 100));
+                /* Labor Revenue = HC × uom_bill_rate × util% */
+                var labRev  = rnd(hcPro * uomBillRate * (utilPct / 100));
+                /* Resource Cost = HC × corp_rate × 8hrs × 21days × util% */
+                var resCost = rnd(hcPro * corpRate * STD_HRS_DAY * STD_DAYS * (utilPct / 100));
 
                 var formulaStr = fmt(hcPro)
-                  + ' × ' + fmt(billRate) + '/hr'
-                  + ' × ' + hrsPDay + 'hrs'
-                  + ' × ' + STD_DAYS + 'days'
+                  + ' × ' + fmt(uomBillRate) + '/mo'
                   + ' × ' + utilPct + '% = ' + fmt(labRev);
 
                 tmRows.push({
@@ -420,9 +449,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   country:   item.country_name || '—',
                   month_lbl: m.label,
                   hc_pro:    hcPro,
-                  bill_rate: billRate.toFixed(2),
-                  hrs_day:   hrsPDay,
-                  work_days: STD_DAYS,
+                  uom_rate:  fmt(uomBillRate),
                   util_pct:  utilPct + '%',
                   formula:   formulaStr,
                   labor_rev: labRev,
@@ -443,7 +470,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   role_name: (item.role_name || 'Line ' + item.line_no) + ' — SUBTOTAL',
                   grade:     '', country:   '',
                   month_lbl: months.length + ' months',
-                  hc_pro:    '', bill_rate: '', hrs_day: '', work_days: '', util_pct: '',
+                  hc_pro:    '', uom_rate: '', util_pct: '',
                   formula:   '∑ ' + months.length + ' months',
                   labor_rev: rnd(roleLabRev),
                   corp_rate: '',
@@ -457,7 +484,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               tm_key:    'TM_GRAND_TOTAL',
               role_name: '= LABOR REVENUE TOTAL',
               grade:     '', country: '', month_lbl: '',
-              hc_pro:    '', bill_rate: '', hrs_day: '', work_days: '', util_pct: '',
+              hc_pro:    '', uom_rate: '', util_pct: '',
               formula:   '∑ all roles',
               labor_rev: rnd(grandLabRev),
               corp_rate: '',
