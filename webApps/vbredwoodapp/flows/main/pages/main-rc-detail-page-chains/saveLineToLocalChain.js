@@ -137,27 +137,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
         // SL 14: each tier's unit-rate-change % must be a positive whole multiple
         // of the relevant deadband % (ARC → Upside %, RRC → Downside %).
+        // All offending tiers are reported together rather than one at a time.
         if (cl.deadbandType === 'Tier Based' || cl.deadbandType === 'Tier Range Based') {
           var tiersForPct = $page.variables.currentTiers || [];
+          var tierErrors  = [];
           for (var ti = 0; ti < tiersForPct.length; ti++) {
             var tier = tiersForPct[ti];
             var step = (tier.direction === 'ARC') ? Number(cl.upsidePct) : Number(cl.downsidePct);
             var pct  = Number(tier.unitRateChangePct);
             var deadbandLabel = (tier.direction === 'ARC') ? 'Upside Deadband %' : 'Downside Deadband %';
             if (tier.unitRateChangePct === null || tier.unitRateChangePct === undefined || tier.unitRateChangePct === '' || isNaN(pct) || pct <= 0) {
-              fail(tier.tierLabel + ': % Change must be greater than 0.');
-              return;
+              tierErrors.push(tier.tierLabel + ': % Change must be greater than 0.');
+              continue;
             }
             if (!step || step <= 0) {
-              fail(tier.tierLabel + ': ' + deadbandLabel + ' must be set before entering a % Change.');
-              return;
+              tierErrors.push(tier.tierLabel + ': ' + deadbandLabel + ' must be set before entering a % Change.');
+              continue;
             }
             var ratio   = pct / step;
             var nearest = Math.round(ratio);
             if (nearest < 1 || Math.abs(ratio - nearest) > 1e-6) {
-              fail(tier.tierLabel + ': % Change (' + pct + ') must be a positive multiple of the ' + deadbandLabel + ' (' + step + ').');
-              return;
+              tierErrors.push(tier.tierLabel + ': % Change (' + pct + ') must be a positive multiple of the ' + deadbandLabel + ' (' + step + ').');
             }
+          }
+          if (tierErrors.length > 0) {
+            fail(tierErrors.join(' '));
+            return;
           }
         }
       }
