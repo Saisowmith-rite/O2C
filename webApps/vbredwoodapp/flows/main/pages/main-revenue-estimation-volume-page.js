@@ -28,115 +28,6 @@ define([], () => {
       return v.toLocaleString('en-IN', { maximumFractionDigits: 0 });
     }
 
-    /* ── Volume billing engine (ported from the O2C prototype pkg_oc_calc) ──
-       line carries: rateType, rate, fixedAmount, baseline, mbgApplicable, mbg,
-       deadbandApplicable, deadbandType, upPct, dnPct, arcRate, rrcRate,
-       revenueCalcFrom, slabs:[{from,to,rate}], tiers:[{direction,from,to,unitRate,amount}] */
-    computeVolBilling(line, volume) {
-      var rateType = line.rateType || 'Flat';
-      var baseline = line.baseline || 0;
-      var mbgAppl  = line.mbgApplicable || 'No';
-      var mbg      = (mbgAppl === 'Yes') ? (line.mbg != null ? line.mbg : null) : null;
-      function applyMBG(rev) { return (mbg !== null && rev < mbg) ? mbg : rev; }
-      function rnd(n) { return Math.round(n * 100) / 100; }
-      var vol = (volume === null || volume === undefined) ? 0 : Number(volume);
-      if (isNaN(vol)) vol = 0;
-
-      if (rateType === 'Flat') {
-        var rate = line.rate || 0;
-        if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(vol * rate));
-        var vup = baseline * (1 + (line.upPct || 0) / 100);
-        var vlo = baseline * (1 - (line.dnPct || 0) / 100);
-        if (line.deadbandType === 'Flat') {
-          var base = rnd(vol * rate);
-          var adj = 0;
-          if (vol > vup) adj = rnd((vol - vup) * (line.arcRate || 0));
-          else if (vol < vlo) adj = -rnd((vlo - vol) * (line.rrcRate || 0));
-          return applyMBG(rnd(base + adj));
-        }
-        if (line.deadbandType === 'Tier Range Based') {
-          /* Base = baseline × rate (committed revenue); tier flat amounts adjust on top */
-          var base = rnd(baseline * rate);
-          if (vol >= vlo && vol <= vup) return applyMBG(base);
-          return applyMBG(rnd(base + this._tierAdj(line, vol, vup, vlo, baseline)));
-        }
-        /* Tier Based */
-        var base = rnd(vol * rate);
-        if (vol >= vlo && vol <= vup) return applyMBG(base);
-        return applyMBG(rnd(base + this._tierAdj(line, vol, vup, vlo, baseline)));
-      }
-
-      if (rateType === 'Slab Incremental') {
-        var t2 = 0;
-        (line.slabs || []).forEach(function (s) {
-          if (vol < s.from) return;
-          var effTo = (s.to != null) ? s.to : vol;
-          var units = Math.min(vol, effTo) - s.from + 1;
-          if (units > 0) t2 += rnd(units * (s.rate || 0));
-        });
-        return applyMBG(rnd(t2));
-      }
-
-      if (rateType === 'Slab Bulk') {
-        var slabRate = 0;
-        (line.slabs || []).forEach(function (s) {
-          if (vol >= s.from && (s.to == null || vol <= s.to)) slabRate = s.rate || 0;
-        });
-        return applyMBG(rnd(vol * slabRate));
-      }
-
-      if (rateType === 'Fixed Amount') {
-        var fixed = line.fixedAmount || 0;
-        if ((line.deadbandApplicable || 'No') !== 'Yes') return applyMBG(rnd(fixed));
-        var vupF = baseline * (1 + (line.upPct || 0) / 100);
-        var vloF = baseline * (1 - (line.dnPct || 0) / 100);
-        if (line.deadbandType === 'Flat') {
-          var adjF = 0;
-          if (vol > vupF) adjF = rnd((vol - vupF) * (line.arcRate || 0));
-          else if (vol < vloF) adjF = -rnd((vloF - vol) * (line.rrcRate || 0));
-          return applyMBG(rnd(fixed + adjF));
-        }
-        /* Tier Based and Tier Range Based both use _tierAdj; base is always fixed */
-        if (vol >= vloF && vol <= vupF) return applyMBG(rnd(fixed));
-        return applyMBG(rnd(fixed + this._tierAdj(line, vol, vupF, vloF, baseline)));
-      }
-
-      return applyMBG(rnd(vol * (line.rate || 0)));
-    }
-
-    _tierAdj(line, vol, vup, vlo, baseline) {
-      function rnd(n) { return Math.round(n * 100) / 100; }
-      var isArc = vol > vup;
-      var adj = 0;
-
-      if (line.deadbandType === 'Tier Range Based') {
-        /* Find the single volume range that vol falls into; apply its flat amount */
-        (line.tiers || []).forEach(function (t) {
-          if (isArc && t.direction !== 'ARC') return;
-          if (!isArc && t.direction !== 'RRC') return;
-          var loOk = (t.from == null || vol >= t.from);
-          var hiOk = (t.to == null || vol <= t.to);
-          if (loOk && hiOk) { adj += isArc ? (t.amount || 0) : -(t.amount || 0); }
-        });
-        return adj;
-      }
-
-      /* Tier Based: accumulate tier adjustments based on offset from deadband boundary */
-      var refArc = (line.revenueCalcFrom === 'Baseline') ? baseline : vup;
-      var refRrc = (line.revenueCalcFrom === 'Baseline') ? baseline : vlo;
-      var offset = isArc ? (vol - refArc) : (refRrc - vol);
-      (line.tiers || []).forEach(function (t) {
-        if (isArc && t.direction !== 'ARC') return;
-        if (!isArc && t.direction !== 'RRC') return;
-        var effTo = (t.to != null) ? t.to : offset;
-        if (offset >= t.from) {
-          var units = Math.min(offset, effTo) - t.from + 1;
-          if (units > 0) { var tr = rnd(units * (t.unitRate || 0)); adj += isArc ? tr : -tr; }
-        }
-      });
-      return adj;
-    }
-
     /* Rows for the main (list) table — one per volume line, totals across all months. */
     buildListRows(volLines, months) {
       var self = this;
@@ -147,8 +38,7 @@ define([], () => {
         var total = 0;
         (line.months || []).forEach(function (mk) {
           var m = line.monthly[mk] || {};
-          /* Un-entered month contributes 0 — don't run deadband/billing on a blank estimate */
-          total += (m.v == null) ? 0 : self.computeVolBilling(line, m.v);
+          total += (m.r != null ? m.r : 0);
         });
         return {
           line_id: line.line_id,
@@ -168,12 +58,11 @@ define([], () => {
       var rows = [];
       var totVol = 0, totRev = 0;
       (line.months || []).forEach(function (mk, i) {
-        var m = (line.monthly && line.monthly[mk]) || { v: null };
+        var m = (line.monthly && line.monthly[mk]) || { v: null, r: null };
         var ev = (m.v == null) ? null : Number(m.v);
-        /* Un-entered month contributes 0 revenue (no deadband on a blank estimate) */
-        var er = (ev == null) ? 0 : self.computeVolBilling(line, ev);
+        var er = m.r != null ? m.r : null;
         totVol += (ev || 0);
-        totRev += er;
+        totRev += (er != null ? er : 0);
         if (monthFilter && mk !== monthFilter) return;
         rows.push({
           rowKey: mk, seq: i + 1, monthLabel: (line.monthLabels || [])[i] || mk,

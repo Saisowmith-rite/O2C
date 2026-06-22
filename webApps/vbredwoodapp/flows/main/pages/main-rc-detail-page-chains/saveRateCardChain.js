@@ -48,10 +48,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               rateCardId: ($page.variables.isEditMode && $page.variables.rateCardId) ? Number($page.variables.rateCardId) : null
             }
           });
+          var oppBody = oppCreate.body;
+          if (typeof oppBody === 'string') { try { oppBody = JSON.parse(oppBody); } catch(e) { oppBody = {}; } }
+          oppBody = oppBody || {};
           if (!oppCreate.ok) {
-            throw new Error((oppCreate.body && oppCreate.body.error) || 'Failed to create opportunity.');
+            throw new Error(oppBody.error || 'Failed to create opportunity.');
           }
-          var newOppId = oppCreate.body && oppCreate.body.opportunityId;
+          var newOppId = oppBody.opportunityId;
           if (newOppId) {
             hdr.opportunityId = newOppId;
             $page.variables.headerRecord.opportunityId = newOppId;

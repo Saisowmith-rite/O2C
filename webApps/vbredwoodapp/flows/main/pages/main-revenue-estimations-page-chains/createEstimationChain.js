@@ -47,10 +47,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               createdBy: $application.variables.currentEmail || $application.variables.userName || ''
             }
           });
+          var oppBody = oppCreateResp.body;
+          if (typeof oppBody === 'string') { try { oppBody = JSON.parse(oppBody); } catch(e) { oppBody = {}; } }
+          oppBody = oppBody || {};
           if (!oppCreateResp.ok) {
-            throw new Error((oppCreateResp.body && oppCreateResp.body.error) || 'Failed to create opportunity.');
+            throw new Error(oppBody.error || 'Failed to create opportunity.');
           }
-          opportunityId = oppCreateResp.body && oppCreateResp.body.opportunityId;
+          opportunityId = oppBody.opportunityId;
           $page.variables.newEst_opportunityId = opportunityId;
           // Refresh opportunities LOV in background
           Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' }).then(function(r) {
