@@ -10,10 +10,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
 
-      var isTM   = ($page.variables.estRevenueModel || '').indexOf('T&M') !== -1;
-      var target = isTM
-        ? 'main-revenue-estimation-tm-breakdown'
-        : 'main-revenue-estimation-calc-breakdown';
+      var model      = $page.variables.estRevenueModel || '';
+      var isTM       = model.indexOf('T&M') !== -1;
+      var isCapacity = model === 'Capacity';
+      var target = isTM       ? 'main-revenue-estimation-tm-breakdown'
+                 : isCapacity ? 'main-revenue-estimation-capacity-breakdown'
+                 :              'main-revenue-estimation-calc-breakdown';
 
       await Actions.navigateToPage(context, {
         page: target,

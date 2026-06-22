@@ -163,6 +163,23 @@
         </oj-form-layout>
 
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <oj-input-text label-hint="Revenue Model Definition (Rate Card)"
+                           value="[[ $variables.estRateCardNumber || '— not linked' ]]"
+                           readonly="true"
+                           style="flex:1;">
+            </oj-input-text>
+            <oj-bind-if test="[[ $variables.estRateCardNumber ]]">
+              <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; margin-top:20px;"
+                    on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
+            </oj-bind-if>
+            <oj-bind-if test="[[ !$variables.estRateCardNumber && ($variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Labor / T&M') ]]">
+              <span style="font-size:11px; color:#DC2626; white-space:nowrap; margin-top:20px;" title="Link a Rate Card to enable revenue calculation">Required for revenue</span>
+            </oj-bind-if>
+          </div>
+        </oj-form-layout>
+
+        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
           <oj-input-text label-hint="Contract Number" value="{{ $variables.estContractNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
           <oj-input-text label-hint="Project Number" value="{{ $variables.estProjectNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
         </oj-form-layout>

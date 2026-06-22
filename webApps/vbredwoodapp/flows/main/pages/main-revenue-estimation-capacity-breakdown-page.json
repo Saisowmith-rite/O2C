@@ -1,0 +1,91 @@
+{
+  "description": "Calculation Breakdown — Fixed Capacity model",
+  "variables": {
+    "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
+    "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+
+    "isFetching": { "type": "boolean", "defaultValue": false },
+
+    "summaryKpis": {
+      "type": "any",
+      "defaultValue": {
+        "fixedRevenue": 0, "laborRevenue": 0,
+        "grossRevenue": 0, "totalCost": 0, "grossMarginPct": 0
+      },
+      "input": "none"
+    },
+
+    "pnlOpen":       { "type": "boolean", "defaultValue": false, "input": "none" },
+    "rlsOpen":       { "type": "boolean", "defaultValue": false, "input": "none" },
+    "ocrOpen":       { "type": "boolean", "defaultValue": false, "input": "none" },
+    "giOpen":        { "type": "boolean", "defaultValue": false, "input": "none" },
+    "milestoneOpen": { "type": "boolean", "defaultValue": true,  "input": "none" },
+
+    "pnlTableColumns":       { "type": "any", "defaultValue": [], "input": "none" },
+    "rlsTableColumns":       { "type": "any", "defaultValue": [], "input": "none" },
+    "ocrTableColumns":       { "type": "any", "defaultValue": [], "input": "none" },
+    "milestoneTableColumns": { "type": "any", "defaultValue": [], "input": "none" },
+
+    "pnlTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "row_id", "data": [] }
+    },
+    "rlsTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "role_name", "data": [] }
+    },
+    "ocrTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "description", "data": [] }
+    },
+    "milestoneTableADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "milestone_id", "data": [] }
+    },
+
+    "milestoneSummary": {
+      "type": "any",
+      "defaultValue": { "totalAmount": 0, "contractMonths": 0, "monthlyFixedRev": 0 },
+      "input": "none"
+    },
+
+    "gi_hasYear0":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "gi_yearCount": { "type": "number",  "defaultValue": 1,     "input": "none" },
+    "gi_values": {
+      "type": "any",
+      "defaultValue": {
+        "travel":             [0,0,0,0,0,0],
+        "contingency":        [0,0,0,0,0,0],
+        "commissions":        [0,0,0,0,0,0],
+        "innovFund":          [0,0,0,0,0,0],
+        "mgmtOverheads":      [0,0,0,0,0,0],
+        "sgaCosts":           [0,0,0,0,0,0],
+        "annualRateDiscount": [0,0,0,0,0,0],
+        "contractorCOLA":     [0,0,0,0,0,0]
+      },
+      "input": "none"
+    }
+  },
+
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [{ "chain": "loadCapacityBreakdownChain" }]
+    }
+  },
+
+  "imports": {
+    "components": {
+      "oj-button":               { "path": "ojs/ojbutton" },
+      "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
+      "oj-table":                { "path": "ojs/ojtable" },
+      "oj-bind-if":              { "path": "ojs/ojbindif" },
+      "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}
