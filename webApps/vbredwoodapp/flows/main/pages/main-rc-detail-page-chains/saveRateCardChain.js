@@ -165,7 +165,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (!response.ok) {
-          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+          var errBody = response.body;
+          if (typeof errBody === 'string') {
+            try { errBody = JSON.parse(errBody); } catch (e) { errBody = { error: errBody }; }
+          }
+          var errMsg = (errBody && (errBody.error || errBody.message || errBody.detail || errBody.title)) || ('HTTP ' + response.status);
+          console.error('[saveRateCardChain] Save failed (' + response.status + '):', errBody, 'payload:', payload);
+          throw new Error(errMsg);
         }
 
         var result = response.body;
