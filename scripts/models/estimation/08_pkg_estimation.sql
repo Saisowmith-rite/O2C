@@ -354,6 +354,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_eff_rate      NUMBER;
     v_eff_cost      NUMBER;
     v_cola_pow      NUMBER;  -- (1+cola%)^max(0,year_idx-1)
+    v_uom_bill_rate NUMBER;  -- monthly flat amount from rate card (Option B: T&M billing)
 
     -- HC proration for partial months
     v_days_in_month NUMBER;
@@ -487,29 +488,35 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
 
         -- Labor Revenue (billable lines only)
         IF rls.billing_status = 'Billable' THEN
-          -- For T&M: resolve current bill rate live from the rate card labor line.
-          -- Falls back to the stored value for non-T&M models or unlinked lines.
           IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
+            -- Option B: use uom_bill_rate (monthly flat amount) directly from rate card.
+            -- Revenue = HC × uom_bill_rate × util%  (no hours multiplication needed).
             BEGIN
-              SELECT NVL(bill_rate_per_hour, NVL(rls.bill_rate_per_hr, 0))
-                INTO v_eff_rate
+              SELECT NVL(uom_bill_rate, 0)
+                INTO v_uom_bill_rate
                 FROM oc_rc_labor_line
                WHERE line_id = rls.rc_labor_line_id;
             EXCEPTION
-              WHEN NO_DATA_FOUND THEN v_eff_rate := NVL(rls.bill_rate_per_hr, 0);
+              WHEN NO_DATA_FOUND THEN v_uom_bill_rate := 0;
             END;
+            v_billed_hrs := v_billed_hrs +
+                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
+            v_labor_rev  := v_labor_rev +
+                            ROUND(v_hc * v_uom_bill_rate
+                                  * NVL(rls.utilization_pct, 100) / 100, 2);
           ELSE
-            v_eff_rate := NVL(rls.bill_rate_per_hr, 0);
+            -- Non-T&M (Volume Billing etc.): use stored bill_rate_per_hr × hours.
+            v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
+                            * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
+            v_billed_hrs := v_billed_hrs +
+                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
+            v_labor_rev  := v_labor_rev +
+                            ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                  * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
+                                  * v_eff_rate, 2);
           END IF;
-          v_eff_rate   := v_eff_rate
-                          * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
-          v_billed_hrs := v_billed_hrs +
-                          v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                               * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
-          v_labor_rev  := v_labor_rev +
-                          ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                                * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
-                                * v_eff_rate, 2);
         END IF;
 
         -- Working hours (all lines)
