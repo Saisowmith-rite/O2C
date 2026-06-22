@@ -23,5 +23,27 @@ records **Reason**, **Changes**, and **Summary**.
     var nearest = Math.round(ratio);
     if (nearest < 1 || Math.abs(ratio - nearest) > 1e-6) { fail(...); return; }
     ```
-  Errors are surfaced via the existing `fail()` helper (same line-dialog error area as other tier validations). **All** offending tiers are collected into a `tierErrors` array and reported together (single combined message) instead of stopping at the first failure — so when both an ARC and an RRC tier are wrong, both messages show.
-- **Summary:** Tier % Change is now validated to be a positive multiple of its ARC/RRC deadband %, blocking save otherwise, with every offending tier reported in one go.
+  Errors are surfaced via the existing `fail()` helper (same line-dialog error area as other tier validations). **All** offending tiers are collected into a `tierErrors` array and reported together instead of stopping at the first failure — so when both an ARC and an RRC tier are wrong, both messages show. Messages are joined with `\n` (one per line).
+- **Summary:** Tier % Change is now validated to be a positive multiple of its ARC/RRC deadband %, blocking save otherwise, with every offending tier reported (one per line).
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** The line-dialog validation banner rendered `lineDialogError` in a plain `<span>`, so multi-line (multi-tier) messages collapsed onto one line.
+- **Changes:** Banner message span now uses `white-space:pre-line;` to honor `\n` line breaks, and the banner container aligns `flex-start` so the warning icon stays top-aligned with multi-line text (line ~822-824).
+- **Summary:** Multiple validation messages now display one per line in the line dialog.
+
+---
+
+## SL 18 — Show the exact values set up in the Group/Customer success message
+
+**Priority:** P2-High · **Feature:** Country / Customer
+**Observation:** The generic "Group/Customer created successfully" toast didn't show what was set up, so users couldn't follow their data definitions when moving to the next configuration page.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-page-chains/saveCustomerChain.js`
+- **Reason:** Success toast was generic ("Customer created successfully.") and disappeared (transient), hiding the saved values.
+- **Changes:** Replaced with a vocabulary-enriched sentence including the customer **name and code**, the **group**, and (when set) the **effective date** formatted via `$page.functions.formatDateForDisplay(effectiveDate, appDateFormat)`. Reuses in-scope `customerName`, `customerCode`, `grpName`, `effectiveDate`. `displayMode` changed `transient` → `persist`. Example: *Customer "Tata Motors" (Code: TATA) has been created successfully under group "Automotive", effective 01-Jul-2026.*
+- **Summary:** Customer save confirmation now states the exact values and stays on screen until dismissed.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-page-chains/saveCustomerGroupChain.js`
+- **Reason:** Same generic/transient toast for groups.
+- **Changes:** Enriched message naming the group, `displayMode` `transient` → `persist`. Example: *Customer group "Automotive" has been created successfully.*
+- **Summary:** Group save confirmation now names the group and persists.
