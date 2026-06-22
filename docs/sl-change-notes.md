@@ -74,3 +74,19 @@ records **Reason**, **Changes**, and **Summary**.
 > **Backend follow-up (not in this repo):** POSTs to `…/oc/masters/customer-audit` are **CORS-blocked** (no `Access-Control-Allow-Origin` for the `developer.ocp.oraclecloud.com` origin), so audit-log writes silently fail (caught, non-blocking). ORDS CORS allowlist for the `customer-audit` resource needs the preview origin added.
 >
 > The same `nocache` one-liner can be applied to the other master lists (countries, items, units, currencies) if they show the same staleness.
+
+---
+
+## SL 29 — Freeze identity + Actions columns in the rate-card lines grid
+
+**Priority:** P3-Medium · **Feature:** Volume Rate Cards (rate-card detail lines grid)
+**Observation:** *"Freeze the left columns while scrolling for actions; alternatively move Action and Status to prior columns."* On wide line tables the row identity scrolled out of view and Actions sat at the far right.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** The four revenue-model line grids had no frozen columns, so horizontal scroll lost either the row identity or the Actions buttons. (There is no per-line "Status" column, so the "move Action/Status" alternative didn't apply.)
+- **Changes:** In each of the four line tables' `columns` JSON, added `"frozenEdge":"start"` to the identity column (giving it an explicit width where it had none) and `"frozenEdge":"end"` to the Actions column — reusing the same `frozenEdge` mechanism already on the rate-card listing:
+  - Volume `linesTable`: `No.` + `Item / Service` (width 220px) pinned start; `Actions` pinned end.
+  - Labor/TM `linesTableLaborTM`: `Client Role` (width 200px) start; `Actions` end.
+  - Capacity `linesTableCapacity`: `Milestone Name` (width 220px) start; `Actions` end.
+  - Milestone `linesTableMilestone`: `Milestone Name` (width 200px) start; `Actions` end.
+- **Summary:** Row identity stays pinned left and Actions pinned right while the middle columns scroll; no JS/template changes.
