@@ -34,7 +34,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (items.length > 0) {
             var rate = items[0];
             if (rate.cost_per_hr         != null) { $page.variables.newRls_corpRate = String(rate.cost_per_hr); }
-            if (rate.revenue_rate_per_hr != null) { $page.variables.newRls_billRate = String(rate.revenue_rate_per_hr); }
+            /* Only seed bill rate when the field is empty — preserves T&M rate-card rate on edit */
+            if (rate.revenue_rate_per_hr != null && !$page.variables.newRls_billRate) {
+              $page.variables.newRls_billRate = String(rate.revenue_rate_per_hr);
+            }
           }
         }
       } catch (err) {

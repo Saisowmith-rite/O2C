@@ -253,11 +253,14 @@ BEGIN
     NVL(JSON_VALUE(l_body,'$.contractNumber'),   JSON_VALUE(l_body,'$.contract_number')),
     l_model,
     l_cur_code,
-    (SELECT om.rate_card_id
-       FROM oc_opportunities_master om
-      WHERE om.opportunity_id = TO_NUMBER(NVL(JSON_VALUE(l_body,'$.opportunityId'),
-                                              JSON_VALUE(l_body,'$.opportunity_id')))
-        AND ROWNUM = 1),
+    NVL(
+      TO_NUMBER(NVL(JSON_VALUE(l_body,'$.rateCardId'), JSON_VALUE(l_body,'$.rate_card_id'))),
+      (SELECT om.rate_card_id
+         FROM oc_opportunities_master om
+        WHERE om.opportunity_id = TO_NUMBER(NVL(JSON_VALUE(l_body,'$.opportunityId'),
+                                                JSON_VALUE(l_body,'$.opportunity_id')))
+          AND ROWNUM = 1)
+    ),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.startDate'),   JSON_VALUE(l_body,'$.start_date')),   'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.endDate'),     JSON_VALUE(l_body,'$.end_date')),     'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.transitionEndDate'), JSON_VALUE(l_body,'$.transition_end_date')), 'YYYY-MM-DD'),
@@ -599,7 +602,7 @@ BEGIN
         description            VARCHAR2(500) PATH '$.description',
         client_role_id         NUMBER        PATH '$.clientRoleId',
         resource_type          VARCHAR2(20)  PATH '$.resourceType',
-        client_interview       CHAR(1)       PATH '$.clientInterview',
+        client_interview       VARCHAR2(1)   PATH '$.clientInterview',
         billing_status         VARCHAR2(20)  PATH '$.billingStatus',
         country_id             NUMBER        PATH '$.countryId',
         city                   VARCHAR2(100) PATH '$.city',
@@ -1771,12 +1774,14 @@ DECLARE
   l_def_res_type   VARCHAR2(20)  := NVL(JSON_VALUE(l_body,'$.defaultResourceType'),   'Employee');
   l_def_country_id NUMBER        := TO_NUMBER(JSON_VALUE(l_body,'$.defaultCountryId'));
 
-  l_rc_id   NUMBER;
-  l_model   VARCHAR2(30);
-  l_start   DATE;
-  l_end     DATE;
-  l_next_no NUMBER;
-  l_cnt     NUMBER := 0;
+  l_rc_id    NUMBER;
+  l_model    VARCHAR2(30);
+  l_start    DATE;
+  l_end      DATE;
+  l_cnt      NUMBER := 0;
+  l_cty_id   NUMBER;
+  l_crole_id NUMBER;
+  l_crate    NUMBER;
 BEGIN
   SELECT rate_card_id, model, start_date, end_date
     INTO l_rc_id, l_model, l_start, l_end
@@ -1787,6 +1792,20 @@ BEGIN
     :status_code := 400;
     HTP.P('{"error":"seed-from-rc is only valid for Labor / T&M estimations"}');
     RETURN;
+  END IF;
+
+  IF l_rc_id IS NULL THEN
+    -- Fallback: find rate card by opportunity_name + client_id
+    BEGIN
+      SELECT rc.rate_card_id INTO l_rc_id
+        FROM oc_rate_card rc
+        JOIN oc_estimation est ON est.estimation_id = :id
+       WHERE rc.client_id        = est.client_id
+         AND rc.opportunity_name = est.opportunity_name
+         AND rc.revenue_model    = 'Labor / T&M'
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
+    END;
   END IF;
 
   IF l_rc_id IS NULL THEN
@@ -1807,13 +1826,45 @@ BEGIN
      WHERE rate_card_id = l_rc_id
      ORDER BY line_no
   ) LOOP
+    /* Resolve country */
+    l_cty_id := NVL(l_def_country_id,
+                    (SELECT country_id FROM oc_country
+                      WHERE UPPER(country_name) = UPPER(ll.country) AND ROWNUM = 1));
+
+    /* Match corp role by role name; fall back to any active role */
+    BEGIN
+      SELECT role_id INTO l_crole_id
+        FROM oc_corp_role_master
+       WHERE UPPER(role_name) = UPPER(ll.role_name)
+         AND status = 'Active' AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      SELECT MIN(role_id) INTO l_crole_id
+        FROM oc_corp_role_master WHERE status = 'Active';
+    END;
+
+    /* Resolve corp cost rate for this role + country */
+    BEGIN
+      SELECT cost_per_hr INTO l_crate
+        FROM oc_corp_rate_master
+       WHERE role_id    = l_crole_id
+         AND country_id = l_cty_id
+         AND status     = 'Active'
+         AND (effective_end_date IS NULL OR effective_end_date >= TRUNC(SYSDATE))
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      l_crate := NULL;
+    END;
+
     MERGE INTO oc_est_rls_line dest
     USING (SELECT :id AS eid, ll.rc_labor_line_id AS llid FROM DUAL) src
     ON (dest.estimation_id = src.eid AND dest.rc_labor_line_id = src.llid
         AND dest.is_active = 'Y')
     WHEN MATCHED THEN UPDATE SET
+      role_id              = l_crole_id,
       role_name            = ll.role_name,
+      corp_rate_per_hr     = l_crate,
       bill_rate_per_hr     = ll.bill_rate_per_hour,
+      country_id           = l_cty_id,
       eff_start_date       = ll.eff_start,
       eff_end_date         = ll.eff_end,
       updated_by           = l_user,
@@ -1823,28 +1874,24 @@ BEGIN
       client_role_id, resource_type, billing_status,
       country_id, resource_count, allocation_pct,
       billable_hrs_per_day, utilization_pct,
-      bill_rate_per_hr, eff_start_date, eff_end_date,
+      bill_rate_per_hr, corp_rate_per_hr,
+      eff_start_date, eff_end_date,
       rc_labor_line_id, created_by
     ) VALUES (
       :id,
       (SELECT NVL(MAX(line_no), 0) + 1 FROM oc_est_rls_line WHERE estimation_id = :id),
-      -- default to first active corp role (placeholder; user updates via RLS upsert)
-      (SELECT role_id FROM oc_corp_role_master WHERE status = 'Active' AND ROWNUM = 1),
+      l_crole_id,
       ll.role_name,
       ll.band_grade,
       ll.role_catalogue_id,
       l_def_res_type,
       l_def_bill_st,
-      NVL(l_def_country_id,
-          (SELECT country_id FROM oc_country
-            WHERE UPPER(country_name) = UPPER(ll.country) AND ROWNUM = 1)),
+      l_cty_id,
       l_def_count,
       100, 8, 100,
-      ll.bill_rate_per_hour,
-      ll.eff_start,
-      ll.eff_end,
-      ll.rc_labor_line_id,
-      l_user
+      ll.bill_rate_per_hour, l_crate,
+      ll.eff_start, ll.eff_end,
+      ll.rc_labor_line_id, l_user
     );
     l_cnt := l_cnt + 1;
   END LOOP;
