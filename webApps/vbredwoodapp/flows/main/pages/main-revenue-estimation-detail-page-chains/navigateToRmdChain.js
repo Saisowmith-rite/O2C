@@ -15,9 +15,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     var byClientApproved = allRc.filter(function (rc) {
       return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL;
     });
-    if (byClientApproved.length) return byClientApproved[0];
-    var anyApproved = allRc.filter(function (rc) { return rc.status === 'Approved'; });
-    return anyApproved.length ? anyApproved[0] : null;
+    return byClientApproved.length ? byClientApproved[0] : null;
   }
 
   class navigateToRmdChain extends ActionChain {
