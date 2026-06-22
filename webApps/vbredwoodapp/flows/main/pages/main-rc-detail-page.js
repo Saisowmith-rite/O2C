@@ -139,15 +139,16 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
 
     // Editability locks for an Approved rate card: header + most line fields are
     // read-only; only existing-line end/target dates stay editable, and new lines
-    // (editingLineNo null) remain fully editable. Cancelled locks everything.
+    // (editingLineNo null) remain fully editable. Cancelled is fully editable
+    // (RF-sl-33) and re-submittable, like Draft.
     hdrLocked(isEditMode, status) {
-      return !!isEditMode && (status === 'Cancelled' || status === 'Approved');
+      return !!isEditMode && status === 'Approved';
     }
     lineLocked(isEditMode, status, editingLineNo) {
-      return !!isEditMode && (status === 'Cancelled' || (status === 'Approved' && !!editingLineNo));
+      return !!isEditMode && status === 'Approved' && !!editingLineNo;
     }
-    lineEndLocked(isEditMode, status) {
-      return !!isEditMode && status === 'Cancelled';
+    lineEndLocked() {
+      return false;   // end/target date is never locked (Cancelled is editable; Approved allows it)
     }
 
     // Returns the first blocking submit-validation message, or '' when valid.

@@ -116,7 +116,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // For Approved/Rejected/Pending cards: updateRateCard already handles
         // the version bump, snapshot, line replacement, and status → PendingL1.
         // Calling submitRateCard again on a PendingL1 card would fail.
-        if (hdr.status === 'Draft') {
+        if (hdr.status === 'Draft' || hdr.status === 'Cancelled') {
           var submitResp = await Actions.callRest(context, {
             endpoint: 'oc_ratecard/submitRateCard',
             uriParams: { id: $page.variables.rateCardId },
@@ -130,7 +130,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        $page.variables.submitSuccessMsg = hdr.status === 'Draft'
+        $page.variables.submitSuccessMsg = (hdr.status === 'Draft' || hdr.status === 'Cancelled')
           ? 'Rate card saved and submitted for L1 approval.'
           : 'Rate card saved as a new version and submitted for L1 approval.';
         document.getElementById('submitSuccessDialog').open();

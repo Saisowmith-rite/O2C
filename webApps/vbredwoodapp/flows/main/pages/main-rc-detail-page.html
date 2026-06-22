@@ -56,7 +56,7 @@
         </oj-button>
       </oj-bind-if>
       <!-- Submit for Approval: hidden for PendingL1/L2 unless changes have been made -->
-      <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.canEdit && $variables.headerRecord.status !== 'Cancelled' && (($variables.headerRecord.status !== 'PendingL1' && $variables.headerRecord.status !== 'PendingL2') || $variables.isDirty) ]]">
+      <oj-bind-if test="[[ $variables.isEditMode && $variables.rateCardId && $variables.canEdit && (($variables.headerRecord.status !== 'PendingL1' && $variables.headerRecord.status !== 'PendingL2') || $variables.isDirty) ]]">
         <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
                      // Validate all mandatory fields BEFORE showing the confirmation dialog.
@@ -267,7 +267,7 @@
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
             label-edge="none"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ false ]]"
             placeholder="e.g. CONT001"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-text>
@@ -383,7 +383,7 @@
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
             <div style="flex:1;"></div>
-            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+            <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="Add Line" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
@@ -458,13 +458,13 @@
 
               <template slot="lineActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
-                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
-                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -501,7 +501,7 @@
                 <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
               </oj-button>
             </oj-bind-if>
-            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+            <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="Add Labor Rate" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span class="oj-ux-ico-plus" slot="startIcon"></span>
               </oj-button>
@@ -564,13 +564,13 @@
 
               <template slot="ltmActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
-                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
-                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -607,7 +607,7 @@
                 <span slot="startIcon" class="oj-ux-ico-clock-history"></span>
               </oj-button>
             </oj-bind-if>
-            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+            <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="Add Milestone" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
@@ -666,13 +666,13 @@
 
               <template slot="msActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
-                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
-                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -701,7 +701,7 @@
           <div class="page-card-toolbar">
             <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Milestones</span>
             <div style="flex:1;"></div>
-            <oj-bind-if test="[[ (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') && $variables.canEdit ]]">
+            <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="Add Milestone" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
@@ -763,13 +763,13 @@
 
               <template slot="msActionsTemplate" data-oj-as="cell">
                 <div style="display:flex; align-items:center; gap:4px;">
-                  <oj-bind-if test="[[ !$variables.canEdit || ($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
                     </oj-button>
                   </oj-bind-if>
-                  <oj-bind-if test="[[ $variables.canEdit && !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+                  <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1080,7 +1080,7 @@
         <div class="oj-flex oj-sm-align-items-center oj-sm-margin-2x-bottom">
           <h3 class="oj-flex-item" style="margin:0; font-size:13px; font-weight:600; color:var(--rw-coal);">Volume Slabs</h3>
           <div class="oj-flex-item oj-sm-flex-initial">
-            <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
+            <oj-bind-if test="[[ !$page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]">
               <oj-button label="Add Slab" chroming="outlined" on-oj-action="[[$listeners.addSlab]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
@@ -1104,7 +1104,7 @@
               <oj-input-text value="{{ cell.row.slabRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'slabRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text>
             </template>
             <template slot="slabDeleteTemplate" data-oj-as="cell">
-              <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
+              <oj-bind-if test="[[ !$page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]">
                 <span class="oj-ux-ico-trash" title="Delete Slab" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteSlabNo = cell.row.slabNo; $page.variables.slabDeleteError = ''; document.getElementById('confirmDeleteSlabDialog').open(); } ]]"></span>
               </oj-bind-if>
             </template>
@@ -1187,7 +1187,7 @@
               <div class="oj-flex oj-sm-align-items-center oj-sm-margin-2x-bottom">
                 <h3 class="oj-flex-item" style="margin:0; font-size:13px; font-weight:600; color:var(--rw-coal);">ARC / RRC Tiers</h3>
                 <div class="oj-flex-item oj-sm-flex-initial" style="display:flex; gap:8px;">
-                  <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
+                  <oj-bind-if test="[[ !$page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]">
                     <oj-button label="Add ARC Tier" chroming="outlined" on-oj-action="[[$listeners.addArcTier]]"><span slot="startIcon" class="oj-ux-ico-plus"></span></oj-button>
                     <oj-button label="Add RRC Tier" chroming="outlined" on-oj-action="[[$listeners.addRrcTier]]"><span slot="startIcon" class="oj-ux-ico-plus"></span></oj-button>
                   </oj-bind-if>
@@ -1201,7 +1201,7 @@
                     <template slot="tbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="tbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="tbUnitRateTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierUnitRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierUnitRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
-                    <template slot="tbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
+                    <template slot="tbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
                   </oj-table>
                 </div>
               </oj-bind-if>
@@ -1213,7 +1213,7 @@
                     <template slot="trbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="trbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="trbAmountTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierAmount }}" placeholder="Amount" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierAmount', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
-                    <template slot="trbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
+                    <template slot="trbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
                   </oj-table>
                 </div>
               </oj-bind-if>
@@ -1234,11 +1234,9 @@
 
   </div>
   <div slot="footer">
-    <oj-button on-oj-action="[[$listeners.closeLineDialog]]">
-      <oj-bind-if test="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]">Close</oj-bind-if>
-      <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">Cancel</oj-bind-if>
+    <oj-button on-oj-action="[[$listeners.closeLineDialog]]" label="Cancel">
     </oj-button>
-    <oj-bind-if test="[[ $variables.canEdit && (!$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled') ]]">
+    <oj-bind-if test="[[ $variables.canEdit ]]">
       <oj-button
         label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
         chroming="outlined"

@@ -160,6 +160,30 @@ records **Reason**, **Changes**, and **Summary**.
 
 ---
 
+## RF-sl-33 — A Cancelled rate card is fully editable and re-submittable
+
+**Feature:** Rate Card detail — editability/visibility when status = Cancelled
+**Observation:** *Actual:* after a submitted RC is Cancelled, Add Line is hidden, lines are View-only, header is read-only, and Submit is gone. *Expected:* cancellation pulls the submission back for editing — the user can edit/add/delete lines (and header) and **submit again**. So Cancelled should behave like Draft, not a locked state.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.js`
+- **Reason:** The readonly helpers locked Cancelled.
+- **Changes:** `hdrLocked` and `lineLocked` now lock only for `Approved` (Cancelled removed); `lineEndLocked()` returns `false` (end/target date never locked).
+- **Summary:** Cancelled is no longer treated as locked by the field helpers.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** ~18 gates treated `status === 'Cancelled'` as locked.
+- **Changes:** Contract Number `readonly → false`; **Submit for Approval** gate drops `&& status !== 'Cancelled'`; **Add Line** wrappers (×4) → `canEdit`; line **View** wrappers (×4) → `!canEdit`; line **Edit/Delete/Copy** wrappers (×4) → `canEdit` (Delete still hidden for Approved via the RF-sl-44 inner bind-if); line-dialog **Save/Update** gate → `canEdit`; dialog footer button → always "Cancel"; the 5 slab/tier add/delete controls now gated by `!lineLocked(...)` (show for Cancelled, hide for an Approved existing line). Only the status **chip** still references `Cancelled`.
+- **Summary:** A Cancelled card now allows full header/line editing, add/delete, and Submit.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveAndSubmitChain.js`
+- **Reason:** The L1 transition (`submitRateCard`) only fired for Draft.
+- **Changes:** `if (hdr.status === 'Draft' || hdr.status === 'Cancelled')` now calls `submitRateCard`; success message includes Cancelled.
+- **Summary:** Submitting a Cancelled card transitions it to PendingL1.
+
+> **Backend dependency:** re-submit calls `oc_ratecard/updateRateCard` + `submitRateCard` on a Cancelled card. If ORDS rejects a **Cancelled → PendingL1** transition, the backend must permit it; the chain's error toast/console will surface the real ORA/HTTP message. Verify on first test.
+
+---
+
 ## RF-sl-46 — Restrict Cancel to Draft/Rejected and require a cancellation reason
 
 **Feature:** Rate Card listing — Cancel action
