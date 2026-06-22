@@ -371,8 +371,8 @@
           </div>
 
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
-            <span style="font-size:12px; color:#374151;">Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong></span>
-            <span style="font-size:12px; color:#374151;">Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $variables.newRls_totalRevenue || '—' ]]"></oj-bind-text></strong></span>
+            <span style="font-size:12px; color:#374151;">Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $page.functions.hcSelectedCost($variables.newRls_headcountYears, $variables.newRls_totalCost, $variables.newRls_hcYearFilter) ]]"></oj-bind-text></strong></span>
+            <span style="font-size:12px; color:#374151;">Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $page.functions.hcSelectedRevenue($variables.newRls_headcountYears, $variables.newRls_totalRevenue, $variables.newRls_hcYearFilter) ]]"></oj-bind-text></strong></span>
           </div>
 
         </oj-bind-if>

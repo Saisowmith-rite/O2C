@@ -43,6 +43,19 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
     hcYearOptionsDP(opts) {
       return new ArrayDataProvider(Array.isArray(opts) ? opts : [], { keyAttributes: 'value' });
     }
+
+    /* Selected-scope totals: a specific year's cost/revenue, or the grand total when 'all' */
+    hcSelectedCost(years, grandTotal, filter) {
+      if (!filter || filter === 'all') return grandTotal || '—';
+      const band = (Array.isArray(years) ? years : []).filter(b => b.groupId === filter)[0];
+      return band ? band.cost : (grandTotal || '—');
+    }
+
+    hcSelectedRevenue(years, grandTotal, filter) {
+      if (!filter || filter === 'all') return grandTotal || '—';
+      const band = (Array.isArray(years) ? years : []).filter(b => b.groupId === filter)[0];
+      return band ? band.revenue : (grandTotal || '—');
+    }
   }
 
   return MainRevenueEstimationRlsPage;
