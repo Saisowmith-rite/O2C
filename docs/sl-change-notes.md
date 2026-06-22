@@ -53,3 +53,24 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** Same generic/transient toast for groups.
 - **Changes:** Enriched message naming the group, `displayMode` `transient` → `persist`. Example: *Customer group "Automotive" has been created successfully.*
 - **Summary:** Group save confirmation now names the group and persists.
+
+---
+
+## Stale master lists after delete/create — cache-busting (Customer module)
+
+**Feature:** Customer Groups / Customers (live pages `main-customer-groups-page`, `main-customer-list-page`)
+**Symptom:** Deleting a group showed "deleted" but the group reappeared after refresh; same for the customers list. Diagnosis: the delete/create succeed server-side, but the refresh GET (`oc_masters/getCustomerGroups` / `getCustomers` → ORDS `GET /oc_customer_groups/`, `/oc_customers/`) was served from the browser / VBCS offline-persistence cache.
+
+### Files: `services/oc_masters/service.json` and `services/oc_masters/openapi3.json`
+- **Reason:** VB only serializes query params declared in the OpenAPI; a cache-buster param must be declared before it can be passed.
+- **Changes:** Added an optional `nocache` (string, query) parameter to `getCustomerGroups` and `getCustomers` in both files. ORDS auto-REST ignores the unknown param, so results are unchanged.
+- **Summary:** The two list GETs can now accept a cache-buster.
+
+### Files: `main-customer-groups-page-chains/fetchCustomerGroupsChain.js`, `main-customer-list-page-chains/fetchCustomersChain.js`
+- **Reason:** Refresh re-used the same cached URL.
+- **Changes:** Pass `uriParams: { nocache: Date.now() }` on the list `callRest`, making each fetch a unique URL that bypasses the browser/offline cache.
+- **Summary:** Group/customer lists now always reflect the latest server state after create/delete/update, including after a page refresh.
+
+> **Backend follow-up (not in this repo):** POSTs to `…/oc/masters/customer-audit` are **CORS-blocked** (no `Access-Control-Allow-Origin` for the `developer.ocp.oraclecloud.com` origin), so audit-log writes silently fail (caught, non-blocking). ORDS CORS allowlist for the `customer-audit` resource needs the preview origin added.
+>
+> The same `nocache` one-liner can be applied to the other master lists (countries, items, units, currencies) if they show the same staleness.

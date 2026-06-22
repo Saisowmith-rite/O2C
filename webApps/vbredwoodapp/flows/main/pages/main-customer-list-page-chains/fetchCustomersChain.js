@@ -9,8 +9,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       try {
+        // nocache cache-buster: unique URL per fetch so the deleted/created row
+        // is never served from the browser / offline-persistence cache.
         const response = await Actions.callRest(context, {
-          endpoint: 'oc_masters/getCustomers'
+          endpoint: 'oc_masters/getCustomers',
+          uriParams: { nocache: Date.now() }
         });
 
         if (response.ok) {

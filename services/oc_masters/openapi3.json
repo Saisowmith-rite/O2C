@@ -21,7 +21,8 @@
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
           { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter expression" }
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter expression" },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
         ],
         "responses": {
           "200": {
@@ -91,7 +92,8 @@
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
           { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
         ],
         "responses": {
           "200": {
