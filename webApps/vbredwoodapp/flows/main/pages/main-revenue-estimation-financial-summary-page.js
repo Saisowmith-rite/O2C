@@ -52,11 +52,11 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
 
   const MOM_PNL_ROWS = [
     { key: 'headCount',            label: 'Head Count',                   bold: false, indent: false },
+    { key: 'netRevenue',           label: 'Net Revenue',                  bold: true,  indent: false },
     { key: 'laborRevenue',         label: 'Labor Revenue',                bold: false, indent: false },
     { key: 'volumeRevenue',        label: 'Volume Revenue',               bold: false, indent: false },
     { key: 'grossRevenue',         label: 'Gross Revenue',                bold: false, indent: false },
     { key: 'discount',             label: 'Discount',                     bold: false, indent: false },
-    { key: 'netRevenue',           label: 'Net Revenue',                  bold: true,  indent: false },
     { key: 'totalDirectCosts',     label: 'Total Direct Costs',           bold: true,  indent: false },
     { key: 'resourceCosts',        label: 'Resource Costs',               bold: false, indent: true  },
     { key: 'otherDirectLabor',     label: 'Other Direct Costs-Labor',     bold: false, indent: true  },
