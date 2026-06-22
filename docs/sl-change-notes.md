@@ -86,3 +86,20 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** The four line grids used the default Redwood `oj-table` header style — faint, low-contrast, lightweight grey — so column titles were hard to read and users depended on the hover tooltip.
 - **Changes:** Appended a CSS rule scoped to the rate-card detail page (`#rcDetail .oj-table-column-header-text`) making headers dark (`#1f2937`), bold (700), 12px with slight letter-spacing, and `white-space:normal` so longer titles wrap instead of truncating. Reuses the same `.oj-table-column-header-text` hook already used by the Financial Summary (`.pnl-val-hdr`). No markup/column-definition changes.
 - **Summary:** Rate Card Lines column headers are now clearly legible without relying on tooltips.
+
+---
+
+## SL 25 (remark) — Line-level effective dates are mandatory
+
+**Priority:** P1-Critical (SL 25 remark) · **Feature:** Rate Card Lines
+**Observation:** *"Line level dates are mandatory."* Volume line dates were fully optional; Labor/TM showed an asterisk but had no presence validation.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** The line-dialog Effective Start/End date inputs weren't required for Volume (no `*`, no `required`), and the End Date label only showed `*` for Labor/TM and Milestone/Capacity.
+- **Changes:** Added `required="true"` to both the Start Date input (non-Milestone/Capacity) and the shared End Date input; marked the Start label `Effective Start Date *`, and simplified the End label so the Volume branch also shows `*` (`Effective End Date *`) while Milestone/Capacity keep `Target Date *`.
+- **Summary:** Line date fields now show as required in the dialog.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveLineToLocalChain.js`
+- **Reason:** The date validation only ran when dates were present; it never enforced their presence.
+- **Changes:** Added presence guards for non-milestone models — blocks save with "Effective Start Date is required." / "Effective End Date is required." (via the existing `fail()` + inline `lineStartDateMessages`/`lineEndDateMessages` pattern) before the existing end-after-start and within-header-range checks. Milestone/Capacity keep their existing Target Date required check.
+- **Summary:** Line-level effective dates are now mandatory and authoritatively enforced on save.

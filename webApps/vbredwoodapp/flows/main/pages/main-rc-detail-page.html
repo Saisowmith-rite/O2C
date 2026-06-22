@@ -899,8 +899,9 @@
       <!-- Start Date: hidden for Milestone and Capacity (only Target Date needed) -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
         <oj-input-date
-          label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+          label-hint="[[ 'Effective Start Date * (' + $application.variables.appDateDisplay + ')' ]]"
           value="{{ $variables.currentLine.effectiveStartDate }}"
+          required="true"
           converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
           converter-hint="none"
           user-assistance-density="compact"
@@ -910,8 +911,9 @@
         </oj-input-date>
       </oj-bind-if>
       <oj-input-date
-        label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date *' : ($variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Effective End Date *' : 'Effective End Date')) + ' (' + $application.variables.appDateDisplay + ')' ]]"
+        label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date *' : 'Effective End Date *') + ' (' + $application.variables.appDateDisplay + ')' ]]"
         value="{{ $variables.currentLine.effectiveEndDate }}"
+        required="true"
         converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
         converter-hint="none"
         user-assistance-density="compact"

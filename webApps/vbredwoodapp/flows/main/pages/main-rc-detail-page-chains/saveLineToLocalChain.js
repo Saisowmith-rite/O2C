@@ -53,6 +53,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
       }
 
+      // SL 25: line-level effective dates are mandatory (non-milestone models).
+      if (!isMilestoneModel) {
+        if (!cl.effectiveStartDate) {
+          $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective Start Date is required.' }];
+          fail('Effective Start Date is required.');
+          return;
+        }
+        if (!cl.effectiveEndDate) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective End Date is required.' }];
+          fail('Effective End Date is required.');
+          return;
+        }
+      }
+
       if (!isMilestoneModel && cl.effectiveStartDate && cl.effectiveEndDate) {
         if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
           $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' }];
