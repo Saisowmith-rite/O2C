@@ -1653,6 +1653,7 @@ END;
 -- (year_index computed inline using same logic as get_year_index)
 -- ==============================================================
 BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/pnl-by-year');
   ORDS.define_handler(
     p_module_name    => 'oc.estimation',
     p_pattern        => ':id/pnl-by-year',
