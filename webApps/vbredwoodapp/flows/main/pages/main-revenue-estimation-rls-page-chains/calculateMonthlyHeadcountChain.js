@@ -18,8 +18,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var billHrs  = parseFloat($page.variables.newRls_billHrsDay)|| 8;
 
       function clear() {
-        $page.variables.newRls_headcountADP.data = [];
-        $page.variables.newRls_headcountColumns  = [];
+        $page.variables.newRls_headcountYears    = [];
+        $page.variables.newRls_hcYearOptions     = [];
+        $page.variables.newRls_hcYearFilter      = '';
         $page.variables.newRls_hasHeadcount      = false;
         $page.variables.newRls_totalCost         = '';
         $page.variables.newRls_totalRevenue      = '';
@@ -81,6 +82,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           months.push({
             label:        lbl,
             field:        fieldName(lbl),
+            year:         cy,
             value:        String(hc),
             hcRaw:        hc,
             isTransition: transEnd
@@ -102,44 +104,71 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (transMonths.length > 0) {
           yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
         }
-        var idx = 0, yn = 1;
-        while (idx < normalMonths.length) {
-          yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
-          idx += 12; yn++;
-        }
-
-        /* Build oj-table columns: first col = Year Group, then one per month */
-        var cols = [{ headerText: 'Year Group', field: 'yearLabel', width: '180px' }];
-        months.forEach(function(m) {
-          cols.push({ headerText: m.label, field: m.field, width: '78px' });
+        /* Bucket the remaining months by CALENDAR YEAR (Jan–Dec) so each band ends
+           at the year-end (e.g. Jun→Dec) instead of rolling 12 months from the
+           start date (Jun→May). Matches the Financial Summary's calendar grouping. */
+        var byCal = {}, calOrder = [];
+        normalMonths.forEach(function(m) {
+          if (!byCal[m.year]) { byCal[m.year] = []; calOrder.push(m.year); }
+          byCal[m.year].push(m);
+        });
+        var yn = 1;
+        calOrder.forEach(function(yr) {
+          yearGroups.push({ yearLabel: 'YEAR ' + yn, months: byCal[yr] });
+          yn++;
         });
 
-        /* Build oj-table rows: one per year group */
-        var rows = yearGroups.map(function(yg, gi) {
-          var row = { rowId: 'yr' + gi, yearLabel: yg.yearLabel };
-          yg.months.forEach(function(m) {
-            row[m.field] = m.value;
-          });
-          return row;
-        });
-
-        /* Set table data BEFORE setting hasHeadcount so table is ready when it renders */
-        $page.variables.newRls_headcountColumns  = cols;
-        $page.variables.newRls_headcountADP.data = rows;
-        $page.variables.newRls_hasHeadcount      = true;
-
-        /* Totals: sum(hc × bill_hrs/day × 21 working days × rate) */
-        var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
+        /* Totals: sum(hc × bill_hrs/day × 21 working days × rate) — PRESERVED */
         var workDays     = 21;
+        var totalHC      = months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
         var totalCost    = totalHC * billHrs * workDays * corpRate;
         var totalRevenue = totalHC * billHrs * workDays * billRate;
 
-        $page.variables.newRls_totalCost    = totalCost    > 0
-          ? totalCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-          : '—';
-        $page.variables.newRls_totalRevenue = totalRevenue > 0
-          ? totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-          : '—';
+        function fmt(n) {
+          return n > 0 ? n.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—';
+        }
+
+        /* Year-first hierarchical output: one entry per year band, each carrying
+           its own months[] for the expand-to-month drill-down (Option 1).
+           Per-band cost/revenue use the same Σhc × billHrs × 21 × rate formula at
+           band scope, so they reconcile to the grand totals below. */
+        var yearsOut = yearGroups.map(function(yg, gi) {
+          var groupId  = 'yr' + gi;
+          var bandHC   = yg.months.reduce(function(s, m) { return s + m.hcRaw; }, 0);
+          var bandCost = bandHC * billHrs * workDays * corpRate;
+          var bandRev  = bandHC * billHrs * workDays * billRate;
+          var avgHC    = yg.months.length ? Math.round((bandHC / yg.months.length) * 100) / 100 : 0;
+          return {
+            groupId:      groupId,
+            yearLabel:    yg.yearLabel,
+            monthsCount:  yg.months.length,
+            avgHeadcount: avgHC.toFixed(2),
+            cost:         fmt(bandCost),
+            revenue:      fmt(bandRev),
+            firstOpen:    gi === 0,
+            months: yg.months.map(function(m, mi) {
+              return { monthId: groupId + '_m' + mi, label: m.label, value: m.value };
+            })
+          };
+        });
+
+        /* Set data BEFORE hasHeadcount so the section is ready when it renders */
+        $page.variables.newRls_headcountYears = yearsOut;
+
+        /* Year-filter dropdown options; keep current selection if still valid,
+           otherwise default to the first year band (compact view). */
+        var hcOptions = yearsOut.map(function (y) { return { value: y.groupId, label: y.yearLabel }; });
+        hcOptions.push({ value: 'all', label: 'All Years' });
+        $page.variables.newRls_hcYearOptions = hcOptions;
+        var validIds = hcOptions.map(function (o) { return o.value; });
+        if (validIds.indexOf($page.variables.newRls_hcYearFilter) < 0) {
+          $page.variables.newRls_hcYearFilter = hcOptions[0].value;
+        }
+
+        $page.variables.newRls_hasHeadcount   = true;
+
+        $page.variables.newRls_totalCost    = fmt(totalCost);
+        $page.variables.newRls_totalRevenue = fmt(totalRevenue);
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

@@ -137,3 +137,8 @@ oj-sp-smart-search-page [class*="content-container"] {
   white-space: normal;
   line-height: 1.2;
 }
+
+/* Financial Summary: hide Resource Information Summary for non-Volume revenue models */
+.fs-section-hidden {
+  display: none !important;
+}

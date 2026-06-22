@@ -11,7 +11,7 @@
 
     <span title="Back to Estimations"
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none;"
-          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
+          on-click="[[ function(){ $page.variables.backNavTrigger = ($page.variables.backNavTrigger || 0) + 1; } ]]">&#8592;</span>
 
     <span style="font-size:20px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px;">
       <oj-bind-text value="[[ ($variables.estEstimationNumber ? ($variables.estEstimationNumber + ' — ' + ($variables.estOpportunityName || '')) : 'Loading…') ]]"></oj-bind-text>
