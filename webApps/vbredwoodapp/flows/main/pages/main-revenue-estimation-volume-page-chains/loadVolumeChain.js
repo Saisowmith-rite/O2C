@@ -7,6 +7,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function num(v) { return (v == null || v === '') ? null : Number(v); }
   function parseYM(raw) { var s = String(raw).substring(0, 10).split('-'); return { year: parseInt(s[0], 10), month: parseInt(s[1], 10) }; }
+  function buildMonths(startRaw, endRaw) {
+    var result = [];
+    if (!startRaw || !endRaw) return result;
+    var s = parseYM(startRaw), e = parseYM(endRaw), cy = s.year, cm = s.month;
+    while (cy < e.year || (cy === e.year && cm <= e.month)) {
+      result.push({ key: cy + '-' + pad2(cm), label: MONTH_NAMES[cm] + ' ' + String(cy).slice(2) });
+      cm++; if (cm > 12) { cm = 1; cy++; }
+    }
+    return result;
+  }
 
   class loadVolumeChain extends ActionChain {
 
@@ -38,15 +48,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         } catch (e) { /* continue with nav params */ }
 
-        /* Build project months */
-        var months = [];
-        if (startRaw && endRaw) {
-          var s = parseYM(startRaw), e = parseYM(endRaw), cy = s.year, cm = s.month;
-          while (cy < e.year || (cy === e.year && cm <= e.month)) {
-            months.push({ key: cy + '-' + pad2(cm), label: MONTH_NAMES[cm] + ' ' + String(cy).slice(2) });
-            cm++; if (cm > 12) { cm = 1; cy++; }
-          }
-        }
+        /* Build project months (used for page-level KPI / filter dropdown) */
+        var months = buildMonths(startRaw, endRaw);
         var monthKeys = months.map(function (m) { return m.key; });
         var monthLabels = months.map(function (m) { return m.label; });
 
@@ -114,9 +117,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Build engine-ready line objects with a per-month estimate map */
         var volLines = cfgLines.map(function (ln, i) {
           var lineId = (ln.lineId != null) ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+
+          /* Use the RC line's own effective dates; fall back to project dates */
+          var lineMonths     = buildMonths(ln.effectiveStartDate || startRaw, ln.effectiveEndDate || endRaw);
+          var lineMonthKeys   = lineMonths.map(function (m) { return m.key; });
+          var lineMonthLabels = lineMonths.map(function (m) { return m.label; });
+
           var monthly = {};
           var savedLine = saved[lineId] || {};
-          monthKeys.forEach(function (mk) {
+          lineMonthKeys.forEach(function (mk) {
             var sv = savedLine[mk];
             monthly[mk] = sv ? { v: sv.v, r: sv.r, m: !!sv.m } : { v: null, r: null, m: false };
           });
@@ -142,8 +151,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             revenueCalcFrom: ln.revenueCalcFrom || null,
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
             tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
-            months: monthKeys,
-            monthLabels: monthLabels,
+            months: lineMonthKeys,
+            monthLabels: lineMonthLabels,
             monthly: monthly
           };
         });
