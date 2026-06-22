@@ -166,7 +166,7 @@
             label-hint="Client"
             item-text="customer_name"
             required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="Select a client"
             on-oj-value-action="[[ function(event) {
               if (event.detail && event.detail.itemContext) {
@@ -189,7 +189,7 @@
               label-hint="Opportunity Name"
               item-text="opportunity_name"
               required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Select existing opportunity"
               on-oj-value-action="[[ function(event) {
                 if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
@@ -205,7 +205,7 @@
                 $page.variables.isDirty = true;
               } ]]">
             </oj-select-single>
-            <oj-bind-if test="[[ !($variables.isEditMode && $variables.headerRecord.status === 'Cancelled') ]]">
+            <oj-bind-if test="[[ !$page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]">
               <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
                 on-click="[[ function() {
                   $page.variables.isNewOpp = true;
@@ -220,7 +220,7 @@
               value="{{ $variables.headerRecord.opportunityName }}"
               label-hint="Opportunity Name"
               required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Enter new opportunity name"
               on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
             </oj-input-text>
@@ -246,7 +246,7 @@
             item-text="currency_code"
             value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
             required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="Select currency"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
@@ -261,7 +261,7 @@
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="e.g. CONT001"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-text>
@@ -284,7 +284,7 @@
             user-assistance-density="compact"
             required="true"
             min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="[[ $application.variables.appDateDisplay ]]"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-date>
@@ -303,7 +303,7 @@
             converter-hint="none"
             user-assistance-density="compact"
             required="true"
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="[[ $application.variables.appDateDisplay ]]"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-date>
@@ -324,7 +324,7 @@
               value="{{ $variables.headerRecord.uom }}"
               item-text="label"
               required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Select UOM"
               on-value-changed="[[ function(event){
                 $page.variables.isDirty = true;
@@ -351,7 +351,7 @@
               label-hint="Estimated Revenue"
               value="{{ $variables.headerRecord.estimatedRevenue }}"
               required
-              readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="0.00"
               step="0.01"
               min="0"
@@ -459,10 +459,12 @@
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
-                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
-                    </oj-button>
+                    <oj-bind-if test="[[ $variables.headerRecord.status !== 'Approved' ]]">
+                      <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
+                                 on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
+                        <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                      </oj-button>
+                    </oj-bind-if>
                     <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Line"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
@@ -563,10 +565,12 @@
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
-                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
-                    </oj-button>
+                    <oj-bind-if test="[[ $variables.headerRecord.status !== 'Approved' ]]">
+                      <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
+                                 on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
+                        <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                      </oj-button>
+                    </oj-bind-if>
                     <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
@@ -663,10 +667,12 @@
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
-                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
-                    </oj-button>
+                    <oj-bind-if test="[[ $variables.headerRecord.status !== 'Approved' ]]">
+                      <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
+                                 on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
+                        <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                      </oj-button>
+                    </oj-bind-if>
                     <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
@@ -758,10 +764,12 @@
                                on-oj-action="[[ function(){ $page.variables.pendingEditLineNo = cell.row.lineNo; $page.variables.editLineTrigger = ($page.variables.editLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
                     </oj-button>
-                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
-                               on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
-                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
-                    </oj-button>
+                    <oj-bind-if test="[[ $variables.headerRecord.status !== 'Approved' ]]">
+                      <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
+                                 on-oj-action="[[ function(){ $page.variables.pendingDeleteLineNo = cell.row.lineNo; document.getElementById('confirmDeleteLineDialog').open(); } ]]">
+                        <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                      </oj-button>
+                    </oj-bind-if>
                     <oj-button label="Copy" chroming="outlined" display="icons" title="Copy Row"
                                on-oj-action="[[ function(){ $page.variables.pendingCopyLineNo = cell.row.lineNo; $page.variables.copyLineTrigger = ($page.variables.copyLineTrigger || 0) + 1 } ]]">
                       <span slot="startIcon" class="oj-ux-ico-copy"></span>
@@ -842,7 +850,7 @@
           value="{{ $variables.currentLine.itemId }}"
           item-text="item_name"
           required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
           on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
         </oj-select-single>
@@ -854,7 +862,7 @@
             value="{{ $variables.currentLine.country }}"
             item-text="label"
             required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select a country"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
@@ -867,7 +875,7 @@
             value="{{ $variables.currentLine.unitId }}"
             item-text="unit_name"
             required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select a unit"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
@@ -880,7 +888,7 @@
             value="{{ $variables.currentLine.rateType }}"
             item-text="label"
             required
-            readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select rate type"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
@@ -895,7 +903,7 @@
           label-hint="Milestone Name *"
           value="{{ $variables.currentLine.itemName }}"
           required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. Phase 1"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
@@ -912,7 +920,7 @@
           converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
           converter-hint="none"
           user-assistance-density="compact"
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $application.variables.appDateDisplay ]]"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-date>
@@ -924,7 +932,7 @@
         converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
         converter-hint="none"
         user-assistance-density="compact"
-        readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+        readonly="[[ $page.functions.lineEndLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
         placeholder="[[ $application.variables.appDateDisplay ]]"
         on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
       </oj-input-date>
@@ -934,7 +942,7 @@
           label-hint="Value *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01" min="0"
           on-value-changed="[[ function(){
@@ -984,7 +992,7 @@
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 25.50"
           step="0.01"
           min="0"
@@ -1034,7 +1042,7 @@
           label-hint="Fixed Amount *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01"
           min="0"
@@ -1049,7 +1057,7 @@
         <oj-input-text
           label-hint="Sign Off Definition"
           value="{{ $variables.currentLine.signOffDefinition }}"
-          readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"
+          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. Signed acceptance certificate from client"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
@@ -1077,13 +1085,13 @@
             columns='[{"headerText":"Slab #","field":"slabNo","width":"10%","sortable":"disabled"},{"headerText":"Volume From","template":"slabVolFromTemplate","width":"28%","sortable":"disabled"},{"headerText":"Volume To","template":"slabVolToTemplate","width":"28%","sortable":"disabled"},{"headerText":"Slab Rate","template":"slabRateTemplate","width":"28%","sortable":"disabled"},{"headerText":"","template":"slabDeleteTemplate","width":"6%","sortable":"disabled"}]'
             style="width:100%; table-layout:fixed; max-height:320px;">
             <template slot="slabVolFromTemplate" data-oj-as="cell">
-              <oj-input-text value="{{ cell.row.volumeFrom }}" placeholder="From" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'volumeFrom', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text>
+              <oj-input-text value="{{ cell.row.volumeFrom }}" placeholder="From" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'volumeFrom', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text>
             </template>
             <template slot="slabVolToTemplate" data-oj-as="cell">
-              <oj-input-text value="{{ cell.row.volumeTo }}" placeholder="To" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'volumeTo', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text>
+              <oj-input-text value="{{ cell.row.volumeTo }}" placeholder="To" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'volumeTo', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text>
             </template>
             <template slot="slabRateTemplate" data-oj-as="cell">
-              <oj-input-text value="{{ cell.row.slabRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'slabRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text>
+              <oj-input-text value="{{ cell.row.slabRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateSlabField($page.variables.currentSlabs, cell.row.slabNo, 'slabRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text>
             </template>
             <template slot="slabDeleteTemplate" data-oj-as="cell">
               <oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]">
@@ -1106,11 +1114,11 @@
       <div style="margin-top:20px;">
         <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
         <oj-form-layout max-columns="2" label-edge="top">
-          <oj-select-single label-hint="MBG Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.mbgApplicable }}" item-text="label" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+          <oj-select-single label-hint="MBG Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.mbgApplicable }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
         </oj-form-layout>
         <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
           <oj-form-layout max-columns="2" label-edge="top">
-            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
           </oj-form-layout>
         </oj-bind-if>
       </div>
@@ -1121,34 +1129,34 @@
       <div style="margin-top:20px;">
         <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Deadband</h3>
         <oj-form-layout max-columns="2" label-edge="top">
-          <oj-select-single label-hint="Deadband Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.deadbandApplicable }}" item-text="label" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+          <oj-select-single label-hint="Deadband Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.deadbandApplicable }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
         </oj-form-layout>
         <oj-bind-if test="[[ $variables.currentLine.deadbandApplicable === 'Yes' ]]">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
             <div>
               <label class="form-label">Deadband Type *</label>
-              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
             </div>
             <div>
               <label class="form-label">Baseline Volume *</label>
-              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Upside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Downside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Revenue Calc From</label>
-              <oj-select-single data="[[ $variables.revenueCalcFromADP ]]" value="{{ $variables.currentLine.revenueCalcFrom }}" item-text="label" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+              <oj-select-single data="[[ $variables.revenueCalcFromADP ]]" value="{{ $variables.currentLine.revenueCalcFrom }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
             </div>
             <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
               <div>
                 <label class="form-label">Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rate }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </oj-bind-if>
           </div>
@@ -1156,11 +1164,11 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
               <div>
                 <label class="form-label">ARC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
               <div>
                 <label class="form-label">RRC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </div>
           </oj-bind-if>
@@ -1180,9 +1188,9 @@
                   <oj-table id="tiersTableTB" aria-label="ARC/RRC Tiers" data="[[ $variables.currentTiersADP ]]"
                     columns='[{"headerText":"Direction","field":"direction","width":"150px","sortable":"disabled"},{"headerText":"Tier #","field":"tierNo","width":"100px","sortable":"disabled"},{"headerText":"Label","template":"tbLabelTemplate","width":"220px","sortable":"disabled"},{"headerText":"% Change","template":"tbPctTemplate","width":"180px","sortable":"disabled"},{"headerText":"Unit Rate","template":"tbUnitRateTemplate","width":"180px","sortable":"disabled"},{"headerText":"","template":"tbDeleteTemplate","width":"60px","sortable":"disabled"}]'
                     style="width:100%; max-height:400px;">
-                    <template slot="tbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
-                    <template slot="tbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
-                    <template slot="tbUnitRateTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierUnitRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierUnitRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
+                    <template slot="tbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
+                    <template slot="tbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
+                    <template slot="tbUnitRateTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierUnitRate }}" placeholder="Rate" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierUnitRate', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="tbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
                   </oj-table>
                 </div>
@@ -1192,9 +1200,9 @@
                   <oj-table id="tiersTableTRB" aria-label="ARC/RRC Tiers" data="[[ $variables.currentTiersADP ]]"
                     columns='[{"headerText":"Direction","field":"direction","width":"150px","sortable":"disabled"},{"headerText":"Tier #","field":"tierNo","width":"100px","sortable":"disabled"},{"headerText":"Label","template":"trbLabelTemplate","width":"220px","sortable":"disabled"},{"headerText":"% Change","template":"trbPctTemplate","width":"180px","sortable":"disabled"},{"headerText":"Amount","template":"trbAmountTemplate","width":"180px","sortable":"disabled"},{"headerText":"","template":"trbDeleteTemplate","width":"60px","sortable":"disabled"}]'
                     style="width:100%; max-height:400px;">
-                    <template slot="trbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
-                    <template slot="trbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
-                    <template slot="trbAmountTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierAmount }}" placeholder="Amount" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierAmount', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]"></oj-input-text></template>
+                    <template slot="trbLabelTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierLabel }}" placeholder="Label" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierLabel', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
+                    <template slot="trbPctTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.unitRateChangePct }}" placeholder="%" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'unitRateChangePct', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
+                    <template slot="trbAmountTemplate" data-oj-as="cell"><oj-input-text value="{{ cell.row.tierAmount }}" placeholder="Amount" style="width:100%;" on-raw-value-changed="[[ function(ev){ $page.functions.updateTierField($page.variables.currentTiers, cell.row.direction, cell.row.tierNo, 'tierAmount', ev.detail.value); $page.variables.isDirty = true; } ]]" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"></oj-input-text></template>
                     <template slot="trbDeleteTemplate" data-oj-as="cell"><oj-bind-if test="[[ !$variables.isEditMode || $variables.headerRecord.status !== 'Cancelled' ]]"><span class="oj-ux-ico-trash" title="Delete Tier" style="cursor:pointer; font-size:18px; color:var(--rw-slate);" on-click="[[ function(){ $page.variables.pendingDeleteTierKey = cell.row.direction + '-' + cell.row.tierNo; $page.variables.deleteTierTrigger = ($page.variables.deleteTierTrigger || 0) + 1; } ]]"></span></oj-bind-if></template>
                   </oj-table>
                 </div>
@@ -1209,7 +1217,7 @@
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' && $variables.currentLine.deadbandApplicable === 'Yes' ]]">
       <div style="margin-top:20px;">
         <oj-form-layout max-columns="2" label-edge="top">
-          <oj-select-single label-hint="Quarterly Adhoc" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.quarterlyAdhoc }}" item-text="label" readonly="[[ $variables.isEditMode && $variables.headerRecord.status === 'Cancelled' ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+          <oj-select-single label-hint="Quarterly Adhoc" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.quarterlyAdhoc }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
         </oj-form-layout>
       </div>
     </oj-bind-if>

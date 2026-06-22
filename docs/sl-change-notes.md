@@ -137,6 +137,24 @@ records **Reason**, **Changes**, and **Summary**.
 
 ---
 
+## RF-sl-44 — Approved rate card edit lock (end-date + add-line only)
+
+**Feature:** Rate Card detail — editability when status = Approved
+**Observation:** *Actual:* able to edit all fields of an Approved rate card. *Expected:* once Approved, only the **end/target date of existing lines** is editable and **adding new lines** is allowed; everything else is locked. (Saving an amendment re-versions into approval — existing behavior, unchanged.)
+**Decisions:** save = re-enter approval as new version; existing lines **not** deletable when Approved; editable date = all models (Volume/Labor End Date, Milestone/Capacity Target Date).
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.js`
+- **Reason:** Fields were locked only for `Cancelled`; Approved left everything editable.
+- **Changes:** Added three readonly helpers — `hdrLocked(isEditMode, status)` (locks header for Cancelled/Approved), `lineLocked(isEditMode, status, editingLineNo)` (locks line-dialog fields for Cancelled, or Approved+existing line — new lines stay editable via `editingLineNo === null`), `lineEndLocked(isEditMode, status)` (end/target date locked only for Cancelled, editable when Approved).
+- **Summary:** Centralized the Approved/Cancelled editability rules.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** 41 inputs + a visibility bind-if keyed editability off `status === 'Cancelled'` only; line Delete was always available.
+- **Changes:** Repointed the 9 Header-Details field `readonly` bindings (and the Contract/“Create new opportunity” visibility bind-if) to `hdrLocked`; repointed the 31 line-dialog field `readonly` bindings to `lineLocked`; the line End/Target Date input to `lineEndLocked`. Wrapped the line **Delete** button in all four action templates with `oj-bind-if test="status !== 'Approved'"` so it disappears for Approved. Add Line, the line Save/Update button, and the save chains are unchanged (Add already enabled for Approved; amend-save already re-versions).
+- **Summary:** On an Approved card, header is read-only, existing lines expose only the end/target date (no Delete), and new lines can still be added fully; Draft/Pending/Cancelled behave as before.
+
+---
+
 ## RF-sl-46 — Restrict Cancel to Draft/Rejected and require a cancellation reason
 
 **Feature:** Rate Card listing — Cancel action
