@@ -228,7 +228,7 @@
   <oj-dialog initial-visibility="show" dialog-title="[[ $variables.editRlsRow ? 'Edit Resource — Resource Loading' : 'Add Resource — Resource Loading' ]]"
              style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountADP.data = []; $page.variables.newRls_headcountColumns = []; } ]]">
+             on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountYears = []; } ]]">
     <div slot="body" style="padding:8px 16px; max-height:72vh; overflow-y:auto;">
 
       <!-- Row 1: Role Name | Grade -->
@@ -338,21 +338,47 @@
                        placeholder="100"></oj-input-text>
       </oj-form-layout>
 
-      <!-- Head Count Section — oj-table with dynamic columns (proven pattern) -->
+      <!-- Head Count Section — YEAR selector + monthly oj-table -->
       <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
           <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
         </div>
-        <oj-table data="[[ $variables.newRls_headcountADP ]]"
-                  columns="[[ $variables.newRls_headcountColumns ]]"
-                  style="width:100%; font-size:12px;">
-        </oj-table>
+
         <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
-          <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:6px; display:flex; gap:32px; flex-wrap:wrap;">
+
+          <!-- Year selector: shows one year's months at a time (or All Years) -->
+          <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            <oj-select-single
+              value="{{ $variables.newRls_hcYearFilter }}"
+              data="[[ $page.functions.hcYearOptionsDP($variables.newRls_hcYearOptions) ]]"
+              item-text="label"
+              label-hint=""
+              style="min-width:190px;">
+            </oj-select-single>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="rlsHcTable"
+              data="[[ $page.functions.getRlsHcDP($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
+              columns="[[ $page.functions.getRlsHcColumns($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
+              horizontal-grid-visible="enabled"
+              vertical-grid-visible="disabled"
+              selection-mode='{"row": "none", "column": "none"}'
+              style="width:100%; font-size:12px;">
+            </oj-table>
+          </div>
+
+          <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
             <span style="font-size:12px; color:#374151;">Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $variables.newRls_totalCost || '—' ]]"></oj-bind-text></strong></span>
             <span style="font-size:12px; color:#374151;">Total Resource Revenue:&nbsp;<strong style="color:#16A34A;"><oj-bind-text value="[[ $variables.newRls_totalRevenue || '—' ]]"></oj-bind-text></strong></span>
           </div>
+
+        </oj-bind-if>
+
+        <oj-bind-if test="[[ !$variables.newRls_hasHeadcount ]]">
+          <div style="font-size:12px; color:#94A3B8; font-style:italic; padding:8px 0;">Enter Effective Start and End dates to see the head-count breakdown.</div>
         </oj-bind-if>
       </div>
 
