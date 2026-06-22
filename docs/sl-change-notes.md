@@ -83,12 +83,10 @@ records **Reason**, **Changes**, and **Summary**.
 **Observation:** *"Freeze the left columns while scrolling for actions; alternatively move Action and Status to prior columns."* On wide line tables the row identity scrolled out of view and Actions sat at the far right.
 
 ### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
-- **Reason:** On a wide line table the **Actions** column (Edit/Delete/Copy) scrolled out of reach. (There is no per-line "Status" column, so the "move Action/Status" alternative didn't apply.)
-- **Changes:** In each of the four line tables' `columns` JSON, added `"frozenEdge":"end"` to the **Actions** column only, reusing the `frozenEdge` mechanism already on the rate-card listing. The identity column (`Item / Service` / `Client Role` / `Milestone Name`) is intentionally left **width-less/elastic** so the grid still stretches to fill the container — frozen columns require a fixed width, which would otherwise leave blank space on wide screens.
-  - **Decision (user):** "Pin Actions only, keep stretch" — an earlier iteration also froze the identity column to the start (with fixed widths) but that stopped the table stretching and left a right-side gap on wide screens, so the start-freeze + fixed widths were reverted.
-- **Summary:** Actions stays pinned to the right while the other columns scroll, and the grid still auto-fills the width. Visible only when the grid overflows horizontally (narrow window / Labor-T&M card).
-
-### File: `webApps/vbredwoodapp/flows/main/pages/main-rate-cards-page.html`
-- **Reason:** On the **rate-card listing**, the left columns were already frozen (`RC Number/Version/Client/Revenue Model`) but **Actions** had no freeze, so the action icons (Submit/Cancel/Copy/Approve) scrolled off the right edge and were clipped — the real-world manifestation of SL 29 on the listing.
-- **Changes:** Added `"frozenEdge":"end"` to the listing's `Actions` column so it stays pinned on the right and the action buttons are always reachable.
-- **Summary:** Listing Actions column is now always visible (pinned right); left identity columns remain pinned left.
+- **Reason:** The four revenue-model line grids had no frozen columns, so horizontal scroll lost either the row identity or the Actions buttons. (There is no per-line "Status" column, so the "move Action/Status" alternative didn't apply.)
+- **Changes:** In each of the four line tables' `columns` JSON, added `"frozenEdge":"start"` to the identity column (giving it an explicit width where it had none) and `"frozenEdge":"end"` to the Actions column — reusing the same `frozenEdge` mechanism already on the rate-card listing:
+  - Volume `linesTable`: `No.` + `Item / Service` (width 220px) pinned start; `Actions` pinned end.
+  - Labor/TM `linesTableLaborTM`: `Client Role` (width 200px) start; `Actions` end.
+  - Capacity `linesTableCapacity`: `Milestone Name` (width 220px) start; `Actions` end.
+  - Milestone `linesTableMilestone`: `Milestone Name` (width 200px) start; `Actions` end.
+- **Summary:** Row identity stays pinned left and Actions pinned right while the middle columns scroll; no JS/template changes.
