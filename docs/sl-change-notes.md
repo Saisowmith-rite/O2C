@@ -104,6 +104,10 @@ records **Reason**, **Changes**, and **Summary**.
 - **Changes:** Added presence guards for non-milestone models, before the existing end-after-start and within-header-range checks. When **both** dates are missing it shows a single combined message *"Effective Start Date and End Date are required."*; when only one is missing it shows that field's specific message. Uses the existing `fail()` + inline `lineStartDateMessages`/`lineEndDateMessages` pattern. Milestone/Capacity keep their existing Target Date required check.
 - **Summary:** Line-level effective dates are now mandatory and authoritatively enforced on save.
 
+---
+
+## RF-sl-57 — Milestone Target Date within header range + date format in validation messages
+
 ### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page-chains/saveLineToLocalChain.js` (Milestone/Capacity Target Date within header)
 - **Reason:** The within-header date-range check only ran for non-milestone models, so a Milestone/Capacity **Target Date** could fall outside the Rate Card header's effective dates.
 - **Changes:** Added a range guard in the `isMilestoneModel` block — Target Date (`effectiveEndDate`) must be `>= header.effectiveStartDate` and `<= header.effectiveEndDate`, else save is blocked with a boundary-specific message (mirrors the non-milestone within-header validation).
@@ -116,7 +120,7 @@ records **Reason**, **Changes**, and **Summary**.
 
 ---
 
-## Submit pre-validation — check mandatory fields before the confirmation dialog
+## RF-sl-47 — Submit pre-validation: check mandatory fields before the confirmation dialog
 
 **Feature:** Rate Card detail — Submit for Approval
 **Observation:** Clicking "Submit for Approval" opened the confirmation dialog immediately; mandatory-field validation only ran afterward in `saveAndSubmitChain`, so a card could reach the confirm/submit step with empty required header fields (e.g. Effective Start/End dates).
@@ -130,3 +134,15 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** Submit button opened `confirmSubmitDialog` with no pre-check.
 - **Changes:** The Submit `on-oj-action` now calls `firstSubmitValidationError` first; on any error it sets `submitValidationError` and opens the existing `submitValidationDialog` ("Cannot Submit for Approval") and returns — the confirmation dialog never opens. Valid cards proceed unchanged. `saveAndSubmitChain` left as defense-in-depth. Save as Draft already validated before its confirm dialog (unchanged).
 - **Summary:** Mandatory fields are now validated before the user is asked to confirm submission.
+
+---
+
+## RF-sl-46 — Restrict Cancel to Draft/Rejected and require a cancellation reason
+
+**Feature:** Rate Card listing — Cancel action
+**Observation:** *"Why is Cancel enabled for 'Pending Level 1 Approval'?"* Cancel was available for Draft/PendingL1/PendingL2. Once submitted for approval, a card shouldn't be cancellable by the maker (approvers Reject instead). Decision (user): Cancel only for **Draft** and **Rejected**, and clicking Cancel must capture a **reason** before proceeding.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-rate-cards-page.html`
+- **Reason:** Cancel `oj-bind-if` allowed Draft/PendingL1/PendingL2; and the "Yes, Cancel Rate Card" button fired even with an empty reason (the required text-area wasn't enforced on the button).
+- **Changes:** (1) Gating changed to `status === 'Draft' || status === 'Rejected'` (still creator-or-Admin). (2) The confirm button now trims `cancelComments`; if empty it calls the `cancelCommentsField` `validate()` (shows "required") and returns without cancelling. The reason dialog already existed; it now blocks until filled.
+- **Summary:** Cancel is no longer shown for Pending cards; it appears only for Draft/Rejected and requires a cancellation reason. (`cancelRateCardChain` already required+sent `comments` server-side — now matched on the UI.)

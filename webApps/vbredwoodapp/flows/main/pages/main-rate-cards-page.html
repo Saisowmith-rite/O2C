@@ -182,7 +182,7 @@
                   </oj-button>
                 </oj-bind-if>
 
-                <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'PendingL1' || cell.row.status === 'PendingL2') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
+                <oj-bind-if test="[[ (cell.row.status === 'Draft' || cell.row.status === 'Rejected') && ($application.variables.currentRole === 'Admin' || $application.variables.currentEmail === cell.row.created_by) ]]">
                   <oj-button label="Cancel" chroming="outlined" display="icons" title="Cancel Rate Card"
                              on-oj-action="[[ function(){ $page.variables.pendingCancelRateCardId = cell.row.rate_card_id; $page.variables.cancelComments = ''; $page.variables.cancelConfirmDialogOpen = true; } ]]">
                     <span slot="startIcon" class="oj-ux-ico-minus-circle"></span>
@@ -285,6 +285,12 @@
       <oj-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Yes, Cancel Rate Card" chroming="outlined"
                  on-oj-action="[[ function(){
+                   var reason = ($page.variables.cancelComments || '').trim();
+                   if (!reason) {
+                     var el = document.getElementById('cancelCommentsField');
+                     if (el && el.validate) { el.validate(); }
+                     return;
+                   }
                    $page.variables.cancelConfirmDialogOpen = false;
                    $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
                  } ]]"></oj-button>
