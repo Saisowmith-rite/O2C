@@ -74,3 +74,15 @@ records **Reason**, **Changes**, and **Summary**.
 > **Backend follow-up (not in this repo):** POSTs to `…/oc/masters/customer-audit` are **CORS-blocked** (no `Access-Control-Allow-Origin` for the `developer.ocp.oraclecloud.com` origin), so audit-log writes silently fail (caught, non-blocking). ORDS CORS allowlist for the `customer-audit` resource needs the preview origin added.
 >
 > The same `nocache` one-liner can be applied to the other master lists (countries, items, units, currencies) if they show the same staleness.
+
+---
+
+## SL 43 — Make Rate Card Lines column headings legible
+
+**Priority:** P4-Low · **Feature:** Volume Rate Cards (rate-card detail lines grid)
+**Observation:** *"Rate card Lines heading titles are very minimal and not seen at all. Though there is a tooltip, I feel this can be improved."*
+
+### File: `webApps/vbredwoodapp/resources/css/redwood-overrides.css`
+- **Reason:** The four line grids used the default Redwood `oj-table` header style — faint, low-contrast, lightweight grey — so column titles were hard to read and users depended on the hover tooltip.
+- **Changes:** Appended a CSS rule scoped to the rate-card detail page (`#rcDetail .oj-table-column-header-text`) making headers dark (`#1f2937`), bold (700), 12px with slight letter-spacing, and `white-space:normal` so longer titles wrap instead of truncating. Reuses the same `.oj-table-column-header-text` hook already used by the Financial Summary (`.pnl-val-hdr`). No markup/column-definition changes.
+- **Summary:** Rate Card Lines column headers are now clearly legible without relying on tooltips.

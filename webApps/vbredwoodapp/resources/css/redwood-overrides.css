@@ -125,3 +125,15 @@ oj-sp-smart-search-page [class*="content-container"] {
   background-color: #FAFAFA !important;
   font-weight: 700;
 }
+
+/* SL 43: Rate Card Lines — make the faint default oj-table column headers
+   clearly legible (dark, bold, slightly larger), and let longer titles wrap
+   instead of truncating to a hover tooltip. Scoped to the rate-card detail page. */
+#rcDetail .oj-table-column-header-text {
+  color: #1f2937 !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.2px;
+  white-space: normal;
+  line-height: 1.2;
+}
