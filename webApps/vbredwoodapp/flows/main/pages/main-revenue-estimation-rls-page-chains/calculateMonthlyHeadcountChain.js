@@ -82,6 +82,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           months.push({
             label:        lbl,
             field:        fieldName(lbl),
+            year:         cy,
             value:        String(hc),
             hcRaw:        hc,
             isTransition: transEnd
@@ -103,11 +104,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (transMonths.length > 0) {
           yearGroups.push({ yearLabel: 'YEAR 0 (TRANSITION)', months: transMonths });
         }
-        var idx = 0, yn = 1;
-        while (idx < normalMonths.length) {
-          yearGroups.push({ yearLabel: 'YEAR ' + yn, months: normalMonths.slice(idx, idx + 12) });
-          idx += 12; yn++;
-        }
+        /* Bucket the remaining months by CALENDAR YEAR (Jan–Dec) so each band ends
+           at the year-end (e.g. Jun→Dec) instead of rolling 12 months from the
+           start date (Jun→May). Matches the Financial Summary's calendar grouping. */
+        var byCal = {}, calOrder = [];
+        normalMonths.forEach(function(m) {
+          if (!byCal[m.year]) { byCal[m.year] = []; calOrder.push(m.year); }
+          byCal[m.year].push(m);
+        });
+        var yn = 1;
+        calOrder.forEach(function(yr) {
+          yearGroups.push({ yearLabel: 'YEAR ' + yn, months: byCal[yr] });
+          yn++;
+        });
 
         /* Totals: sum(hc × bill_hrs/day × 21 working days × rate) — PRESERVED */
         var workDays     = 21;
