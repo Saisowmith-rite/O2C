@@ -38,12 +38,18 @@ records **Reason**, **Changes**, and **Summary**.
 **Priority:** P2-High · **Feature:** Country / Customer
 **Observation:** The generic "Group/Customer created successfully" toast didn't show what was set up, so users couldn't follow their data definitions when moving to the next configuration page.
 
-### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-page-chains/saveCustomerChain.js`
+> **Active vs legacy pages:** the running app routes the **standalone** pages
+> `main-customer-groups-page` and `main-customer-list-page` (confirmed from the live
+> console: page `main-customer-groups`, endpoint `oc/masters/customer-groups`). The
+> combined `main-customer-page` is legacy/unused (not routed in any flow), so SL 18
+> was applied to the standalone chains; the legacy chains were left untouched.
+
+### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-list-page-chains/saveCustomerChain.js`
 - **Reason:** Success toast was generic ("Customer created successfully.") and disappeared (transient), hiding the saved values.
-- **Changes:** Replaced with a vocabulary-enriched sentence including the customer **name and code**, the **group**, and (when set) the **effective date** formatted via `$page.functions.formatDateForDisplay(effectiveDate, appDateFormat)`. Reuses in-scope `customerName`, `customerCode`, `grpName`, `effectiveDate`. `displayMode` changed `transient` → `persist`. Example: *Customer "Tata Motors" (Code: TATA) has been created successfully under group "Automotive", effective 01-Jul-2026.*
+- **Changes:** Replaced with a vocabulary-enriched sentence including the customer **name and code**, the **group**, and (when set) the **effective date** formatted via `$page.functions.formatDateForDisplay(effectiveDate, appDateFormat)` (guarded if the helper is absent). Reuses in-scope `customerName`, `customerCode`, `grpName`, `effectiveDate`. `displayMode` changed `transient` → `persist`. Example: *Customer "Tata Motors" (Code: TATA) has been created successfully under group "Automotive", effective 01-Jul-2026.*
 - **Summary:** Customer save confirmation now states the exact values and stays on screen until dismissed.
 
-### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-page-chains/saveCustomerGroupChain.js`
+### File: `webApps/vbredwoodapp/flows/main/pages/main-customer-groups-page-chains/saveCustomerGroupChain.js`
 - **Reason:** Same generic/transient toast for groups.
 - **Changes:** Enriched message naming the group, `displayMode` `transient` → `persist`. Example: *Customer group "Automotive" has been created successfully.*
 - **Summary:** Group save confirmation now names the group and persists.

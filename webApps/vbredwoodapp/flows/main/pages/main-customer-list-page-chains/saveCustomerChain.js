@@ -94,10 +94,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.editingCustomerId = null;
         $page.variables.auditOldRecord    = { entity_type: '', entity_id: null, entity_name: '', old_value: '' };
 
+        // SL 18: surface the exact values just set up so the user can follow the
+        // data definitions while traversing to the next page (persist until dismissed).
+        var apptFmt = context.$application && context.$application.variables && context.$application.variables.appDateFormat;
+        var effDisp = (effectiveDate && $page.functions && $page.functions.formatDateForDisplay)
+          ? $page.functions.formatDateForDisplay(effectiveDate, apptFmt)
+          : (effectiveDate || '');
         await Actions.fireNotificationEvent(context, {
           summary: 'Success',
-          message: editId ? 'Customer updated successfully.' : 'Customer created successfully.',
-          type: 'confirmation', displayMode: 'transient'
+          message: 'Customer “' + customerName.trim() + '” (Code: ' + customerCode + ') has been ' +
+                   (editId ? 'updated' : 'created') + ' successfully under group “' + grpName + '”' +
+                   (effDisp ? ', effective ' + effDisp : '') + '.',
+          type: 'confirmation', displayMode: 'persist'
         });
 
         await Actions.callChain(context, { chain: 'fetchCustomersChain' });
