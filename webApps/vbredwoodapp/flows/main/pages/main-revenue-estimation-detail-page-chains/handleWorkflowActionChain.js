@@ -34,6 +34,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (!saveResp.ok) {
             throw new Error((saveResp.body && saveResp.body.error) || 'HTTP ' + saveResp.status);
           }
+          /* Trigger PNL recompute so KPIs (Gross Revenue, Total Cost, Gross Margin)
+             reflect the latest RLS lines and RC milestones after the header save. */
+          try {
+            await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ actor: actor, comments: 'Save Draft' })
+            });
+          } catch (pnlErr) {
+            console.warn('[saveDraft] PNL recompute non-fatal:', pnlErr && pnlErr.message);
+          }
           await Actions.fireNotificationEvent(context, {
             summary: 'Saved',
             message: 'Estimation saved as draft.',
