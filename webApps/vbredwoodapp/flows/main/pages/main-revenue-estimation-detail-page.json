@@ -30,6 +30,14 @@
         "chains": [{ "chain": "handleWorkflowActionChain" }]
       }
     },
+    "backNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateBackChain" }]
+      }
+    },
     "rlsCount":         { "type": "number",  "defaultValue": 0,  "input": "none" },
     "otherCostCount":   { "type": "number",  "defaultValue": 0,  "input": "none" },
     "rlsNavTrigger": {
