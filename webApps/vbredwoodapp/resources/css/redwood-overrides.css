@@ -125,3 +125,7 @@ oj-sp-smart-search-page [class*="content-container"] {
   background-color: #FAFAFA !important;
   font-weight: 700;
 }
+/* Financial Summary: hide Resource Information Summary for non-Volume revenue models */
+.fs-section-hidden {
+  display: none !important;
+}

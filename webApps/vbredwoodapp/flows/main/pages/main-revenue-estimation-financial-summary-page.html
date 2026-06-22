@@ -149,8 +149,8 @@
           </div>
         </div>
 
-        <!-- Resource Information Summary – YoY -->
-        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); overflow:hidden;">
+        <!-- Resource Information Summary – YoY (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); overflow:hidden;">
           <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#374151;">Resource Information Summary</span>
           </div>
@@ -216,8 +216,8 @@
           </div>
         </div>
 
-        <!-- Resource Information Summary – MoM -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
+        <!-- Resource Information Summary – MoM (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>
@@ -278,8 +278,8 @@
           </div>
         </div>
 
-        <!-- Resource Information Summary – CY -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
+        <!-- Resource Information Summary – CY (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>
