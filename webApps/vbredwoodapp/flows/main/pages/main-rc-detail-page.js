@@ -46,6 +46,7 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
           unitId:             line.unitId,
           unitName:           line.unitName || '',
           country:            line.country || null,
+          location:           (line.location && line.location.length > 0) ? line.location.join(',') : null,
           signOffDefinition:  line.signOffDefinition || '',
           impact:             line.impact || '',
           rateType:           line.rateType,

@@ -132,6 +132,7 @@ SELECT 'application/json',
               'rrcUnitRate'        VALUE vl.rrc_unit_rate,
               'revenueCalcFrom'    VALUE vl.revenue_calc_from,
               'quarterlyAdhoc'     VALUE vl.quarterly_adhoc,
+              'location'           VALUE vl.location,
               'effectiveStartDate' VALUE TO_CHAR(vl.effective_start_date, 'YYYY-MM-DD'),
               'effectiveEndDate'   VALUE TO_CHAR(vl.effective_end_date,   'YYYY-MM-DD'),
               'slabs' VALUE (
@@ -279,6 +280,7 @@ BEGIN
         quarterly_adhoc     VARCHAR2(3)  PATH '$.quarterlyAdhoc',
         eff_start_str       VARCHAR2(50) PATH '$.effectiveStartDate',
         eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
+        location            VARCHAR2(1000) PATH '$.location',
         slabs_json          CLOB FORMAT JSON PATH '$.slabs',
         tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
     ) LOOP
@@ -291,6 +293,7 @@ BEGIN
         arc_unit_rate, rrc_unit_rate,
         revenue_calc_from, quarterly_adhoc,
         effective_start_date, effective_end_date,
+        location,
         created_by, created_on)
       VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
               ln.rate_type, ln.rate, ln.fixed_amount,
@@ -301,6 +304,7 @@ BEGIN
               ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
               CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
               CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+              ln.location,
               l_user, SYSTIMESTAMP)
       RETURNING line_id INTO l_line_id;
 
@@ -612,6 +616,7 @@ BEGIN
         quarterly_adhoc     VARCHAR2(3)  PATH '$.quarterlyAdhoc',
         eff_start_str       VARCHAR2(50) PATH '$.effectiveStartDate',
         eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
+        location            VARCHAR2(1000) PATH '$.location',
         slabs_json          CLOB FORMAT JSON PATH '$.slabs',
         tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
     ) LOOP
@@ -638,6 +643,7 @@ BEGIN
                                          ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
              effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL
                                          ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+             location             = ln.location,
              updated_by           = l_user,
              updated_on           = SYSTIMESTAMP
        WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
@@ -652,6 +658,7 @@ BEGIN
           arc_unit_rate, rrc_unit_rate,
           revenue_calc_from, quarterly_adhoc,
           effective_start_date, effective_end_date,
+          location,
           created_by, created_on)
         VALUES (l_rc_id, ln.line_no, ln.item_id, ln.unit_id,
                 ln.rate_type, ln.rate, ln.fixed_amount,
@@ -662,6 +669,7 @@ BEGIN
                 ln.revenue_calc_from, NVL(ln.quarterly_adhoc,'No'),
                 CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
                 CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                ln.location,
                 l_user, SYSTIMESTAMP)
         RETURNING line_id INTO l_line_id;
       ELSE
@@ -875,6 +883,7 @@ BEGIN
       arc_unit_rate, rrc_unit_rate,
       revenue_calc_from, quarterly_adhoc,
       effective_start_date, effective_end_date,
+      location,
       created_by, created_on)
     SELECT l_new, line_no, item_id, unit_id,
            rate_type, rate, fixed_amount,
@@ -884,6 +893,7 @@ BEGIN
            arc_unit_rate, rrc_unit_rate,
            revenue_calc_from, quarterly_adhoc,
            effective_start_date, effective_end_date,
+           location,
            l_user, SYSTIMESTAMP
       FROM oc_rc_vol_line WHERE rate_card_id = :id;
 
