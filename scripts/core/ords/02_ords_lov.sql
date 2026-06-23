@@ -18,6 +18,7 @@
 --   units-with-lock              → lovUnitsWithLock
 --   conversion-factors           → lovConversionFactors
 --   projects-with-approved-ratecard → lovProjectsWithApprovedRatecard
+--   opportunities                → lovOpportunities (active opps; JOIN customer for client_name)
 --
 -- Depends on: core/ords/01_ords_enable.sql
 --==============================================================
@@ -247,6 +248,27 @@ BEGIN
         FROM v_oc_project_with_rc
        WHERE (:customer_id IS NULL OR customer_id = :customer_id)
        ORDER BY project_number
+    ]');
+  COMMIT;
+END;
+/
+
+PROMPT -- opportunities  (active opportunities for LOV; JOINs customer for client_name)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'opportunities');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov', p_pattern => 'opportunities',
+    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT o.opportunity_id,
+             o.opportunity_name,
+             o.client_id,
+             c.customer_name AS client_name,
+             o.status
+        FROM oc_opportunities_master o
+        JOIN oc_customer c ON c.customer_id = o.client_id
+       WHERE o.status NOT IN ('Cancelled', 'Lost')
+       ORDER BY UPPER(o.opportunity_name)
     ]');
   COMMIT;
 END;

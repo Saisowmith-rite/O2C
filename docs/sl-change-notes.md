@@ -282,6 +282,11 @@ records **Reason**, **Changes**, and **Summary**.
 - **Changes:** Redefined `oc.lov active-items` to LEFT JOIN `oc_catalogue_unit` and also return `unit_id` + `unit_name`. Migration **28** redefines the handler on existing DBs (idempotent).
 - **Summary:** Active-items LOV now carries each item's tagged unit.
 
+#### Fix: restore `oc.lov/opportunities` (was 404 after re-running core LOV script)
+- **Reason:** The `opportunities` LOV handler existed only in migrations (`05b`/`09`), never in `core/ords/02_ords_lov.sql`. Because `core/02` begins with `ORDS.DELETE_MODULE('oc.lov')` and rebuilds the module from its own contents, re-running it (e.g. to pick up `assignable-units`/`active-item-groupings`) **dropped** `opportunities` → `GET /oc/lov/opportunities` returned 404.
+- **Changes:** Added the `opportunities` template + handler (with the `09` `JOIN oc_customer` fix) into `core/ords/02_ords_lov.sql` so the core module is complete, and folded the same idempotent restore into migration **28** so a single run leaves `oc.lov` whole.
+- **Summary:** `oc.lov` is now self-complete in the core script; re-running migration 28 restores `opportunities`.
+
 #### Files: `services/oc_lov/service.json` + `services/oc_lov/openapi3.json`
 - **Reason:** Surface the new fields in the service contract.
 - **Changes:** Added `unit_id` + `unit_name` to `LovCatalogueItemItem`.
