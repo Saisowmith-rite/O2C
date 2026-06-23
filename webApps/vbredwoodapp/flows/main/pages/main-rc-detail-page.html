@@ -859,6 +859,8 @@
       </div>
     </oj-bind-if>
 
+    <oj-validation-group id="lineTracker" valid="{{ $variables.lineGroupValid }}">
+
     <!-- Volume / Labor T&M fields -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top">
@@ -869,6 +871,7 @@
           value="{{ $variables.currentLine.itemId }}"
           item-text="item_name"
           required
+          translations.required.message-detail="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Client Role is required.' : 'Item is required.' ]]"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
           on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -881,6 +884,7 @@
             value="{{ $variables.currentLine.country }}"
             item-text="label"
             required
+            translations.required.message-detail="Country is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select a country"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -894,6 +898,7 @@
             value="{{ $variables.currentLine.unitId }}"
             item-text="unit_name"
             required
+            translations.required.message-detail="Unit is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select a unit"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -907,6 +912,7 @@
             value="{{ $variables.currentLine.rateType }}"
             item-text="label"
             required
+            translations.required.message-detail="Rate Type is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select rate type"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -922,6 +928,7 @@
           label-hint="Milestone Name *"
           value="{{ $variables.currentLine.itemName }}"
           required
+          translations.required.message-detail="Milestone Name is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. Phase 1"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -936,9 +943,10 @@
           label-hint="[[ 'Effective Start Date * (' + $application.variables.appDateDisplay + ')' ]]"
           value="{{ $variables.currentLine.effectiveStartDate }}"
           required="true"
+          translations.required.message-detail="Effective Start Date is required."
           converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
           converter-hint="none"
-          user-assistance-density="compact"
+          user-assistance-density="reflow"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $application.variables.appDateDisplay ]]"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -948,9 +956,10 @@
         label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date *' : 'Effective End Date *') + ' (' + $application.variables.appDateDisplay + ')' ]]"
         value="{{ $variables.currentLine.effectiveEndDate }}"
         required="true"
+        translations.required.message-detail="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date' : 'Effective End Date') + ' is required.' ]]"
         converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
         converter-hint="none"
-        user-assistance-density="compact"
+        user-assistance-density="reflow"
         readonly="[[ $page.functions.lineEndLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
         placeholder="[[ $application.variables.appDateDisplay ]]"
         on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -961,6 +970,7 @@
           label-hint="Value *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
+          translations.required.message-detail="Value is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01" min="0"
@@ -1011,6 +1021,7 @@
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
+          translations.required.message-detail="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate is required.' : 'Rate is required.' ]]"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 25.50"
           step="0.01"
@@ -1061,6 +1072,7 @@
           label-hint="Fixed Amount *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
+          translations.required.message-detail="Fixed Amount is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01"
@@ -1241,6 +1253,7 @@
       </div>
     </oj-bind-if>
 
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button on-oj-action="[[$listeners.closeLineDialog]]" label="Cancel">

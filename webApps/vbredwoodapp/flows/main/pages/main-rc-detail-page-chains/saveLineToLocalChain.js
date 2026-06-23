@@ -23,6 +23,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.lineStartDateMessages = [];
       $page.variables.lineEndDateMessages   = [];
 
+      // Required-field validation via the line dialog's oj-validation-group — empty
+      // required fields show their message inline. The detailed business rules below
+      // (date ranges, slab/tier checks, overlaps, milestone sums) still run afterward.
+      if (!$page.functions.checkValidationGroup('lineTracker')) {
+        return;
+      }
+
       function fail(msg) {
         $page.variables.lineDialogError = msg;
       }

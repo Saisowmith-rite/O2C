@@ -153,8 +153,8 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
 
     // Validate the header oj-validation-group (id="tracker"). When invalid, reveal the
     // inline messages under each field and focus the first invalid one. Returns true when valid.
-    checkValidationGroup() {
-      var tracker = document.getElementById('tracker');
+    checkValidationGroup(trackerId) {
+      var tracker = document.getElementById(trackerId || 'tracker');
       if (!tracker) return true;
       if (tracker.valid === 'valid') return true;
       tracker.showMessages();

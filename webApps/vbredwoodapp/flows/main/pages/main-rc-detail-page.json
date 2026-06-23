@@ -131,6 +131,11 @@
       "defaultValue": "",
       "input": "none"
     },
+    "lineGroupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "currenciesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
