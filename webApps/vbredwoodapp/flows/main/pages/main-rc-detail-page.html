@@ -862,7 +862,18 @@
           required
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
-          on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
+          on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"
+          on-value-changed="[[ function(event){
+            if ($page.variables.headerRecord.revenueModel !== 'Volume') { return; }
+            var iid = (event && event.detail) ? event.detail.value : $page.variables.currentLine.itemId;
+            var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+            var it = null;
+            for (var k = 0; k < items.length; k++) { if (Number(items[k].item_id) === Number(iid)) { it = items[k]; break; } }
+            var cl = Object.assign({}, $page.variables.currentLine);
+            cl.unitId   = (it && it.unit_id != null) ? it.unit_id : null;
+            cl.unitName = (it && it.unit_name) ? it.unit_name : '';
+            $page.variables.currentLine = cl;
+          } ]]">
         </oj-select-single>
         <!-- Country: Labor/T&M only -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
@@ -883,7 +894,7 @@
           <oj-input-text
             label-hint="Unit *"
             readonly="true"
-            value="[[ $page.functions.unitNameForItem($variables.currentLine.itemId, $variables.itemsADP.data) ]]"
+            value="[[ $variables.currentLine.unitName ]]"
             placeholder="Auto-filled from Item">
           </oj-input-text>
         </oj-bind-if>
