@@ -120,10 +120,12 @@ BEGIN
     p_module_name => 'oc.lov', p_pattern => 'active-items',
     p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT item_id, item_name, description
-        FROM oc_catalogue_item
-       WHERE status = 'Active'
-       ORDER BY UPPER(item_name)
+      SELECT i.item_id, i.item_name, i.description,
+             i.unit_id, u.unit_name
+        FROM oc_catalogue_item i
+        LEFT JOIN oc_catalogue_unit u ON u.unit_id = i.unit_id
+       WHERE i.status = 'Active'
+       ORDER BY UPPER(i.item_name)
     ]');
   COMMIT;
 END;

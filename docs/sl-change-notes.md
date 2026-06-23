@@ -273,3 +273,23 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** Load LOVs + display maps, enforce the new required fields, persist the ids, and keep unit exclusivity correct per dialog.
 - **Changes:** `loadItemsPageDataChain` now loads all units→`unitsMap`, all groupings→`groupingsMap` + active dropdown options, primes assignable units (Add), then loads items. New **`fetchAssignableUnitsChain`** calls `oc_lov/lovAssignableUnits` (passing `item_id` when editing) → `unitsLovADP`. `fetchItemsChain` enriches each row with `grouping_name`/`unit_name` from the maps. `openAddItemDialogChain` resets the record and refreshes assignable units; `openEditItemChain` sets `item_grouping_id`/`unit_id` and fetches assignable units for that item. `saveItemChain` validates Item Grouping + Unit as required and sends `itemGroupingId`+`unitId`. `buildItemsSmartFilterOptionsChain` builds Item Grouping filter options. New `resources/search-config/itemSearchConfig.json` `ItemGroupingFilter` (field `grouping_name`).
 - **Summary:** Items now require and persist Unit + Item Grouping, display their names, filter by grouping, and never offer a unit already tagged to another item (freed units reappear when their item is deleted or its unit changed).
+
+### Phase 3 — Rate Card "Add Line": auto-fill Unit from the selected Item
+**Decision (requester):** On the Rate Card line dialog (Volume), selecting an Item should auto-populate its linked Unit, and the Unit field is **read-only/derived** (each item has exactly one tagged unit).
+
+#### File: `scripts/core/ords/02_ords_lov.sql` + `scripts/migrations/28_active_items_unit_lov.sql`
+- **Reason:** The `active-items` LOV (used by the RC line Item dropdown) returned only `item_id`/`item_name`/`description`, so the page had no way to know an item's unit.
+- **Changes:** Redefined `oc.lov active-items` to LEFT JOIN `oc_catalogue_unit` and also return `unit_id` + `unit_name`. Migration **28** redefines the handler on existing DBs (idempotent).
+- **Summary:** Active-items LOV now carries each item's tagged unit.
+
+#### Files: `services/oc_lov/service.json` + `services/oc_lov/openapi3.json`
+- **Reason:** Surface the new fields in the service contract.
+- **Changes:** Added `unit_id` + `unit_name` to `LovCatalogueItemItem`.
+- **Summary:** LOV item schema exposes the unit.
+
+#### File: `webApps/vbredwoodapp/flows/main/pages/main-rc-detail-page.html`
+- **Reason:** Item and Unit were independent dropdowns; the unit had to be picked manually.
+- **Changes:** The Volume **Item** select's `on-oj-value-action` now looks up the chosen item in `itemsADP` and sets `currentLine.unitId`/`unitName` from its tagged unit (adding it to `unitsADP` if absent). The **Unit** select is now `readonly="true"` (derived) with placeholder "Auto-filled from Item". Labor/T&M (role + header UOM) is unaffected (guarded by `revenueModel === 'Volume'`).
+- **Summary:** Picking an Item auto-fills its Unit, and Unit is no longer manually editable on the line.
+
+> **Caveat:** if a selected item has **no** unit tagged in the Items master, the (read-only) Unit stays empty and the line's "Unit required" validation will block save — tag the unit on the item in Catalogue → Items first. **Deploy note:** requires migration **28** on the target ORDS schema (`o2c_uat`).

@@ -862,7 +862,24 @@
           required
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
-          on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
+          on-oj-value-action="[[ function(){
+            $page.variables.isDirty = true;
+            if ($page.variables.headerRecord.revenueModel !== 'Volume') { return; }
+            var iid = $page.variables.currentLine.itemId;
+            var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+            var it = items.find(function(i){ return Number(i.item_id) === Number(iid); });
+            if (!it) { return; }
+            var cl = Object.assign({}, $page.variables.currentLine);
+            cl.unitId   = (it.unit_id != null ? it.unit_id : null);
+            cl.unitName = it.unit_name || '';
+            $page.variables.currentLine = cl;
+            if (cl.unitId != null) {
+              var units = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
+              if (!units.some(function(u){ return Number(u.unit_id) === Number(cl.unitId); })) {
+                $page.variables.unitsADP.data = [{ unit_id: cl.unitId, unit_name: cl.unitName }].concat(units);
+              }
+            }
+          } ]]">
         </oj-select-single>
         <!-- Country: Labor/T&M only -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
@@ -879,14 +896,15 @@
         </oj-bind-if>
         <!-- Unit (Volume only — for L/T&M the UOM is set at header level) -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+          <!-- Unit is derived from the selected Item (each item has one tagged unit) -->
           <oj-select-single
             label-hint="Unit *"
             data="[[ $variables.unitsADP ]]"
             value="{{ $variables.currentLine.unitId }}"
             item-text="unit_name"
             required
-            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
-            placeholder="Select a unit"
+            readonly="true"
+            placeholder="Auto-filled from Item"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </oj-bind-if>

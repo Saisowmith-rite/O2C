@@ -413,7 +413,9 @@
         "properties": {
           "item_id":     { "type": "integer" },
           "item_name":   { "type": "string" },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "unit_id":     { "type": "integer" },
+          "unit_name":   { "type": "string" }
         }
       },
       "LovCatalogueItemCollection": {
