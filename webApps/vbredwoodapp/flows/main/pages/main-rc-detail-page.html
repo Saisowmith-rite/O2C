@@ -134,190 +134,147 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <!-- Revenue Model (full width) -->
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-select-single
+          label-hint="Revenue Model *"
+          data="[[ $variables.revenueModelsADP ]]"
+          value="{{ $variables.headerRecord.revenueModel }}"
+          item-text="display_name"
+          required
+          readonly="[[ $variables.isEditMode ]]"
+          placeholder="Select a revenue model"
+          on-oj-value-action="[[$listeners.revenueModelChanged]]"
+          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+        </oj-select-single>
+      </oj-form-layout>
 
-        <!-- Revenue Model -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model <span style="color:#C74634;">*</span>
-          </div>
-          <oj-select-single
-            label-hint="Revenue Model"
-            label-edge="none"
-            data="[[ $variables.revenueModelsADP ]]"
-            value="{{ $variables.headerRecord.revenueModel }}"
-            item-text="display_name"
-            required
-            readonly="[[ $variables.isEditMode ]]"
-            placeholder="Select a revenue model"
-            on-oj-value-action="[[$listeners.revenueModelChanged]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
-        </div>
-        <div></div><!-- spacer: keeps Revenue Model in left column only -->
+      <!-- Client Name + Opportunity Name -->
+      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+        <oj-select-single
+          label-hint="Client Name *"
+          data="[[ $variables.customersADP ]]"
+          value="{{ $variables.headerRecord.clientId }}"
+          item-text="customer_name"
+          required
+          readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+          placeholder="Select a client"
+          on-oj-value-action="[[ function(event) {
+            if (event.detail && event.detail.itemContext) {
+              $page.variables.headerRecord.clientName = event.detail.itemContext.data.customer_name || '';
+            }
+            $page.variables.isDirty = true;
+          } ]]">
+        </oj-select-single>
 
-        <!-- Client Name -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Client Name <span style="color:#C74634;">*</span>
-          </div>
+        <oj-bind-if test="[[ !$variables.isNewOpp ]]">
           <oj-select-single
-            data="[[ $variables.customersADP ]]"
-            value="{{ $variables.headerRecord.clientId }}"
-            label-hint="Client"
-            label-edge="none"
-            item-text="customer_name"
+            label-hint="Opportunity Name *"
+            data="[[ $variables.opportunitiesADP ]]"
+            value="{{ $variables.headerRecord.opportunityId }}"
+            item-text="opportunity_name"
             required
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-            placeholder="Select a client"
+            placeholder="Select existing opportunity"
             on-oj-value-action="[[ function(event) {
-              if (event.detail && event.detail.itemContext) {
-                $page.variables.headerRecord.clientName = event.detail.itemContext.data.customer_name || '';
+              if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                var opp = event.detail.itemContext.data;
+                $page.variables.headerRecord.opportunityId   = opp.opportunity_id;
+                $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
+                $page.variables.headerRecord.clientId        = opp.client_id || null;
+                $page.variables.headerRecord.clientName      = opp.client_name || '';
+              } else {
+                $page.variables.headerRecord.opportunityId   = null;
+                $page.variables.headerRecord.opportunityName = '';
               }
               $page.variables.isDirty = true;
             } ]]">
           </oj-select-single>
-        </div>
-
-        <!-- Opportunity Name (select existing or type new — new created on save) -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Opportunity Name <span style="color:#C74634;">*</span>
-          </div>
-          <oj-bind-if test="[[ !$variables.isNewOpp ]]">
-            <oj-select-single
-              data="[[ $variables.opportunitiesADP ]]"
-              value="{{ $variables.headerRecord.opportunityId }}"
-              label-hint="Opportunity Name"
-              label-edge="none"
-              item-text="opportunity_name"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="Select existing opportunity"
-              on-oj-value-action="[[ function(event) {
-                if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
-                  var opp = event.detail.itemContext.data;
-                  $page.variables.headerRecord.opportunityId   = opp.opportunity_id;
-                  $page.variables.headerRecord.opportunityName = opp.opportunity_name || '';
-                  $page.variables.headerRecord.clientId        = opp.client_id || null;
-                  $page.variables.headerRecord.clientName      = opp.client_name || '';
-                } else {
-                  $page.variables.headerRecord.opportunityId   = null;
-                  $page.variables.headerRecord.opportunityName = '';
-                }
-                $page.variables.isDirty = true;
-              } ]]">
-            </oj-select-single>
-            <oj-bind-if test="[[ !$page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]">
-              <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
-                on-click="[[ function() {
-                  $page.variables.isNewOpp = true;
-                  $page.variables.headerRecord.opportunityId = null;
-                  $page.variables.headerRecord.opportunityName = '';
-                  $page.variables.isDirty = true;
-                } ]]">+ Create new opportunity</div>
-            </oj-bind-if>
-          </oj-bind-if>
-          <oj-bind-if test="[[ $variables.isNewOpp ]]">
-            <oj-input-text
-              value="{{ $variables.headerRecord.opportunityName }}"
-              label-hint="Opportunity Name"
-              label-edge="none"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="Enter new opportunity name"
-              on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
-            </oj-input-text>
-            <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
-              on-click="[[ function() {
-                $page.variables.isNewOpp = false;
-                $page.variables.headerRecord.opportunityId = null;
-                $page.variables.headerRecord.opportunityName = '';
-                $page.variables.isDirty = true;
-              } ]]">← Select existing</div>
-          </oj-bind-if>
-        </div>
-
-        <!-- Rate Card Currency -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Rate Card Currency <span style="color:#C74634;">*</span>
-          </div>
-          <oj-select-single
-            data="[[ $variables.currenciesADP ]]"
-            value="{{ $variables.headerRecord.currencyCode }}"
-            label-hint="Rate Card Currency"
-            label-edge="none"
-            item-text="currency_code"
-            value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.isNewOpp ]]">
+          <oj-input-text
+            label-hint="Opportunity Name *"
+            value="{{ $variables.headerRecord.opportunityName }}"
             required
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-            placeholder="Select currency"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
-        </div>
-
-        <!-- Contract Number -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Contract Number
-            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
-          </div>
-          <oj-input-text
-            value="{{ $variables.headerRecord.contractNumber }}"
-            label-hint="Contract Number"
-            label-edge="none"
-            readonly="[[ false ]]"
-            placeholder="e.g. CONT001"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+            placeholder="Enter new opportunity name"
+            on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
           </oj-input-text>
-          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
-            &#9888; Required for rate card details to flow to the Revenue Generation module.
-          </div>
-        </div>
+        </oj-bind-if>
+      </oj-form-layout>
 
-        <!-- Effective Start Date -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            <oj-bind-text value="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
-            <span style="color:#C74634;"> *</span>
-          </div>
-          <oj-input-date
-            label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
-            label-edge="none"
-            value="{{ $variables.headerRecord.effectiveStartDate }}"
-            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-            converter-hint="none"
-            user-assistance-density="compact"
-            required="true"
-            min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
-            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-            placeholder="[[ $application.variables.appDateDisplay ]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-date>
-        </div>
+      <!-- Opportunity create/select toggle (kept just below its row) -->
+      <oj-bind-if test="[[ !$variables.isNewOpp && !$page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]">
+        <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
+          on-click="[[ function() {
+            $page.variables.isNewOpp = true;
+            $page.variables.headerRecord.opportunityId = null;
+            $page.variables.headerRecord.opportunityName = '';
+            $page.variables.isDirty = true;
+          } ]]">+ Create new opportunity</div>
+      </oj-bind-if>
+      <oj-bind-if test="[[ $variables.isNewOpp ]]">
+        <div style="font-size:11px; color:#0572CE; cursor:pointer; margin-top:3px; text-decoration:underline;"
+          on-click="[[ function() {
+            $page.variables.isNewOpp = false;
+            $page.variables.headerRecord.opportunityId = null;
+            $page.variables.headerRecord.opportunityName = '';
+            $page.variables.isDirty = true;
+          } ]]">← Select existing</div>
+      </oj-bind-if>
 
-        <!-- Effective End Date -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            <oj-bind-text value="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
-            <span style="color:#C74634;"> *</span>
-          </div>
-          <oj-input-date
-            label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
-            label-edge="none"
-            value="{{ $variables.headerRecord.effectiveEndDate }}"
-            converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-            converter-hint="none"
-            user-assistance-density="compact"
-            required="true"
-            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-            placeholder="[[ $application.variables.appDateDisplay ]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-date>
-        </div>
+      <!-- Rate Card Currency + Contract Number -->
+      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+        <oj-select-single
+          label-hint="Rate Card Currency *"
+          data="[[ $variables.currenciesADP ]]"
+          value="{{ $variables.headerRecord.currencyCode }}"
+          item-text="currency_code"
+          value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
+          required
+          readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+          placeholder="Select currency"
+          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+        </oj-select-single>
 
+        <oj-input-text
+          label-hint="Contract Number"
+          value="{{ $variables.headerRecord.contractNumber }}"
+          placeholder="e.g. CONT001"
+          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+        </oj-input-text>
+      </oj-form-layout>
+      <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
+        &#9888; Contract Number is optional at creation, but required for rate card details to flow to the Revenue Generation module.
       </div>
+
+      <!-- Effective Start Date + Effective End Date -->
+      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+        <oj-input-date
+          label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
+          value="{{ $variables.headerRecord.effectiveStartDate }}"
+          converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+          converter-hint="none"
+          user-assistance-density="compact"
+          required="true"
+          min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
+          readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+          placeholder="[[ $application.variables.appDateDisplay ]]"
+          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+        </oj-input-date>
+
+        <oj-input-date
+          label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ') *' ]]"
+          value="{{ $variables.headerRecord.effectiveEndDate }}"
+          converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
+          converter-hint="none"
+          user-assistance-density="compact"
+          required="true"
+          readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+          placeholder="[[ $application.variables.appDateDisplay ]]"
+          on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+        </oj-input-date>
+      </oj-form-layout>
 
       <!-- Labor / T&M: UOM -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
