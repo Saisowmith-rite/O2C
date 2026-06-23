@@ -1,0 +1,337 @@
+{
+  "description": "Catalogue item grouping master data page",
+  "variables": {
+    "isFetching": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "allGroupings": {
+      "type": "any",
+      "defaultValue": [],
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "buildItemGroupingSmartFilterOptionsChain"
+          }
+        ]
+      }
+    },
+    "groupingsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "groupingType",
+        "keyAttributes": "grouping_id",
+        "data": []
+      }
+    },
+    "inUseGroupingIds": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "inUseOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          {
+            "value": "Yes",
+            "label": "Yes"
+          },
+          {
+            "value": "No",
+            "label": "No"
+          }
+        ]
+      }
+    },
+    "statusOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          {
+            "value": "Active",
+            "label": "Active"
+          },
+          {
+            "value": "Inactive",
+            "label": "Inactive"
+          }
+        ]
+      }
+    },
+    "newGroupingRecord": {
+      "type": "object",
+      "defaultValue": {
+        "grouping_name": "",
+        "description": "",
+        "effective_date": null
+      }
+    },
+    "editingGroupingId": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "pendingEditGroupingId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "groupingId": "{{ $page.variables.pendingEditGroupingId }}"
+            },
+            "chain": "openEditItemGroupingChain"
+          }
+        ]
+      }
+    },
+    "pendingDeleteGroupingId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "deleteGroupingTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "groupingId": "{{ $page.variables.pendingDeleteGroupingId }}"
+            },
+            "chain": "deleteItemGroupingChain"
+          }
+        ]
+      }
+    },
+    "pendingToggleGroupingId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "pendingToggleStatus": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "toggleCounter": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "groupingId": "{{ $page.variables.pendingToggleGroupingId }}",
+              "currentStatus": "{{ $page.variables.pendingToggleStatus }}"
+            },
+            "chain": "toggleItemGroupingStatusChain"
+          }
+        ]
+      }
+    },
+    "filterCriterion": {
+      "type": "any",
+      "defaultValue": null
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/itemGroupingSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "GroupingNameFilter": {
+              "label": "Grouping Name",
+              "options": {
+                "optionsData": "[[ $page.variables.groupingNameOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "InUseFilter": {
+              "label": "In Use",
+              "options": {
+                "optionsData": "[[ $page.variables.inUseSmartOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "StatusFilter": {
+              "label": "Status",
+              "options": {
+                "optionsData": "[[ $page.variables.statusOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
+            "EffectiveDateFilter": {
+              "label": "Effective Date",
+              "options": {
+                "optionsData": "[[ $page.variables.effectiveDateOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["grouping_name", "description"],
+      "input": "none"
+    },
+    "groupingsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.groupingsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "groupingNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "effectiveDateOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
+    "inUseSmartOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovBooleanOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": true, "label": "Yes" },
+          { "value": false, "label": "No" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "groupingType": {
+      "grouping_id": "number",
+      "grouping_name": "string",
+      "description": "string",
+      "status": "string",
+      "in_use": "boolean",
+      "effective_date": "string"
+    },
+    "lovOptionType": {
+      "value": "string",
+      "label": "string"
+    },
+    "lovBooleanOptionType": {
+      "value": "boolean",
+      "label": "string"
+    },
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
+  "eventListeners": {
+    "navAudit": {
+      "chains": [
+        { "chain": "navAuditChain" }
+      ]
+    },
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadItemGroupingPageDataChain"
+        }
+      ]
+    },
+    "openAddGroupingDialog": {
+      "chains": [
+        {
+          "chain": "openAddItemGroupingDialogChain"
+        }
+      ]
+    },
+    "closeAddGroupingDialog": {
+      "chains": [
+        {
+          "chain": "closeAddItemGroupingDialogChain"
+        }
+      ]
+    },
+    "saveGrouping": {
+      "chains": [
+        {
+          "chain": "saveItemGroupingChain"
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-button": {
+        "path": "ojs/ojbutton"
+      },
+      "oj-input-text": {
+        "path": "ojs/ojinputtext"
+      },
+      "oj-select-single": {
+        "path": "ojs/ojselectsingle"
+      },
+      "oj-form-layout": {
+        "path": "ojs/ojformlayout"
+      },
+      "oj-progress-circle": {
+        "path": "ojs/ojprogresscircle"
+      },
+      "oj-table": {
+        "path": "ojs/ojtable"
+      },
+      "oj-dialog": {
+        "path": "ojs/ojdialog"
+      },
+      "oj-input-date": {
+        "path": "ojs/ojdatetimepicker"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojbindif"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojbindtext"
+      },
+      "oj-sp-smart-search-page": {
+        "path": "oj-sp/smart-search-page/loader"
+      },
+      "oj-sp-smart-search": {
+        "path": "oj-sp/smart-search/loader"
+      }
+    }
+  }
+}

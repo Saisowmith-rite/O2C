@@ -1141,6 +1141,11 @@
                      on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
                   Units
                 </div>
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
+                  Item Grouping
+                </div>
               </div>
             </div>
             <div class="rw-nav-sub-item"

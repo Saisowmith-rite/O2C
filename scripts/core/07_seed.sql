@@ -149,6 +149,16 @@ WHEN NOT MATCHED THEN
   INSERT (unit_name, description, status, created_by)
   VALUES (s.uname, s.descr, 'Active', 'SEED');
 
+MERGE INTO oc_item_grouping ig
+USING (SELECT 'AMS'           grouping_name, 'Application Management Services' descr FROM dual UNION ALL
+       SELECT 'IMS',          'Infrastructure Management Services'                  FROM dual UNION ALL
+       SELECT 'BPOS',         'Business Process Outsourcing Services'               FROM dual UNION ALL
+       SELECT 'Manufacturing','Manufacturing'                                       FROM dual) s
+ON (UPPER(ig.grouping_name) = UPPER(s.grouping_name))
+WHEN NOT MATCHED THEN
+  INSERT (grouping_name, description, status, created_by)
+  VALUES (s.grouping_name, s.descr, 'Active', 'SEED');
+
 
 PROMPT ============================================================
 PROMPT [7/7] Sample Project
@@ -186,6 +196,7 @@ UNION ALL SELECT 'currencies',   COUNT(*) FROM oc_currency         WHERE status 
 UNION ALL SELECT 'conv_factors', COUNT(*) FROM oc_conversion_factor WHERE status = 'Active'
 UNION ALL SELECT 'items',        COUNT(*) FROM oc_catalogue_item   WHERE status = 'Active'
 UNION ALL SELECT 'units',        COUNT(*) FROM oc_catalogue_unit   WHERE status = 'Active'
+UNION ALL SELECT 'item_groupings', COUNT(*) FROM oc_item_grouping  WHERE status = 'Active'
 UNION ALL SELECT 'projects',     COUNT(*) FROM oc_project          WHERE status = 'Active';
 
 PROMPT >> core/07_seed.sql complete.

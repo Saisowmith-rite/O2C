@@ -58,6 +58,7 @@ BEGIN
   enable_obj('OC_CONVERSION_FACTOR',    'oc_conversion_factors');
   enable_obj('OC_CATALOGUE_ITEM',       'oc_catalogue_items');
   enable_obj('OC_CATALOGUE_UNIT',       'oc_catalogue_units');
+  enable_obj('OC_ITEM_GROUPING',        'oc_item_groupings');
 
   -- Rate Card Header + Approval/History
   enable_obj('OC_RATE_CARD',            'oc_rate_cards');

@@ -193,3 +193,83 @@ records **Reason**, **Changes**, and **Summary**.
 - **Reason:** Cancel `oj-bind-if` allowed Draft/PendingL1/PendingL2; and the "Yes, Cancel Rate Card" button fired even with an empty reason (the required text-area wasn't enforced on the button).
 - **Changes:** (1) Gating changed to `status === 'Draft' || status === 'Rejected'` (still creator-or-Admin). (2) The confirm button now trims `cancelComments`; if empty it calls the `cancelCommentsField` `validate()` (shows "required") and returns without cancelling. The reason dialog already existed; it now blocks until filled.
 - **Summary:** Cancel is no longer shown for Pending cards; it appears only for Draft/Rejected and requires a cancellation reason. (`cancelRateCardChain` already required+sent `comments` server-side — now matched on the UI.)
+
+---
+
+## NW-3 — Catalogue: Item Grouping master + Unit & Grouping on Items
+
+**Type:** New Work (feature) · **Feature:** Configuration → Catalogue (Item Grouping, Units, Items)
+**Requirement:** Add a new master **Item Grouping** (seed values AMS, IMS, BPOS, Manufacturing; extensible) usable as a filter. Keep **Units** creation first (prerequisite master). When creating an **Item**, **Unit** and **Item Grouping** must be selected from LOVs defined beforehand.
+**Decisions (confirmed with requester):** (1) Item Grouping is a full master (table + CRUD page), not a static code list. (2) Unit and Item Grouping are **required** on an item. (3) A **unit is exclusive to one item** — a unit already tagged cannot be selected for another item; an item grouping is shared across items. (4) A unit becomes assignable again when freed (its item is deleted, or the item's unit is cleared/changed). Existing items keep NULL unit/grouping until edited.
+
+> Delivered in two phases: **Phase 1** = the Item Grouping master end-to-end; **Phase 2** = wiring Unit + Item Grouping into the Items master with the exclusivity rule.
+
+### File: `scripts/core/01_master_tables.sql`  (fresh-install schema)
+- **Reason:** New master table and item↔unit/grouping links were needed in the base schema.
+- **Changes:** Added table **`OC_ITEM_GROUPING`** (`grouping_id` PK identity, `grouping_name` UNIQUE, `description`, `effective_date`, `status` Active/Inactive check, audit cols). Added columns **`ITEM_GROUPING_ID`** and **`UNIT_ID`** to `OC_CATALOGUE_ITEM`, plus (after both tables exist) FK `fk_oc_item_grouping` → `oc_item_grouping`, FK `fk_oc_item_unit` → `oc_catalogue_unit`, index on grouping, and **`uk_oc_item_unit UNIQUE (unit_id)`** (a unit tags at most one item; NULLs allowed so existing rows are unaffected).
+- **Summary:** Base schema now includes the Item Grouping master and the exclusive item→unit / item→grouping links.
+
+### Files: `scripts/migrations/26_item_grouping.sql`, `scripts/migrations/27_item_unit_link.sql`  (existing-DB upgrade)
+- **Reason:** Running databases need the same schema/ORDS without a full reinstall.
+- **Changes:** **26** — idempotent (`-955/-1430/-2275` guards + MERGE): creates `OC_ITEM_GROUPING`, adds `ITEM_GROUPING_ID`+FK to items, AutoREST-enables the table, defines the `oc.masters` item-grouping handlers + `in-use-item-groupings`, the `oc.lov active-item-groupings` handler, and seeds AMS/IMS/BPOS/Manufacturing. **27** — adds `UNIT_ID`+FK+`UNIQUE` to items, redefines `oc.masters catalogue-items` POST/PUT to persist `unitId`+`itemGroupingId`, and defines `oc.lov assignable-units`.
+- **Summary:** Two re-runnable migrations bring existing environments to the new schema + endpoints.
+
+### File: `scripts/core/07_seed.sql`
+- **Reason:** Default groupings expected on first load.
+- **Changes:** MERGE-seeds AMS, IMS, BPOS, Manufacturing into `oc_item_grouping`; added `item_groupings` to the seed-summary count.
+- **Summary:** Item Grouping master ships with the four standard values.
+
+### File: `scripts/install_all.sql`
+- **Reason:** The full-install summary banner enumerates the core tables; the new master should be listed.
+- **Changes:** Added `OC_ITEM_GROUPING` to the "Core tables" PROMPT summary line (next to `OC_CATALOGUE_ITEM`/`OC_CATALOGUE_UNIT`). The installer runs the core scripts that already create the table — no run-order change needed; migrations 26/27 are applied separately for existing DBs.
+- **Summary:** Fresh-install summary reflects the Item Grouping table.
+
+### File: `scripts/core/ords/01_ords_enable.sql`
+- **Reason:** The list GET for groupings uses AutoREST.
+- **Changes:** AutoREST-enabled `OC_ITEM_GROUPING` as alias `oc_item_groupings`.
+- **Summary:** `GET /oc_item_groupings/` is available for the list page.
+
+### File: `scripts/core/ords/02_ords_lov.sql`
+- **Reason:** Dropdowns need active-row LOVs; the Unit dropdown must enforce exclusivity.
+- **Changes:** Added `active-item-groupings` (active groupings) and **`assignable-units`** — active units NOT tagged to another item, with an optional `:item_id` bind so an item's own current unit stays selectable on edit. Header endpoint list updated.
+- **Summary:** LOVs exist for the grouping dropdown and for exclusivity-aware unit selection.
+
+### File: `scripts/core/ords/03_ords_masters.sql`
+- **Reason:** CRUD for the new master; items must persist the two new FKs.
+- **Changes:** Added `item-groupings` POST / PUT / **guarded DELETE** (409 when referenced by items) + `in-use-item-groupings` GET. Extended `catalogue-items` POST to insert `item_grouping_id`+`unit_id`, and PUT to update them using `JSON_EXISTS` guards (so the status-only toggle PATCH doesn't null them out).
+- **Summary:** Full server-side CRUD for groupings and item↔unit/grouping persistence.
+
+### Files: `services/oc_masters/service.json` + `services/oc_masters/openapi3.json`
+- **Reason:** VB only exposes operations/fields declared in the service definition.
+- **Changes:** Registered `getItemGroupings`, `createItemGrouping`, `patchItemGrouping`, `deleteItemGrouping`, `getInUseItemGroupingIds`; added `OcItemGrouping{Item,Collection,Payload}` schemas; extended `OcCatalogueItemItem` (`item_grouping_id`,`unit_id`) and `OcCatalogueItemPayload` (`itemGroupingId`,`unitId`).
+- **Summary:** Masters service exposes grouping CRUD and the extended item payload.
+
+### Files: `services/oc_lov/service.json` + `services/oc_lov/openapi3.json`
+- **Reason:** The Unit dropdown calls the exclusivity LOV with an item context.
+- **Changes:** Registered `lovAssignableUnits` (`/oc/lov/assignable-units`) with an optional `item_id` query param.
+- **Summary:** Front end can fetch assignable units (optionally excluding the edited item's own unit from the taken set).
+
+### New page: `main-item-grouping-page` (`.json` / `.html` / `.js` + `main-item-grouping-page-chains/`)
+- **Reason:** Item Grouping is a full master and needs its own managed page.
+- **Changes:** Cloned the Units master page set, renamed to grouping (`grouping_id`/`grouping_name`): list with smart-search filters (Grouping Name / In Use / Status / Effective Date), Add/Edit dialog, status toggle, delete-with-confirm, audit logging as entity type **"Item Grouping"**. Ten chains: `loadItemGroupingPageData`, `fetchItemGroupings`, `buildItemGroupingSmartFilterOptions`, `openAddItemGroupingDialog`, `closeAddItemGroupingDialog`, `openEditItemGrouping`, `saveItemGrouping`, `deleteItemGrouping`, `toggleItemGroupingStatus`, `navAudit`. New `resources/search-config/itemGroupingSearchConfig.json`.
+- **Summary:** A complete Item Grouping master page consistent with Units/Items.
+
+### Files: `webApps/.../pages/shell-page.html` + `shell-page-chains/catalogueSubChangedChain.js`
+- **Reason:** The new master needs a navigation entry under Catalogue.
+- **Changes:** Added an **"Item Grouping"** sub-item under Configuration → Catalogue (after Units), keyed off `catalogueSubPage === 'itemGrouping'`; `catalogueSubChangedChain` now maps `units→main-units`, `items→main-items`, `itemGrouping→main-item-grouping`.
+- **Summary:** Item Grouping is reachable from the Catalogue nav group.
+
+### File: `webApps/.../flows/main/pages/main-items-page.json`
+- **Reason:** The Items page needs the two new fields, dropdown data, display maps, and the grouping filter.
+- **Changes:** Extended `itemType` (`item_grouping_id`,`grouping_name`,`unit_id`,`unit_name`) and `newItemRecord`; added `unitsLovADP`/`groupingsLovADP` (dropdowns), `unitsMap`/`groupingsMap` (id→name for list display), `groupingNameOptionsADP` + `ItemGroupingFilter` in the search context, and `unitLovType`/`groupingLovType` types. Replaced the auto-fire `pendingEditItemId` trigger with an `editItemTrigger` counter so re-editing the same row reliably re-opens.
+- **Summary:** Items page state supports unit/grouping selection, display, and filtering.
+
+### File: `webApps/.../flows/main/pages/main-items-page.html`
+- **Reason:** Render the selections, show the new columns, and load assignable units on edit.
+- **Changes:** Added required **Item Grouping** and **Unit** `oj-select-single` dropdowns to the Add/Edit dialog; added **Item Grouping** and **Unit** columns to the table; the Edit button now sets `pendingEditItemId` and bumps `editItemTrigger` (routing through `openEditItemChain`) instead of inlining record setup.
+- **Summary:** The Items dialog captures Unit + Item Grouping and the list shows them.
+
+### Files: Items chains (`main-items-page-chains/`)
+- **Reason:** Load LOVs + display maps, enforce the new required fields, persist the ids, and keep unit exclusivity correct per dialog.
+- **Changes:** `loadItemsPageDataChain` now loads all units→`unitsMap`, all groupings→`groupingsMap` + active dropdown options, primes assignable units (Add), then loads items. New **`fetchAssignableUnitsChain`** calls `oc_lov/lovAssignableUnits` (passing `item_id` when editing) → `unitsLovADP`. `fetchItemsChain` enriches each row with `grouping_name`/`unit_name` from the maps. `openAddItemDialogChain` resets the record and refreshes assignable units; `openEditItemChain` sets `item_grouping_id`/`unit_id` and fetches assignable units for that item. `saveItemChain` validates Item Grouping + Unit as required and sends `itemGroupingId`+`unitId`. `buildItemsSmartFilterOptionsChain` builds Item Grouping filter options. New `resources/search-config/itemSearchConfig.json` `ItemGroupingFilter` (field `grouping_name`).
+- **Summary:** Items now require and persist Unit + Item Grouping, display their names, filter by grouping, and never offer a unit already tagged to another item (freed units reappear when their item is deleted or its unit changed).
