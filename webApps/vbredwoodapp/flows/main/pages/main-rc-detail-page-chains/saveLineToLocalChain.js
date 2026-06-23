@@ -55,8 +55,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } else {
         if (!cl.itemId) { fail('Item is required.'); return; }
+        // Volume: the unit is derived from the selected item (each item has one tagged unit).
+        if (revenueModel !== 'Labor / T&M') {
+          var itData  = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+          var selItem = itData.find(function(i){ return Number(i.item_id) === Number(cl.itemId); });
+          if (selItem && selItem.unit_id != null) {
+            cl.unitId   = selItem.unit_id;
+            cl.unitName = selItem.unit_name || cl.unitName || '';
+          }
+        }
         if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
-        if (revenueModel !== 'Labor / T&M' && !cl.unitId) { fail('UOM / Unit is required.'); return; }
+        if (revenueModel !== 'Labor / T&M' && !cl.unitId) { fail('Unit is required. Tag a Unit on this Item in Catalogue → Items.'); return; }
         if (revenueModel === 'Labor / T&M' && !cl.unitId) {
           var hdrUom   = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
           var uData    = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];

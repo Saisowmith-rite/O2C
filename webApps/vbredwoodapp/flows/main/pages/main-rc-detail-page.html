@@ -862,29 +862,7 @@
           required
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
-          on-oj-value-action="[[ function(event){
-            $page.variables.isDirty = true;
-            if ($page.variables.headerRecord.revenueModel !== 'Volume') { return; }
-            // Prefer the selected row straight from the event (writeback may lag); fall back to a lookup.
-            var d = (event && event.detail && event.detail.itemContext && event.detail.itemContext.data) || null;
-            if (!d) {
-              var iid = (event && event.detail && event.detail.value != null) ? event.detail.value : $page.variables.currentLine.itemId;
-              var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
-              d = items.find(function(i){ return Number(i.item_id) === Number(iid); });
-            }
-            if (!d) { return; }
-            var cl = Object.assign({}, $page.variables.currentLine);
-            cl.itemId   = (d.item_id != null ? d.item_id : cl.itemId);
-            cl.unitId   = (d.unit_id != null ? d.unit_id : null);
-            cl.unitName = d.unit_name || '';
-            $page.variables.currentLine = cl;
-            if (cl.unitId != null) {
-              var units = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
-              if (!units.some(function(u){ return Number(u.unit_id) === Number(cl.unitId); })) {
-                $page.variables.unitsADP.data = [{ unit_id: cl.unitId, unit_name: cl.unitName }].concat(units);
-              }
-            }
-          } ]]">
+          on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
         </oj-select-single>
         <!-- Country: Labor/T&M only -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
@@ -902,16 +880,12 @@
         <!-- Unit (Volume only — for L/T&M the UOM is set at header level) -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
           <!-- Unit is derived from the selected Item (each item has one tagged unit) -->
-          <oj-select-single
+          <oj-input-text
             label-hint="Unit *"
-            data="[[ $variables.unitsADP ]]"
-            value="{{ $variables.currentLine.unitId }}"
-            item-text="unit_name"
-            required
             readonly="true"
-            placeholder="Auto-filled from Item"
-            on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
+            value="[[ $page.functions.unitNameForItem($variables.currentLine.itemId, $variables.itemsADP.data) ]]"
+            placeholder="Auto-filled from Item">
+          </oj-input-text>
         </oj-bind-if>
         <!-- Rate Type: Volume=all 4 types, L/T&M=hidden -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
