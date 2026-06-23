@@ -1149,7 +1149,7 @@
         </oj-form-layout>
         <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
           <oj-form-layout max-columns="2" label-edge="top">
-            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required translations.required.message-detail="MBG Amount is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
           </oj-form-layout>
         </oj-bind-if>
       </div>
@@ -1166,19 +1166,19 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
             <div>
               <label class="form-label">Deadband Type *</label>
-              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required translations.required.message-detail="Deadband Type is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
             </div>
             <div>
               <label class="form-label">Baseline Volume *</label>
-              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required translations.required.message-detail="Baseline Volume is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Upside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required translations.required.message-detail="Upside % is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Downside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required translations.required.message-detail="Downside % is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Revenue Calc From</label>
@@ -1187,7 +1187,7 @@
             <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
               <div>
                 <label class="form-label">Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rate }}" required translations.required.message-detail="Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </oj-bind-if>
           </div>
@@ -1195,11 +1195,11 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
               <div>
                 <label class="form-label">ARC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required translations.required.message-detail="ARC Unit Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
               <div>
                 <label class="form-label">RRC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required translations.required.message-detail="RRC Unit Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </div>
           </oj-bind-if>
