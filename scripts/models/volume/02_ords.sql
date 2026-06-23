@@ -156,7 +156,15 @@ SELECT 'application/json',
                     'volumeFrom'        VALUE t.volume_from,
                     'volumeTo'          VALUE t.volume_to)
                   ORDER BY t.direction, t.tier_no RETURNING CLOB)
-                FROM oc_rc_vol_tier t WHERE t.line_id = vl.line_id)
+                FROM oc_rc_vol_tier t WHERE t.line_id = vl.line_id),
+              'locations' VALUE (
+                SELECT JSON_ARRAYAGG(
+                  JSON_OBJECT(
+                    'countryId'   VALUE loc.country_id,
+                    'countryName' VALUE (SELECT country_name FROM oc_country WHERE country_id = loc.country_id),
+                    'countryCode' VALUE (SELECT country_code FROM oc_country WHERE country_id = loc.country_id))
+                  ORDER BY loc.country_id RETURNING CLOB)
+                FROM oc_rc_vol_line_location loc WHERE loc.line_id = vl.line_id)
               RETURNING CLOB)
             ORDER BY vl.line_no RETURNING CLOB)
           FROM oc_rc_vol_line vl WHERE vl.rate_card_id = rc.rate_card_id)
@@ -282,7 +290,8 @@ BEGIN
         eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
         location            VARCHAR2(1000) PATH '$.location',
         slabs_json          CLOB FORMAT JSON PATH '$.slabs',
-        tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
+        tiers_json          CLOB FORMAT JSON PATH '$.tiers',
+        locations_json      CLOB FORMAT JSON PATH '$.locations'))
     ) LOOP
       INSERT INTO oc_rc_vol_line (
         rate_card_id, line_no, item_id, unit_id,
@@ -335,6 +344,14 @@ BEGIN
                tier_amount          NUMBER       PATH '$.tierAmount',
                volume_from          NUMBER       PATH '$.volumeFrom',
                volume_to            NUMBER       PATH '$.volumeTo')) t;
+      END IF;
+
+      IF ln.locations_json IS NOT NULL AND ln.locations_json != '[]' THEN
+        INSERT INTO oc_rc_vol_line_location (line_id, country_id, created_by, created_on)
+        SELECT l_line_id, loc.country_id, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.locations_json,'$[*]' COLUMNS (
+               country_id NUMBER PATH '$.countryId')) loc
+         WHERE loc.country_id IS NOT NULL;
       END IF;
     END LOOP;
 
@@ -514,7 +531,13 @@ BEGIN
                  'rrcUnitRate' VALUE vl.rrc_unit_rate,'revenueCalcFrom' VALUE vl.revenue_calc_from,
                  'quarterlyAdhoc' VALUE vl.quarterly_adhoc,
                  'effectiveStartDate' VALUE TO_CHAR(vl.effective_start_date,'YYYY-MM-DD'),
-                 'effectiveEndDate'   VALUE TO_CHAR(vl.effective_end_date,  'YYYY-MM-DD')
+                 'effectiveEndDate'   VALUE TO_CHAR(vl.effective_end_date,  'YYYY-MM-DD'),
+                 'locations' VALUE (
+                   SELECT JSON_ARRAYAGG(
+                     JSON_OBJECT('countryId' VALUE loc.country_id,
+                       'countryName' VALUE (SELECT country_name FROM oc_country WHERE country_id = loc.country_id))
+                     ORDER BY loc.country_id RETURNING CLOB)
+                   FROM oc_rc_vol_line_location loc WHERE loc.line_id = vl.line_id)
                  RETURNING CLOB) ORDER BY vl.line_no RETURNING CLOB)
       INTO l_lines_json FROM oc_rc_vol_line vl WHERE vl.rate_card_id = l_rc_id;
     ELSIF l_model = 'Labor / T&M' THEN
@@ -618,7 +641,8 @@ BEGIN
         eff_end_str         VARCHAR2(50) PATH '$.effectiveEndDate',
         location            VARCHAR2(1000) PATH '$.location',
         slabs_json          CLOB FORMAT JSON PATH '$.slabs',
-        tiers_json          CLOB FORMAT JSON PATH '$.tiers'))
+        tiers_json          CLOB FORMAT JSON PATH '$.tiers',
+        locations_json      CLOB FORMAT JSON PATH '$.locations'))
     ) LOOP
       -- UPSERT: update existing line (preserves line_id so FK from estimations stays valid);
       -- insert only when line_no is new on this rate card.
@@ -708,6 +732,16 @@ BEGIN
                unit_rate_change_pct NUMBER PATH '$.unitRateChangePct',
                tier_unit_rate NUMBER PATH '$.tierUnitRate', tier_amount NUMBER PATH '$.tierAmount',
                volume_from NUMBER PATH '$.volumeFrom', volume_to NUMBER PATH '$.volumeTo')) t;
+      END IF;
+
+      -- Locations: delete+insert is safe (nothing FKs to oc_rc_vol_line_location).
+      DELETE FROM oc_rc_vol_line_location WHERE line_id = l_line_id;
+      IF ln.locations_json IS NOT NULL AND ln.locations_json != '[]' THEN
+        INSERT INTO oc_rc_vol_line_location (line_id, country_id, created_by, created_on)
+        SELECT l_line_id, loc.country_id, l_user, SYSTIMESTAMP
+          FROM JSON_TABLE(ln.locations_json,'$[*]' COLUMNS (
+               country_id NUMBER PATH '$.countryId')) loc
+         WHERE loc.country_id IS NOT NULL;
       END IF;
     END LOOP;
 
@@ -914,6 +948,13 @@ BEGIN
       FROM oc_rc_vol_line ol
       JOIN oc_rc_vol_line nl ON nl.rate_card_id = l_new AND nl.line_no = ol.line_no
       JOIN oc_rc_vol_tier  t ON t.line_id = ol.line_id
+     WHERE ol.rate_card_id = :id;
+
+    INSERT INTO oc_rc_vol_line_location (line_id, country_id, created_by, created_on)
+    SELECT nl.line_id, loc.country_id, l_user, SYSTIMESTAMP
+      FROM oc_rc_vol_line ol
+      JOIN oc_rc_vol_line nl ON nl.rate_card_id = l_new AND nl.line_no = ol.line_no
+      JOIN oc_rc_vol_line_location loc ON loc.line_id = ol.line_id
      WHERE ol.rate_card_id = :id;
 
   ELSIF l_src.revenue_model = 'Labor / T&M' THEN

@@ -3,9 +3,10 @@
 -- O2C Platform — Volume Billing Model Tables
 --
 -- Creates:
---   OC_RC_VOL_LINE   — rate card lines (item/unit/rate-type)
---   OC_RC_VOL_SLAB   — volume slabs (Slab Incr/Bulk)
---   OC_RC_VOL_TIER   — ARC/RRC deadband tiers
+--   OC_RC_VOL_LINE          — rate card lines (item/unit/rate-type)
+--   OC_RC_VOL_SLAB          — volume slabs (Slab Incr/Bulk)
+--   OC_RC_VOL_TIER          — ARC/RRC deadband tiers
+--   OC_RC_VOL_LINE_LOCATION — multi-select locations per line (FK -> OC_COUNTRY)
 --
 -- Also adds the deferred FK:
 --   OC_REVENUE_CALC_LINE.rate_card_line_id → OC_RC_VOL_LINE(line_id)
@@ -162,7 +163,38 @@ END;
 
 
 PROMPT ============================================================
-PROMPT [4/4] Deferred FK: OC_REVENUE_CALC_LINE → OC_RC_VOL_LINE
+PROMPT [4/5] OC_RC_VOL_LINE_LOCATION — multi-select locations per line
+PROMPT ============================================================
+
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_rc_vol_line_location (
+      LINE_LOCATION_ID NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      LINE_ID          NUMBER        NOT NULL,
+      COUNTRY_ID       NUMBER        NOT NULL,
+      CREATED_BY       VARCHAR2(100) NOT NULL,
+      CREATED_ON       TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+      CONSTRAINT fk_oc_rcll_line    FOREIGN KEY (line_id)
+        REFERENCES oc_rc_vol_line(line_id) ON DELETE CASCADE,
+      CONSTRAINT fk_oc_rcll_country FOREIGN KEY (country_id)
+        REFERENCES oc_country(country_id)
+    )]';
+  EXECUTE IMMEDIATE
+    'CREATE UNIQUE INDEX uk_oc_rcll_line_ctry ON oc_rc_vol_line_location(line_id, country_id)';
+  EXECUTE IMMEDIATE
+    'CREATE INDEX ix_oc_rcll_country ON oc_rc_vol_line_location(country_id)';
+  DBMS_OUTPUT.PUT_LINE('Created oc_rc_vol_line_location.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE IN (-955, -2264) THEN
+    DBMS_OUTPUT.PUT_LINE('oc_rc_vol_line_location already exists (or constraints already defined) — skipped.');
+  ELSE RAISE;
+  END IF;
+END;
+/
+
+
+PROMPT ============================================================
+PROMPT [5/5] Deferred FK: OC_REVENUE_CALC_LINE → OC_RC_VOL_LINE
 PROMPT ============================================================
 
 -- rate_card_line_id in core/03 has no FK (model tables didn't exist yet).
