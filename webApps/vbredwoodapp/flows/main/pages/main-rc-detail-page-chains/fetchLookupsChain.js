@@ -34,7 +34,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var itemResp = await Actions.callRest(context, {
-          endpoint: 'oc_lov/lovActiveItems'
+          endpoint: 'oc_lov/lovActiveItems',
+          uriParams: { nocache: Date.now() }
         });
         if (itemResp.ok) {
           $page.variables.itemsADP.data = itemResp.body.items || [];

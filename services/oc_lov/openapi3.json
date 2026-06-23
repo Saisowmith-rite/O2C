@@ -96,6 +96,9 @@
         "operationId": "lovActiveItems",
         "summary": "Active catalogue items",
         "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster (ignored by ORDS)" }
+        ],
         "responses": {
           "200": {
             "description": "Active catalogue items",

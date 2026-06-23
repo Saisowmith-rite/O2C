@@ -862,16 +862,21 @@
           required
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
-          on-oj-value-action="[[ function(){
+          on-oj-value-action="[[ function(event){
             $page.variables.isDirty = true;
             if ($page.variables.headerRecord.revenueModel !== 'Volume') { return; }
-            var iid = $page.variables.currentLine.itemId;
-            var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
-            var it = items.find(function(i){ return Number(i.item_id) === Number(iid); });
-            if (!it) { return; }
+            // Prefer the selected row straight from the event (writeback may lag); fall back to a lookup.
+            var d = (event && event.detail && event.detail.itemContext && event.detail.itemContext.data) || null;
+            if (!d) {
+              var iid = (event && event.detail && event.detail.value != null) ? event.detail.value : $page.variables.currentLine.itemId;
+              var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+              d = items.find(function(i){ return Number(i.item_id) === Number(iid); });
+            }
+            if (!d) { return; }
             var cl = Object.assign({}, $page.variables.currentLine);
-            cl.unitId   = (it.unit_id != null ? it.unit_id : null);
-            cl.unitName = it.unit_name || '';
+            cl.itemId   = (d.item_id != null ? d.item_id : cl.itemId);
+            cl.unitId   = (d.unit_id != null ? d.unit_id : null);
+            cl.unitName = d.unit_name || '';
             $page.variables.currentLine = cl;
             if (cl.unitId != null) {
               var units = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
