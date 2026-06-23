@@ -854,6 +854,9 @@
       },
       "oj-sp-smart-search-page": {
         "path": "oj-sp/smart-search-page/loader"
+      },
+      "oj-combobox-many": {
+        "path": "ojs/ojselectcombobox"
       }
     }
   }
