@@ -181,6 +181,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           pnl[key] = [Math.round(totals[col] * 100) / 100, s1, s2];
         });
 
+        /* totalOtherCosts is not in FIELDS — derive from its components so _yoyData
+         * returns _dynamicData (not STATIC_YOY) and monthly columns resolve correctly */
+        pnl.totalOtherCosts = [0, 1, 2].map(function(i) {
+          return Math.round(((pnl.travel[i] || 0) + (pnl.contingency[i] || 0) +
+                             (pnl.commission[i] || 0) + (pnl.innovationFund[i] || 0)) * 100) / 100;
+        });
+
         /* Step 7: Derived percentages */
         function pct(num, denom) { return denom !== 0 ? Math.round(num / denom * 10000) / 100 : 0; }
         pnl.directGrossMarginPct = [pct(pnl.directGrossMargin[0], pnl.netRevenue[0]),
