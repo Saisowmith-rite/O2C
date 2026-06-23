@@ -134,6 +134,7 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
+      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
         <!-- Revenue Model -->
@@ -318,6 +319,7 @@
         </div>
 
       </div>
+      </oj-validation-group>
 
       <!-- Labor / T&M: UOM -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">

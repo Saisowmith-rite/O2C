@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainRcDetailPage {
@@ -149,6 +149,19 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
     lineEndLocked() {
       return false;   // end/target date is never locked (Cancelled is editable; Approved allows it)
+    }
+
+    // Validate the header oj-validation-group (id="tracker"). When invalid, reveal the
+    // inline messages under each field and focus the first invalid one. Returns true when valid.
+    checkValidationGroup() {
+      var tracker = document.getElementById('tracker');
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      Context.getPageContext().getBusyContext().whenReady().then(function () {
+        tracker.focusOn('@firstInvalidShown');
+      });
+      return false;
     }
 
     // Returns the first blocking submit-validation message, or '' when valid.

@@ -126,6 +126,11 @@
       "defaultValue": false,
       "input": "none"
     },
+    "groupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "currenciesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -828,6 +833,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
