@@ -862,17 +862,21 @@
           required
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
-          on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"
-          on-value-changed="[[ function(event){
-            if ($page.variables.headerRecord.revenueModel !== 'Volume') { return; }
-            var iid = (event && event.detail) ? event.detail.value : $page.variables.currentLine.itemId;
-            var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
-            var it = null;
-            for (var k = 0; k < items.length; k++) { if (Number(items[k].item_id) === Number(iid)) { it = items[k]; break; } }
-            var cl = Object.assign({}, $page.variables.currentLine);
-            cl.unitId   = (it && it.unit_id != null) ? it.unit_id : null;
-            cl.unitName = (it && it.unit_name) ? it.unit_name : '';
-            $page.variables.currentLine = cl;
+          on-oj-value-action="[[ function(event){
+            $page.variables.isDirty = true;
+            try {
+              var iid = (event && event.detail && event.detail.value != null) ? event.detail.value : $page.variables.currentLine.itemId;
+              var items = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+              var it = null;
+              for (var k = 0; k < items.length; k++) { if (Number(items[k].item_id) === Number(iid)) { it = items[k]; break; } }
+              console.log('[UNIT-AUTOFILL] fired. iid=', iid, ' matchedItem=', it, ' firstItem=', items[0], ' count=', items.length);
+              var cl = Object.assign({}, $page.variables.currentLine);
+              cl.itemId   = (it && it.item_id != null) ? it.item_id : iid;
+              cl.unitId   = (it && it.unit_id != null) ? it.unit_id : null;
+              cl.unitName = (it && it.unit_name) ? it.unit_name : '';
+              $page.variables.currentLine = cl;
+              console.log('[UNIT-AUTOFILL] set currentLine.unitName=', cl.unitName, ' unitId=', cl.unitId);
+            } catch (e) { console.error('[UNIT-AUTOFILL] error', e); }
           } ]]">
         </oj-select-single>
         <!-- Country: Labor/T&M only -->

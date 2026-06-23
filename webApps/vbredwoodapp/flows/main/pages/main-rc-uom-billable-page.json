@@ -32,6 +32,10 @@
         "data": []
       }
     },
+    "countriesToAdd": {
+      "type": "any",
+      "defaultValue": []
+    },
     "newCountry": {
       "type": "string",
       "defaultValue": "",
@@ -100,6 +104,9 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-combobox-many": {
+        "path": "ojs/ojselectcombobox"
       },
       "oj-table": {
         "path": "ojs/ojtable"

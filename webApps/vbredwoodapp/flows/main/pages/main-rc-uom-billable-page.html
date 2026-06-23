@@ -41,16 +41,40 @@
       <!-- Country — Billable Hours Section -->
       <div class="detail-section" style="margin-top:14px;">
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:14px;">
           <span style="font-size:14px; font-weight:600; color:var(--rw-coal);">Country &#8212; Billable Hours</span>
-          <oj-button label="+ Add Country" chroming="outlined"
-                     on-oj-action="[[ function(){
-                       var entries = $page.variables.uomBillableEntries || [];
-                       var nextNo  = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
-                       var updated = entries.concat([{ entryNo: nextNo, country: null, billableHours: null }]);
-                       $page.variables.uomBillableEntries = updated;
-                     } ]]">
-          </oj-button>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <oj-combobox-many
+              options="[[ $variables.countriesADP ]]"
+              value="{{ $variables.countriesToAdd }}"
+              label-hint="Add countries"
+              label-edge="inside"
+              placeholder="Select one or more countries"
+              style="width:340px;">
+            </oj-combobox-many>
+            <oj-button label="Add" chroming="outlined"
+                       on-oj-action="[[ function(){
+                         var toAdd = ($page.variables.countriesToAdd || []).slice();
+                         if (toAdd.length === 0) { return; }
+                         var entries = ($page.variables.uomBillableEntries || []).slice();
+                         var existing = {};
+                         entries.forEach(function(e){ if (e.country) { existing[e.country] = true; } });
+                         var nextNo = entries.length > 0 ? Math.max.apply(null, entries.map(function(e){ return e.entryNo; })) + 1 : 1;
+                         toAdd.forEach(function(c){
+                           if (!existing[c]) {
+                             entries.push({ entryNo: nextNo, country: c, billableHours: null });
+                             existing[c] = true;
+                             nextNo += 1;
+                           }
+                         });
+                         // Drop a leading blank placeholder row if real rows now exist
+                         entries = entries.filter(function(e){ return e.country || e.billableHours > 0; });
+                         $page.variables.uomBillableEntries = entries;
+                         $page.variables.countriesToAdd = [];
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-plus"></span>
+            </oj-button>
+          </div>
         </div>
 
         <!-- Inline editable grid (div-based to avoid browser moving oj-bind-for-each out of tbody) -->
@@ -91,7 +115,7 @@
                     label-hint="Billable Hours"
                     label-edge="none"
                     min="0"
-                    max="[[ ($variables.uom || '').toLowerCase() === 'daily' ? 24 : undefined ]]"
+                    max="[[ $functions.maxHoursForUom($variables.uom) ]]"
                     step="0.5"
                     placeholder="e.g. 176"
                     style="width:100%;">
@@ -114,7 +138,7 @@
 
         <!-- Reference defaults -->
         <div style="margin-top:14px; font-size:12px; color:#64748B;">
-          <strong>Reference defaults:</strong> Weekly = 40 hrs &nbsp;|&nbsp; Fortnightly = 80 hrs &nbsp;|&nbsp; Monthly = 176 hrs &nbsp;|&nbsp; Yearly = 2112 hrs
+          <strong>Reference defaults:</strong> Daily = 8 hrs &nbsp;|&nbsp; Weekly = 40 hrs &nbsp;|&nbsp; Fortnightly = 80 hrs &nbsp;|&nbsp; Monthly = 176 hrs &nbsp;|&nbsp; Yearly = 2112 hrs
         </div>
 
       </div>
