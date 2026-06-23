@@ -76,43 +76,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
       }
 
-      // SL 25: line-level effective dates are mandatory (non-milestone models).
-      // When both are missing, show a single combined message.
+      // SL 25: line-level effective dates (non-milestone models). Collect ALL date
+      // problems across both fields so they surface inline together, not one at a time.
       if (!isMilestoneModel) {
-        var missingStart = !cl.effectiveStartDate;
-        var missingEnd   = !cl.effectiveEndDate;
-        if (missingStart) {
-          $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective Start Date is required.' }];
-        }
-        if (missingEnd) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Required', detail: 'Effective End Date is required.' }];
-        }
-        if (missingStart && missingEnd) {
-          fail('Effective Start Date and End Date are required.');
-          return;
-        }
-        if (missingStart) { fail('Effective Start Date is required.'); return; }
-        if (missingEnd)   { fail('Effective End Date is required.');   return; }
-      }
+        var hdr       = $page.variables.headerRecord;
+        var startMsgs = [];
+        var endMsgs   = [];
 
-      if (!isMilestoneModel && cl.effectiveStartDate && cl.effectiveEndDate) {
-        if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' }];
-          return;
+        // Required (backstop — empty fields are normally caught inline by the validation group)
+        if (!cl.effectiveStartDate) {
+          startMsgs.push({ severity: 'error', summary: 'Required', detail: 'Effective Start Date is required.' });
         }
-      }
+        if (!cl.effectiveEndDate) {
+          endMsgs.push({ severity: 'error', summary: 'Required', detail: 'Effective End Date is required.' });
+        }
 
-      if (!isMilestoneModel) {
-        var hdr = $page.variables.headerRecord;
-        if (hdr && hdr.effectiveStartDate && hdr.effectiveEndDate) {
-          if (cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
-            $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' }];
-            return;
-          }
-          if (cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
-            $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' }];
-            return;
-          }
+        // End must be after start
+        if (cl.effectiveStartDate && cl.effectiveEndDate && new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
+          endMsgs.push({ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' });
+        }
+
+        // Within the Rate Card header's effective range
+        if (hdr && hdr.effectiveStartDate && cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
+          startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' });
+        }
+        if (hdr && hdr.effectiveEndDate && cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
+          endMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+        }
+
+        $page.variables.lineStartDateMessages = startMsgs;
+        $page.variables.lineEndDateMessages   = endMsgs;
+        if (startMsgs.length || endMsgs.length) {
+          return;
         }
       }
 
