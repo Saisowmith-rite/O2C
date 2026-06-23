@@ -829,9 +829,6 @@
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
       },
-      "oj-label-value": {
-        "path": "ojs/ojformlayout"
-      },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
       },
