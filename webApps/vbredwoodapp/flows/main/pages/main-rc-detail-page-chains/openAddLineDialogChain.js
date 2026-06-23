@@ -50,6 +50,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         unitId: autoUnitId,
         unitName: autoUnitName,
         country: null,
+        location: [],
         signOffDefinition: '',
         impact: '',
         rateType: defaultRateType,

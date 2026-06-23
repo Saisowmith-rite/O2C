@@ -65,6 +65,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         unitId:             line.unitId,
         unitName:           line.unitName,
         country:            line.country || null,
+        location:           Array.isArray(line.location) ? line.location : [],
         signOffDefinition:  line.signOffDefinition || '',
         impact:             line.impact || '',
         rateType:           line.rateType,

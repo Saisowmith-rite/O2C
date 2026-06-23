@@ -918,6 +918,17 @@
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </oj-bind-if>
+        <!-- Location: multi-select (one or more countries) — beside Rate Type -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+          <oj-combobox-many
+            label-hint="Location"
+            options="[[ $variables.locationOptions ]]"
+            value="{{ $variables.currentLine.location }}"
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
+            placeholder="Select location(s)"
+            on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+          </oj-combobox-many>
+        </oj-bind-if>
       </oj-form-layout>
     </oj-bind-if>
 

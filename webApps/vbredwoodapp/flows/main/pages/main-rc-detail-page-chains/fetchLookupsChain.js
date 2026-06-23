@@ -51,9 +51,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           endpoint: 'oc_lov/lovActiveCountries'
         });
         if (countryResp.ok) {
-          $page.variables.countriesADP.data = (countryResp.body.items || []).map(function(c) {
+          var countryOpts = (countryResp.body.items || []).map(function(c) {
             return { value: c.country_name, label: c.country_name };
           });
+          $page.variables.countriesADP.data = countryOpts;
+          // Plain {value,label} array for the Location multi-select (oj-combobox-many takes a plain array, not a DataProvider).
+          $page.variables.locationOptions = countryOpts;
         }
 
         var oppResp = await Actions.callRest(context, {
