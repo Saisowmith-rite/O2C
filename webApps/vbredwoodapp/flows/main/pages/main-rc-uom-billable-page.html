@@ -41,18 +41,56 @@
       <!-- Country — Billable Hours Section -->
       <div class="detail-section" style="margin-top:14px;">
 
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:14px;">
-          <span style="font-size:14px; font-weight:600; color:var(--rw-coal);">Country &#8212; Billable Hours</span>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <oj-combobox-many
-              options="[[ $variables.countriesADP ]]"
-              value="{{ $variables.countriesToAdd }}"
-              label-hint="Add countries"
-              label-edge="inside"
-              placeholder="Select one or more countries"
-              style="width:340px;">
-            </oj-combobox-many>
-            <oj-button label="Add" chroming="outlined"
+        <div style="margin-bottom:14px;">
+          <span style="display:block; font-size:14px; font-weight:600; color:var(--rw-coal); margin-bottom:10px;">Country &#8212; Billable Hours</span>
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+
+            <!-- Country checkbox dropdown -->
+            <div style="position:relative;">
+              <button id="rcCountryDropdownBtn" type="button"
+                      style="display:flex; align-items:center; justify-content:space-between; gap:10px; width:340px; padding:9px 12px; background:#fff; border:1px solid #C4CCD3; border-radius:4px; cursor:pointer; font-size:14px; color:#374151;"
+                      on-click="[[ function(){ document.getElementById('rcCountryPopup').open('#rcCountryDropdownBtn'); } ]]">
+                <span>
+                  <oj-bind-if test="[[ !$variables.countriesToAdd || $variables.countriesToAdd.length === 0 ]]">Select countries</oj-bind-if>
+                  <oj-bind-if test="[[ $variables.countriesToAdd && $variables.countriesToAdd.length > 0 ]]">
+                    <oj-bind-text value="[[ $variables.countriesToAdd.length + ' selected' ]]"></oj-bind-text>
+                  </oj-bind-if>
+                </span>
+                <span class="oj-ux-ico-chevron-down" style="font-size:14px; color:#64748B;"></span>
+              </button>
+
+              <oj-popup id="rcCountryPopup" tail="none" modality="modeless"
+                        position.my.horizontal="start" position.my.vertical="top"
+                        position.at.horizontal="start" position.at.vertical="bottom"
+                        style="width:340px;">
+                <div style="padding:8px 12px;">
+                  <!-- Select All -->
+                  <oj-checkboxset value="{{ $variables.selectAllProxy }}"
+                    on-value-changed="[[ function(ev){
+                      var all = (ev.detail.value || []).indexOf('all') >= 0;
+                      $page.variables.countriesToAdd = all
+                        ? ($page.variables.countriesList || []).map(function(c){ return c.value; })
+                        : [];
+                    } ]]">
+                    <oj-option value="all"><strong>Select All</strong></oj-option>
+                  </oj-checkboxset>
+                  <div style="border-top:1px solid #E2E8F0; margin:6px 0;"></div>
+                  <!-- Country list -->
+                  <div style="max-height:260px; overflow-y:auto;">
+                    <oj-checkboxset value="{{ $variables.countriesToAdd }}">
+                      <oj-bind-for-each data="[[ $variables.countriesList ]]">
+                        <template data-oj-as="c">
+                          <oj-option value="[[ c.data.value ]]"><oj-bind-text value="[[ c.data.label ]]"></oj-bind-text></oj-option>
+                        </template>
+                      </oj-bind-for-each>
+                    </oj-checkboxset>
+                  </div>
+                </div>
+              </oj-popup>
+            </div>
+
+            <!-- Add button (parallel to the selection box) -->
+            <oj-button label="Add" chroming="callToAction"
                        on-oj-action="[[ function(){
                          var toAdd = ($page.variables.countriesToAdd || []).slice();
                          if (toAdd.length === 0) { return; }
@@ -71,6 +109,9 @@
                          entries = entries.filter(function(e){ return e.country || e.billableHours > 0; });
                          $page.variables.uomBillableEntries = entries;
                          $page.variables.countriesToAdd = [];
+                         $page.variables.selectAllProxy = [];
+                         var p = document.getElementById('rcCountryPopup');
+                         if (p) { p.close(); }
                        } ]]">
               <span slot="startIcon" class="oj-ux-ico-plus"></span>
             </oj-button>

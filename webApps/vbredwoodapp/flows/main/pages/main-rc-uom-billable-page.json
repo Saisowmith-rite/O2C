@@ -36,6 +36,14 @@
       "type": "any",
       "defaultValue": []
     },
+    "selectAllProxy": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "countriesList": {
+      "type": "any",
+      "defaultValue": []
+    },
     "newCountry": {
       "type": "string",
       "defaultValue": "",
@@ -105,8 +113,17 @@
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
       },
-      "oj-combobox-many": {
-        "path": "ojs/ojselectcombobox"
+      "oj-checkboxset": {
+        "path": "ojs/ojcheckboxset"
+      },
+      "oj-option": {
+        "path": "ojs/ojoption"
+      },
+      "oj-popup": {
+        "path": "ojs/ojpopup"
+      },
+      "oj-bind-for-each": {
+        "path": "ojs/ojbindforeach"
       },
       "oj-table": {
         "path": "ojs/ojtable"
