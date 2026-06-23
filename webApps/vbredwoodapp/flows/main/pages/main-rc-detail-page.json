@@ -208,6 +208,7 @@
         "unitId": null,
         "unitName": "",
         "country": null,
+        "location": [],
         "signOffDefinition": "",
         "impact": "",
         "rateType": "Flat",
@@ -291,6 +292,10 @@
         "keyAttributes": "value",
         "data": []
       }
+    },
+    "locationOptions": {
+      "type": "any[]",
+      "defaultValue": []
     },
     "deadbandTypesADP": {
       "type": "vb/ArrayDataProvider2",
