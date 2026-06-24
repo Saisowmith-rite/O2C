@@ -51,6 +51,21 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
     return dt.getFullYear() + '-' + m + '-' + day;
   };
 
+  // Latest date allowed for Project End Date: the overall project duration
+  // (Project End Date - Project Start Date) may be at most 7 years, so the cap
+  // is Project Start Date + 7 years (inclusive). Returns null when no start date
+  // is set yet (no constraint). startDate is an ISO string.
+  MainRevenueEstimationsPage.prototype.getMaxEndDate = function(startDate) {
+    if (!startDate) { return null; }
+    var parts = String(startDate).substring(0, 10).split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(mo) || isNaN(d)) { return null; }
+    var dt = new Date(y + 7, mo - 1, d); // +7 years; Date normalizes day rollover
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var day = String(dt.getDate()).padStart(2, '0');
+    return dt.getFullYear() + '-' + m + '-' + day;
+  };
+
   // Validate an oj-validation-group by id. On invalid, reveal the inline messages
   // under each field and focus the first invalid one. Returns true when valid.
   MainRevenueEstimationsPage.prototype.checkValidationGroup = function(trackerId) {
