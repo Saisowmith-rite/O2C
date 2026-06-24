@@ -43,7 +43,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.editEst_model            = src.model            || src.revenue_model      || $page.variables.editEst_model  || '';
         $page.variables.editEst_projectNumber    = src.projectNumber    || src.project_number     || src.projectId || src.project_id || $page.variables.editEst_projectNumber || '';
         $page.variables.editEst_opportunity      = src.opportunityName  || src.opportunity_name   || '';
-        $page.variables.editEst_opportunityId    = src.opportunityId    || src.opportunity_id     || null;
+        // getEstimationById emits opportunityId as a quoted string (e.g. "5") or "".
+        // The Opportunity oj-select-single's data provider is keyed by a numeric
+        // opportunity_id, and JET matches keys by strict type — so a string id never
+        // matches and the dropdown shows its placeholder. Coerce to Number.
+        var rawOppId = (src.opportunityId != null && src.opportunityId !== '')
+          ? src.opportunityId
+          : src.opportunity_id;
+        var oppId = (rawOppId == null || rawOppId === '') ? null : Number(rawOppId);
+        if (oppId != null && isNaN(oppId)) oppId = null;
+        // If the id is missing but we have the name, recover the id from the loaded
+        // opportunity LOV so the dropdown still resolves to the right option.
+        if (oppId == null && $page.variables.editEst_opportunity) {
+          var oppData = ($page.variables.opportunityOptionsForNew && $page.variables.opportunityOptionsForNew.data) || [];
+          var match = oppData.find(function (o) { return o.opportunity_name === $page.variables.editEst_opportunity; });
+          if (match) oppId = match.opportunity_id;
+        }
+        $page.variables.editEst_opportunityId    = oppId;
         $page.variables.editEst_currency         = src.currencyCode     || src.currency_code      || null;
         $page.variables.editEst_contractNumber   = src.contractNumber   || src.contract_number    || '';
         $page.variables.editEst_startDate        = sd;
