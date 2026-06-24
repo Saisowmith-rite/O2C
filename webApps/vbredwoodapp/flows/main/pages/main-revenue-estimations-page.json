@@ -282,7 +282,13 @@
     "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
     "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
-    "newEst_model":               { "type": "any",     "defaultValue": null },
+    "newEst_model": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [{ "chain": "filterClientsByModelChain" }]
+      }
+    },
     "newEst_currency":            { "type": "any",     "defaultValue": null },
     "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
     "newEst_projectNumber":       { "type": "string",  "defaultValue": "" },
@@ -346,6 +352,16 @@
         "keyAttributes": "opportunity_id",
         "data": []
       }
+    },
+    "clientOptionsAllRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
+    },
+    "clientModelMap": {
+      "type": "any",
+      "defaultValue": {},
+      "input": "none"
     },
     "newEst_isNewOpp": {
       "type": "boolean",

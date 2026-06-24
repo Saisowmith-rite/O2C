@@ -11,12 +11,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        // Load estimations, master clients, master currencies, and opportunities in parallel
-        var [response, clientsResp, currenciesResp, oppsResp] = await Promise.all([
+        // Load estimations, master clients, master currencies, opportunities, and
+        // rate cards in parallel. Rate cards carry client_name + revenue_model,
+        // which drive the New Estimation dialog's revenue-model -> client filter.
+        var [response, clientsResp, currenciesResp, oppsResp, rateCardsResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/listEstimations' }),
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCustomers' }),
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCurrencies' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' })
+          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' }),
+          Actions.callRest(context, { endpoint: 'oc_ratecard/listRateCards' })
         ]);
 
         if (!response.ok) {
@@ -28,6 +31,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
 
+        // Build a client_name -> [revenue_model,...] lookup from rate cards so the
+        // New Estimation dialog can show only the clients tied to the chosen
+        // revenue model (a client is "Volume-related" if it has a Volume rate card).
+        var clientModelMap = {};
+        if (rateCardsResp.ok) {
+          (rateCardsResp.body.items || []).forEach(function(rc) {
+            var name  = rc.client_name;
+            var model = rc.revenue_model;
+            if (!name || !model) { return; }
+            if (!clientModelMap[name]) { clientModelMap[name] = []; }
+            if (clientModelMap[name].indexOf(model) === -1) { clientModelMap[name].push(model); }
+          });
+        }
+        $page.variables.clientModelMap = clientModelMap;
+
         // Populate New Estimation dialog dropdowns from master data
         if (clientsResp.ok) {
           var rawCustomers = clientsResp.body.items || [];
@@ -36,6 +54,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             return { value: c.customer_name, label: c.customer_name };
           });
           masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+          // Full client list (source of truth) + the displayed list, which
+          // filterClientsByModelChain narrows when a revenue model is selected.
+          $page.variables.clientOptionsAllRaw      = masterClients;
           $page.variables.clientOptionsForNew.data = masterClients;
         }
 
