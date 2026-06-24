@@ -454,8 +454,7 @@
       "client_id": "number",
       "client_name": "string",
       "status": "string",
-      "rate_card_id": "number",
-      "revenue_model": "string"
+      "rate_card_id": "number"
     }
   },
   "eventListeners": {

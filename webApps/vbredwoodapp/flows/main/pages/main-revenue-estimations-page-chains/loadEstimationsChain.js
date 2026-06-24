@@ -31,23 +31,33 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
 
-        // From the rate cards build two lookups used by the New Estimation dialog:
-        //   clientModelMap : client_name -> [revenue_model,...]  (filters Client Name)
-        //   rcModelById    : rate_card_id -> revenue_model       (tags each opportunity)
+        // Build revenue-model lookups for the New Estimation dialog's dependent
+        // dropdowns, from BOTH rate cards and existing estimations so coverage is
+        // broad (a client/opportunity counts for a revenue model if either source
+        // ties it to that model):
+        //   clientModelMap : client_name      -> [revenue_model,...]  (filters Client Name)
+        //   oppModelMap    : opportunity_name -> [revenue_model,...]  (tags opportunities)
         var clientModelMap = {};
-        var rcModelById    = {};
+        var oppModelMap    = {};
+        var addModel = function (map, key, model) {
+          if (!key || !model) { return; }
+          if (!map[key]) { map[key] = []; }
+          if (map[key].indexOf(model) === -1) { map[key].push(model); }
+        };
+        var normName = function (s) {
+          return (s !== null && s !== undefined) ? String(s).trim().toLowerCase() : '';
+        };
+
         if (rateCardsResp.ok) {
           (rateCardsResp.body.items || []).forEach(function(rc) {
-            var name  = rc.client_name;
-            var model = rc.revenue_model;
-            if (rc.rate_card_id !== null && rc.rate_card_id !== undefined) {
-              rcModelById[String(rc.rate_card_id)] = model || null;
-            }
-            if (!name || !model) { return; }
-            if (!clientModelMap[name]) { clientModelMap[name] = []; }
-            if (clientModelMap[name].indexOf(model) === -1) { clientModelMap[name].push(model); }
+            addModel(clientModelMap, rc.client_name, rc.revenue_model);
+            addModel(oppModelMap, normName(rc.opportunity_name), rc.revenue_model);
           });
         }
+        items.forEach(function(e) {
+          addModel(clientModelMap, e.client_name, e.revenue_model);
+          addModel(oppModelMap, normName(e.opportunity_name), e.revenue_model);
+        });
         $page.variables.clientModelMap = clientModelMap;
 
         // Populate New Estimation dialog dropdowns from master data
@@ -67,12 +77,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (oppsResp.ok) {
           var opps = oppsResp.body.items || [];
 
-          // Tag each opportunity with the revenue model of its linked rate card
-          // so the dialog can filter opportunities by the selected revenue model.
+          // Tag each opportunity with the revenue models it is associated with
+          // (matched by opportunity name against rate cards / estimations) so the
+          // dialog can filter opportunities by the selected revenue model.
           opps.forEach(function(o) {
-            o.revenue_model = (o.rate_card_id !== null && o.rate_card_id !== undefined)
-              ? (rcModelById[String(o.rate_card_id)] || null)
-              : null;
+            o.revenue_models = oppModelMap[normName(o.opportunity_name)] || [];
           });
 
           // Full list (used by the Edit dialog and as the source for the New

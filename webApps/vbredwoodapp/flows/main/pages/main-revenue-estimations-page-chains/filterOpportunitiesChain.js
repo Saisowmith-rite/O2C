@@ -5,9 +5,10 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
   // Dependent dropdown for the New Estimation dialog:
   // the Opportunity dropdown is driven by the selected Revenue Model and
-  // Client Name. An opportunity already carries client_name and is tagged
-  // with revenue_model (from its linked rate card) in loadEstimationsChain.
-  // Triggered when either newEst_model or newEst_client changes.
+  // Client Name. Each opportunity carries client_name and is tagged with
+  // revenue_models (the models it is tied to via rate cards / estimations) in
+  // loadEstimationsChain. Triggered when either newEst_model or newEst_client
+  // changes.
   class filterOpportunitiesChain extends ActionChain {
 
     async run(context) {
@@ -19,17 +20,17 @@ define(['vb/action/actionChain'], (ActionChain) => {
       var allOpps = ($page.variables.opportunityOptionsForNew
                      && $page.variables.opportunityOptionsForNew.data) || [];
 
-      // Apply whichever filters are set: client_name and/or revenue_model.
+      // Apply whichever filters are set: client_name and/or revenue model.
       var filtered = allOpps.filter(function(o) {
-        var clientOk = !client || o.client_name   === client;
-        var modelOk  = !model  || o.revenue_model === model;
+        var clientOk = !client || o.client_name === client;
+        var modelOk  = !model  || (o.revenue_models && o.revenue_models.indexOf(model) !== -1);
         return clientOk && modelOk;
       });
 
       $page.variables.opportunityOptionsForNewFiltered.data = filtered;
 
-      // Clear the chosen opportunity only when its own known client/model
-      // positively conflicts with the current selection, so an autofill-driven
+      // Clear the chosen opportunity only when its own known client/models
+      // positively conflict with the current selection, so an autofill-driven
       // change (opportunity -> client/model) can't clobber a fresh selection.
       var selectedId = $page.variables.newEst_opportunityId;
       if (selectedId !== null && selectedId !== undefined) {
@@ -37,10 +38,10 @@ define(['vb/action/actionChain'], (ActionChain) => {
           return String(o.opportunity_id) === String(selectedId);
         });
         if (selOpp) {
-          var conflicts =
-            (model  && selOpp.revenue_model && selOpp.revenue_model !== model) ||
-            (client && selOpp.client_name   && selOpp.client_name   !== client);
-          if (conflicts) {
+          var modelConflict  = model && selOpp.revenue_models && selOpp.revenue_models.length > 0 &&
+                               selOpp.revenue_models.indexOf(model) === -1;
+          var clientConflict = client && selOpp.client_name && selOpp.client_name !== client;
+          if (modelConflict || clientConflict) {
             $page.variables.newEst_opportunityId = null;
             $page.variables.newEst_opportunity   = '';
           }
