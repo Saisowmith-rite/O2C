@@ -486,8 +486,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         get_cola(p_estimation_id, rls.country_id, v_yidx, v_contr_cola, v_rate_disc);
         v_cola_pow := POWER(1 + v_rate_disc / 100, GREATEST(0, v_yidx - 1));
 
-        -- Labor Revenue (billable lines only)
-        IF rls.billing_status = 'Billable' THEN
+        -- Labor Revenue: T&M and non-fixed-price models only.
+        -- Capacity and Milestone revenue comes entirely from RC milestones
+        -- (fixed_revenue); computing labor_rev here would double-count.
+        IF rls.billing_status = 'Billable'
+           AND v_est.model NOT IN ('Capacity', 'Milestone') THEN
           IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
             -- Option B: use uom_bill_rate (monthly flat amount) directly from rate card.
             -- Revenue = HC × uom_bill_rate × util%  (no hours multiplication needed).
