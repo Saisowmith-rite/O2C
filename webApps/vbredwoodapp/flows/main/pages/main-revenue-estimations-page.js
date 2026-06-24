@@ -1,12 +1,25 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainRevenueEstimationsPage {}
 
   MainRevenueEstimationsPage.prototype.getDateConverter = function(appDateFormat) {
     return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
+  };
+
+  // Validate an oj-validation-group by id. On invalid, reveal the inline messages
+  // under each field and focus the first invalid one. Returns true when valid.
+  MainRevenueEstimationsPage.prototype.checkValidationGroup = function(trackerId) {
+    var tracker = document.getElementById(trackerId || 'tracker');
+    if (!tracker) return true;
+    if (tracker.valid === 'valid') return true;
+    tracker.showMessages();
+    Context.getPageContext().getBusyContext().whenReady().then(function () {
+      tracker.focusOn('@firstInvalidShown');
+    });
+    return false;
   };
 
   function _deepClone(fc) {

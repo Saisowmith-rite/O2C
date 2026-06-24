@@ -373,6 +373,8 @@
              on-oj-close="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
 
+      <oj-validation-group id="estTracker" valid="{{ $variables.estGroupValid }}">
+
       <!-- Row 1: Revenue Model | Client Name -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
         <oj-select-single label-hint="Revenue Model *"
@@ -380,12 +382,14 @@
                           value="{{ $variables.newEst_model }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Revenue Model is required."
                           placeholder="Select revenue model"></oj-select-single>
         <oj-select-single label-hint="Client Name *"
                           data="[[ $variables.clientOptionsForNew ]]"
                           value="{{ $variables.newEst_client }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Client Name is required."
                           placeholder="Select client"></oj-select-single>
       </oj-form-layout>
 
@@ -397,6 +401,7 @@
                             value="{{ $variables.newEst_opportunityId }}"
                             item-text="opportunity_name"
                             required
+                            translations.required.message-detail="Opportunity is required."
                             placeholder="Select existing opportunity"
                             on-oj-value-action="[[ function(event) {
                               if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
@@ -417,6 +422,7 @@
           <oj-input-text label-hint="New Opportunity Name *"
                          value="{{ $variables.newEst_opportunity }}"
                          required
+                         translations.required.message-detail="Opportunity Name is required."
                          placeholder="Enter new opportunity name">
           </oj-input-text>
         </oj-bind-if>
@@ -425,6 +431,7 @@
                           value="{{ $variables.newEst_currency }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Rate Card Currency is required."
                           placeholder="Select currency"></oj-select-single>
       </oj-form-layout>
       <!-- Toggle link below opportunity field -->
@@ -464,12 +471,14 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       translations.required.message-detail="Project Start Date is required."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Project End Date (' + $application.variables.appDateDisplay + ') *' ]]"
                        value="{{ $variables.newEst_endDate }}"
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       translations.required.message-detail="Project End Date is required."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Transition End Date (' + $application.variables.appDateDisplay + ')' ]]"
                        value="{{ $variables.newEst_transitionEndDate }}"
@@ -486,15 +495,15 @@
                        placeholder="Auto-calculated"></oj-input-text>
       </oj-form-layout>
 
+      </oj-validation-group>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Create Estimation" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.newEst_client       || (!$page.variables.newEst_opportunityId && !$page.variables.newEst_opportunity) ||
-                       !$page.variables.newEst_model        || !$page.variables.newEst_currency    ||
-                       !$page.variables.newEst_startDate    || !$page.variables.newEst_endDate) return;
+                   if (!$page.functions.checkValidationGroup('estTracker')) return;
                    $page.variables.newEstDialogOpen = false;
                    $page.variables.createEstTrigger = ($page.variables.createEstTrigger || 0) + 1;
                  } ]]"></oj-button>

@@ -264,6 +264,7 @@
     },
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
+    "estGroupValid":            { "type": "string",  "defaultValue": "",    "input": "none" },
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
     "newEst_client": {
       "type": "string",
@@ -439,6 +440,7 @@
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
