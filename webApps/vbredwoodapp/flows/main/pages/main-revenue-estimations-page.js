@@ -9,6 +9,18 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
     return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
   };
 
+  // Earliest Project Start Date a new estimation may use: today minus 3 months.
+  // Backdating beyond this is blocked in the date picker and by validation.
+  // Returned as an ISO date string (yyyy-MM-dd), which is what oj-input-date's
+  // `min` attribute expects regardless of the display converter.
+  MainRevenueEstimationsPage.prototype.getMinStartDate = function() {
+    var d = new Date();
+    d.setMonth(d.getMonth() - 3);
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  };
+
   // Validate an oj-validation-group by id. On invalid, reveal the inline messages
   // under each field and focus the first invalid one. Returns true when valid.
   MainRevenueEstimationsPage.prototype.checkValidationGroup = function(trackerId) {

@@ -488,7 +488,9 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       min="[[ $page.functions.getMinStartDate() ]]"
                        translations.required.message-detail="Project Start Date is required."
+                       help.instruction="Backdating is allowed only up to 3 months."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Project End Date (' + $application.variables.appDateDisplay + ') *' ]]"
                        value="{{ $variables.newEst_endDate }}"
