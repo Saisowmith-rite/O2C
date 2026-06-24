@@ -8,6 +8,8 @@
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "rateCardId":       { "type": "number", "input": "fromCaller", "defaultValue": null },
 
     "isFetching":      { "type": "boolean", "defaultValue": false },
     "adjustedRevenue": { "type": "any",     "defaultValue": null, "input": "none" },
@@ -22,6 +24,10 @@
     "applyTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "applyDiscountChain" }] }
+    },
+    "noDiscountTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "goToRateCardChain" }] }
     }
   },
 

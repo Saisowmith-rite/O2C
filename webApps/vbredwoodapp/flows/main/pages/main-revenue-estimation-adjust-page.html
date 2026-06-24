@@ -113,13 +113,26 @@
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.applyDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px; color:#475569;">
-      <p style="margin:0;">Apply the calculated discount of
-        <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
-        uniformly to the Bill Rate/hr of all roles in the Resource Loading?</p>
-      <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual rates in the Rate Card to arrive at the desired revenue.</p>
+      <oj-bind-if test="[[ $variables.revenueModel !== 'Capacity' && $variables.revenueModel !== 'Milestone' ]]">
+        <p style="margin:0;">Apply the calculated discount of
+          <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
+          uniformly to the Bill Rate/hr of all roles in the Resource Loading?</p>
+        <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual rates in the Rate Card to arrive at the desired revenue.</p>
+      </oj-bind-if>
+      <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
+        <p style="margin:0;">Apply the calculated discount of
+          <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
+          uniformly across all RC milestone amounts?</p>
+        <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual milestone amounts in the Resource Contract to arrive at the desired revenue.</p>
+      </oj-bind-if>
     </div>
     <div slot="footer">
-      <oj-button label="No" on-oj-action="[[ function(){ $page.variables.applyDialogOpen = false; } ]]"></oj-button>
+      <oj-bind-if test="[[ $variables.revenueModel !== 'Capacity' && $variables.revenueModel !== 'Milestone' ]]">
+        <oj-button label="No — Adjust in Rate Card" on-oj-action="[[ function(){ $page.variables.noDiscountTrigger = ($page.variables.noDiscountTrigger || 0) + 1; } ]]"></oj-button>
+      </oj-bind-if>
+      <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
+        <oj-button label="No — Adjust Milestones" on-oj-action="[[ function(){ $page.variables.noDiscountTrigger = ($page.variables.noDiscountTrigger || 0) + 1; } ]]"></oj-button>
+      </oj-bind-if>
       <oj-button label="Yes, Apply to All Roles" chroming="callToAction"
                  on-oj-action="[[ function(){
                    $page.variables.applyDialogOpen = false;
