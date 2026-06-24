@@ -31,14 +31,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
 
-        // Build a client_name -> [revenue_model,...] lookup from rate cards so the
-        // New Estimation dialog can show only the clients tied to the chosen
-        // revenue model (a client is "Volume-related" if it has a Volume rate card).
+        // From the rate cards build two lookups used by the New Estimation dialog:
+        //   clientModelMap : client_name -> [revenue_model,...]  (filters Client Name)
+        //   rcModelById    : rate_card_id -> revenue_model       (tags each opportunity)
         var clientModelMap = {};
+        var rcModelById    = {};
         if (rateCardsResp.ok) {
           (rateCardsResp.body.items || []).forEach(function(rc) {
             var name  = rc.client_name;
             var model = rc.revenue_model;
+            if (rc.rate_card_id !== null && rc.rate_card_id !== undefined) {
+              rcModelById[String(rc.rate_card_id)] = model || null;
+            }
             if (!name || !model) { return; }
             if (!clientModelMap[name]) { clientModelMap[name] = []; }
             if (clientModelMap[name].indexOf(model) === -1) { clientModelMap[name].push(model); }
@@ -61,7 +65,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (oppsResp.ok) {
-          $page.variables.opportunityOptionsForNew.data = oppsResp.body.items || [];
+          var opps = oppsResp.body.items || [];
+
+          // Tag each opportunity with the revenue model of its linked rate card
+          // so the dialog can filter opportunities by the selected revenue model.
+          opps.forEach(function(o) {
+            o.revenue_model = (o.rate_card_id !== null && o.rate_card_id !== undefined)
+              ? (rcModelById[String(o.rate_card_id)] || null)
+              : null;
+          });
+
+          // Full list (used by the Edit dialog and as the source for the New
+          // dialog filter) + the New dialog's displayed list, which
+          // filterOpportunitiesChain narrows by client + revenue model.
+          $page.variables.opportunityOptionsForNew.data         = opps;
+          $page.variables.opportunityOptionsForNewFiltered.data = opps;
         }
 
         if (currenciesResp.ok) {

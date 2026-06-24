@@ -397,7 +397,7 @@
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:0;">
         <oj-bind-if test="[[ !$variables.newEst_isNewOpp ]]">
           <oj-select-single label-hint="Opportunity *"
-                            data="[[ $variables.opportunityOptionsForNew ]]"
+                            data="[[ $variables.opportunityOptionsForNewFiltered ]]"
                             value="{{ $variables.newEst_opportunityId }}"
                             item-text="opportunity_name"
                             required

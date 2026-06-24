@@ -269,7 +269,10 @@
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
     "newEst_client": {
       "type": "string",
-      "defaultValue": ""
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "filterOpportunitiesChain" }]
+      }
     },
     "newEst_autofillTrigger": {
       "type": "number",
@@ -286,7 +289,10 @@
       "type": "any",
       "defaultValue": null,
       "onValueChanged": {
-        "chains": [{ "chain": "filterClientsByModelChain" }]
+        "chains": [
+          { "chain": "filterClientsByModelChain" },
+          { "chain": "filterOpportunitiesChain" }
+        ]
       }
     },
     "newEst_currency":            { "type": "any",     "defaultValue": null },
@@ -346,6 +352,14 @@
       }
     },
     "opportunityOptionsForNew": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "opportunityLovType",
+        "keyAttributes": "opportunity_id",
+        "data": []
+      }
+    },
+    "opportunityOptionsForNewFiltered": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "opportunityLovType",
@@ -439,7 +453,9 @@
       "opportunity_name": "string",
       "client_id": "number",
       "client_name": "string",
-      "status": "string"
+      "status": "string",
+      "rate_card_id": "number",
+      "revenue_model": "string"
     }
   },
   "eventListeners": {
