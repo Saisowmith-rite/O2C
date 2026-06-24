@@ -521,6 +521,8 @@
     </div>
     <div slot="body" style="padding:8px 16px;">
 
+      <oj-validation-group id="editEstTracker" valid="{{ $variables.editEstGroupValid }}">
+
       <!-- Row 1: Revenue Model (read-only) | Client Name (read-only) -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
         <oj-input-text label-hint="Revenue Model"
@@ -538,6 +540,7 @@
                           value="{{ $variables.editEst_opportunityId }}"
                           item-text="opportunity_name"
                           required
+                          translations.required.message-detail="Opportunity is required."
                           placeholder="Select opportunity"
                           on-oj-value-action="[[ function(event) {
                             if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
@@ -571,11 +574,13 @@
         <oj-input-date label-hint="Project Start Date *"
                        value="{{ $variables.editEst_startDate }}"
                        required
+                       translations.required.message-detail="Project Start Date is required."
                        placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Project End Date *"
                        value="{{ $variables.editEst_endDate }}"
                        required
+                       translations.required.message-detail="Project End Date is required."
                        placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Transition End Date"
@@ -592,15 +597,15 @@
                        placeholder="Auto-calculated"></oj-input-text>
       </oj-form-layout>
 
+      </oj-validation-group>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.editEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Save Changes" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if ((!$page.variables.editEst_opportunityId && !$page.variables.editEst_opportunity) ||
-                       !$page.variables.editEst_currency    ||
-                       !$page.variables.editEst_startDate   || !$page.variables.editEst_endDate) return;
+                   if (!$page.functions.checkValidationGroup('editEstTracker')) return;
                    $page.variables.editEstDialogOpen = false;
                    $page.variables.updateEstTrigger = ($page.variables.updateEstTrigger || 0) + 1;
                  } ]]"></oj-button>

@@ -265,6 +265,7 @@
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
     "estGroupValid":            { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEstGroupValid":        { "type": "string",  "defaultValue": "",    "input": "none" },
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
     "newEst_client": {
       "type": "string",
