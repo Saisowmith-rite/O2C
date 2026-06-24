@@ -1,0 +1,157 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="resAllocationHome"
+  page-title="Resource Allocation"
+  page-subtitle="Revenue Accrual — allocate resources to a project"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Resource" chroming="solid" on-oj-action="[[$listeners.openAddResource]]"></oj-button>
+    </div>
+
+    <!-- Project Header -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-select-single label-hint="Project Name *" data="[[ $variables.projectNameOptionsADP ]]"
+                          value="{{ $variables.selectedProjectName }}" item-text="label"
+                          placeholder="Select project…"></oj-select-single>
+        <oj-input-text label-hint="Project ID" value="[[ $variables.ra_projId ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Client Name" value="[[ $variables.ra_client ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Opportunity Name" value="[[ $variables.ra_opp ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Opportunity ID" value="[[ $variables.ra_oppId ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Revenue Model" value="[[ $variables.ra_model ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Start Date" value="[[ $variables.ra_start ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="End Date" value="[[ $variables.ra_end ]]" readonly="true"></oj-input-text>
+      </oj-form-layout>
+    </div>
+
+    <!-- Resource Lines -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Resource Lines</h2>
+        <div style="flex:1;"></div>
+        <oj-button label="+ Add Resource" chroming="outlined" on-oj-action="[[$listeners.openAddResource]]"></oj-button>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
+          layout="fixed" style="width:100%; min-width:1500px;"
+          columns='[
+            {"headerText":"Resource ID","field":"res_id","width":"90px"},
+            {"headerText":"Employee Name","field":"emp_name","width":"130px"},
+            {"headerText":"Emp ID","field":"emp_id","width":"80px"},
+            {"headerText":"Org Designation","field":"org_desig","width":"140px"},
+            {"headerText":"Alloc Start","field":"alloc_start","width":"100px"},
+            {"headerText":"Alloc End","field":"alloc_end","width":"100px"},
+            {"headerText":"Billing Status","template":"billingTmpl","width":"110px","sortable":"disabled"},
+            {"headerText":"Resource Type","field":"res_type","width":"100px"},
+            {"headerText":"Country","field":"country","width":"80px"},
+            {"headerText":"Client Role","field":"client_role","width":"130px"},
+            {"headerText":"Grade","field":"grade","width":"60px"},
+            {"headerText":"Corp Cost/hr","field":"corp_cost","width":"90px"},
+            {"headerText":"Bill Rate/hr","field":"bill_rate","width":"90px"},
+            {"headerText":"Currency","field":"currency","width":"75px"},
+            {"headerText":"Hrs/Day","field":"hrs_day","width":"70px"},
+            {"headerText":"Alloc %","field":"alloc_pct","width":"70px"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"90px","sortable":"disabled"}
+          ]'>
+          <template slot="billingTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.billing === 'Billable' ? 'background:#E0F2FE;color:#0369A1;' : 'background:#F0FDF4;color:#166534;' ]]">
+              <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="actionsTmpl" data-oj-as="cell">
+            <oj-button label="Edit" chroming="borderless" display="icons"
+                       on-oj-action="[[ function(){
+                         var proj = $page.variables.RA_DATA[$page.variables.selectedProjectName];
+                         var row = (proj.resources || []).find(function(r){ return r.res_id === cell.row.res_id; });
+                         if (!row) return;
+                         $page.variables.editingResId = cell.row.res_id;
+                         $page.variables.newResourceRecord = {
+                           emp_name: row.emp_name, emp_id: row.emp_id,
+                           alloc_start: $page.functions.toIso(row.alloc_start), alloc_end: $page.functions.toIso(row.alloc_end),
+                           billing: row.billing, res_type: row.res_type, country: row.country,
+                           client_role: row.client_role, grade: row.grade,
+                           corp_cost: row.corp_cost, bill_rate: row.bill_rate,
+                           hrs_day: row.hrs_day, alloc_pct: parseInt(row.alloc_pct, 10) || 0
+                         };
+                         document.getElementById('resourceDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-edit"></span>
+            </oj-button>
+            <oj-button label="Delete" chroming="borderless" display="icons"
+                       on-oj-action="[[ function(){
+                         $page.variables.pendingDeleteResId = cell.row.res_id;
+                         $page.variables.pendingDeleteResName = cell.row.emp_name;
+                         document.getElementById('confirmDeleteResDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-trash"></span>
+            </oj-button>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Delete confirm -->
+<oj-dialog id="confirmDeleteResDialog" dialog-title="Remove Resource" cancel-behavior="icon" style="min-width:420px;">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0; color:var(--rw-ink-2);">
+      Remove resource <strong><oj-bind-text value="[[ $variables.pendingDeleteResName ]]"></oj-bind-text></strong> from this project?
+    </p>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('confirmDeleteResDialog').close(); } ]]"></oj-button>
+    <oj-button label="Remove" chroming="solid"
+               on-oj-action="[[ function(){ document.getElementById('confirmDeleteResDialog').close(); $page.variables.deleteResTrigger = ($page.variables.deleteResTrigger || 0) + 1; } ]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- Add / Edit Resource -->
+<oj-dialog id="resourceDialog"
+           dialog-title="[[ $variables.editingResId ? 'Edit Resource' : 'Add Resource' ]]"
+           cancel-behavior="icon" style="min-width:680px;">
+  <div slot="body">
+    <oj-form-layout max-columns="2" label-edge="top">
+      <oj-select-single label-hint="Employee Name *" data="[[ $variables.employeeOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.emp_name }}" item-text="label"
+                        required placeholder="Select employee…"
+                        on-value-changed="[[ function(e){
+                          var m = $page.variables.EMP_MASTER[e.detail.value];
+                          if (m) $page.variables.newResourceRecord = Object.assign({}, $page.variables.newResourceRecord, { emp_id: m.emp_id });
+                        } ]]"></oj-select-single>
+      <oj-input-text label-hint="Employee ID" value="[[ $variables.newResourceRecord.emp_id ]]" readonly="true" placeholder="Auto"></oj-input-text>
+      <oj-input-date label-hint="Allocation Start Date *" value="{{ $variables.newResourceRecord.alloc_start }}" required
+                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      <oj-input-date label-hint="Allocation End Date *" value="{{ $variables.newResourceRecord.alloc_end }}" required
+                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      <oj-select-single label-hint="Billing Status *" data="[[ $variables.billingOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.billing }}" item-text="label" required></oj-select-single>
+      <oj-select-single label-hint="Resource Type *" data="[[ $variables.resTypeOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.res_type }}" item-text="label" required></oj-select-single>
+      <oj-select-single label-hint="Country *" data="[[ $variables.countryOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.country }}" item-text="label" required></oj-select-single>
+      <oj-select-single label-hint="Client Role *" data="[[ $variables.roleOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.client_role }}" item-text="label" required placeholder="Select role…"></oj-select-single>
+      <oj-input-text label-hint="Grade" value="{{ $variables.newResourceRecord.grade }}" placeholder="e.g. L4"></oj-input-text>
+      <oj-input-text label-hint="Corp Cost/hr" value="{{ $variables.newResourceRecord.corp_cost }}" placeholder="e.g. $45"></oj-input-text>
+      <oj-input-text label-hint="Bill Rate/hr" value="{{ $variables.newResourceRecord.bill_rate }}" placeholder="e.g. $95"></oj-input-text>
+      <oj-input-number label-hint="Billable Hours/Day *" value="{{ $variables.newResourceRecord.hrs_day }}" min="0" max="24" step="1"></oj-input-number>
+      <oj-input-number label-hint="Allocation % *" value="{{ $variables.newResourceRecord.alloc_pct }}" min="0" max="100" step="5"></oj-input-number>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('resourceDialog').close(); } ]]"></oj-button>
+    <oj-button label="[[ $variables.editingResId ? 'Save Changes' : 'Add Resource' ]]" chroming="solid" on-oj-action="[[$listeners.saveResource]]"></oj-button>
+  </div>
+</oj-dialog>

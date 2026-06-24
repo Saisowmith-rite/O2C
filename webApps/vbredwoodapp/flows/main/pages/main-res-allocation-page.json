@@ -1,0 +1,153 @@
+{
+  "description": "Resource Allocation — Revenue Accrual. Assign resources to a project (front-end seed data).",
+  "variables": {
+    "RA_DATA": {
+      "type": "object",
+      "defaultValue": {
+        "O2C Implementation Phase 1": {
+          "id": "PRJ-2026-001", "client": "Rite Digital", "opp": "Rite O2C Implementation", "oppId": "OPP-2025-042", "model": "T&M", "start": "01-Jan-2026", "end": "31-Dec-2026",
+          "resources": [
+            { "res_id": "RES-001", "emp_name": "Santosh Kanala", "emp_id": "EMP-001", "org_desig": "Associate Consultant", "alloc_start": "01-Jan-2026", "alloc_end": "31-Dec-2026", "billing": "Billable", "res_type": "Employee", "country": "India", "client_role": "Senior Developer", "grade": "L4", "corp_cost": "$45", "bill_rate": "$95", "currency": "USD", "hrs_day": 8, "alloc_pct": "100%" },
+            { "res_id": "RES-002", "emp_name": "Priya Sharma", "emp_id": "EMP-002", "org_desig": "Delivery Manager", "alloc_start": "01-Jan-2026", "alloc_end": "30-Jun-2026", "billing": "Billable", "res_type": "Employee", "country": "India", "client_role": "Project Manager", "grade": "L5", "corp_cost": "$55", "bill_rate": "$120", "currency": "USD", "hrs_day": 8, "alloc_pct": "80%" },
+            { "res_id": "RES-003", "emp_name": "Rahul Mehta", "emp_id": "EMP-003", "org_desig": "Consultant", "alloc_start": "15-Feb-2026", "alloc_end": "31-Dec-2026", "billing": "Non-Billable", "res_type": "Employee", "country": "India", "client_role": "Business Analyst", "grade": "L3", "corp_cost": "$35", "bill_rate": "$70", "currency": "USD", "hrs_day": 8, "alloc_pct": "60%" }
+          ]
+        },
+        "HDFC Digital Transformation": {
+          "id": "PRJ-2026-002", "client": "HDFC Bank", "opp": "HDFC Digital Transformation", "oppId": "OPP-2025-043", "model": "Capacity", "start": "15-Feb-2026", "end": "14-Aug-2026",
+          "resources": [
+            { "res_id": "RES-004", "emp_name": "Anita Kumar", "emp_id": "EMP-004", "org_desig": "Associate Consultant", "alloc_start": "15-Feb-2026", "alloc_end": "14-Aug-2026", "billing": "Billable", "res_type": "Employee", "country": "India", "client_role": "QA Lead", "grade": "L4", "corp_cost": "$40", "bill_rate": "$85", "currency": "INR", "hrs_day": 8, "alloc_pct": "100%" },
+            { "res_id": "RES-005", "emp_name": "Rahul Mehta", "emp_id": "EMP-003", "org_desig": "Consultant", "alloc_start": "15-Feb-2026", "alloc_end": "14-May-2026", "billing": "Billable", "res_type": "Contractor", "country": "India", "client_role": "Business Analyst", "grade": "L3", "corp_cost": "$38", "bill_rate": "$75", "currency": "INR", "hrs_day": 8, "alloc_pct": "50%" }
+          ]
+        },
+        "Infosys ERP Modernization": {
+          "id": "PRJ-2026-003", "client": "Infosys", "opp": "Infosys ERP Modernization", "oppId": "OPP-2025-044", "model": "Milestone", "start": "01-Mar-2026", "end": "28-Feb-2027",
+          "resources": [
+            { "res_id": "RES-006", "emp_name": "Santosh Kanala", "emp_id": "EMP-001", "org_desig": "Associate Consultant", "alloc_start": "01-Mar-2026", "alloc_end": "28-Feb-2027", "billing": "Billable", "res_type": "Employee", "country": "UK", "client_role": "Senior Developer", "grade": "L4", "corp_cost": "£50", "bill_rate": "£110", "currency": "GBP", "hrs_day": 8, "alloc_pct": "100%" },
+            { "res_id": "RES-007", "emp_name": "Priya Sharma", "emp_id": "EMP-002", "org_desig": "Delivery Manager", "alloc_start": "01-Mar-2026", "alloc_end": "31-Aug-2026", "billing": "Billable", "res_type": "Employee", "country": "UK", "client_role": "Project Manager", "grade": "L5", "corp_cost": "£60", "bill_rate": "£130", "currency": "GBP", "hrs_day": 8, "alloc_pct": "60%" },
+            { "res_id": "RES-008", "emp_name": "Anita Kumar", "emp_id": "EMP-004", "org_desig": "Associate Consultant", "alloc_start": "01-Jun-2026", "alloc_end": "28-Feb-2027", "billing": "Non-Billable", "res_type": "Employee", "country": "India", "client_role": "QA Lead", "grade": "L4", "corp_cost": "$40", "bill_rate": "$85", "currency": "GBP", "hrs_day": 8, "alloc_pct": "80%" }
+          ]
+        }
+      }
+    },
+    "EMP_MASTER": {
+      "type": "object",
+      "input": "none",
+      "defaultValue": {
+        "Santosh Kanala": { "emp_id": "EMP-001", "org_desig": "Associate Consultant" },
+        "Priya Sharma":   { "emp_id": "EMP-002", "org_desig": "Delivery Manager" },
+        "Rahul Mehta":    { "emp_id": "EMP-003", "org_desig": "Consultant" },
+        "Anita Kumar":    { "emp_id": "EMP-004", "org_desig": "Associate Consultant" }
+      }
+    },
+    "selectedProjectName": {
+      "type": "string",
+      "defaultValue": "O2C Implementation Phase 1",
+      "onValueChanged": { "chains": [{ "chain": "raSelectProjectChain" }] }
+    },
+    "ra_projId":  { "type": "string", "defaultValue": "" },
+    "ra_client":  { "type": "string", "defaultValue": "" },
+    "ra_opp":     { "type": "string", "defaultValue": "" },
+    "ra_oppId":   { "type": "string", "defaultValue": "" },
+    "ra_model":   { "type": "string", "defaultValue": "" },
+    "ra_start":   { "type": "string", "defaultValue": "" },
+    "ra_end":     { "type": "string", "defaultValue": "" },
+    "resourcesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "resourceType", "keyAttributes": "res_id", "data": [] }
+    },
+    "newResourceRecord": {
+      "type": "object",
+      "defaultValue": {
+        "emp_name": "", "emp_id": "", "alloc_start": "", "alloc_end": "",
+        "billing": "Billable", "res_type": "Employee", "country": "India",
+        "client_role": "", "grade": "", "corp_cost": "", "bill_rate": "",
+        "hrs_day": 8, "alloc_pct": 100
+      }
+    },
+    "editingResId": { "type": "any", "defaultValue": null },
+    "resIdCounter": { "type": "number", "defaultValue": 9, "input": "none" },
+    "pendingDeleteResId": { "type": "any", "defaultValue": null, "input": "none" },
+    "pendingDeleteResName": { "type": "string", "defaultValue": "" },
+    "deleteResTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "deleteResourceChain" }] }
+    },
+    "projectNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [
+          { "value": "O2C Implementation Phase 1", "label": "O2C Implementation Phase 1" },
+          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
+          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
+        ]
+      }
+    },
+    "employeeOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [
+          { "value": "Santosh Kanala", "label": "Santosh Kanala" },
+          { "value": "Priya Sharma", "label": "Priya Sharma" },
+          { "value": "Rahul Mehta", "label": "Rahul Mehta" },
+          { "value": "Anita Kumar", "label": "Anita Kumar" }
+        ]
+      }
+    },
+    "billingOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Billable", "label": "Billable" }, { "value": "Non-Billable", "label": "Non-Billable" } ] }
+    },
+    "resTypeOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Employee", "label": "Employee" }, { "value": "Contractor", "label": "Contractor" } ] }
+    },
+    "countryOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "India", "label": "India" }, { "value": "UK", "label": "UK" }, { "value": "USA", "label": "USA" } ] }
+    },
+    "roleOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [
+          { "value": "Senior Developer", "label": "Senior Developer" },
+          { "value": "Project Manager", "label": "Project Manager" },
+          { "value": "Business Analyst", "label": "Business Analyst" },
+          { "value": "QA Lead", "label": "QA Lead" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "resourceType": {
+      "res_id": "string", "emp_name": "string", "emp_id": "string", "org_desig": "string",
+      "alloc_start": "string", "alloc_end": "string", "billing": "string", "res_type": "string",
+      "country": "string", "client_role": "string", "grade": "string", "corp_cost": "string",
+      "bill_rate": "string", "currency": "string", "hrs_day": "number", "alloc_pct": "string"
+    },
+    "lovOptionType": { "value": "string", "label": "string" }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "raSelectProjectChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "accrualNavChain" }] },
+    "openAddResource": { "chains": [{ "chain": "openAddResourceChain" }] },
+    "saveResource": { "chains": [{ "chain": "saveResourceChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

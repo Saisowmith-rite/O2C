@@ -1,0 +1,21 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class openAddProjectChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      $page.variables.editingProjectId = null;
+      $page.variables.newProjectRecord = {
+        client: '', opportunity: '', opportunity_id: '', order_id: '',
+        contract_id: '', project_name: '', project_id: '',
+        currency: 'USD', revenue_model: 'T&M', start_date: '', end_date: ''
+      };
+      document.getElementById('projectDialog').open();
+    }
+  }
+
+  return openAddProjectChain;
+});

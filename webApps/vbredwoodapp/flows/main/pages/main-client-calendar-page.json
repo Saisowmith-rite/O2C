@@ -1,0 +1,228 @@
+{
+  "description": "Client Calendar — Revenue Accrual. Holiday/working-day calendar per client + location (front-end seed data).",
+  "variables": {
+    "CC_DATA": {
+      "type": "object",
+      "defaultValue": {
+        "Rite Digital": {
+          "opps": ["Rite O2C Implementation"],
+          "locations": {
+            "India": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "02-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true },
+              { "date": "03-Jun-2026", "day": "Wednesday", "desc": "Working Day", "work": true },
+              { "date": "04-Jun-2026", "day": "Thursday", "desc": "Working Day", "work": true },
+              { "date": "05-Jun-2026", "day": "Friday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "08-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "09-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true },
+              { "date": "10-Jun-2026", "day": "Wednesday", "desc": "Working Day", "work": true },
+              { "date": "11-Jun-2026", "day": "Thursday", "desc": "Working Day", "work": true },
+              { "date": "12-Jun-2026", "day": "Friday", "desc": "Working Day", "work": true },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "15-Jun-2026", "day": "Monday", "desc": "Eid al-Adha", "work": false },
+              { "date": "16-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true },
+              { "date": "17-Jun-2026", "day": "Wednesday", "desc": "Working Day", "work": true },
+              { "date": "18-Jun-2026", "day": "Thursday", "desc": "Working Day", "work": true },
+              { "date": "19-Jun-2026", "day": "Friday", "desc": "Working Day", "work": true },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "22-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "23-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true },
+              { "date": "24-Jun-2026", "day": "Wednesday", "desc": "Working Day", "work": true },
+              { "date": "25-Jun-2026", "day": "Thursday", "desc": "Working Day", "work": true },
+              { "date": "26-Jun-2026", "day": "Friday", "desc": "Working Day", "work": true },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "29-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ],
+            "UK": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "15-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ],
+            "USA": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "19-Jun-2026", "day": "Friday", "desc": "Juneteenth", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ]
+          }
+        },
+        "HDFC Bank": {
+          "opps": ["HDFC Digital Transformation"],
+          "locations": {
+            "India": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "15-Jun-2026", "day": "Monday", "desc": "Eid al-Adha", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ],
+            "UK": [
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false }
+            ],
+            "USA": [
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "19-Jun-2026", "day": "Friday", "desc": "Juneteenth", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false }
+            ]
+          }
+        },
+        "Infosys": {
+          "opps": ["Infosys ERP Modernization"],
+          "locations": {
+            "India": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "15-Jun-2026", "day": "Monday", "desc": "Eid al-Adha", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ],
+            "UK": [
+              { "date": "01-Jun-2026", "day": "Monday", "desc": "Working Day", "work": true },
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "30-Jun-2026", "day": "Tuesday", "desc": "Working Day", "work": true }
+            ],
+            "USA": [
+              { "date": "06-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "07-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "13-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "14-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "19-Jun-2026", "day": "Friday", "desc": "Juneteenth", "work": false },
+              { "date": "20-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "21-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false },
+              { "date": "27-Jun-2026", "day": "Saturday", "desc": "Weekend", "work": false },
+              { "date": "28-Jun-2026", "day": "Sunday", "desc": "Weekend", "work": false }
+            ]
+          }
+        }
+      }
+    },
+    "selectedClient": {
+      "type": "string",
+      "defaultValue": "Rite Digital",
+      "onValueChanged": { "chains": [{ "chain": "ccClientChangeChain" }] }
+    },
+    "selectedOpp": { "type": "string", "defaultValue": "Rite O2C Implementation" },
+    "selectedLocation": {
+      "type": "string",
+      "defaultValue": "India",
+      "onValueChanged": { "chains": [{ "chain": "ccReloadChain" }] }
+    },
+    "calendarTitle": { "type": "string", "defaultValue": "" },
+    "calendarADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "calRowType", "keyAttributes": "rowKey", "data": [] }
+    },
+    "clientOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [
+          { "value": "Rite Digital", "label": "Rite Digital" },
+          { "value": "HDFC Bank", "label": "HDFC Bank" },
+          { "value": "Infosys", "label": "Infosys" }
+        ]
+      }
+    },
+    "oppOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Rite O2C Implementation", "label": "Rite O2C Implementation" } ] }
+    },
+    "locationOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [ { "value": "India", "label": "India" }, { "value": "UK", "label": "UK" }, { "value": "USA", "label": "USA" } ]
+      }
+    },
+    "workdayOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Yes", "label": "Yes" }, { "value": "No", "label": "No" } ] }
+    },
+    "newCalEntry": {
+      "type": "object",
+      "defaultValue": { "client": "Rite Digital", "opp": "Rite O2C Implementation", "location": "India", "date": "", "workday": "Yes" }
+    },
+    "pendingToggleDate": { "type": "string", "defaultValue": "", "input": "none" },
+    "ccToggleTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "ccToggleWorkdayChain" }] }
+    }
+  },
+  "types": {
+    "calRowType": {
+      "rowKey": "string", "date": "string", "day": "string", "location": "string", "desc": "string", "work": "boolean"
+    },
+    "lovOptionType": { "value": "string", "label": "string" }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "ccReloadChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
+    "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
+    "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

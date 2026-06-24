@@ -1,0 +1,91 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="clientCalendarHome"
+  page-title="Client Calendar"
+  page-subtitle="Revenue Accrual — working-day &amp; holiday calendar per client and location"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+      <oj-button label="+ Add Entry" chroming="solid" on-oj-action="[[$listeners.openAddEntry]]"></oj-button>
+    </div>
+
+    <!-- Filter -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-select-single label-hint="Client Name" data="[[ $variables.clientOptionsADP ]]"
+                          value="{{ $variables.selectedClient }}" item-text="label"></oj-select-single>
+        <oj-select-single label-hint="Opportunity Name" data="[[ $variables.oppOptionsADP ]]"
+                          value="{{ $variables.selectedOpp }}" item-text="label"></oj-select-single>
+        <oj-select-single label-hint="Location" data="[[ $variables.locationOptionsADP ]]"
+                          value="{{ $variables.selectedLocation }}" item-text="label"></oj-select-single>
+      </oj-form-layout>
+    </div>
+
+    <!-- Calendar table -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+          <oj-bind-text value="[[ $variables.calendarTitle ]]"></oj-bind-text>
+        </h2>
+      </div>
+      <div class="tbl-wrap">
+        <oj-table id="calendarTable" aria-label="Client Calendar" data="[[ $variables.calendarADP ]]"
+          layout="fixed" style="width:100%;"
+          columns='[
+            {"headerText":"Date","field":"date","width":"16%"},
+            {"headerText":"Day","field":"day","width":"16%"},
+            {"headerText":"Location","field":"location","width":"14%"},
+            {"headerText":"Description","field":"desc","width":"28%"},
+            {"headerText":"Workday?","template":"workTmpl","width":"14%","sortable":"disabled"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
+          ]'>
+          <template slot="workTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.work ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF2F2;color:#991B1B;' ]]">
+              <oj-bind-text value="[[ cell.row.work ? 'Yes' : 'No' ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="actionsTmpl" data-oj-as="cell">
+            <oj-button label="Toggle Workday" chroming="borderless" display="icons"
+                       title="Toggle workday"
+                       on-oj-action="[[ function(){
+                         $page.variables.pendingToggleDate = cell.row.date;
+                         $page.variables.ccToggleTrigger = ($page.variables.ccToggleTrigger || 0) + 1;
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-refresh"></span>
+            </oj-button>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>
+
+<!-- Add Calendar Entry -->
+<oj-dialog id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
+  <div slot="body">
+    <oj-form-layout max-columns="1" label-edge="top">
+      <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
+                        value="{{ $variables.newCalEntry.client }}" item-text="label" required></oj-select-single>
+      <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
+                        value="{{ $variables.newCalEntry.location }}" item-text="label" required></oj-select-single>
+      <oj-input-date label-hint="Date *" value="{{ $variables.newCalEntry.date }}" required
+                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      <oj-select-single label-hint="Workday? *" data="[[ $variables.workdayOptionsADP ]]"
+                        value="{{ $variables.newCalEntry.workday }}" item-text="label" required></oj-select-single>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('calEntryDialog').close(); } ]]"></oj-button>
+    <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveCalEntry]]"></oj-button>
+  </div>
+</oj-dialog>
