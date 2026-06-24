@@ -69,6 +69,8 @@
                      $page.variables.newEst_client            = '';
                      $page.variables.newEst_opportunity       = '';
                      $page.variables.newEst_opportunityId     = null;
+                     $page.variables.newEst_oppRcId           = null;
+                     $page.variables.newEst_rateCardId        = null;
                      $page.variables.newEst_model             = null;
                      $page.variables.newEst_currency          = null;
                      $page.variables.newEst_contractNumber    = '';
@@ -398,22 +400,33 @@
         <oj-bind-if test="[[ !$variables.newEst_isNewOpp ]]">
           <oj-select-single label-hint="Opportunity *"
                             data="[[ $variables.opportunityOptionsForNewFiltered ]]"
-                            value="{{ $variables.newEst_opportunityId }}"
+                            value="{{ $variables.newEst_oppRcId }}"
                             item-text="opportunity_name"
                             required
                             translations.required.message-detail="Opportunity is required."
                             placeholder="Select existing opportunity"
                             on-oj-value-action="[[ function(event) {
                               if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                                /* Option is a rate-card match: it carries everything needed to
+                                   identify the opportunity and auto-fill the dependent fields. */
                                 var opp = event.detail.itemContext.data;
+                                $page.variables.newEst_oppRcId         = opp.rate_card_id;
+                                $page.variables.newEst_rateCardId      = opp.rate_card_id;
                                 $page.variables.newEst_opportunityId   = opp.opportunity_id;
                                 $page.variables.newEst_opportunity     = opp.opportunity_name || '';
                                 $page.variables.newEst_client          = opp.client_name || '';
+                                $page.variables.newEst_model           = opp.revenue_model || $page.variables.newEst_model;
+                                if (opp.currency_code)        $page.variables.newEst_currency       = opp.currency_code;
+                                $page.variables.newEst_contractNumber  = opp.contract_number || '';
+                                if (opp.effective_start_date) $page.variables.newEst_startDate      = opp.effective_start_date;
+                                if (opp.effective_end_date)   $page.variables.newEst_endDate        = opp.effective_end_date;
+                                /* Look up the project number for this client. */
                                 $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;
                               } else {
+                                $page.variables.newEst_oppRcId       = null;
+                                $page.variables.newEst_rateCardId    = null;
                                 $page.variables.newEst_opportunityId = null;
                                 $page.variables.newEst_opportunity   = '';
-                                $page.variables.newEst_client        = '';
                               }
                             } ]]">
           </oj-select-single>
@@ -440,6 +453,8 @@
           <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
             on-click="[[ function() {
               $page.variables.newEst_isNewOpp = true;
+              $page.variables.newEst_oppRcId = null;
+              $page.variables.newEst_rateCardId = null;
               $page.variables.newEst_opportunityId = null;
               $page.variables.newEst_opportunity = '';
             } ]]">+ Create new opportunity</span>
@@ -448,6 +463,8 @@
           <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
             on-click="[[ function() {
               $page.variables.newEst_isNewOpp = false;
+              $page.variables.newEst_oppRcId = null;
+              $page.variables.newEst_rateCardId = null;
               $page.variables.newEst_opportunityId = null;
               $page.variables.newEst_opportunity = '';
             } ]]">← Select existing</span>

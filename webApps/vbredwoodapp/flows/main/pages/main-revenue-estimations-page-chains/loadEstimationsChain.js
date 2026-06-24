@@ -31,33 +31,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
 
-        // Build revenue-model lookups for the New Estimation dialog's dependent
-        // dropdowns, from BOTH rate cards and existing estimations so coverage is
-        // broad (a client/opportunity counts for a revenue model if either source
-        // ties it to that model):
-        //   clientModelMap : client_name      -> [revenue_model,...]  (filters Client Name)
-        //   oppModelMap    : opportunity_name -> [revenue_model,...]  (tags opportunities)
+        // Keep the raw rate cards — they carry the authoritative
+        // (client_name, opportunity_name, revenue_model, rate_card_id, currency,
+        // dates) tuples used to build the New Estimation dialog's Opportunity
+        // dropdown (see filterOpportunitiesChain).
+        var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
+        $page.variables.rateCardsRaw = rateCards;
+
+        // Build client_name -> [revenue_model,...] from BOTH rate cards and
+        // existing estimations so the Client Name dropdown shows every client
+        // tied to the chosen revenue model.
         var clientModelMap = {};
-        var oppModelMap    = {};
         var addModel = function (map, key, model) {
           if (!key || !model) { return; }
           if (!map[key]) { map[key] = []; }
           if (map[key].indexOf(model) === -1) { map[key].push(model); }
         };
-        var normName = function (s) {
-          return (s !== null && s !== undefined) ? String(s).trim().toLowerCase() : '';
-        };
-
-        if (rateCardsResp.ok) {
-          (rateCardsResp.body.items || []).forEach(function(rc) {
-            addModel(clientModelMap, rc.client_name, rc.revenue_model);
-            addModel(oppModelMap, normName(rc.opportunity_name), rc.revenue_model);
-          });
-        }
-        items.forEach(function(e) {
-          addModel(clientModelMap, e.client_name, e.revenue_model);
-          addModel(oppModelMap, normName(e.opportunity_name), e.revenue_model);
-        });
+        rateCards.forEach(function(rc) { addModel(clientModelMap, rc.client_name, rc.revenue_model); });
+        items.forEach(function(e)     { addModel(clientModelMap, e.client_name,  e.revenue_model);  });
         $page.variables.clientModelMap = clientModelMap;
 
         // Populate New Estimation dialog dropdowns from master data
@@ -75,21 +66,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (oppsResp.ok) {
-          var opps = oppsResp.body.items || [];
-
-          // Tag each opportunity with the revenue models it is associated with
-          // (matched by opportunity name against rate cards / estimations) so the
-          // dialog can filter opportunities by the selected revenue model.
-          opps.forEach(function(o) {
-            o.revenue_models = oppModelMap[normName(o.opportunity_name)] || [];
-          });
-
-          // Full list (used by the Edit dialog and as the source for the New
-          // dialog filter) + the New dialog's displayed list, which
-          // filterOpportunitiesChain narrows by client + revenue model.
-          $page.variables.opportunityOptionsForNew.data         = opps;
-          $page.variables.opportunityOptionsForNewFiltered.data = opps;
+          // Master opportunity list — used by the Edit dialog and to resolve a
+          // rate card's opportunity_name back to its canonical opportunity_id.
+          $page.variables.opportunityOptionsForNew.data = oppsResp.body.items || [];
         }
+
+        // Seed the New dialog's Opportunity options (rate-card sourced). With no
+        // revenue model / client selected this yields every rate-card opportunity;
+        // it is re-narrowed whenever newEst_model / newEst_client change.
+        await Actions.callChain(context, { chain: 'filterOpportunitiesChain' });
 
         if (currenciesResp.ok) {
           var masterCurrencies = (currenciesResp.body.items || []).map(function(c) {

@@ -3,50 +3,79 @@
 define(['vb/action/actionChain'], (ActionChain) => {
   'use strict';
 
-  // Dependent dropdown for the New Estimation dialog:
-  // the Opportunity dropdown is driven by the selected Revenue Model and
-  // Client Name. Each opportunity carries client_name and is tagged with
-  // revenue_models (the models it is tied to via rate cards / estimations) in
-  // loadEstimationsChain. Triggered when either newEst_model or newEst_client
-  // changes.
+  // Dependent dropdown for the New Estimation dialog.
+  // The Opportunity options are sourced from RATE CARDS (not the opportunity
+  // master), because a rate card carries the authoritative
+  // (client_name, opportunity_name, revenue_model, rate_card_id, currency, dates)
+  // tuple. Opportunity names are reused across clients via rate cards, so
+  // filtering the master by client misses valid matches — the rate card is the
+  // real link between a client + revenue model and an opportunity.
+  //
+  // Triggered when newEst_model or newEst_client changes (and once on load).
   class filterOpportunitiesChain extends ActionChain {
 
     async run(context) {
       const { $page } = context;
 
-      var model   = $page.variables.newEst_model;
-      var client  = $page.variables.newEst_client;
-      // Full, tagged opportunity list (kept intact for the Edit dialog).
-      var allOpps = ($page.variables.opportunityOptionsForNew
-                     && $page.variables.opportunityOptionsForNew.data) || [];
+      var model     = $page.variables.newEst_model;
+      var client    = $page.variables.newEst_client;
+      var rateCards = $page.variables.rateCardsRaw || [];
 
-      // client_name is always present on an opportunity, so it is the reliable
-      // filter. The revenue model link (derived by name from rate cards /
-      // estimations) is best-effort, so apply it as a preference, not a hard gate.
-      var byClient = allOpps.filter(function(o) {
-        return !client || o.client_name === client;
-      });
-      var byBoth = byClient.filter(function(o) {
-        return !model || (o.revenue_models && o.revenue_models.indexOf(model) !== -1);
+      // opportunity_name is globally unique in the master, so it maps to a
+      // single canonical opportunity_id (used by createEstimation when present).
+      var masterOpps = ($page.variables.opportunityOptionsForNew
+                        && $page.variables.opportunityOptionsForNew.data) || [];
+      var oppIdByName = {};
+      masterOpps.forEach(function(o) {
+        if (o.opportunity_name) { oppIdByName[o.opportunity_name] = o.opportunity_id; }
       });
 
-      // Prefer opportunities that match the selected revenue model; if none of
-      // this client's opportunities are tied to that model, fall back to the
-      // client's opportunities so a valid opportunity can still be selected.
-      var filtered = (model && byBoth.length === 0) ? byClient : byBoth;
+      // Rate cards matching the selected client and/or revenue model.
+      var matches = rateCards.filter(function(rc) {
+        var clientOk = !client || rc.client_name   === client;
+        var modelOk  = !model  || rc.revenue_model === model;
+        return clientOk && modelOk;
+      });
 
-      $page.variables.opportunityOptionsForNewFiltered.data = filtered;
+      // One option per opportunity_name; prefer an Approved rate card, otherwise
+      // keep the first seen (the list arrives newest-first).
+      var byName = {};
+      matches.forEach(function(rc) {
+        var key  = rc.opportunity_name;
+        if (!key) { return; }
+        var prev = byName[key];
+        if (!prev || (rc.status === 'Approved' && prev.status !== 'Approved')) {
+          byName[key] = rc;
+        }
+      });
 
-      // Clear the chosen opportunity only when its client no longer matches the
-      // selected client (the reliable signal). The revenue model is left out of
-      // the conflict check so an autofill-driven model change can't clobber a
-      // fresh selection.
-      var selectedId = $page.variables.newEst_opportunityId;
-      if (selectedId !== null && selectedId !== undefined && client) {
-        var selOpp = allOpps.find(function(o) {
-          return String(o.opportunity_id) === String(selectedId);
+      var toDate = function(v) { return v ? String(v).substring(0, 10) : ''; };
+      var options = Object.keys(byName).map(function(name) {
+        var rc = byName[name];
+        return {
+          rate_card_id:         rc.rate_card_id,
+          opportunity_id:       (oppIdByName[name] !== undefined ? oppIdByName[name] : null),
+          opportunity_name:     name,
+          client_name:          rc.client_name,
+          revenue_model:        rc.revenue_model,
+          currency_code:        rc.currency_code || null,
+          contract_number:      rc.contract_number || '',
+          effective_start_date: toDate(rc.effective_start_date),
+          effective_end_date:   toDate(rc.effective_end_date)
+        };
+      });
+      options.sort(function(a, b) { return a.opportunity_name.localeCompare(b.opportunity_name); });
+
+      $page.variables.opportunityOptionsForNewFiltered.data = options;
+
+      // Drop a stale selection if the chosen rate card is no longer in the list.
+      var selectedRcId = $page.variables.newEst_oppRcId;
+      if (selectedRcId !== null && selectedRcId !== undefined) {
+        var stillThere = options.some(function(o) {
+          return String(o.rate_card_id) === String(selectedRcId);
         });
-        if (selOpp && selOpp.client_name && selOpp.client_name !== client) {
+        if (!stillThere) {
+          $page.variables.newEst_oppRcId       = null;
           $page.variables.newEst_opportunityId = null;
           $page.variables.newEst_opportunity   = '';
         }

@@ -284,6 +284,7 @@
     },
     "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
+    "newEst_oppRcId":             { "type": "any",     "defaultValue": null },
     "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
     "newEst_model": {
       "type": "any",
@@ -362,10 +363,15 @@
     "opportunityOptionsForNewFiltered": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
-        "itemType": "opportunityLovType",
-        "keyAttributes": "opportunity_id",
+        "itemType": "oppRcOptionType",
+        "keyAttributes": "rate_card_id",
         "data": []
       }
+    },
+    "rateCardsRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
     },
     "clientOptionsAllRaw": {
       "type": "any[]",
@@ -455,6 +461,17 @@
       "client_name": "string",
       "status": "string",
       "rate_card_id": "number"
+    },
+    "oppRcOptionType": {
+      "rate_card_id": "number",
+      "opportunity_id": "number",
+      "opportunity_name": "string",
+      "client_name": "string",
+      "revenue_model": "string",
+      "currency_code": "string",
+      "contract_number": "string",
+      "effective_start_date": "string",
+      "effective_end_date": "string"
     }
   },
   "eventListeners": {
