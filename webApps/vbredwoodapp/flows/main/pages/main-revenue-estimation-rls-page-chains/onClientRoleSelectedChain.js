@@ -30,8 +30,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (response.ok) {
-          var items = (response.body && response.body.items) || [];
-          if (items.length > 0) {
+          var allItems = (response.body && response.body.items) || [];
+          var currencyCode = $page.variables.currencyCode || 'INR';
+
+          /* Filter by estimation currency — same role/country may have INR and USD rows */
+          var items = allItems.filter(function(r) {
+            return r.currency_code === currencyCode;
+          });
+
+          if (items.length === 0) {
+            /* No entry for this role/country/currency — warn the user */
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Corp Rate Not Defined',
+              message: 'No active Corp Rate Master entry found for this role / country / ' + currencyCode + '. Please define it before saving.',
+              type: 'warning',
+              displayMode: 'transient'
+            });
+          } else {
             var rate = items[0];
             if (rate.cost_per_hr         != null) { $page.variables.newRls_corpRate = String(rate.cost_per_hr); }
             /* Only seed bill rate when the field is empty — preserves T&M rate-card rate on edit */

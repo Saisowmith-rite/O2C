@@ -33,7 +33,7 @@ BEGIN
   FOR est IN (
     SELECT estimation_id, estimation_number
       FROM oc_estimation
-     WHERE revenue_model IN ('Capacity', 'Milestone')
+     WHERE model          IN ('Capacity', 'Milestone')
        AND status        IN ('Draft', 'PendingL1', 'PendingL2')
        AND is_latest      = 'Y'
      ORDER BY estimation_id
