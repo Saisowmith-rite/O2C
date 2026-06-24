@@ -21,6 +21,21 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
     return d.getFullYear() + '-' + m + '-' + day;
   };
 
+  // Earliest date allowed for Project End Date / Transition End Date: the day
+  // after the chosen Project Start Date, so both must fall strictly after it.
+  // Returns null when no start date is set yet (no constraint). startDate is an
+  // ISO string (yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss) as stored by oj-input-date.
+  MainRevenueEstimationsPage.prototype.getMinEndDate = function(startDate) {
+    if (!startDate) { return null; }
+    var parts = String(startDate).substring(0, 10).split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(mo) || isNaN(d)) { return null; }
+    var dt = new Date(y, mo - 1, d + 1); // +1 day; Date normalizes month/year rollover
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var day = String(dt.getDate()).padStart(2, '0');
+    return dt.getFullYear() + '-' + m + '-' + day;
+  };
+
   // Validate an oj-validation-group by id. On invalid, reveal the inline messages
   // under each field and focus the first invalid one. Returns true when valid.
   MainRevenueEstimationsPage.prototype.checkValidationGroup = function(trackerId) {

@@ -497,12 +497,16 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
                        translations.required.message-detail="Project End Date is required."
+                       help.instruction="Must be after the Project Start Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Transition End Date (' + $application.variables.appDateDisplay + ')' ]]"
                        value="{{ $variables.newEst_transitionEndDate }}"
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
+                       min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
+                       help.instruction="Must be after the Project Start Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
