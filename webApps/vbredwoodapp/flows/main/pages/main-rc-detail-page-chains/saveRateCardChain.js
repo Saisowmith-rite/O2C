@@ -175,6 +175,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         result = result || {};
 
         var createdId = result.rateCardId || result.rate_card_id;
+        var savedRcId = isEdit ? $page.variables.rateCardId : createdId;
+        var rcModel   = hdr.revenueModel || '';
+
+        /* For Capacity/Milestone RCs, sync estimated_revenue, percent_of_total,
+           and recompute PNL for all linked estimations. Non-fatal. */
+        if (savedRcId && (rcModel === 'Capacity' || rcModel === 'Milestone')) {
+          try {
+            await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: actor })
+            });
+          } catch (syncErr) {
+            console.warn('[saveRateCardChain] sync-milestone-pnl non-fatal:', syncErr && syncErr.message);
+          }
+        }
 
         if (!isEdit && createdId) {
           $page.variables.rateCardId  = createdId;
