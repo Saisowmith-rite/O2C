@@ -506,7 +506,8 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
-                       help.instruction="Must be after the Project Start Date."
+                       max="[[ $page.functions.getMaxTransitionDate($variables.newEst_startDate) ]]"
+                       help.instruction="Must be after the Project Start Date and within 12 months of it."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
