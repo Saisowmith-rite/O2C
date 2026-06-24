@@ -3,7 +3,8 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  /* Pick the rate card for this estimation — opportunity match first, then client. */
+  /* Pick the rate card for this estimation — opportunity match first, then client+approved.
+     Never falls back to an unrelated rate card. */
   function matchRateCard(allRc, clientName, oppName) {
     var clientL = (clientName || '').toLowerCase();
     var oppL    = (oppName || '').toLowerCase();
@@ -16,8 +17,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL;
     });
     if (byClientApproved.length) return byClientApproved[0];
-    var anyApproved = allRc.filter(function (rc) { return rc.status === 'Approved'; });
-    return anyApproved.length ? anyApproved[0] : null;
+    /* No match — do NOT fall back to an unrelated approved rate card */
+    return null;
   }
 
   class navigateToRmdChain extends ActionChain {
@@ -62,19 +63,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         });
       } else {
-        // No rate card yet for this opportunity — open the create flow and inform the user.
+        /* No RC linked and name-match failed — go to the Rate Cards list so the
+           user can open and link the correct one. */
         await Actions.fireNotificationEvent(context, {
-          summary: 'No Revenue Model Definition found',
-          message: 'No rate card exists for this opportunity yet. Opening a new Revenue Model Definition.',
+          summary: 'No Rate Card linked',
+          message: 'No Rate Card is linked to this estimation. Open the correct Rate Card from the list and use "Back to Estimation" to link it.',
           type: 'warning', displayMode: 'transient'
         });
-        await Actions.navigateToPage(context, {
-          page: 'main-rc-detail',
-          params: {
-            returnEstimationId: estId,
-            returnEstimationNumber: estNumber
-          }
-        });
+        await Actions.navigateToPage(context, { page: 'main-rate-cards' });
       }
     }
   }
