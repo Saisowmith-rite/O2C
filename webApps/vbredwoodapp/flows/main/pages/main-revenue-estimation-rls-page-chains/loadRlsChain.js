@@ -47,6 +47,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var body   = response.body || {};
         var items  = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
 
+        /* Auto-seed RLS from rate card for T&M estimations when no lines exist yet */
+        if (items.length === 0 && $page.variables.revenueModel === 'Labor / T&M') {
+          try {
+            var seedResp = await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/rls/seed-from-rc',
+              { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' }
+            );
+            if (seedResp.ok) {
+              var reloadResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
+              if (reloadResp.ok) {
+                var reloadBody = reloadResp.body || {};
+                items = Array.isArray(reloadBody.items) ? reloadBody.items : (Array.isArray(reloadBody) ? reloadBody : []);
+              }
+            }
+          } catch (seedErr) {
+            console.warn('[loadRlsChain] T&M auto-seed failed:', seedErr && seedErr.message);
+          }
+        }
+
         /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
         items = items.map(function(item) {
           var staffedRole = roleMap[item.role_id];

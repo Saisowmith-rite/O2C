@@ -24,6 +24,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       /* Build line using camelCase keys — matches backend JSON_TABLE PATH definitions */
       var line = {
+        lineId:              isEdit ? (editRow.line_id || null) : null,
         lineNo:              nextLineNo,
         roleName:            $page.variables.newRls_roleName                      || null,
         roleId:              Number($page.variables.newRls_clientRole)            || null,

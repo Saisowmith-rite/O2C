@@ -65,7 +65,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           effectiveStartDate: line.effectiveStartDate || null,
           effectiveEndDate:   line.effectiveEndDate || null,
           percentOfTotal:     toNum(line.percentOfTotal),
-          accrualStatus:      line.accrualStatus || null
+          accrualStatus:      line.accrualStatus || ((headerRecord.revenueModel === 'Milestone' || headerRecord.revenueModel === 'Capacity') ? 'Pending' : null)
         };
 
         if (headerRecord.revenueModel === 'Capacity' || headerRecord.revenueModel === 'Milestone') {

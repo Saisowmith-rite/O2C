@@ -1,0 +1,453 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="tmBreakdownPage"
+  page-title="Calculation Breakdown — T&amp;M"
+  display-mode="mixed">
+
+  <!-- HEADER -->
+  <div slot="search"
+       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
+
+    <span title="Back"
+          style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none;"
+          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
+
+    <span style="font-size:18px; font-weight:700; color:#fff;">Calculation Breakdown</span>
+    <span style="font-size:13px; color:rgba(255,255,255,0.7); font-weight:500; background:rgba(255,255,255,0.12); padding:2px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.25);">Labor / T&amp;M</span>
+
+    <div style="flex:1;"></div>
+
+    <oj-bind-if test="[[ $variables.estimationNumber ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ $variables.estimationStatus ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
+        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+
+  </div>
+
+  <!-- PAGE BODY -->
+  <div style="padding:0 24px 60px;">
+
+    <!-- Loading -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:80px;">
+        <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <oj-bind-if test="[[ !$variables.isFetching ]]">
+
+      <!-- ═══════════════════ SUMMARY KPIs ══════════════════════════ -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:28px 0 24px;">
+
+        <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Labor Revenue</div>
+          <div style="font-size:22px; font-weight:700; color:#1E293B;">
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.laborRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.laborRevFormula || '' ]]"></oj-bind-text>
+          </div>
+        </div>
+
+        <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Gross Revenue</div>
+          <div style="font-size:22px; font-weight:700; color:#1E293B;">
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.grossRevFormula || '' ]]"></oj-bind-text>
+          </div>
+        </div>
+
+        <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Total Cost</div>
+          <div style="font-size:22px; font-weight:700; color:#1E293B;">
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.totalCost, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.totalCostFormula || '' ]]"></oj-bind-text>
+          </div>
+        </div>
+
+        <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Resource Cost</div>
+          <div style="font-size:22px; font-weight:700; color:#475569;">
+            <oj-bind-text value="[[ $page.functions.formatCurrency($variables.summaryKpis.resourceCost, $variables.currencyCode) ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">Corp rate × billed hours per resource</div>
+        </div>
+
+        <div style="background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:6px;">Gross Margin %</div>
+          <div style="[[ 'font-size:22px; font-weight:700; color:' + (($variables.summaryKpis.grossMarginPct || 0) >= 0 ? '#16A34A' : '#DC2626') ]]">
+            <oj-bind-text value="[[ ($variables.summaryKpis.grossMarginPct || 0).toFixed(2) + '%' ]]"></oj-bind-text>
+          </div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+            <oj-bind-text value="[[ $variables.summaryKpis.grossMarginFormula || '' ]]"></oj-bind-text>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════ P&L RECONCILIATION ══════════════════════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; cursor:pointer; background:#1E293B;"
+             on-click="[[ function(){ $page.variables.pnlOpen = !$page.variables.pnlOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-report" style="font-size:16px; color:#94A3B8;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#F1F5F9;">P&amp;L Reconciliation — Evidence for Financial Summary</span>
+          </div>
+          <span style="font-size:18px; color:#94A3B8; font-weight:300;">
+            <oj-bind-text value="[[ $variables.pnlOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.pnlOpen ]]">
+          <div style="padding:10px 20px 6px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+            <span style="font-size:11px; color:#64748B;">Each row traces directly to a Financial Summary line item. Columns sum to the TOTAL which matches the summary above. Overhead rows derive from the GI % inputs applied per year.</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="pnlTable"
+              data="[[ $variables.pnlTableADP ]]"
+              columns="[[ $variables.pnlTableColumns ]]"
+              style="width:100%; min-width:600px;"
+              display="grid"
+              density="compact">
+            </oj-table>
+          </div>
+        </oj-bind-if>
+
+      </div>
+
+      <!-- ═══════════════════ SECTION 1: RESOURCE LOADING ═══════════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #F1F5F9; cursor:pointer; background:#F8FAFC;"
+             on-click="[[ function(){ $page.variables.rlsOpen = !$page.variables.rlsOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-user-group" style="font-size:16px; color:#475569;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">1. Resource Loading <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Labor Revenue &amp; Resource Costs)</span></span>
+          </div>
+          <span style="font-size:18px; color:#64748B; font-weight:300;">
+            <oj-bind-text value="[[ $variables.rlsOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.rlsOpen ]]">
+          <div style="overflow-x:auto; padding:0;">
+            <oj-table
+              id="rlsTable"
+              data="[[ $variables.rlsTableADP ]]"
+              columns="[[ $variables.rlsTableColumns ]]"
+              style="width:100%; min-width:600px;"
+              display="grid"
+              density="compact">
+            </oj-table>
+            <oj-bind-if test="[[ !$variables.rlsTableColumns || $variables.rlsTableColumns.length === 0 ]]">
+              <div style="padding:20px 20px; color:#94A3B8; font-size:13px;">No resource loading data.</div>
+            </oj-bind-if>
+          </div>
+        </oj-bind-if>
+
+      </div>
+
+      <!-- ═══════════════════ SECTION 2: OTHER COST & REVENUE ═══════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #F1F5F9; cursor:pointer; background:#F8FAFC;"
+             on-click="[[ function(){ $page.variables.ocrOpen = !$page.variables.ocrOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-add" style="font-size:16px; color:#475569;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">2. Other Cost &amp; Revenue <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Other Direct Labor/Non-Labor rows)</span></span>
+          </div>
+          <span style="font-size:18px; color:#64748B; font-weight:300;">
+            <oj-bind-text value="[[ $variables.ocrOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.ocrOpen ]]">
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="ocrTable"
+              data="[[ $variables.ocrTableADP ]]"
+              columns="[[ $variables.ocrTableColumns ]]"
+              style="width:100%; min-width:600px;"
+              display="grid"
+              density="compact">
+            </oj-table>
+            <oj-bind-if test="[[ !$variables.ocrTableColumns || $variables.ocrTableColumns.length === 0 ]]">
+              <div style="padding:20px 20px; color:#94A3B8; font-size:13px;">No other cost &amp; revenue data.</div>
+            </oj-bind-if>
+          </div>
+        </oj-bind-if>
+
+      </div>
+
+      <!-- ═══════════════════ SECTION 3: OTHER ESTIMATION INPUTS ════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #F1F5F9; cursor:pointer; background:#F8FAFC;"
+             on-click="[[ function(){ $page.variables.giOpen = !$page.variables.giOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-settings" style="font-size:16px; color:#475569;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">3. Other Estimation Inputs <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Travel, Contingency, Commission, Innovation, Mgmt, SGA rows)</span></span>
+          </div>
+          <span style="font-size:18px; color:#64748B; font-weight:300;">
+            <oj-bind-text value="[[ $variables.giOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.giOpen ]]">
+          <div style="overflow-x:auto; padding:0 0 4px 0;">
+            <div style="min-width:460px;">
+
+              <!-- Header row -->
+              <div style="display:flex; align-items:stretch; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.5px; border-right:1px solid #E2E8F0;">Input</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 0<br><span style="font-size:9px;">(TRANSITION)</span></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 1</div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 2</div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 3</div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 4</div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; text-align:center; border-right:1px solid #E2E8F0;">YEAR 5</div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Travel %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.travel[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Contingency %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contingency[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Commissions %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.commissions[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Innovation Fund %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.innovFund[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Mgmt Overheads %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.mgmtOverheads[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9; background:#FAFAFA;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">SGA Costs %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.sgaCosts[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; border-bottom:1px solid #F1F5F9;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Annual Rate Discount %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.annualRateDiscount[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+              <div style="display:flex; align-items:stretch; background:#FAFAFA;">
+                <div style="flex:0 0 240px; padding:10px 16px; font-size:12px; color:#374151; border-right:1px solid #E2E8F0;">Contractor COLA %</div>
+                <oj-bind-if test="[[ $variables.gi_hasYear0 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[0] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[$variables.gi_hasYear0 ? 1 : 0] || 0) + '%' ]]"></oj-bind-text></div>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 2 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[$variables.gi_hasYear0 ? 2 : 1] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 3 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[$variables.gi_hasYear0 ? 3 : 2] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 4 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[$variables.gi_hasYear0 ? 4 : 3] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+                <oj-bind-if test="[[ $variables.gi_yearCount >= 5 ]]">
+                  <div style="flex:0 0 130px; padding:10px 8px; font-size:12px; text-align:center; border-right:1px solid #E2E8F0;"><oj-bind-text value="[[ ($variables.gi_values.contractorCOLA[$variables.gi_hasYear0 ? 5 : 4] || 0) + '%' ]]"></oj-bind-text></div>
+                </oj-bind-if>
+              </div>
+
+            </div>
+          </div>
+        </oj-bind-if>
+
+      </div>
+
+      <!-- ═══════════════════ SECTION 4: T&M LABOR BILLING ════════════ -->
+      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:16px; overflow:hidden;">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #F1F5F9; cursor:pointer; background:#F8FAFC;"
+             on-click="[[ function(){ $page.variables.tmOpen = !$page.variables.tmOpen; } ]]">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="oj-ux-ico-clock" style="font-size:16px; color:#475569;"></span>
+            <span style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">4. T&amp;M Labor Billing <span style="font-size:10px; font-weight:400; color:#94A3B8;">(source of Labor Revenue row — HC × UOM Bill Rate/month × Util%)</span></span>
+          </div>
+          <span style="font-size:18px; color:#64748B; font-weight:300;">
+            <oj-bind-text value="[[ $variables.tmOpen ? '▲' : '▼' ]]"></oj-bind-text>
+          </span>
+        </div>
+
+        <oj-bind-if test="[[ $variables.tmOpen ]]">
+
+          <!-- Formula legend -->
+          <div style="padding:10px 20px 12px; background:#EFF6FF; border-bottom:1px solid #DBEAFE;">
+            <div style="font-size:11px; font-weight:700; color:#1E40AF; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Billing Formula</div>
+            <div style="font-family:monospace; font-size:12px; color:#1E3A5F; line-height:1.8;">
+              Labor Revenue = HC (prorated) × UOM Bill Rate/month × Utilization %<br>
+              Resource Cost = HC (prorated) × Corp Rate/hr × 8 hrs/day × 21 days/month × Utilization %<br>
+              <span style="color:#64748B; font-family:sans-serif; font-size:11px;">UOM Bill Rate = client-negotiated monthly rate from Rate Card (live lookup — always current). Corp Rate from Corporate Rate Master (cost benchmark).</span>
+            </div>
+          </div>
+
+          <!-- Monthly breakdown table -->
+          <div style="padding:10px 20px 4px; border-bottom:1px solid #F1F5F9;">
+            <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px;">Monthly Labor Billing Breakdown</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="tmTable"
+              data="[[ $variables.tmTableADP ]]"
+              columns="[[ $variables.tmTableColumns ]]"
+              style="width:100%; min-width:900px;"
+              display="grid"
+              density="compact">
+            </oj-table>
+            <oj-bind-if test="[[ $variables.tmTableADP.data && $variables.tmTableADP.data.length === 0 ]]">
+              <div style="padding:20px; color:#94A3B8; font-size:13px;">No resource lines configured.</div>
+            </oj-bind-if>
+          </div>
+
+        </oj-bind-if>
+
+      </div>
+
+    </oj-bind-if>
+
+  </div>
+
+</oj-sp-smart-search-page>

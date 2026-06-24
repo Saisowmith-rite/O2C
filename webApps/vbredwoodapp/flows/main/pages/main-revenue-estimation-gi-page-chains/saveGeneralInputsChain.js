@@ -25,8 +25,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           ? $page.variables.gi_contractorColaCountries
           : [];
 
-        /* Trim arrays to the active year count to avoid sending unused zeros */
-        var activeCount = ($page.variables.gi_hasYear0 ? 1 : 0) + ($page.variables.gi_yearCount || 1);
+        /* gi_values arrays use index 0 = Year 0 (transition), 1 = Year 1, etc.
+         * Only include Year 0 when it exists; always end at 1 + gi_yearCount. */
+        var startIdx = $page.variables.gi_hasYear0 ? 0 : 1;
+        var endIdx   = 1 + ($page.variables.gi_yearCount || 1);
 
         function val(arr, i) {
           return (Array.isArray(arr) ? (arr[i] || 0) : 0);
@@ -34,7 +36,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ORDS saveGeneralInputs expects: { rows: [{ yearIndex, travelPct, ... }] } */
         var rows = [];
-        for (var i = 0; i < activeCount; i++) {
+        for (var i = startIdx; i < endIdx; i++) {
           rows.push({
             yearIndex:         i,
             travelPct:         val(vals.travel,        i),

@@ -253,11 +253,14 @@ BEGIN
     NVL(JSON_VALUE(l_body,'$.contractNumber'),   JSON_VALUE(l_body,'$.contract_number')),
     l_model,
     l_cur_code,
-    (SELECT om.rate_card_id
-       FROM oc_opportunities_master om
-      WHERE om.opportunity_id = TO_NUMBER(NVL(JSON_VALUE(l_body,'$.opportunityId'),
-                                              JSON_VALUE(l_body,'$.opportunity_id')))
-        AND ROWNUM = 1),
+    NVL(
+      TO_NUMBER(NVL(JSON_VALUE(l_body,'$.rateCardId'), JSON_VALUE(l_body,'$.rate_card_id'))),
+      (SELECT om.rate_card_id
+         FROM oc_opportunities_master om
+        WHERE om.opportunity_id = TO_NUMBER(NVL(JSON_VALUE(l_body,'$.opportunityId'),
+                                                JSON_VALUE(l_body,'$.opportunity_id')))
+          AND ROWNUM = 1)
+    ),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.startDate'),   JSON_VALUE(l_body,'$.start_date')),   'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.endDate'),     JSON_VALUE(l_body,'$.end_date')),     'YYYY-MM-DD'),
     TO_DATE(NVL(JSON_VALUE(l_body,'$.transitionEndDate'), JSON_VALUE(l_body,'$.transition_end_date')), 'YYYY-MM-DD'),
@@ -549,10 +552,16 @@ BEGIN
              TO_CHAR(r.eff_start_date,      'YYYY-MM-DD') AS eff_start_date,
              TO_CHAR(r.transition_end_date, 'YYYY-MM-DD') AS transition_end_date,
              TO_CHAR(r.eff_end_date,        'YYYY-MM-DD') AS eff_end_date,
+             r.rc_labor_line_id,
+             TO_CHAR(ll.effective_start_date, 'YYYY-MM-DD') AS rc_line_effective_start,
+             TO_CHAR(ll.effective_end_date,   'YYYY-MM-DD') AS rc_line_effective_end,
+             ll.uom,
+             ll.uom_bill_rate,
              r.is_active
         FROM oc_est_rls_line    r
-        LEFT JOIN oc_corp_role_master cr ON r.role_id    = cr.role_id
-        LEFT JOIN oc_country          oc ON r.country_id = oc.country_id
+        LEFT JOIN oc_corp_role_master cr ON r.role_id         = cr.role_id
+        LEFT JOIN oc_country          oc ON r.country_id      = oc.country_id
+        LEFT JOIN oc_rc_labor_line    ll ON r.rc_labor_line_id = ll.line_id
        WHERE r.estimation_id = :id AND r.is_active = 'Y'
        ORDER BY r.line_no
     ]');
@@ -567,7 +576,8 @@ END;
 --   clientRoleId, resourceType, billingStatus, countryId,
 --   resourceCount, allocationPct, billableHrsPerDay, utilizationPct,
 --   billRatePerHr, corpRatePerHr, costRatePerHr, contractorCostPerHr,
---   effStartDate, transitionEndDate, effEndDate},...]}
+--   effStartDate, transitionEndDate, effEndDate,
+--   rcLaborLineId},...]}
 -- ================================================================
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/rls/upsert');
@@ -585,63 +595,76 @@ BEGIN
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
-        line_no              NUMBER        PATH '$.lineNo',
-        role_id              NUMBER        PATH '$.roleId',
-        role_name            VARCHAR2(200) PATH '$.roleName',
-        grade                VARCHAR2(50)  PATH '$.grade',
-        description          VARCHAR2(500) PATH '$.description',
-        client_role_id       NUMBER        PATH '$.clientRoleId',
-        resource_type        VARCHAR2(20)  PATH '$.resourceType',
-        client_interview     CHAR(1)       PATH '$.clientInterview',
-        billing_status       VARCHAR2(20)  PATH '$.billingStatus',
-        country_id           NUMBER        PATH '$.countryId',
-        city                 VARCHAR2(100) PATH '$.city',
-        resource_count       NUMBER        PATH '$.resourceCount',
-        allocation_pct       NUMBER        PATH '$.allocationPct',
-        billable_hrs_per_day NUMBER        PATH '$.billableHrsPerDay',
-        utilization_pct      NUMBER        PATH '$.utilizationPct',
-        bill_rate_per_hr     NUMBER        PATH '$.billRatePerHr',
-        corp_rate_per_hr     NUMBER        PATH '$.corpRatePerHr',
-        cost_rate_per_hr     NUMBER        PATH '$.costRatePerHr',
-        contractor_cost_per_hr NUMBER      PATH '$.contractorCostPerHr',
-        eff_start_date       VARCHAR2(10)  PATH '$.effStartDate',
-        transition_end_date  VARCHAR2(10)  PATH '$.transitionEndDate',
-        eff_end_date         VARCHAR2(10)  PATH '$.effEndDate'
+        line_id                NUMBER        PATH '$.lineId',
+        line_no                NUMBER        PATH '$.lineNo',
+        role_id                NUMBER        PATH '$.roleId',
+        role_name              VARCHAR2(200) PATH '$.roleName',
+        grade                  VARCHAR2(50)  PATH '$.grade',
+        description            VARCHAR2(500) PATH '$.description',
+        client_role_id         NUMBER        PATH '$.clientRoleId',
+        resource_type          VARCHAR2(20)  PATH '$.resourceType',
+        client_interview       VARCHAR2(1)   PATH '$.clientInterview',
+        billing_status         VARCHAR2(20)  PATH '$.billingStatus',
+        country_id             NUMBER        PATH '$.countryId',
+        city                   VARCHAR2(100) PATH '$.city',
+        resource_count         NUMBER        PATH '$.resourceCount',
+        allocation_pct         NUMBER        PATH '$.allocationPct',
+        billable_hrs_per_day   NUMBER        PATH '$.billableHrsPerDay',
+        utilization_pct        NUMBER        PATH '$.utilizationPct',
+        bill_rate_per_hr       NUMBER        PATH '$.billRatePerHr',
+        corp_rate_per_hr       NUMBER        PATH '$.corpRatePerHr',
+        cost_rate_per_hr       NUMBER        PATH '$.costRatePerHr',
+        contractor_cost_per_hr NUMBER        PATH '$.contractorCostPerHr',
+        eff_start_date         VARCHAR2(10)  PATH '$.effStartDate',
+        transition_end_date    VARCHAR2(10)  PATH '$.transitionEndDate',
+        eff_end_date           VARCHAR2(10)  PATH '$.effEndDate',
+        rc_labor_line_id       NUMBER        PATH '$.rcLaborLineId'
       )) jt
   ) LOOP
-    /* Auto-generate line_no for new records */
-    IF rec.line_no IS NULL THEN
-      SELECT NVL(MAX(line_no), 0) + 1 INTO l_next_no
-        FROM oc_est_rls_line WHERE estimation_id = :id;
-    ELSE
-      l_next_no := rec.line_no;
+    /* Resolve line_no: prefer line_id lookup (PK) over client-sent line_no */
+    IF rec.line_id IS NOT NULL THEN
+      BEGIN
+        SELECT line_no INTO l_next_no
+          FROM oc_est_rls_line
+         WHERE line_id = rec.line_id AND estimation_id = :id;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_next_no := NULL;
+      END;
+    END IF;
+    IF l_next_no IS NULL THEN
+      IF rec.line_no IS NULL THEN
+        SELECT NVL(MAX(line_no), 0) + 1 INTO l_next_no
+          FROM oc_est_rls_line WHERE estimation_id = :id;
+      ELSE
+        l_next_no := rec.line_no;
+      END IF;
     END IF;
 
     MERGE INTO oc_est_rls_line dest
     USING (SELECT :id AS estimation_id, l_next_no AS line_no FROM DUAL) src
     ON (dest.estimation_id = src.estimation_id AND dest.line_no = src.line_no)
     WHEN MATCHED THEN UPDATE SET
-      role_id              = NVL(rec.role_id,              dest.role_id),
-      role_name            = NVL(rec.role_name,            dest.role_name),
-      grade                = NVL(rec.grade,                dest.grade),
-      description          = rec.description,
-      client_role_id       = rec.client_role_id,
-      resource_type        = NVL(rec.resource_type,        dest.resource_type),
-      client_interview     = NVL(rec.client_interview,     dest.client_interview),
-      billing_status       = NVL(rec.billing_status,       dest.billing_status),
-      country_id           = NVL(rec.country_id,           dest.country_id),
-      city                 = rec.city,
-      resource_count       = NVL(rec.resource_count,       dest.resource_count),
-      allocation_pct       = NVL(rec.allocation_pct,       dest.allocation_pct),
-      billable_hrs_per_day = NVL(rec.billable_hrs_per_day, dest.billable_hrs_per_day),
-      utilization_pct      = NVL(rec.utilization_pct,      dest.utilization_pct),
-      bill_rate_per_hr     = NVL(rec.bill_rate_per_hr,     dest.bill_rate_per_hr),
-      corp_rate_per_hr     = NVL(rec.corp_rate_per_hr,     dest.corp_rate_per_hr),
-      cost_rate_per_hr     = NVL(rec.cost_rate_per_hr,     dest.cost_rate_per_hr),
+      role_id                = NVL(rec.role_id,              dest.role_id),
+      role_name              = NVL(rec.role_name,            dest.role_name),
+      grade                  = NVL(rec.grade,                dest.grade),
+      description            = rec.description,
+      client_role_id         = rec.client_role_id,
+      resource_type          = NVL(rec.resource_type,        dest.resource_type),
+      client_interview       = NVL(rec.client_interview,     dest.client_interview),
+      billing_status         = NVL(rec.billing_status,       dest.billing_status),
+      country_id             = NVL(rec.country_id,           dest.country_id),
+      city                   = rec.city,
+      resource_count         = NVL(rec.resource_count,       dest.resource_count),
+      allocation_pct         = NVL(rec.allocation_pct,       dest.allocation_pct),
+      billable_hrs_per_day   = NVL(rec.billable_hrs_per_day, dest.billable_hrs_per_day),
+      utilization_pct        = NVL(rec.utilization_pct,      dest.utilization_pct),
+      bill_rate_per_hr       = NVL(rec.bill_rate_per_hr,     dest.bill_rate_per_hr),
+      corp_rate_per_hr       = NVL(rec.corp_rate_per_hr,     dest.corp_rate_per_hr),
+      cost_rate_per_hr       = NVL(rec.cost_rate_per_hr,     dest.cost_rate_per_hr),
       contractor_cost_per_hr = NVL(rec.contractor_cost_per_hr, dest.contractor_cost_per_hr),
-      eff_start_date       = NVL(TO_DATE(rec.eff_start_date,'YYYY-MM-DD'),     dest.eff_start_date),
-      transition_end_date  = TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
-      eff_end_date         = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
+      eff_start_date         = NVL(TO_DATE(rec.eff_start_date,'YYYY-MM-DD'), dest.eff_start_date),
+      transition_end_date    = TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
+      eff_end_date           = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
+      rc_labor_line_id       = NVL(rec.rc_labor_line_id, dest.rc_labor_line_id),
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
       estimation_id, line_no, role_id, role_name, grade, description,
@@ -649,7 +672,8 @@ BEGIN
       country_id, city,
       resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
       bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
-      eff_start_date, transition_end_date, eff_end_date, created_by
+      eff_start_date, transition_end_date, eff_end_date,
+      rc_labor_line_id, created_by
     ) VALUES (
       :id, l_next_no, rec.role_id,
       NVL(rec.role_name, (SELECT role_name FROM oc_corp_role_master WHERE role_id = rec.role_id)),
@@ -662,7 +686,8 @@ BEGIN
       rec.bill_rate_per_hr, rec.corp_rate_per_hr, rec.cost_rate_per_hr, rec.contractor_cost_per_hr,
       TO_DATE(rec.eff_start_date,'YYYY-MM-DD'),
       TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
-      TO_DATE(rec.eff_end_date,'YYYY-MM-DD'), l_user
+      TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
+      rec.rc_labor_line_id, l_user
     );
     l_cnt := l_cnt + 1;
   END LOOP;
@@ -1642,6 +1667,7 @@ END;
 -- (year_index computed inline using same logic as get_year_index)
 -- ==============================================================
 BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/pnl-by-year');
   ORDS.define_handler(
     p_module_name    => 'oc.estimation',
     p_pattern        => ':id/pnl-by-year',
@@ -1698,6 +1724,212 @@ BEGIN
 END;
 /
 
+-- ================================================================
+-- T&M LINES  GET /oc/estimations/:id/tm-lines
+-- Returns the rate card's labor lines for a Labor / T&M estimation.
+-- Includes effective dates so the UI can display the rate validity
+-- window alongside each role / bill rate.
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/tm-lines');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/tm-lines', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT ll.line_id        AS rc_labor_line_id,
+             ll.line_no,
+             ll.role_catalogue_id,
+             ll.role_name,
+             ll.band_grade,
+             ll.country,
+             ll.uom,
+             ll.uom_bill_rate,
+             ll.bill_rate_per_hour,
+             TO_CHAR(ll.effective_start_date, 'YYYY-MM-DD') AS effective_start_date,
+             TO_CHAR(ll.effective_end_date,   'YYYY-MM-DD') AS effective_end_date
+        FROM oc_rc_labor_line ll
+        JOIN oc_estimation    est ON est.rate_card_id = ll.rate_card_id
+       WHERE est.estimation_id = :id
+         AND est.model         = 'Labor / T&M'
+       ORDER BY ll.line_no
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- T&M SEED  POST /oc/estimations/:id/rls/seed-from-rc
+-- Auto-populates RLS lines from the linked T&M rate card's labor
+-- lines.  Each labor line becomes one RLS row; bill rate, UOM, and
+-- effective dates are carried over.  Existing RLS lines keyed by the
+-- same rc_labor_line_id are updated (not duplicated).
+-- Body: {"user":"...", "defaultResourceCount":1,
+--        "defaultBillingStatus":"Billable",
+--        "defaultResourceType":"Employee", "defaultCountryId":<n>}
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
+    p_pattern => ':id/rls/seed-from-rc');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/rls/seed-from-rc', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body           CLOB          := :body_text;
+  l_user           VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'), 'system');
+  l_def_count      NUMBER        := NVL(TO_NUMBER(JSON_VALUE(l_body,'$.defaultResourceCount')), 1);
+  l_def_bill_st    VARCHAR2(20)  := NVL(JSON_VALUE(l_body,'$.defaultBillingStatus'),  'Billable');
+  l_def_res_type   VARCHAR2(20)  := NVL(JSON_VALUE(l_body,'$.defaultResourceType'),   'Employee');
+  l_def_country_id NUMBER        := TO_NUMBER(JSON_VALUE(l_body,'$.defaultCountryId'));
+
+  l_rc_id    NUMBER;
+  l_model    VARCHAR2(30);
+  l_start    DATE;
+  l_end      DATE;
+  l_cnt      NUMBER := 0;
+  l_cty_id   NUMBER;
+  l_crole_id NUMBER;
+  l_crate    NUMBER;
+BEGIN
+  SELECT rate_card_id, model, start_date, end_date
+    INTO l_rc_id, l_model, l_start, l_end
+    FROM oc_estimation
+   WHERE estimation_id = :id;
+
+  IF l_model != 'Labor / T&M' THEN
+    :status_code := 400;
+    HTP.P('{"error":"seed-from-rc is only valid for Labor / T&M estimations"}');
+    RETURN;
+  END IF;
+
+  IF l_rc_id IS NULL THEN
+    -- Fallback: find rate card by opportunity_name + client_id
+    BEGIN
+      SELECT rc.rate_card_id INTO l_rc_id
+        FROM oc_rate_card rc
+        JOIN oc_estimation est ON est.estimation_id = :id
+       WHERE rc.client_id        = est.client_id
+         AND rc.opportunity_name = est.opportunity_name
+         AND rc.revenue_model    = 'Labor / T&M'
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
+    END;
+  END IF;
+
+  IF l_rc_id IS NULL THEN
+    :status_code := 400;
+    HTP.P('{"error":"Estimation has no linked rate card"}');
+    RETURN;
+  END IF;
+
+  FOR ll IN (
+    SELECT line_id AS rc_labor_line_id,
+           role_catalogue_id,
+           role_name, band_grade, country,
+           bill_rate_per_hour,
+           uom, uom_bill_rate,
+           NVL(effective_start_date, l_start) AS eff_start,
+           NVL(effective_end_date,   l_end)   AS eff_end
+      FROM oc_rc_labor_line
+     WHERE rate_card_id = l_rc_id
+     ORDER BY line_no
+  ) LOOP
+    /* Resolve country */
+    IF l_def_country_id IS NOT NULL THEN
+      l_cty_id := l_def_country_id;
+    ELSE
+      BEGIN
+        SELECT country_id INTO l_cty_id
+          FROM oc_country
+         WHERE UPPER(country_name) = UPPER(ll.country) AND ROWNUM = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_cty_id := NULL;
+      END;
+    END IF;
+
+    /* Match corp role by role name; fall back to any active role */
+    BEGIN
+      SELECT role_id INTO l_crole_id
+        FROM oc_corp_role_master
+       WHERE UPPER(role_name) = UPPER(ll.role_name)
+         AND status = 'Active' AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      BEGIN
+        SELECT MIN(role_id) INTO l_crole_id
+          FROM oc_corp_role_master WHERE status = 'Active';
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_crole_id := NULL;
+      END;
+    END;
+
+    /* Resolve corp cost rate for this role + country */
+    BEGIN
+      SELECT cost_per_hr INTO l_crate
+        FROM oc_corp_rate_master
+       WHERE role_id    = l_crole_id
+         AND country_id = l_cty_id
+         AND status     = 'Active'
+         AND (effective_end_date IS NULL OR effective_end_date >= TRUNC(SYSDATE))
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      l_crate := NULL;
+    END;
+
+    MERGE INTO oc_est_rls_line dest
+    USING (SELECT :id AS eid, ll.rc_labor_line_id AS llid FROM DUAL) src
+    ON (dest.estimation_id = src.eid AND dest.rc_labor_line_id = src.llid
+        AND dest.is_active = 'Y')
+    WHEN MATCHED THEN UPDATE SET
+      role_id              = l_crole_id,
+      role_name            = ll.role_name,
+      corp_rate_per_hr     = l_crate,
+      bill_rate_per_hr     = ll.bill_rate_per_hour,
+      country_id           = l_cty_id,
+      eff_start_date       = ll.eff_start,
+      eff_end_date         = ll.eff_end,
+      updated_by           = l_user,
+      updated_on           = SYSTIMESTAMP
+    WHEN NOT MATCHED THEN INSERT (
+      estimation_id, line_no, role_id, role_name, grade,
+      client_role_id, resource_type, billing_status,
+      country_id, resource_count, allocation_pct,
+      billable_hrs_per_day, utilization_pct,
+      bill_rate_per_hr, corp_rate_per_hr,
+      eff_start_date, eff_end_date,
+      rc_labor_line_id, created_by
+    ) VALUES (
+      :id,
+      (SELECT NVL(MAX(line_no), 0) + 1 FROM oc_est_rls_line WHERE estimation_id = :id),
+      l_crole_id,
+      ll.role_name,
+      ll.band_grade,
+      ll.role_catalogue_id,
+      l_def_res_type,
+      l_def_bill_st,
+      l_cty_id,
+      l_def_count,
+      100, 8, 100,
+      ll.bill_rate_per_hour, l_crate,
+      ll.eff_start, ll.eff_end,
+      ll.rc_labor_line_id, l_user
+    );
+    l_cnt := l_cnt + 1;
+  END LOOP;
+
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"seeded":' || l_cnt || ',"estimationId":' || :id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
 PROMPT >> models/estimation/09_ords.sql complete.
 PROMPT >> Module: oc.estimation  Base: /oc/estimations/
 PROMPT >> Lifecycle: list, :id, create, :id/update, :id/save, :id/submit
@@ -1705,3 +1937,4 @@ PROMPT >>            :id/approve, :id/reject, :id/cancel, :id/copy, :id/history
 PROMPT >> Data:      :id/pnl, :id/pnl-by-year, :id/rls/*, :id/other-costs/*,
 PROMPT >>            :id/vol-lines/*, :id/general-inputs, :id/country-cola
 PROMPT >>            :id/adjust-revenue, corp-roles, corp-rates
+PROMPT >> T&M:       :id/tm-lines, :id/rls/seed-from-rc

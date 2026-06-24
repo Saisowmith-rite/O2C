@@ -203,8 +203,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_tiers     pkg_oc_calc.t_tier_tab;
     v_i         PLS_INTEGER := 0;
   BEGIN
-    SELECT * INTO v_vol_line FROM oc_est_vol_line    WHERE line_id = p_line_id;
-    SELECT * INTO v_rc_line  FROM oc_rc_vol_line     WHERE line_id = v_vol_line.rate_card_line_id;
+    SELECT * INTO v_vol_line FROM oc_est_vol_line WHERE line_id = p_line_id;
+    -- Always resolve to the CURRENT rate card's line for this item (matches calc breakdown logic).
+    -- MAX(line_id) picks the most recently inserted line when orphan lines exist from pre-UPSERT era.
+    -- Falls back to rate_card_line_id only when the estimation has no linked rate card.
+    SELECT * INTO v_rc_line FROM oc_rc_vol_line
+     WHERE line_id = NVL(
+             (SELECT MAX(rcl.line_id)
+                FROM oc_rc_vol_line rcl
+                JOIN oc_estimation  est ON est.rate_card_id = rcl.rate_card_id
+               WHERE est.estimation_id = v_vol_line.estimation_id
+                 AND rcl.item_id       = v_vol_line.item_id),
+             v_vol_line.rate_card_line_id);
 
     -- Estimated volume for this period (NULL = not entered yet → 0)
     BEGIN
@@ -290,7 +300,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           v_eval_vol, v_rc_line.fixed_amount, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
-          NVL(v_rc_line.revenue_calc_from, 'Deadband'),
           v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
@@ -345,6 +354,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_eff_rate      NUMBER;
     v_eff_cost      NUMBER;
     v_cola_pow      NUMBER;  -- (1+cola%)^max(0,year_idx-1)
+    v_uom_bill_rate NUMBER;  -- monthly flat amount from rate card (Option B: T&M billing)
+
+    -- HC proration for partial months
+    v_days_in_month NUMBER;
+    v_act_start_day NUMBER;
+    v_act_end_day   NUMBER;
+    v_prorate       NUMBER;
 
     -- HC
     v_hc            NUMBER;
@@ -433,7 +449,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
                r.corp_rate_per_hr, r.cost_rate_per_hr,
                r.contractor_cost_per_hr, r.country_id,
                r.eff_start_date, r.transition_end_date AS line_trans_end,
-               r.eff_end_date
+               r.eff_end_date, r.rc_labor_line_id
           FROM oc_est_rls_line r
          WHERE r.estimation_id = p_estimation_id
            AND r.is_active     = 'Y'
@@ -443,6 +459,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         IF rls.eff_end_date IS NOT NULL
            AND v_cur > TRUNC(rls.eff_end_date, 'MM') THEN CONTINUE; END IF;
 
+        -- Proration: active days in month / total days in month
+        v_days_in_month := TO_NUMBER(TO_CHAR(LAST_DAY(v_cur), 'DD'));
+        v_act_start_day := CASE WHEN TRUNC(rls.eff_start_date, 'MM') = v_cur
+                                THEN EXTRACT(DAY FROM rls.eff_start_date) ELSE 1 END;
+        v_act_end_day   := CASE WHEN rls.eff_end_date IS NOT NULL
+                                     AND TRUNC(rls.eff_end_date, 'MM') = v_cur
+                                THEN EXTRACT(DAY FROM rls.eff_end_date)
+                                ELSE v_days_in_month END;
+        v_prorate := (v_act_end_day - v_act_start_day + 1) / v_days_in_month;
+
         -- Headcount
         BEGIN
           SELECT headcount, is_override
@@ -450,10 +476,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
             FROM oc_est_rls_monthly
            WHERE line_id = rls.line_id AND period_year = v_year AND period_month = v_month;
           v_hc := CASE WHEN v_is_override = 'Y' THEN v_hc_monthly
-                       ELSE rls.resource_count * NVL(rls.allocation_pct, 100) / 100 END;
+                       ELSE rls.resource_count * NVL(rls.allocation_pct, 100) / 100 * v_prorate END;
         EXCEPTION
           WHEN NO_DATA_FOUND THEN
-            v_hc := rls.resource_count * NVL(rls.allocation_pct, 100) / 100;
+            v_hc := rls.resource_count * NVL(rls.allocation_pct, 100) / 100 * v_prorate;
         END;
 
         -- COLA factors for this country + year
@@ -462,15 +488,35 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
 
         -- Labor Revenue (billable lines only)
         IF rls.billing_status = 'Billable' THEN
-          v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
-                          * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
-          v_billed_hrs := v_billed_hrs +
-                          v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                               * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
-          v_labor_rev  := v_labor_rev +
-                          ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                                * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
-                                * v_eff_rate, 2);
+          IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
+            -- Option B: use uom_bill_rate (monthly flat amount) directly from rate card.
+            -- Revenue = HC × uom_bill_rate × util%  (no hours multiplication needed).
+            BEGIN
+              SELECT NVL(uom_bill_rate, 0)
+                INTO v_uom_bill_rate
+                FROM oc_rc_labor_line
+               WHERE line_id = rls.rc_labor_line_id;
+            EXCEPTION
+              WHEN NO_DATA_FOUND THEN v_uom_bill_rate := 0;
+            END;
+            v_billed_hrs := v_billed_hrs +
+                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
+            v_labor_rev  := v_labor_rev +
+                            ROUND(v_hc * v_uom_bill_rate
+                                  * NVL(rls.utilization_pct, 100) / 100, 2);
+          ELSE
+            -- Non-T&M (Volume Billing etc.): use stored bill_rate_per_hr × hours.
+            v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
+                            * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
+            v_billed_hrs := v_billed_hrs +
+                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
+            v_labor_rev  := v_labor_rev +
+                            ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                  * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
+                                  * v_eff_rate, 2);
+          END IF;
         END IF;
 
         -- Working hours (all lines)
@@ -555,10 +601,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       v_net_rev     := v_gross_rev - v_discount;
 
       -- ---- [6] Costs & margins ----------------------------------
-      v_total_direct := ROUND(v_res_cost + v_oth_dir_lab + v_oth_dir_nlab, 2);
-      v_direct_gm    := v_net_rev - v_total_direct;
-
-      -- General Input % factors for this year index
+      -- Fetch General Input % factors first — bases differ per Excel spec
       v_gi_found := FALSE;
       BEGIN
         SELECT * INTO v_gi
@@ -578,21 +621,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       END;
 
       IF v_gi_found THEN
-        v_travel       := ROUND(v_net_rev * v_gi.travel_pct          / 100, 2);
-        v_contingency  := ROUND(v_net_rev * v_gi.contingency_pct     / 100, 2);
-        v_commission   := ROUND(v_net_rev * v_gi.commissions_pct     / 100, 2);
-        v_innovation   := ROUND(v_net_rev * v_gi.innovation_fund_pct / 100, 2);
-        v_mgmt_oh      := ROUND(v_net_rev * v_gi.mgmt_overheads_pct  / 100, 2);
-        v_sga          := ROUND(v_net_rev * v_gi.sga_costs_pct       / 100, 2);
+        -- Travel / Contingency / Innovation: % of Resource Cost
+        -- Commission / Mgmt OH / SGA: % of Net Revenue
+        v_travel       := ROUND(v_res_cost * v_gi.travel_pct          / 100, 2);
+        v_contingency  := ROUND(v_res_cost * v_gi.contingency_pct     / 100, 2);
+        v_commission   := ROUND(v_net_rev  * v_gi.commissions_pct     / 100, 2);
+        v_innovation   := ROUND(v_res_cost * v_gi.innovation_fund_pct / 100, 2);
+        v_mgmt_oh      := ROUND(v_net_rev  * v_gi.mgmt_overheads_pct  / 100, 2);
+        v_sga          := ROUND(v_net_rev  * v_gi.sga_costs_pct       / 100, 2);
       ELSE
         v_travel      := 0; v_contingency := 0; v_commission := 0;
         v_innovation  := 0; v_mgmt_oh     := 0; v_sga        := 0;
       END IF;
 
-      v_gross_margin := v_direct_gm - v_travel - v_contingency - v_commission
-                        - v_innovation - v_mgmt_oh;
-      v_total_cost   := v_total_direct + v_travel + v_contingency + v_commission
-                        + v_innovation + v_mgmt_oh + v_sga;
+      -- Total Direct Cost = Resource Cost + Other Direct (Lab+NonLab) + Total Other Cost
+      -- Total Other Cost = Travel + Contingency + Commission + Innovation
+      v_total_direct := ROUND(v_res_cost + v_oth_dir_lab + v_oth_dir_nlab
+                              + v_travel + v_contingency + v_commission + v_innovation, 2);
+      v_direct_gm    := v_net_rev - v_total_direct;
+      v_gross_margin := v_direct_gm - v_mgmt_oh;
+      v_total_cost   := v_total_direct + v_mgmt_oh + v_sga;
       v_oper_margin  := v_gross_margin - v_sga;
 
       -- ---- [7] Write P&L row ------------------------------------
@@ -862,14 +910,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
         bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
         eff_start_date, transition_end_date, eff_end_date,
-        is_active, created_by
+        rc_labor_line_id, is_active, created_by
       ) VALUES (
         v_new_id, src.line_no, src.role_id, src.client_role_id, src.resource_type,
         src.client_interview, src.billing_status, src.country_id,
         src.resource_count, src.allocation_pct, src.billable_hrs_per_day, src.utilization_pct,
         src.bill_rate_per_hr, src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
         src.eff_start_date, src.transition_end_date, src.eff_end_date,
-        src.is_active, p_user
+        src.rc_labor_line_id, src.is_active, p_user
       ) RETURNING line_id INTO v_new_line_id;
       v_rls_map(src.line_id) := v_new_line_id;
     END LOOP;

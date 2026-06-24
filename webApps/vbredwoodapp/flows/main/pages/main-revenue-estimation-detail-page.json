@@ -105,6 +105,7 @@
       }
     },
     "estRateCardId":        { "type": "number",  "defaultValue": null, "input": "none" },
+    "estRateCardNumber":    { "type": "string",  "defaultValue": "", "input": "none" },
     "estEstimationNumber": { "type": "string",  "defaultValue": "", "input": "none" },
     "estClientName":        { "type": "string",  "defaultValue": "", "input": "none" },
     "estOpportunityName":   { "type": "string",  "defaultValue": "", "input": "none" },

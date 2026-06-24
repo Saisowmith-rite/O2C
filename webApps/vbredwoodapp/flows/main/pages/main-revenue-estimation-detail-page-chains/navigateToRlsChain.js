@@ -15,6 +15,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var grossRevenue     = $page.variables.estGrossRevenue   || 0;
       var grossMarginPct   = $page.variables.estGrossMarginPct || 0;
       var currencyCode     = $page.variables.estCurrencyCode   || 'INR';
+      var revenueModel     = $page.variables.estRevenueModel   || '';
 
       if (!estimationId) return;
 
@@ -27,7 +28,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost:        totalCost        || 0,
           grossRevenue:     grossRevenue     || 0,
           grossMarginPct:   grossMarginPct   || 0,
-          currencyCode:     currencyCode     || 'INR'
+          currencyCode:     currencyCode     || 'INR',
+          revenueModel:     revenueModel
         }
       });
     }

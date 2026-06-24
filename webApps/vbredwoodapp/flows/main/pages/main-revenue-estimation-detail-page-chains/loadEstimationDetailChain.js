@@ -57,6 +57,21 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var rlsBody  = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
         var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
                      : (Array.isArray(rlsBody) ? rlsBody : []);
+
+        /* Recompute PNL on load for Draft estimations so KPIs are always current
+         * (RC milestone changes, RLS edits, etc. are reflected without a manual save). */
+        if ((src.status || '') === 'Draft') {
+          try {
+            await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ actor: 'VBCS', comments: '' })
+            });
+          } catch (saveErr) {
+            console.warn('[detailChain] auto-save non-fatal:', saveErr && saveErr.message);
+          }
+        }
+
         try {
           var pnlFetch = await fetch(
             ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
@@ -111,6 +126,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         // ── FLAT PRIMITIVE VARIABLES (set FIRST — direct KO observables, always
         //    reactive regardless of typed-variable behaviour or VB Studio version) ──
         $page.variables.estRateCardId        = src.rateCardId        || src.rate_card_id       || null;
+        $page.variables.estRateCardNumber    = src.rateCardNumber    || src.rate_card_number   || '';
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';
         $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';
