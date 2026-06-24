@@ -72,7 +72,7 @@ BEGIN
       -- Scale RC milestone fixed amounts proportionally
       UPDATE oc_rc_milestone
          SET fixed_amount = ROUND(fixed_amount * (1 - l_disc_pct / 100), 2)
-       WHERE rc_id = l_rc_id;
+       WHERE rate_card_id = l_rc_id;
     ELSE
       -- T&M: scale bill rate on each billable RLS line
       UPDATE oc_est_rls_line
