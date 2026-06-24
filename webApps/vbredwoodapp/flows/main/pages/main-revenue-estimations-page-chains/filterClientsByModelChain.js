@@ -38,6 +38,9 @@ define(['vb/action/actionChain'], (ActionChain) => {
         var selModels = modelMap[selectedClient];
         if (!selModels || selModels.indexOf(model) === -1) {
           $page.variables.newEst_client = '';
+          // Project Number was looked up for the now-cleared client, so clear it
+          // too. (The rate-card fields clear in filterOpportunitiesChain.)
+          $page.variables.newEst_projectNumber = '';
         }
       }
     }

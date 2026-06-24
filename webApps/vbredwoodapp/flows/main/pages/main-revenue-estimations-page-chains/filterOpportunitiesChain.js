@@ -78,6 +78,16 @@ define(['vb/action/actionChain'], (ActionChain) => {
           $page.variables.newEst_oppRcId       = null;
           $page.variables.newEst_opportunityId = null;
           $page.variables.newEst_opportunity   = '';
+          // The chosen opportunity is no longer valid (e.g. the revenue model or
+          // client changed), so clear the fields that were auto-filled from its
+          // rate card. (Duration recalculates from the cleared dates.)
+          $page.variables.newEst_rateCardId        = null;
+          $page.variables.newEst_currency          = null;
+          $page.variables.newEst_contractNumber    = '';
+          $page.variables.newEst_startDate         = '';
+          $page.variables.newEst_endDate           = '';
+          $page.variables.newEst_transitionEndDate = '';
+          $page.variables.newEst_durationMonths    = '';
         }
       }
     }
