@@ -38,9 +38,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
         $page.variables.rateCardsRaw = rateCards;
 
-        // Build client_name -> [revenue_model,...] from BOTH rate cards and
-        // existing estimations so the Client Name dropdown shows every client
-        // tied to the chosen revenue model.
+        // Build client_name -> [revenue_model,...] from RATE CARDS ONLY, to stay
+        // consistent with the Opportunity dropdown (also rate-card sourced). This
+        // guarantees every client shown for a revenue model has at least one rate
+        // card -> at least one selectable opportunity (no dead-ends). Estimations
+        // are intentionally NOT used here: a client with only an estimation (no
+        // rate card) for a model would otherwise appear with no opportunities.
         var clientModelMap = {};
         var addModel = function (map, key, model) {
           if (!key || !model) { return; }
@@ -48,7 +51,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (map[key].indexOf(model) === -1) { map[key].push(model); }
         };
         rateCards.forEach(function(rc) { addModel(clientModelMap, rc.client_name, rc.revenue_model); });
-        items.forEach(function(e)     { addModel(clientModelMap, e.client_name,  e.revenue_model);  });
         $page.variables.clientModelMap = clientModelMap;
 
         // Populate New Estimation dialog dropdowns from master data
