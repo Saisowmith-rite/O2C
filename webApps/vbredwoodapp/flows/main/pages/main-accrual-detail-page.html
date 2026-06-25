@@ -69,18 +69,18 @@
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="tmTable" aria-label="T&amp;M Accrual" data="[[ $variables.tmRowsADP ]]" layout="fixed" style="width:100%; min-width:1100px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"80px"},
-              {"headerText":"Employee Name","field":"emp","width":"140px"},
-              {"headerText":"Cap Type","field":"cap_type","width":"90px"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"80px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"100px"},
-              {"headerText":"Billable Hrs","field":"billable","width":"100px"},
-              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"120px"},
-              {"headerText":"Client Role","field":"role","width":"130px"},
-              {"headerText":"Country","field":"country","width":"80px"},
-              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"90px"},
-              {"headerText":"Calculated Revenue","template":"revTmpl","width":"130px","sortable":"disabled"},
-              {"headerText":"Actions","template":"tsTmpl","width":"120px","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"6%"},
+              {"headerText":"Employee Name","field":"emp","width":"11%"},
+              {"headerText":"Cap Type","field":"cap_type","width":"7%"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"6%"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"8%"},
+              {"headerText":"Billable Hrs","field":"billable","width":"8%"},
+              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"10%"},
+              {"headerText":"Client Role","field":"role","width":"11%"},
+              {"headerText":"Country","field":"country","width":"6%"},
+              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"7%"},
+              {"headerText":"Calculated Revenue","template":"revTmpl","width":"10%","sortable":"disabled"},
+              {"headerText":"Actions","template":"tsTmpl","width":"10%","sortable":"disabled"}
             ]'>
             <template slot="revTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.calc_rev ]]"></oj-bind-text></strong></template>
             <template slot="tsTmpl" data-oj-as="cell">
@@ -139,16 +139,16 @@
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"80px"},
-              {"headerText":"Employee Name","field":"emp","width":"150px"},
-              {"headerText":"Cap Type","field":"cap_type","width":"90px"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"80px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"100px"},
-              {"headerText":"Billable Hrs","field":"billable","width":"100px"},
-              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"130px"},
-              {"headerText":"Client Role","field":"role","width":"140px"},
-              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"100px"},
-              {"headerText":"P×Q Revenue","template":"pqTmpl","width":"120px","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"7%"},
+              {"headerText":"Employee Name","field":"emp","width":"14%"},
+              {"headerText":"Cap Type","field":"cap_type","width":"8%"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"9%"},
+              {"headerText":"Billable Hrs","field":"billable","width":"9%"},
+              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"12%"},
+              {"headerText":"Client Role","field":"role","width":"13%"},
+              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"9%"},
+              {"headerText":"P×Q Revenue","template":"pqTmpl","width":"12%","sortable":"disabled"}
             ]'>
             <template slot="pqTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.pq_rev ]]"></oj-bind-text></strong></template>
           </oj-table>
@@ -193,14 +193,14 @@
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="volTable" aria-label="Volume Accrual" data="[[ $variables.volRowsADP ]]" layout="fixed" style="width:100%; min-width:950px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"90px"},
-              {"headerText":"Employee Name","field":"emp","width":"160px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
-              {"headerText":"Billable Hrs","field":"billable","width":"110px"},
-              {"headerText":"Client Role","field":"role","width":"150px"},
-              {"headerText":"Volume Tier","field":"tier","width":"140px"},
-              {"headerText":"Effective Rate","field":"eff_rate","width":"110px"},
-              {"headerText":"Volume Revenue","template":"vrTmpl","width":"130px","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"9%"},
+              {"headerText":"Employee Name","field":"emp","width":"16%"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"11%"},
+              {"headerText":"Billable Hrs","field":"billable","width":"11%"},
+              {"headerText":"Client Role","field":"role","width":"15%"},
+              {"headerText":"Volume Tier","field":"tier","width":"14%"},
+              {"headerText":"Effective Rate","field":"eff_rate","width":"11%"},
+              {"headerText":"Volume Revenue","template":"vrTmpl","width":"13%","sortable":"disabled"}
             ]'>
             <template slot="vrTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.vol_rev ]]"></oj-bind-text></strong></template>
           </oj-table>
