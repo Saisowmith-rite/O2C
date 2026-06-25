@@ -215,7 +215,9 @@
     "vbEnter": { "chains": [{ "chain": "ccReloadChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
-    "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] }
+    "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] },
+    "prevMonth": { "chains": [{ "parameters": { "month": "May 2026" }, "chain": "ccMonthNavChain" }] },
+    "nextMonth": { "chains": [{ "parameters": { "month": "Jul 2026" }, "chain": "ccMonthNavChain" }] }
   },
   "imports": {
     "components": {

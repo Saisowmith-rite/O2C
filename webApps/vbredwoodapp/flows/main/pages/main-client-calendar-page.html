@@ -30,10 +30,13 @@
 
     <!-- Calendar table -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:8px;">
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
           <oj-bind-text value="[[ $variables.calendarTitle ]]"></oj-bind-text>
         </h2>
+        <div style="flex:1;"></div>
+        <oj-button label="&#9664; May" chroming="outlined" on-oj-action="[[$listeners.prevMonth]]"></oj-button>
+        <oj-button label="Jul &#9654;" chroming="outlined" on-oj-action="[[$listeners.nextMonth]]"></oj-button>
       </div>
       <div class="tbl-wrap">
         <oj-table id="calendarTable" aria-label="Client Calendar" data="[[ $variables.calendarADP ]]"
