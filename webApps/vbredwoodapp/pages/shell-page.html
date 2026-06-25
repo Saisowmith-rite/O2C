@@ -1153,6 +1153,11 @@
                  on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
               Date Format
             </div>
+            <div class="rw-nav-sub-item"
+                 :class="[[ $application.variables.activeNav === 'main-opportunity-master' ? 'active' : '' ]]"
+                 on-click="[[$listeners.navOpportunityMaster]]">
+              Opportunity Master
+            </div>
 
             <div class="rw-nav-group" id="navGroupCorpMaster">
               <div class="rw-nav-sub-item"
@@ -1193,13 +1198,6 @@
             Rate Cards
           </div>
         </div>
-      </div>
-
-      <div class="rw-nav-item"
-           :class="[[ $application.variables.activeNav === 'main-opportunity-master' ? 'active' : '' ]]"
-           on-click="[[$listeners.navOpportunityMaster]]">
-        <span class="oj-ux-ico-opportunity" style="font-size:14px;"></span>
-        Opportunity Master
       </div>
 
       <div class="rw-nav-item"
