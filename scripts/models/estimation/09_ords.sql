@@ -159,7 +159,7 @@ BEGIN
     ',"clientId":' || v_hdr.client_id ||
     ',"clientName":"' || REPLACE(v_cli,'"','\"') || '"' ||
     ',"opportunityName":"' || REPLACE(v_hdr.opportunity_name,'"','\"') || '"' ||
-    ',"opportunityId":"' || NVL(v_hdr.opportunity_id,'') || '"' ||
+    ',"opportunityId":' || NVL(TO_CHAR(v_hdr.opportunity_id),'null') ||
     ',"contractNumber":"' || NVL(v_hdr.contract_number,'') || '"' ||
     ',"model":"' || v_hdr.model || '"' ||
     ',"currencyCode":"' || v_hdr.currency_code || '"' ||

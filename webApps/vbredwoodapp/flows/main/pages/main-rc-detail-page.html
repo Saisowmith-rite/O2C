@@ -134,6 +134,7 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
+      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
         <!-- Revenue Model -->
@@ -148,6 +149,7 @@
             value="{{ $variables.headerRecord.revenueModel }}"
             item-text="display_name"
             required
+            translations.required.message-detail="Revenue Model is required."
             readonly="[[ $variables.isEditMode ]]"
             placeholder="Select a revenue model"
             on-oj-value-action="[[$listeners.revenueModelChanged]]"
@@ -168,6 +170,7 @@
             label-edge="none"
             item-text="customer_name"
             required
+            translations.required.message-detail="Client Name is required."
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="Select a client"
             on-oj-value-action="[[ function(event) {
@@ -192,6 +195,7 @@
               label-edge="none"
               item-text="opportunity_name"
               required
+              translations.required.message-detail="Opportunity Name is required."
               readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Select existing opportunity"
               on-oj-value-action="[[ function(event) {
@@ -224,6 +228,7 @@
               label-hint="Opportunity Name"
               label-edge="none"
               required
+              translations.required.message-detail="Opportunity Name is required."
               readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
               placeholder="Enter new opportunity name"
               on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
@@ -251,6 +256,7 @@
             item-text="currency_code"
             value-item="{{ { key: $variables.headerRecord.currencyCode, data: { currency_code: $variables.headerRecord.currencyCode } } }}"
             required
+            translations.required.message-detail="Rate Card Currency is required."
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="Select currency"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -288,8 +294,9 @@
             value="{{ $variables.headerRecord.effectiveStartDate }}"
             converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
             converter-hint="none"
-            user-assistance-density="compact"
+            user-assistance-density="reflow"
             required="true"
+            translations.required.message-detail="Effective Start Date is required."
             min="[[ (function(){ var d = new Date(); d.setMonth(d.getMonth() - 3); return d.toISOString().substring(0, 10); })() ]]"
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="[[ $application.variables.appDateDisplay ]]"
@@ -309,8 +316,9 @@
             value="{{ $variables.headerRecord.effectiveEndDate }}"
             converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
             converter-hint="none"
-            user-assistance-density="compact"
+            user-assistance-density="reflow"
             required="true"
+            translations.required.message-detail="Effective End Date is required."
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="[[ $application.variables.appDateDisplay ]]"
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -318,6 +326,7 @@
         </div>
 
       </div>
+      </oj-validation-group>
 
       <!-- Labor / T&M: UOM -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
@@ -850,6 +859,8 @@
       </div>
     </oj-bind-if>
 
+    <oj-validation-group id="lineTracker" valid="{{ $variables.lineGroupValid }}">
+
     <!-- Volume / Labor T&M fields -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
       <oj-form-layout max-columns="2" label-edge="top">
@@ -860,6 +871,7 @@
           value="{{ $variables.currentLine.itemId }}"
           item-text="item_name"
           required
+          translations.required.message-detail="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Client Role is required.' : 'Item is required.' ]]"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'Select a role' : 'Select an item' ]]"
           on-oj-value-action="[[ function(event){
@@ -887,6 +899,7 @@
             value="{{ $variables.currentLine.country }}"
             item-text="label"
             required
+            translations.required.message-detail="Country is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select a country"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -910,6 +923,7 @@
             value="{{ $variables.currentLine.rateType }}"
             item-text="label"
             required
+            translations.required.message-detail="Rate Type is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
             placeholder="Select rate type"
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
@@ -936,6 +950,7 @@
           label-hint="Milestone Name *"
           value="{{ $variables.currentLine.itemName }}"
           required
+          translations.required.message-detail="Milestone Name is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. Phase 1"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -950,9 +965,11 @@
           label-hint="[[ 'Effective Start Date * (' + $application.variables.appDateDisplay + ')' ]]"
           value="{{ $variables.currentLine.effectiveStartDate }}"
           required="true"
+          translations.required.message-detail="Effective Start Date is required."
+          messages-custom="[[ $variables.lineStartDateMessages ]]"
           converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
           converter-hint="none"
-          user-assistance-density="compact"
+          user-assistance-density="reflow"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="[[ $application.variables.appDateDisplay ]]"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -962,9 +979,11 @@
         label-hint="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date *' : 'Effective End Date *') + ' (' + $application.variables.appDateDisplay + ')' ]]"
         value="{{ $variables.currentLine.effectiveEndDate }}"
         required="true"
+        translations.required.message-detail="[[ ($variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ? 'Target Date' : 'Effective End Date') + ' is required.' ]]"
+        messages-custom="[[ $variables.lineEndDateMessages ]]"
         converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
         converter-hint="none"
-        user-assistance-density="compact"
+        user-assistance-density="reflow"
         readonly="[[ $page.functions.lineEndLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
         placeholder="[[ $application.variables.appDateDisplay ]]"
         on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
@@ -975,6 +994,7 @@
           label-hint="Value *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
+          translations.required.message-detail="Value is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01" min="0"
@@ -1025,6 +1045,7 @@
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
           value="{{ $variables.currentLine.rate }}"
           required
+          translations.required.message-detail="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'UOM Bill Rate is required.' : 'Rate is required.' ]]"
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 25.50"
           step="0.01"
@@ -1075,6 +1096,7 @@
           label-hint="Fixed Amount *"
           value="{{ $variables.currentLine.fixedAmount }}"
           required
+          translations.required.message-detail="Fixed Amount is required."
           readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
           placeholder="e.g. 5000.00"
           step="0.01"
@@ -1151,7 +1173,7 @@
         </oj-form-layout>
         <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
           <oj-form-layout max-columns="2" label-edge="top">
-            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+            <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required translations.required.message-detail="MBG Amount is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
           </oj-form-layout>
         </oj-bind-if>
       </div>
@@ -1168,19 +1190,19 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
             <div>
               <label class="form-label">Deadband Type *</label>
-              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
+              <oj-select-single data="[[ $variables.deadbandTypesADP ]]" value="{{ $variables.currentLine.deadbandType }}" item-text="label" required translations.required.message-detail="Deadband Type is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select deadband type" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
             </div>
             <div>
               <label class="form-label">Baseline Volume *</label>
-              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.baselineVolume }}" required translations.required.message-detail="Baseline Volume is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 1000" step="1" min="1" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Upside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.upsidePct }}" required translations.required.message-detail="Upside % is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Downside % *</label>
-              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+              <oj-input-number value="{{ $variables.currentLine.downsidePct }}" required translations.required.message-detail="Downside % is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
             </div>
             <div>
               <label class="form-label">Revenue Calc From</label>
@@ -1189,7 +1211,7 @@
             <oj-bind-if test="[[ $variables.currentLine.deadbandType === 'Flat' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
               <div>
                 <label class="form-label">Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rate }}" required translations.required.message-detail="Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 25.50" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </oj-bind-if>
           </div>
@@ -1197,11 +1219,11 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
               <div>
                 <label class="form-label">ARC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.arcUnitRate }}" required translations.required.message-detail="ARC Unit Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 5.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
               <div>
                 <label class="form-label">RRC Unit Rate *</label>
-                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
+                <oj-input-number value="{{ $variables.currentLine.rrcUnitRate }}" required translations.required.message-detail="RRC Unit Rate is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 3.00" step="0.01" min="0" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
               </div>
             </div>
           </oj-bind-if>
@@ -1255,6 +1277,7 @@
       </div>
     </oj-bind-if>
 
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button on-oj-action="[[$listeners.closeLineDialog]]" label="Cancel">

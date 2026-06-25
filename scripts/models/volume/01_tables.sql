@@ -45,6 +45,7 @@ BEGIN
       QUARTERLY_ADHOC      VARCHAR2(3)        DEFAULT 'No',
       EFFECTIVE_START_DATE DATE,
       EFFECTIVE_END_DATE   DATE,
+      LOCATION             VARCHAR2(1000 CHAR),                  -- comma-joined country names
       CREATED_BY           VARCHAR2(100)      NOT NULL,
       CREATED_ON           TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY           VARCHAR2(100),

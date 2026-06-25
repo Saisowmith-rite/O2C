@@ -93,6 +93,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.newEst_client            = '';
         $page.variables.newEst_opportunity       = '';
         $page.variables.newEst_opportunityId     = null;
+        $page.variables.newEst_oppRcId           = null;
         $page.variables.newEst_rateCardId        = null;
         $page.variables.newEst_model             = null;
         $page.variables.newEst_currency          = null;

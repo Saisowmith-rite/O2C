@@ -69,6 +69,8 @@
                      $page.variables.newEst_client            = '';
                      $page.variables.newEst_opportunity       = '';
                      $page.variables.newEst_opportunityId     = null;
+                     $page.variables.newEst_oppRcId           = null;
+                     $page.variables.newEst_rateCardId        = null;
                      $page.variables.newEst_model             = null;
                      $page.variables.newEst_currency          = null;
                      $page.variables.newEst_contractNumber    = '';
@@ -373,6 +375,8 @@
              on-oj-close="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
 
+      <oj-validation-group id="estTracker" valid="{{ $variables.estGroupValid }}">
+
       <!-- Row 1: Revenue Model | Client Name -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
         <oj-select-single label-hint="Revenue Model *"
@@ -380,12 +384,14 @@
                           value="{{ $variables.newEst_model }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Revenue Model is required."
                           placeholder="Select revenue model"></oj-select-single>
         <oj-select-single label-hint="Client Name *"
                           data="[[ $variables.clientOptionsForNew ]]"
                           value="{{ $variables.newEst_client }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Client Name is required."
                           placeholder="Select client"></oj-select-single>
       </oj-form-layout>
 
@@ -393,22 +399,34 @@
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:0;">
         <oj-bind-if test="[[ !$variables.newEst_isNewOpp ]]">
           <oj-select-single label-hint="Opportunity *"
-                            data="[[ $variables.opportunityOptionsForNew ]]"
-                            value="{{ $variables.newEst_opportunityId }}"
+                            data="[[ $variables.opportunityOptionsForNewFiltered ]]"
+                            value="{{ $variables.newEst_oppRcId }}"
                             item-text="opportunity_name"
                             required
+                            translations.required.message-detail="Opportunity is required."
                             placeholder="Select existing opportunity"
                             on-oj-value-action="[[ function(event) {
                               if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
+                                /* Option is a rate-card match: it carries everything needed to
+                                   identify the opportunity and auto-fill the dependent fields. */
                                 var opp = event.detail.itemContext.data;
+                                $page.variables.newEst_oppRcId         = opp.rate_card_id;
+                                $page.variables.newEst_rateCardId      = opp.rate_card_id;
                                 $page.variables.newEst_opportunityId   = opp.opportunity_id;
                                 $page.variables.newEst_opportunity     = opp.opportunity_name || '';
                                 $page.variables.newEst_client          = opp.client_name || '';
+                                $page.variables.newEst_model           = opp.revenue_model || $page.variables.newEst_model;
+                                if (opp.currency_code)        $page.variables.newEst_currency       = opp.currency_code;
+                                $page.variables.newEst_contractNumber  = opp.contract_number || '';
+                                if (opp.effective_start_date) $page.variables.newEst_startDate      = opp.effective_start_date;
+                                if (opp.effective_end_date)   $page.variables.newEst_endDate        = opp.effective_end_date;
+                                /* Look up the project number for this client. */
                                 $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;
                               } else {
+                                $page.variables.newEst_oppRcId       = null;
+                                $page.variables.newEst_rateCardId    = null;
                                 $page.variables.newEst_opportunityId = null;
                                 $page.variables.newEst_opportunity   = '';
-                                $page.variables.newEst_client        = '';
                               }
                             } ]]">
           </oj-select-single>
@@ -417,6 +435,7 @@
           <oj-input-text label-hint="New Opportunity Name *"
                          value="{{ $variables.newEst_opportunity }}"
                          required
+                         translations.required.message-detail="Opportunity Name is required."
                          placeholder="Enter new opportunity name">
           </oj-input-text>
         </oj-bind-if>
@@ -425,6 +444,7 @@
                           value="{{ $variables.newEst_currency }}"
                           item-text="label"
                           required
+                          translations.required.message-detail="Rate Card Currency is required."
                           placeholder="Select currency"></oj-select-single>
       </oj-form-layout>
       <!-- Toggle link below opportunity field -->
@@ -433,6 +453,8 @@
           <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
             on-click="[[ function() {
               $page.variables.newEst_isNewOpp = true;
+              $page.variables.newEst_oppRcId = null;
+              $page.variables.newEst_rateCardId = null;
               $page.variables.newEst_opportunityId = null;
               $page.variables.newEst_opportunity = '';
             } ]]">+ Create new opportunity</span>
@@ -441,6 +463,8 @@
           <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
             on-click="[[ function() {
               $page.variables.newEst_isNewOpp = false;
+              $page.variables.newEst_oppRcId = null;
+              $page.variables.newEst_rateCardId = null;
               $page.variables.newEst_opportunityId = null;
               $page.variables.newEst_opportunity = '';
             } ]]">← Select existing</span>
@@ -464,17 +488,27 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       min="[[ $page.functions.getMinStartDate() ]]"
+                       translations.required.message-detail="Project Start Date is required."
+                       help.instruction="Backdating is allowed only up to 3 months."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Project End Date (' + $application.variables.appDateDisplay + ') *' ]]"
                        value="{{ $variables.newEst_endDate }}"
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
+                       max="[[ $page.functions.getMaxEndDate($variables.newEst_startDate) ]]"
+                       translations.required.message-detail="Project End Date is required."
+                       help.instruction="Must be after the Project Start Date and within 7 years of it."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="[[ 'Transition End Date (' + $application.variables.appDateDisplay + ')' ]]"
                        value="{{ $variables.newEst_transitionEndDate }}"
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
+                       min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
+                       max="[[ $page.functions.getMaxTransitionDate($variables.newEst_startDate) ]]"
+                       help.instruction="Must be after the Project Start Date and within 12 months of it."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
@@ -486,15 +520,15 @@
                        placeholder="Auto-calculated"></oj-input-text>
       </oj-form-layout>
 
+      </oj-validation-group>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.newEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Create Estimation" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.newEst_client       || (!$page.variables.newEst_opportunityId && !$page.variables.newEst_opportunity) ||
-                       !$page.variables.newEst_model        || !$page.variables.newEst_currency    ||
-                       !$page.variables.newEst_startDate    || !$page.variables.newEst_endDate) return;
+                   if (!$page.functions.checkValidationGroup('estTracker')) return;
                    $page.variables.newEstDialogOpen = false;
                    $page.variables.createEstTrigger = ($page.variables.createEstTrigger || 0) + 1;
                  } ]]"></oj-button>
@@ -511,6 +545,8 @@
       <h4 style="margin:0;">Edit Estimation&nbsp;<oj-bind-text value="[[ $variables.editEst_estimationNumber ]]"></oj-bind-text></h4>
     </div>
     <div slot="body" style="padding:8px 16px;">
+
+      <oj-validation-group id="editEstTracker" valid="{{ $variables.editEstGroupValid }}">
 
       <!-- Row 1: Revenue Model (read-only) | Client Name (read-only) -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
@@ -529,6 +565,7 @@
                           value="{{ $variables.editEst_opportunityId }}"
                           item-text="opportunity_name"
                           required
+                          translations.required.message-detail="Opportunity is required."
                           placeholder="Select opportunity"
                           on-oj-value-action="[[ function(event) {
                             if (event.detail && event.detail.itemContext && event.detail.itemContext.data) {
@@ -562,11 +599,13 @@
         <oj-input-date label-hint="Project Start Date *"
                        value="{{ $variables.editEst_startDate }}"
                        required
+                       translations.required.message-detail="Project Start Date is required."
                        placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Project End Date *"
                        value="{{ $variables.editEst_endDate }}"
                        required
+                       translations.required.message-detail="Project End Date is required."
                        placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Transition End Date"
@@ -583,15 +622,15 @@
                        placeholder="Auto-calculated"></oj-input-text>
       </oj-form-layout>
 
+      </oj-validation-group>
+
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.editEstDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Save Changes" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if ((!$page.variables.editEst_opportunityId && !$page.variables.editEst_opportunity) ||
-                       !$page.variables.editEst_currency    ||
-                       !$page.variables.editEst_startDate   || !$page.variables.editEst_endDate) return;
+                   if (!$page.functions.checkValidationGroup('editEstTracker')) return;
                    $page.variables.editEstDialogOpen = false;
                    $page.variables.updateEstTrigger = ($page.variables.updateEstTrigger || 0) + 1;
                  } ]]"></oj-button>

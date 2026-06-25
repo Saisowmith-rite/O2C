@@ -10,31 +10,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var hdr = $page.variables.headerRecord;
 
-      if (!hdr.revenueModel) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Revenue Model is required.', type: 'warning', displayMode: 'transient'
-        });
+      // Required-field validation via the header oj-validation-group (id="tracker").
+      // Messages render INLINE under each invalid field; replaces the old per-field
+      // toast notifications. Also surfaces the Start Date min ("3 months past") rule
+      // inline, since that is enforced by the date component's "min".
+      if (!$page.functions.checkValidationGroup()) {
         return;
       }
-      if (!hdr.clientId) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Client is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!hdr.opportunityId && (!hdr.opportunityName || !hdr.opportunityName.trim())) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Opportunity is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
+
+      // If a NEW opportunity name was typed (no existing one selected), create it now.
       if (!hdr.opportunityId && hdr.opportunityName && hdr.opportunityName.trim()) {
-        if (!hdr.clientId) {
-          await Actions.fireNotificationEvent(context, {
-            summary: 'Validation', message: 'Select a Client before saving — it is required to create the new opportunity.', type: 'warning', displayMode: 'transient'
-          });
-          return;
-        }
         try {
           var actor0 = (context.$application && context.$application.variables &&
                        (context.$application.variables.currentEmail || context.$application.variables.userName)) || 'VBCS_USER';
@@ -69,46 +54,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return;
         }
       }
+
+      // Contract number format check (not a required-field rule).
       if (hdr.contractNumber && hdr.contractNumber.trim() && /[<>"`;]/.test(hdr.contractNumber)) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation', message: 'Contract Number contains invalid characters. Characters < > " ` ; are not allowed.', type: 'warning', displayMode: 'transient'
         });
         return;
       }
-      if (!hdr.currencyCode) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Currency is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!hdr.effectiveStartDate) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Effective Start Date is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!hdr.effectiveEndDate) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Effective End Date is required.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
 
+      // Cross-field rule: end date must be after start date.
       var startDt = new Date(hdr.effectiveStartDate);
       var endDt   = new Date(hdr.effectiveEndDate);
-
       if (endDt <= startDt) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation', message: 'Effective End Date must be after Effective Start Date.', type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-
-      var today = new Date();
-      var threeMonthsAgo = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
-      if (startDt < threeMonthsAgo) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Effective Start Date cannot be more than 3 months in the past.', type: 'warning', displayMode: 'transient'
         });
         return;
       }

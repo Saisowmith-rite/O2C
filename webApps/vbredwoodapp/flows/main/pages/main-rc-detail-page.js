@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainRcDetailPage {
@@ -46,6 +46,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           unitId:             line.unitId,
           unitName:           line.unitName || '',
           country:            line.country || null,
+          location:           (line.location && line.location.length > 0) ? line.location.join(',') : null,
           signOffDefinition:  line.signOffDefinition || '',
           impact:             line.impact || '',
           rateType:           line.rateType,
@@ -149,6 +150,19 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
     lineEndLocked() {
       return false;   // end/target date is never locked (Cancelled is editable; Approved allows it)
+    }
+
+    // Validate the header oj-validation-group (id="tracker"). When invalid, reveal the
+    // inline messages under each field and focus the first invalid one. Returns true when valid.
+    checkValidationGroup(trackerId) {
+      var tracker = document.getElementById(trackerId || 'tracker');
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      Context.getPageContext().getBusyContext().whenReady().then(function () {
+        tracker.focusOn('@firstInvalidShown');
+      });
+      return false;
     }
 
     // Derived unit name for the selected item (each item has one tagged unit).

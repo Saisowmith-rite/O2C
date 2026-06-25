@@ -264,10 +264,15 @@
     },
     "confirmDialogTargetId":    { "type": "any",     "defaultValue": null,  "input": "none" },
     "newEstDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
+    "estGroupValid":            { "type": "string",  "defaultValue": "",    "input": "none" },
+    "editEstGroupValid":        { "type": "string",  "defaultValue": "",    "input": "none" },
     "masterCustomersRaw":         { "type": "any[]",   "defaultValue": [],   "input": "none" },
     "newEst_client": {
       "type": "string",
-      "defaultValue": ""
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [{ "chain": "filterOpportunitiesChain" }]
+      }
     },
     "newEst_autofillTrigger": {
       "type": "number",
@@ -279,8 +284,18 @@
     },
     "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
+    "newEst_oppRcId":             { "type": "any",     "defaultValue": null },
     "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
-    "newEst_model":               { "type": "any",     "defaultValue": null },
+    "newEst_model": {
+      "type": "any",
+      "defaultValue": null,
+      "onValueChanged": {
+        "chains": [
+          { "chain": "filterClientsByModelChain" },
+          { "chain": "filterOpportunitiesChain" }
+        ]
+      }
+    },
     "newEst_currency":            { "type": "any",     "defaultValue": null },
     "newEst_contractNumber":      { "type": "string",  "defaultValue": "" },
     "newEst_projectNumber":       { "type": "string",  "defaultValue": "" },
@@ -344,6 +359,29 @@
         "keyAttributes": "opportunity_id",
         "data": []
       }
+    },
+    "opportunityOptionsForNewFiltered": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "oppRcOptionType",
+        "keyAttributes": "rate_card_id",
+        "data": []
+      }
+    },
+    "rateCardsRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
+    },
+    "clientOptionsAllRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
+    },
+    "clientModelMap": {
+      "type": "any",
+      "defaultValue": {},
+      "input": "none"
     },
     "newEst_isNewOpp": {
       "type": "boolean",
@@ -421,7 +459,19 @@
       "opportunity_name": "string",
       "client_id": "number",
       "client_name": "string",
-      "status": "string"
+      "status": "string",
+      "rate_card_id": "number"
+    },
+    "oppRcOptionType": {
+      "rate_card_id": "number",
+      "opportunity_id": "number",
+      "opportunity_name": "string",
+      "client_name": "string",
+      "revenue_model": "string",
+      "currency_code": "string",
+      "contract_number": "string",
+      "effective_start_date": "string",
+      "effective_end_date": "string"
     }
   },
   "eventListeners": {
@@ -439,6 +489,7 @@
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
