@@ -1,5 +1,5 @@
 {
-  "description": "Adjust Revenue sub-page for a Revenue Estimation (Fixed Capacity & Milestone)",
+  "description": "Adjust Revenue sub-page for a Revenue Estimation",
   "variables": {
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
@@ -11,21 +11,15 @@
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "rateCardId":       { "type": "number", "input": "fromCaller", "defaultValue": null },
 
-    "isFetching":      { "type": "boolean", "defaultValue": false },
-    "adjustedRevenue": { "type": "any",     "defaultValue": null, "input": "none" },
+    "isFetching":      { "type": "boolean", "defaultValue": false, "input": "none" },
+    "adjustedRevenue": { "type": "any",     "defaultValue": null,  "input": "none" },
     "discountApplied": { "type": "boolean", "defaultValue": false, "input": "none" },
-
-    "applyDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
 
     "saveTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "saveAdjustChain" }] }
     },
-    "applyTrigger": {
-      "type": "number", "defaultValue": 0, "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "applyDiscountChain" }] }
-    },
-    "noDiscountTrigger": {
+    "goToRcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "goToRateCardChain" }] }
     }
@@ -46,7 +40,6 @@
       "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
-      "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }

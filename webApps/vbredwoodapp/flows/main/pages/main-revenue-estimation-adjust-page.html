@@ -55,89 +55,72 @@
       </div>
     </oj-bind-if>
 
-    <!-- ADJUST REVENUE CARD -->
     <oj-bind-if test="[[ !$variables.isFetching ]]">
-      <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
-        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Adjust Revenue</div>
 
-        <!-- Row 1: read-only current figures -->
-        <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Total Cost"    value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"    readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Total Revenue" value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Margin %"      value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"                                  readonly="true"></oj-input-text>
-        </oj-form-layout>
+      <!-- T&M: adjust bill rates via discount -->
+      <oj-bind-if test="[[ $variables.revenueModel !== 'Capacity' && $variables.revenueModel !== 'Milestone' ]]">
+        <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Adjust Revenue</div>
 
-        <!-- Row 2: adjusted revenue (editable) + derived figures -->
-        <oj-form-layout max-columns="3" label-edge="top">
-          <oj-input-number label-hint="Adjusted Revenue"
-            value="{{ $variables.adjustedRevenue }}"
-            readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
-            min="0" placeholder="Enter desired revenue"></oj-input-number>
-          <oj-input-text label-hint="Adjusted Margin %"
-            value="[[ $page.functions.adjustedMarginPct($variables.adjustedRevenue, $variables.totalCost) ]]"
-            readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Discount %"
-            value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"
-            readonly="true"></oj-input-text>
-        </oj-form-layout>
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+            <oj-input-text label-hint="Total Cost"    value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"    readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Total Revenue" value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]" readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Margin %"      value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"                                  readonly="true"></oj-input-text>
+          </oj-form-layout>
 
-        <!-- Apply discount + applied note -->
-        <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
-          <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <oj-button label="Apply Discount Uniformly Across Roles" chroming="callToAction"
-                       disabled="[[ !($variables.adjustedRevenue > 0) ]]"
-                       on-oj-action="[[ function(){ $page.variables.applyDialogOpen = true; } ]]"></oj-button>
-            <oj-bind-if test="[[ $variables.discountApplied ]]">
-              <span style="font-size:12px; color:#64748B;">
-                Discount of <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> has been applied to the Bill Rate/hr of all roles.
-              </span>
-            </oj-bind-if>
-          </div>
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:16px;">
+            <oj-input-number label-hint="Adjusted Revenue"
+              value="{{ $variables.adjustedRevenue }}"
+              readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+              min="0" placeholder="Enter desired revenue"></oj-input-number>
+            <oj-input-text label-hint="Adjusted Margin %"
+              value="[[ $page.functions.adjustedMarginPct($variables.adjustedRevenue, $variables.totalCost) ]]"
+              readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Discount %"
+              value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"
+              readonly="true"></oj-input-text>
+          </oj-form-layout>
 
-          <!-- Save -->
-          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
-            <oj-button label="Save" chroming="callToAction"
-                       on-oj-action="[[ function(){ $page.variables.saveTrigger = ($page.variables.saveTrigger || 0) + 1; } ]]"></oj-button>
-          </div>
-        </oj-bind-if>
-      </div>
+          <!-- hint about what save does -->
+          <p style="margin:0 0 12px; font-size:12px; color:#64748B;">
+            Saving will apply the calculated discount uniformly to all bill rates in the Resource Loading Schedule and update the gross revenue.
+            The Rate Card estimated revenue must then be updated to match before the estimation can be saved.
+          </p>
+
+          <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+              <oj-button label="Save" chroming="callToAction"
+                         disabled="[[ !($variables.adjustedRevenue > 0) ]]"
+                         on-oj-action="[[ function(){ $page.variables.saveTrigger = ($page.variables.saveTrigger || 0) + 1; } ]]"></oj-button>
+              <oj-bind-if test="[[ $variables.discountApplied ]]">
+                <span style="font-size:12px; color:#16A34A;">
+                  &#10003; Discount of <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> applied to all bill rates.
+                </span>
+              </oj-bind-if>
+            </div>
+          </oj-bind-if>
+        </div>
+      </oj-bind-if>
+
+      <!-- Capacity / Milestone: revenue driven by RC milestone amounts -->
+      <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
+        <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:12px;">Adjust Revenue</div>
+          <p style="margin:0 0 8px; color:#1E293B; font-size:14px;">
+            For Capacity / Milestone estimations, gross revenue is driven entirely by milestone amounts in the Rate Card.
+          </p>
+          <p style="margin:0 0 16px; color:#64748B; font-size:13px;">
+            To change gross revenue, update the milestone values in the Rate Card.
+            After saving the Rate Card the estimation gross revenue will recalculate automatically.
+            The Rate Card estimated revenue must match the estimation gross revenue before the estimation can be saved.
+          </p>
+          <oj-button label="Go to Rate Card Milestones" chroming="callToAction"
+                     on-oj-action="[[ function(){ $page.variables.goToRcTrigger = ($page.variables.goToRcTrigger || 0) + 1; } ]]"></oj-button>
+        </div>
+      </oj-bind-if>
+
     </oj-bind-if>
 
   </div>
 
 </oj-sp-smart-search-page>
-
-<!-- Apply Discount confirmation -->
-<oj-bind-if test="[[ $variables.applyDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Apply Discount Uniformly" style="min-width:440px;"
-             cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.applyDialogOpen = false; } ]]">
-    <div slot="body" style="padding:8px 16px; color:#475569;">
-      <oj-bind-if test="[[ $variables.revenueModel !== 'Capacity' && $variables.revenueModel !== 'Milestone' ]]">
-        <p style="margin:0;">Apply the calculated discount of
-          <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
-          uniformly to the Bill Rate/hr of all roles in the Resource Loading?</p>
-        <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual rates in the Rate Card to arrive at the desired revenue.</p>
-      </oj-bind-if>
-      <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
-        <p style="margin:0;">Apply the calculated discount of
-          <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
-          uniformly across all RC milestone amounts?</p>
-        <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual milestone amounts in the Resource Contract to arrive at the desired revenue.</p>
-      </oj-bind-if>
-    </div>
-    <div slot="footer">
-      <oj-bind-if test="[[ $variables.revenueModel !== 'Capacity' && $variables.revenueModel !== 'Milestone' ]]">
-        <oj-button label="No — Adjust in Rate Card" on-oj-action="[[ function(){ $page.variables.noDiscountTrigger = ($page.variables.noDiscountTrigger || 0) + 1; } ]]"></oj-button>
-      </oj-bind-if>
-      <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
-        <oj-button label="No — Adjust Milestones" on-oj-action="[[ function(){ $page.variables.noDiscountTrigger = ($page.variables.noDiscountTrigger || 0) + 1; } ]]"></oj-button>
-      </oj-bind-if>
-      <oj-button label="Yes, Apply to All Roles" chroming="callToAction"
-                 on-oj-action="[[ function(){
-                   $page.variables.applyDialogOpen = false;
-                   $page.variables.applyTrigger = ($page.variables.applyTrigger || 0) + 1;
-                 } ]]"></oj-button>
-    </div>
-  </oj-dialog>
-</oj-bind-if>

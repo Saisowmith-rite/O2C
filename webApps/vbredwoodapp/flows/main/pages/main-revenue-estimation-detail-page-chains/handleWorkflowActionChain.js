@@ -13,6 +13,42 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var actor = $application.variables.currentEmail || $application.variables.userName || 'system';
 
+      // ── Revenue alignment gate (saveDraft + submit) ───────────────────────
+      // Block save/submit if the estimation's gross revenue does not match the
+      // linked Rate Card's estimated_revenue. The user must update the Rate Card
+      // (adjust milestone amounts or the estimated_revenue field) before saving.
+      if (action === 'saveDraft' || action === 'submit') {
+        var rcId    = $page.variables.estRateCardId;
+        var model   = $page.variables.estRevenueModel || '';
+        var modelsToCheck = ['Labor / T&M', 'Capacity', 'Milestone'];
+        if (rcId && modelsToCheck.indexOf(model) >= 0) {
+          try {
+            var rcCheckResp = await Actions.callRest(context, {
+              endpoint:  'oc_ratecard/getRateCardById',
+              uriParams: { id: rcId }
+            });
+            if (rcCheckResp.ok && rcCheckResp.body) {
+              var rcEstRev = Number(rcCheckResp.body.estimatedRevenue || 0);
+              var grossRev = Number($page.variables.estGrossRevenue   || 0);
+              if (Math.abs(grossRev - rcEstRev) > 0.01) {
+                var fmt = function(n) {
+                  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
+                await Actions.fireNotificationEvent(context, {
+                  summary: 'Revenue Mismatch — Cannot Save',
+                  message: 'Estimation gross revenue (' + fmt(grossRev) + ') does not match the Rate Card estimated revenue (' + fmt(rcEstRev) + '). ' +
+                           'Update the Rate Card to match before saving.',
+                  type: 'error', displayMode: 'transient'
+                });
+                return;
+              }
+            }
+          } catch (mismatchErr) {
+            console.warn('[handleWorkflowActionChain] RC mismatch check non-fatal:', mismatchErr && mismatchErr.message);
+          }
+        }
+      }
+
       // ── Save Draft ────────────────────────────────────────────────────────
       // Header fields on this page are read-only; calling updateEstimation
       // with the current values confirms the save and refreshes calculated totals.
