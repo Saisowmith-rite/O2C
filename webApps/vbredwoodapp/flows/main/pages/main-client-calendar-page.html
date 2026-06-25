@@ -80,10 +80,11 @@
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newCalEntry.client }}" item-text="label" required
                         on-value-changed="[[ function(e){
-                          var d = ($page.variables.CC_DATA || {})[e.detail.value];
-                          var opps = (d && d.opps) || [];
-                          $page.variables.dlgOppOptionsADP.data = opps.map(function(o){ return { value:o, label:o }; });
-                          $page.variables.newCalEntry = Object.assign({}, $page.variables.newCalEntry, { opp: opps[0] || '' });
+                          var cid = ($page.variables.ccClientMap || {})[e.detail.value];
+                          var opps = ($page.variables.ccOppList || []).filter(function(o){ return Number(o.client_id) === Number(cid); })
+                                       .map(function(o){ return { value:o.opportunity_name, label:o.opportunity_name }; });
+                          $page.variables.dlgOppOptionsADP.data = opps;
+                          $page.variables.newCalEntry = Object.assign({}, $page.variables.newCalEntry, { opp: opps.length ? opps[0].value : '' });
                         } ]]"></oj-select-single>
       <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.dlgOppOptionsADP ]]"
                         value="{{ $variables.newCalEntry.opp }}" item-text="label" required></oj-select-single>
