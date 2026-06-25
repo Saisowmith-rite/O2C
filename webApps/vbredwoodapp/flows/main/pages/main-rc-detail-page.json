@@ -588,7 +588,8 @@
     "volumeActiveTab": {
       "type": "string",
       "defaultValue": "rateCardLines",
-      "input": "none"
+      "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "loadLabourRolesChain" }] }
     },
     "labourRatesData": {
       "type": "any",
@@ -622,6 +623,10 @@
         "effEnd": "",
         "uomBillRate": null
       }
+    },
+    "labourRoleOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovLabelType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
