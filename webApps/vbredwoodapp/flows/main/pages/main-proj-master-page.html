@@ -83,8 +83,14 @@
                            project_id: row.project_id, currency: row.currency, revenue_model: row.revenue_model,
                            start_date: row.start_date, end_date: row.end_date
                          };
-                         // Load this client's opportunities (and fill the code) for the dialog.
-                         $page.variables.oppReloadTrigger = ($page.variables.oppReloadTrigger || 0) + 1;
+                         // Filter the dropdown to this client's opportunities and show its code.
+                         $page.variables.oppOptionsADP.data =
+                           $page.functions.oppsForClient($page.variables.allOpps, $page.variables.projClientMap, row.client);
+                         var _code = ($page.variables.projOppCodeMap || {})[row.opportunity];
+                         if (_code) {
+                           $page.variables.newProjectRecord =
+                             Object.assign({}, $page.variables.newProjectRecord, { opportunity_id: _code });
+                         }
                          document.getElementById('projectDialog').open();
                        } ]]">
               <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -133,9 +139,10 @@
                         required placeholder="Select client…"
                         on-value-changed="[[ function(ev){
                           if (ev.detail.previousValue === undefined) return;
+                          $page.variables.oppOptionsADP.data =
+                            $page.functions.oppsForClient($page.variables.allOpps, $page.variables.projClientMap, ev.detail.value);
                           $page.variables.newProjectRecord =
                             Object.assign({}, $page.variables.newProjectRecord, { opportunity: '', opportunity_id: '' });
-                          $page.variables.oppReloadTrigger = ($page.variables.oppReloadTrigger || 0) + 1;
                         } ]]"></oj-select-single>
       <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.oppOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.opportunity }}" item-text="label"
