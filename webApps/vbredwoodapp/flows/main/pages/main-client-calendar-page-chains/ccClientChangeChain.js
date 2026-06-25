@@ -15,7 +15,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var clientId = ($page.variables.ccClientMap || {})[client];
 
       var opps = ($page.variables.ccOppList || []).filter(function (o) {
-        return o.client_id === clientId;
+        return Number(o.client_id) === Number(clientId);
       }).map(function (o) {
         return { value: o.opportunity_name, label: o.opportunity_name };
       });
