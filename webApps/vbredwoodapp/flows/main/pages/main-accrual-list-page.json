@@ -3,11 +3,7 @@
   "variables": {
     "allAccruals": {
       "type": "any",
-      "defaultValue": [
-        { "project_id": "PRJ-2026-001", "project_name": "O2C Implementation Phase 1", "client": "Rite Digital", "opportunity": "Rite O2C Implementation", "contract": "CTR-2026-001", "currency": "USD", "model": "T&M", "status": "Draft" },
-        { "project_id": "PRJ-2026-002", "project_name": "HDFC Digital Transformation", "client": "HDFC Bank", "opportunity": "HDFC Digital Transformation", "contract": "CTR-2026-002", "currency": "INR", "model": "Capacity", "status": "Draft" },
-        { "project_id": "PRJ-2026-003", "project_name": "Infosys ERP Modernization", "client": "Infosys", "opportunity": "Infosys ERP Modernization", "contract": "CTR-2026-003", "currency": "GBP", "model": "Milestone", "status": "Confirmed" }
-      ],
+      "defaultValue": [],
       "onValueChanged": { "chains": [{ "chain": "buildAccrualFilterOptionsChain" }] }
     },
     "accrualsADP": {
@@ -15,11 +11,7 @@
       "defaultValue": {
         "itemType": "accrualRowType",
         "keyAttributes": "project_id",
-        "data": [
-          { "project_id": "PRJ-2026-001", "project_name": "O2C Implementation Phase 1", "client": "Rite Digital", "opportunity": "Rite O2C Implementation", "contract": "CTR-2026-001", "currency": "USD", "model": "T&M", "status": "Draft" },
-          { "project_id": "PRJ-2026-002", "project_name": "HDFC Digital Transformation", "client": "HDFC Bank", "opportunity": "HDFC Digital Transformation", "contract": "CTR-2026-002", "currency": "INR", "model": "Capacity", "status": "Draft" },
-          { "project_id": "PRJ-2026-003", "project_name": "Infosys ERP Modernization", "client": "Infosys", "opportunity": "Infosys ERP Modernization", "contract": "CTR-2026-003", "currency": "GBP", "model": "Milestone", "status": "Confirmed" }
-        ]
+        "data": []
       }
     },
     "filterCriterion": { "type": "any", "defaultValue": null },
@@ -97,13 +89,13 @@
     "accrualRowType": {
       "project_id": "string", "project_name": "string", "client": "string",
       "opportunity": "string", "contract": "string", "currency": "string",
-      "model": "string", "status": "string"
+      "model": "string", "status": "string", "accrual_id": "number"
     },
     "lovOptionType": { "value": "string", "label": "string" },
     "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "buildAccrualFilterOptionsChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadAccrualsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] }
   },
   "imports": {

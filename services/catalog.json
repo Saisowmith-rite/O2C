@@ -8,6 +8,14 @@
         }
       ]
     },
+    "oc_accrual": {
+      "servers": [
+        {
+          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "description": "ORDS — OC Revenue Accrual & Confirmation module"
+        }
+      ]
+    },
     "oc_masters": {
       "servers": [
         {

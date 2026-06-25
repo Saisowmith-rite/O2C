@@ -25,32 +25,28 @@
     "ad_milestoneRev": { "type": "string", "defaultValue": "—" },
     "ad_resources":    { "type": "number", "defaultValue": 0 },
     "ad_pageTitle":    { "type": "string", "defaultValue": "Accrual Detail" },
+    "ad_accrualId":    { "type": "number", "defaultValue": null, "input": "none" },
+    "ad_btgTotal":     { "type": "number", "defaultValue": null },
+    "ad_btgToGo":      { "type": "number", "defaultValue": null },
 
     "tmRowsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "tmRowType", "keyAttributes": "emp_id",
-        "data": [
-          { "emp_id": "EMP-001", "emp": "Santosh Kanala", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 168, "billable": 152, "nonbill": 16, "role": "Senior Developer", "country": "India", "rate_disp": "$95", "calc_rev": "$14,440" },
-          { "emp_id": "EMP-002", "emp": "Priya Sharma", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 176, "billable": 140, "nonbill": 36, "role": "Project Manager", "country": "India", "rate_disp": "$120", "calc_rev": "$16,800" },
-          { "emp_id": "EMP-003", "emp": "Rahul Mehta", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 160, "billable": 0, "nonbill": 160, "role": "Business Analyst", "country": "India", "rate_disp": "$70", "calc_rev": "$0" }
-        ]
+        "data": []
       }
     },
-    "tmTotalDisplay": { "type": "string", "defaultValue": "$31,240" },
+    "tmTotalDisplay": { "type": "string", "defaultValue": "" },
 
     "capRows": {
       "type": "any",
-      "defaultValue": [
-        { "emp_id": "EMP-001", "emp": "Santosh Kanala", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 168, "billable": 176, "role": "Senior Developer", "rate": 95 },
-        { "emp_id": "EMP-002", "emp": "Priya Sharma", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 176, "billable": 176, "role": "Project Manager", "rate": 120 }
-      ]
+      "defaultValue": []
     },
     "capRowsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "capRowType", "keyAttributes": "emp_id", "data": [] }
     },
-    "capTotalDisplay": { "type": "string", "defaultValue": "$37,840" },
+    "capTotalDisplay": { "type": "string", "defaultValue": "" },
     "capRevSource": { "type": "string", "defaultValue": "time" },
     "capRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -61,21 +57,14 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "msRowType", "keyAttributes": "emp_id",
-        "data": [
-          { "emp_id": "EMP-001", "emp": "Santosh Kanala", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 168, "billable": 168, "nonbill": 0, "role": "Senior Developer", "rate_disp": "$95", "pq_rev": "$50,000" },
-          { "emp_id": "EMP-002", "emp": "Priya Sharma", "cap_type": "Monthly", "cap_hrs": 176, "total_ts": 176, "billable": 176, "nonbill": 0, "role": "Project Manager", "rate_disp": "$120", "pq_rev": "—" }
-        ]
+        "data": []
       }
     },
     "msMilestonesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "msMileType", "keyAttributes": "name",
-        "data": [
-          { "name": "Design Signoff", "due": "15-Mar-2026", "amount": "$50,000", "billed": "Yes" },
-          { "name": "UAT Completion", "due": "30-Jun-2026", "amount": "$75,000", "billed": "No" },
-          { "name": "Go-Live", "due": "31-Dec-2026", "amount": "$100,000", "billed": "No" }
-        ]
+        "data": []
       }
     },
     "msPmConfirm": { "type": "string", "defaultValue": "" },
@@ -84,13 +73,10 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "volRowType", "keyAttributes": "emp_id",
-        "data": [
-          { "emp_id": "EMP-001", "emp": "Santosh Kanala", "total_ts": 168, "billable": 152, "role": "Senior Developer", "tier": "Tier 2 (101-200)", "eff_rate": "$80", "vol_rev": "$12,160" },
-          { "emp_id": "EMP-002", "emp": "Priya Sharma", "total_ts": 176, "billable": 140, "role": "Project Manager", "tier": "Tier 2 (101-200)", "eff_rate": "$80", "vol_rev": "$11,200" }
-        ]
+        "data": []
       }
     },
-    "volTotalDisplay": { "type": "string", "defaultValue": "$23,360" },
+    "volTotalDisplay": { "type": "string", "defaultValue": "" },
 
     "revSourceOptionsADP": {
       "type": "vb/ArrayDataProvider2",

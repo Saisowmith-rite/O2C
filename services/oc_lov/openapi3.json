@@ -209,6 +209,23 @@
       }
     },
 
+    "/oc/lov/opportunities": {
+      "get": {
+        "operationId": "lovOpportunities",
+        "summary": "Active opportunities with client name (from Opportunity master)",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Opportunities",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovOpportunityCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/oc/lov/projects-with-approved-ratecard": {
       "get": {
         "operationId": "lovProjectsWithApprovedRatecard",
@@ -506,6 +523,24 @@
         }
       },
 
+      "LovOpportunityItem": {
+        "type": "object",
+        "properties": {
+          "opportunity_id":   { "type": "integer" },
+          "opportunity_name": { "type": "string" },
+          "client_id":        { "type": "integer" },
+          "client_name":      { "type": "string" },
+          "status":           { "type": "string" }
+        }
+      },
+      "LovOpportunityCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/LovOpportunityItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
       "LovProjectWithRcItem": {
         "type": "object",
         "properties": {

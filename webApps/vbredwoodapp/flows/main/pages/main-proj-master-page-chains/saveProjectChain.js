@@ -3,18 +3,24 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  /**
+   * Creates (POST) or updates (PUT) a project via ORDS (oc.accrual). Client and
+   * opportunity names resolve to ids via the maps built in loadProjLovsChain;
+   * project_number is generated server-side on insert. Reloads the grid on save.
+   */
   class saveProjectChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
+      var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var rec = $page.variables.newProjectRecord || {};
+      var editId = $page.variables.editingProjectId;
 
       if (!rec.client || !rec.opportunity || !rec.contract_id || !rec.project_name || !rec.start_date || !rec.end_date) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
           message: 'Client, Opportunity, Contract ID, Project Name, Start Date and End Date are required.',
-          type: 'warning',
-          displayMode: 'transient'
+          type: 'warning', displayMode: 'transient'
         });
         return;
       }
@@ -22,59 +28,71 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
           message: 'Project End Date must be on or after the Project Start Date.',
-          type: 'warning',
-          displayMode: 'transient'
+          type: 'warning', displayMode: 'transient'
         });
         return;
       }
 
-      var all = ($page.variables.allProjects || []).slice();
-      var editId = $page.variables.editingProjectId;
-
-      var row = {
-        client: rec.client,
-        opportunity: rec.opportunity,
-        opportunity_id: rec.opportunity_id || '',
-        order_id: rec.order_id || '',
-        contract_id: rec.contract_id,
-        project_name: rec.project_name,
-        revenue_model: rec.revenue_model || 'T&M',
-        start_date: String(rec.start_date).substring(0, 10),
-        end_date: String(rec.end_date).substring(0, 10),
-        currency: rec.currency || 'USD'
-      };
-
-      if (editId) {
-        row.project_id = editId;
-        var idx = all.findIndex(function (p) { return p.project_id === editId; });
-        if (idx >= 0) {
-          row.opportunity_id = all[idx].opportunity_id || row.opportunity_id;
-          row.order_id = all[idx].order_id || row.order_id;
-          all[idx] = row;
-        }
-      } else {
-        var n = $page.variables.projIdCounter || 4;
-        row.project_id = 'PRJ-2026-' + ('00' + n).slice(-3);
-        row.order_id = 'ORD-' + (10044 + n);
-        row.opportunity_id = row.opportunity_id || ('OPP-2026-' + ('00' + n).slice(-3));
-        $page.variables.projIdCounter = n + 1;
-        all.push(row);
+      var customerId = ($page.variables.projClientMap || {})[rec.client];
+      var opportunityId = ($page.variables.projOppMap || {})[rec.opportunity];
+      if (customerId == null) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'Please select a valid Client.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
       }
 
-      $page.variables.allProjects = all;
-      $page.variables.projectsADP.data = all.slice();
-      document.getElementById('projectDialog').close();
+      var body = {
+        projectName: rec.project_name,
+        customerId: customerId,
+        opportunityId: opportunityId != null ? opportunityId : null,
+        orderId: rec.order_id || null,
+        contractId: rec.contract_id,
+        revenueModel: rec.revenue_model || 'T&M',
+        currencyCode: rec.currency || null,
+        projectStartDate: String(rec.start_date).substring(0, 10),
+        projectEndDate: String(rec.end_date).substring(0, 10)
+      };
 
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Success',
-        message: editId
-          ? 'Project "' + row.project_name + '" updated successfully.'
-          : 'Project "' + row.project_name + '" created as ' + row.project_id + '.',
-        type: 'confirmation',
-        displayMode: 'transient'
-      });
+      try {
+        var resp;
+        if (editId) {
+          var rows = $page.variables.allProjects || [];
+          var match = rows.find(function (p) { return p.project_id === editId; });
+          if (!match || !match.project_pk) throw new Error('Could not resolve the project to update.');
+          body.updatedBy = actor;
+          resp = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/updateProject',
+            uriParams: { id: match.project_pk }, body: body
+          });
+        } else {
+          body.createdBy = actor;
+          resp = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/createProject', body: body
+          });
+        }
+        if (!resp.ok) {
+          throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        }
 
-      $page.variables.editingProjectId = null;
+        document.getElementById('projectDialog').close();
+        $page.variables.editingProjectId = null;
+        await Actions.callChain(context, { chain: 'loadProjectsChain' });
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Success',
+          message: editId
+            ? 'Project "' + rec.project_name + '" updated.'
+            : 'Project "' + rec.project_name + '" created.',
+          type: 'confirmation', displayMode: 'transient'
+        });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Save Failed', message: err.message || 'Failed to save project.',
+          type: 'error', displayMode: 'transient'
+        });
+      }
     }
   }
 
