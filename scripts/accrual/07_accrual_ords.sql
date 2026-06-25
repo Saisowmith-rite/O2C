@@ -435,7 +435,44 @@ BEGIN
 END;
 /
 
--- ── GET timesheet/lines/:headerId ────────────────────────────
+-- ── POST timesheet (create monthly header) ──────────────────
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'timesheet');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE v_id NUMBER;
+      BEGIN
+        INSERT INTO oc_timesheet_header
+          (project_id, allocation_id, employee_id, employee_name, billing_status,
+           period_year, period_month, working_days, cap_type, cap_hours, leave_hours,
+           billable_hours, non_billable_hours, client_role, bill_rate_per_hr, status, created_by)
+        VALUES
+          (:projectId, :allocationId, :employeeId, :employeeName, :billingStatus,
+           :periodYear, :periodMonth, :workingDays, :capType, :capHours, NVL(:leaveHours,0),
+           NVL(:billableHours,0), NVL(:nonBillableHours,0), :clientRole, :billRatePerHr,
+           'Draft', NVL(:createdBy,'SYSTEM'))
+        RETURNING ts_header_id INTO v_id;
+        COMMIT;
+        :status_code := 201;
+        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsHeaderId', v_id); APEX_JSON.CLOSE_OBJECT;
+      EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+          ROLLBACK; :status_code := 409;
+          APEX_JSON.OPEN_OBJECT;
+          APEX_JSON.WRITE('error','Timesheet already exists for this resource and period');
+          APEX_JSON.CLOSE_OBJECT;
+        WHEN OTHERS THEN
+          ROLLBACK; :status_code := 400;
+          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+      END;
+    ]');
+  COMMIT;
+END;
+/
+
+-- ── GET / POST timesheet/lines/:headerId ─────────────────────
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:headerId');
   ORDS.DEFINE_HANDLER(
@@ -448,15 +485,43 @@ BEGIN
        WHERE ts_header_id = :headerId
        ORDER BY entry_date
     ]');
+  -- Create a daily line under a header (rollup trigger updates header totals).
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:headerId', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE v_id NUMBER;
+      BEGIN
+        INSERT INTO oc_timesheet_line
+          (ts_header_id, entry_date, billable_hours, non_billable_hours, is_leave, remarks, created_by)
+        VALUES
+          (:headerId, TO_DATE(:entryDate,'YYYY-MM-DD'), NVL(:billableHours,0),
+           NVL(:nonBillableHours,0), NVL(:isLeave,'N'), :remarks, NVL(:createdBy,'SYSTEM'))
+        RETURNING ts_line_id INTO v_id;
+        COMMIT;
+        :status_code := 201;
+        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsLineId', v_id); APEX_JSON.CLOSE_OBJECT;
+      EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+          ROLLBACK; :status_code := 409;
+          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','A line for this date already exists'); APEX_JSON.CLOSE_OBJECT;
+        WHEN OTHERS THEN
+          ROLLBACK; :status_code := 400;
+          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+      END;
+    ]');
   COMMIT;
 END;
 /
 
--- ── PUT timesheet/lines/:lineId ──────────────────────────────
+-- ── PUT timesheet/lines/:lineId/update ───────────────────────
+-- NOTE: distinct pattern from GET 'timesheet/lines/:headerId'. Two templates
+-- with the same URI shape (timesheet/lines/{x}) collide and make ORDS fail to
+-- route the whole module, so the single-line update uses a '/update' suffix.
 BEGIN
-  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:lineId');
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:lineId/update');
   ORDS.DEFINE_HANDLER(
-    p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:lineId', p_method => 'PUT',
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet/lines/:lineId/update', p_method => 'PUT',
     p_source_type => ORDS.source_type_plsql,
     p_source => q'[
       BEGIN

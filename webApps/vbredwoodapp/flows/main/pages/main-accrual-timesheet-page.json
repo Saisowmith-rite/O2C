@@ -59,6 +59,13 @@
       "onValueChanged": { "chains": [{ "chain": "tsRecalcChain" }] }
     },
     "tsViewEmp": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsViewHeaderId": { "type": "number", "defaultValue": null, "input": "none" },
+    "tsViewTitle": { "type": "string", "defaultValue": "Daily Timesheet" },
+    "tsLines": { "type": "any", "defaultValue": [] },
+    "tsLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsLineType", "keyAttributes": "rowKey", "data": [] }
+    },
     "tsViewTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsViewChain" }] }
@@ -74,22 +81,32 @@
       "cap": "number", "leave": "number", "billable": "number", "nonbill": "number",
       "ts_header_id": "number"
     },
+    "tsLineType": {
+      "rowKey": "string", "ts_line_id": "number", "entry_date": "string",
+      "billable_hours": "number", "non_billable_hours": "number",
+      "is_leave": "string", "remarks": "string"
+    },
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
     "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
-    "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] }
+    "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] },
+    "generateTimesheets": { "chains": [{ "chain": "generateTimesheetsChain" }] },
+    "addTsDay": { "chains": [{ "chain": "addTsDayChain" }] },
+    "saveTsLines": { "chains": [{ "chain": "saveTsLinesChain" }] }
   },
   "imports": {
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }

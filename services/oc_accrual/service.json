@@ -177,6 +177,15 @@
       }
     },
 
+    "/oc/accrual/timesheet": {
+      "post": {
+        "operationId": "createTimesheet",
+        "summary": "Create a monthly timesheet header",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetCreatePayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
     "/oc/accrual/timesheet/lines/{headerId}": {
       "get": {
         "operationId": "getTimesheetLines",
@@ -188,6 +197,16 @@
         "responses": {
           "200": { "description": "Daily lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetLineCollection" } } } }
         }
+      },
+      "post": {
+        "operationId": "createTimesheetLine",
+        "summary": "Add a daily timesheet line",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "headerId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetLinePayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
       }
     },
 
@@ -428,7 +447,18 @@
       "TimesheetLinePayload": {
         "type": "object",
         "properties": {
-          "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" }, "isLeave": { "type": "string" }, "remarks": { "type": "string" }, "updatedBy": { "type": "string" }
+          "entryDate": { "type": "string" }, "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" }, "isLeave": { "type": "string" }, "remarks": { "type": "string" }, "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+      "TimesheetCreatePayload": {
+        "type": "object",
+        "properties": {
+          "projectId": { "type": "integer" }, "allocationId": { "type": "integer" },
+          "employeeId": { "type": "string" }, "employeeName": { "type": "string" }, "billingStatus": { "type": "string" },
+          "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "workingDays": { "type": "integer" },
+          "capType": { "type": "string" }, "capHours": { "type": "number" }, "leaveHours": { "type": "number" },
+          "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" },
+          "clientRole": { "type": "string" }, "billRatePerHr": { "type": "number" }, "createdBy": { "type": "string" }
         }
       },
 
