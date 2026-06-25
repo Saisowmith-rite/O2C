@@ -620,9 +620,7 @@
         "country": "",
         "effStart": "",
         "effEnd": "",
-        "uomBillRate": null,
-        "billableHours": null,
-        "billRatePerHour": null
+        "uomBillRate": null
       }
     }
   },
@@ -728,9 +726,7 @@
       "country": "string",
       "effStart": "string",
       "effEnd": "string",
-      "uomBillRate": "number",
-      "billableHours": "number",
-      "billRatePerHour": "number"
+      "uomBillRate": "number"
     }
   },
   "eventListeners": {
