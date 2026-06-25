@@ -113,9 +113,8 @@
               {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "100px"},
               {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "100px"},
               {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "100px"},
-              {"headerText": "Corp Rate/hr",       "field": "corp_rate_per_hr",      "width": "115px"},
-              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "115px"},
-              {"headerText": "Contractor Cost/hr", "field": "contractor_cost_per_hr","width": "145px"},
+              {"headerText": "Corp Cost/hr",  "field": "corp_rate_per_hr", "width": "115px"},
+              {"headerText": "Bill Rate/hr", "field": "bill_rate_per_hr","width": "115px"},
               {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "80px"},
               {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
               {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
@@ -316,16 +315,13 @@
                           placeholder="— Select Client Role —"></oj-select-single>
       </oj-form-layout>
 
-      <!-- Row 8: Corporate Rate / HR | Bill Rate / HR | Contractor Cost / HR -->
-      <oj-form-layout max-columns="3" label-edge="top">
-        <oj-input-text label-hint="Corporate Rate / HR"
+      <!-- Row 8: Corporate Cost / HR | Bill Rate / HR -->
+      <oj-form-layout max-columns="2" label-edge="top">
+        <oj-input-text label-hint="Corporate Cost / HR"
                        value="{{ $variables.newRls_corpRate }}"
                        placeholder="0.00"></oj-input-text>
         <oj-input-text label-hint="Bill Rate / HR"
                        value="{{ $variables.newRls_billRate }}"
-                       placeholder="0.00"></oj-input-text>
-        <oj-input-text label-hint="Contractor Cost / HR"
-                       value="{{ $variables.newRls_contractorCost }}"
                        placeholder="0.00"></oj-input-text>
       </oj-form-layout>
 

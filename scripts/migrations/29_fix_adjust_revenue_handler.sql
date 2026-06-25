@@ -40,8 +40,6 @@ DECLARE
   l_disc_pct  NUMBER        := TO_NUMBER(JSON_VALUE(l_body, '$.discountPct'));
   l_apply_uni VARCHAR2(1)   := NVL(JSON_VALUE(l_body, '$.applyUniformly'), 'N');
   l_user      VARCHAR2(100) := NVL(JSON_VALUE(l_body, '$.user'), 'system');
-  l_model     VARCHAR2(50);
-  l_rc_id     NUMBER;
 BEGIN
   -- 1. Store adjustment (upsert)
   MERGE INTO oc_est_adjust_revenue dest
@@ -58,29 +56,13 @@ BEGIN
   VALUES
     (l_est_id, l_adj_rev, l_disc_pct, l_apply_uni, l_user, SYSTIMESTAMP);
 
-  -- 2. When applying uniformly, update line-level rates before recomputing
+  -- 2. When applying uniformly, update RLS bill rates for all models
   IF l_apply_uni = 'Y' AND l_disc_pct > 0 THEN
-    BEGIN
-      SELECT model, rate_card_id
-        INTO l_model, l_rc_id
-        FROM oc_estimation
-       WHERE estimation_id = l_est_id;
-    EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
-    END;
-
-    IF l_model IN ('Capacity', 'Milestone') THEN
-      -- Scale RC milestone fixed amounts proportionally
-      UPDATE oc_rc_milestone
-         SET fixed_amount = ROUND(fixed_amount * (1 - l_disc_pct / 100), 2)
-       WHERE rate_card_id = l_rc_id;
-    ELSE
-      -- T&M: scale bill rate on each billable RLS line
-      UPDATE oc_est_rls_line
-         SET bill_rate_per_hr = ROUND(bill_rate_per_hr * (1 - l_disc_pct / 100), 2)
-       WHERE estimation_id  = l_est_id
-         AND billing_status = 'Billable'
-         AND bill_rate_per_hr IS NOT NULL;
-    END IF;
+    UPDATE oc_est_rls_line
+       SET bill_rate_per_hr = ROUND(bill_rate_per_hr * (1 - l_disc_pct / 100), 2)
+     WHERE estimation_id    = l_est_id
+       AND billing_status   = 'Billable'
+       AND bill_rate_per_hr IS NOT NULL;
   END IF;
 
   -- 3. Recompute P&L so discount/rate changes flow through
