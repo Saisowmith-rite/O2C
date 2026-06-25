@@ -13,10 +13,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var [response, rolesResp, countriesResp] = await Promise.all([
+        var [response, rolesResp, countriesResp, ratesResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' })
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' }),
+          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
 
         var roleMap = {};
@@ -29,18 +30,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
           $page.variables.clientRoleOptions.data = roleOpts;
-
-          /* Distinct Role Name + Grade options for the Add Resource dialog dropdowns
-           * (sourced from the corporate role/rate master) */
-          var roleNameSet = {}, gradeSet = {};
-          rawRoles.forEach(function(r) {
-            if (r.role_name) roleNameSet[r.role_name] = true;
-            if (r.grade)     gradeSet[r.grade] = true;
-          });
-          $page.variables.roleNameOptions.data = Object.keys(roleNameSet).sort()
-            .map(function(n) { return { value: n, label: n }; });
-          $page.variables.gradeOptions.data = Object.keys(gradeSet).sort()
-            .map(function(n) { return { value: n, label: n }; });
         }
 
         if (countriesResp.ok) {
@@ -50,6 +39,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           countryOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
           $page.variables.countryOptions.data = countryOpts;
+        }
+
+        /* Role Name + Grade dropdowns sourced from the Corporate Rate Master
+         * (oc_corp_master/listCorpRates) — distinct role_name / grade values */
+        if (ratesResp.ok) {
+          var rateRows = (ratesResp.body && ratesResp.body.items) || [];
+          $page.variables.corpRateMasterRaw = rateRows;
+          var rateRoleSet = {}, rateGradeSet = {};
+          rateRows.forEach(function(r) {
+            if (r.role_name) rateRoleSet[r.role_name] = true;
+            if (r.grade)     rateGradeSet[r.grade] = true;
+          });
+          $page.variables.roleNameOptions.data = Object.keys(rateRoleSet).sort()
+            .map(function(n) { return { value: n, label: n }; });
+          $page.variables.gradeOptions.data = Object.keys(rateGradeSet).sort()
+            .map(function(n) { return { value: n, label: n }; });
         }
 
         if (!response.ok) {
