@@ -64,10 +64,10 @@
           <oj-table id="opportunitiesTable" aria-label="Opportunity Master Table"
             data="[[ $variables.opportunitiesDPV.instance ]]"
             columns='[
-              {"headerText":"ID","field":"opportunity_id","width":"7%"},
+              {"headerText":"Opportunity Code","field":"opportunity_code","width":"20%"},
               {"headerText":"Opportunity Name","field":"opportunity_name","width":"30%"},
-              {"headerText":"Client","field":"client_name","width":"28%"},
-              {"headerText":"Status","template":"oppStatusTemplate","width":"15%","sortable":"disabled"},
+              {"headerText":"Client","field":"client_name","width":"26%"},
+              {"headerText":"Status","template":"oppStatusTemplate","width":"14%","sortable":"disabled"},
               {"headerText":"Actions","template":"oppActionsTemplate","width":"10%","sortable":"disabled"}
             ]'
             style="width:100%;">
