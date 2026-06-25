@@ -41,17 +41,17 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
-          style="width:100%; min-width:1000px;"
+          layout="fixed" style="width:100%; min-width:1080px;"
           columns='[
-            {"headerText":"Employee","field":"emp","width":"150px"},
-            {"headerText":"Client Role","field":"role","width":"140px"},
-            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"100px","sortable":"disabled"},
-            {"headerText":"Cap Hrs","field":"cap","width":"80px"},
-            {"headerText":"Leave","template":"leaveTmpl","width":"90px","sortable":"disabled"},
-            {"headerText":"Billable Hrs","template":"billTmpl","width":"110px","sortable":"disabled"},
-            {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"120px","sortable":"disabled"},
-            {"headerText":"Revenue","template":"revTmpl","width":"110px","sortable":"disabled"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"80px","sortable":"disabled"}
+            {"headerText":"Employee","field":"emp","width":"14%"},
+            {"headerText":"Client Role","field":"role","width":"13%"},
+            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"9%","sortable":"disabled"},
+            {"headerText":"Cap Hrs","field":"cap","width":"8%"},
+            {"headerText":"Leave","template":"leaveTmpl","width":"11%","sortable":"disabled"},
+            {"headerText":"Billable Hrs","template":"billTmpl","width":"11%","sortable":"disabled"},
+            {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"12%","sortable":"disabled"},
+            {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"10%","sortable":"disabled"}
           ]'>
           <template slot="rateTmpl" data-oj-as="cell">
             <oj-bind-text value="[[ $variables.tsCurrencySym + cell.row.rate_num ]]"></oj-bind-text>

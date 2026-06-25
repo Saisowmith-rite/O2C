@@ -98,18 +98,18 @@
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Capacity model: hours are billed at the monthly capacity level. Edit Billable Hrs to recompute revenue.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1000px;"
+          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"80px"},
-              {"headerText":"Employee Name","field":"emp","width":"150px"},
-              {"headerText":"Cap Type","field":"cap_type","width":"90px"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"80px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"100px"},
-              {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"150px","sortable":"disabled"},
-              {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"150px","sortable":"disabled"},
-              {"headerText":"Client Role","field":"role","width":"140px"},
-              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"100px","sortable":"disabled"},
-              {"headerText":"Calculated Revenue","template":"revTmpl","width":"140px","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"7%"},
+              {"headerText":"Employee Name","field":"emp","width":"14%"},
+              {"headerText":"Cap Type","field":"cap_type","width":"9%"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"10%"},
+              {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"13%","sortable":"disabled"},
+              {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"13%","sortable":"disabled"},
+              {"headerText":"Client Role","field":"role","width":"12%"},
+              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"7%","sortable":"disabled"},
+              {"headerText":"Calculated Revenue","template":"revTmpl","width":"8%","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
               <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" style="max-width:110px;"
