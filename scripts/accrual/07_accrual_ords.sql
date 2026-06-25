@@ -281,6 +281,50 @@ BEGIN
 END;
 /
 
+-- ── POST resources (standalone create; projectId in body) ───
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'resources');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'resources', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE v_id NUMBER;
+      BEGIN
+        IF :projectId IS NULL THEN
+          :status_code := 400;
+          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','projectId is required'); APEX_JSON.CLOSE_OBJECT;
+          RETURN;
+        END IF;
+        INSERT INTO oc_resource_allocation
+          (project_id, employee_name, employee_id, org_designation, corp_role_id, role_name,
+           allocation_start, allocation_end, billing_status, resource_type, country_id,
+           client_role_id, client_role_name, grade, skill, corp_cost_per_hr, bill_rate_per_hr,
+           rate_currency, billable_hrs_per_day, allocation_pct, status, created_by)
+        VALUES
+          (:projectId, :employeeName, :employeeId, :orgDesignation, :corpRoleId, :roleName,
+           TO_DATE(:allocationStart,'YYYY-MM-DD'), TO_DATE(:allocationEnd,'YYYY-MM-DD'),
+           :billingStatus, :resourceType, :countryId, :clientRoleId, :clientRoleName,
+           :grade, :skill, :corpCostPerHr, :billRatePerHr, :rateCurrency,
+           NVL(:billableHrsPerDay,8), NVL(:allocationPct,100), 'Active', NVL(:createdBy,'SYSTEM'))
+        RETURNING allocation_id INTO v_id;
+        COMMIT;
+        :status_code := 201;
+        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('allocationId', v_id); APEX_JSON.CLOSE_OBJECT;
+      EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+          ROLLBACK; :status_code := 409;
+          APEX_JSON.OPEN_OBJECT;
+          APEX_JSON.WRITE('error','Resource already allocated to this project for that start date');
+          APEX_JSON.CLOSE_OBJECT;
+        WHEN OTHERS THEN
+          ROLLBACK; :status_code := 400;
+          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+      END;
+    ]');
+  COMMIT;
+END;
+/
+
 -- ── GET calendar/:customerId/:countryId/:year/:month ─────────
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual',

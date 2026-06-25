@@ -82,6 +82,19 @@
       }
     },
 
+    "/oc/accrual/resources": {
+      "post": {
+        "operationId": "createResourceAllocation",
+        "summary": "Create a resource allocation (projectId in body)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResourceAllocationPayload" } } }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } }
+        }
+      }
+    },
     "/oc/accrual/resources/{id}": {
       "put": {
         "operationId": "updateResource",
@@ -352,6 +365,7 @@
       "ResourceAllocationPayload": {
         "type": "object",
         "properties": {
+          "projectId": { "type": "integer" },
           "employeeName": { "type": "string" }, "employeeId": { "type": "string" }, "orgDesignation": { "type": "string" },
           "corpRoleId": { "type": "integer" }, "roleName": { "type": "string" },
           "allocationStart": { "type": "string" }, "allocationEnd": { "type": "string" },
