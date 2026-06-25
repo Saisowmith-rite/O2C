@@ -1153,11 +1153,13 @@
                  on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
               Date Format
             </div>
-            <div class="rw-nav-sub-item"
-                 :class="[[ $application.variables.activeNav === 'main-opportunity-master' ? 'active' : '' ]]"
-                 on-click="[[$listeners.navOpportunityMaster]]">
-              Opportunity Master
-            </div>
+            <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
+              <div class="rw-nav-sub-item"
+                   :class="[[ $application.variables.activeNav === 'main-opportunity-master' ? 'active' : '' ]]"
+                   on-click="[[$listeners.navOpportunityMaster]]">
+                Opportunity Master
+              </div>
+            </oj-bind-if>
 
             <div class="rw-nav-group" id="navGroupCorpMaster">
               <div class="rw-nav-sub-item"
