@@ -389,15 +389,32 @@
       <!-- ═══════════ VOLUME lines ═══════════ -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
         <div class="page-floating-card" style="margin-top:16px;">
-          <div class="page-card-toolbar">
-            <span style="font-size:15px; font-weight:600; color:var(--rw-coal);">Rate Card Lines</span>
-            <div style="flex:1;"></div>
-            <oj-bind-if test="[[ $variables.canEdit ]]">
+          <div class="page-card-toolbar" style="align-items:flex-end; gap:8px;">
+            <oj-tab-bar id="volumeTabBar" edge="top" selection="{{ $variables.volumeActiveTab }}" style="flex:1; min-width:0;">
+              <ul>
+                <li id="rateCardLines"><a href="#">Rate Card Lines</a></li>
+                <li id="labourRates"><a href="#">Labour Rates</a></li>
+              </ul>
+            </oj-tab-bar>
+            <oj-bind-if test="[[ $variables.canEdit && $variables.volumeActiveTab === 'rateCardLines' ]]">
               <oj-button label="Add Line" chroming="outlined" on-oj-action="[[$listeners.addLine]]">
                 <span slot="startIcon" class="oj-ux-ico-plus"></span>
               </oj-button>
             </oj-bind-if>
+            <oj-bind-if test="[[ $variables.canEdit && $variables.volumeActiveTab === 'labourRates' ]]">
+              <oj-button label="Add Labour Rate" chroming="outlined"
+                         on-oj-action="[[ function(){
+                           $page.variables.editingLabourId = null;
+                           $page.variables.newLabourRate = { clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null, billableHours:null, billRatePerHour:null };
+                           document.getElementById('labourRateDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-plus"></span>
+              </oj-button>
+            </oj-bind-if>
           </div>
+
+          <!-- Tab 1: Rate Card Lines (existing table, unchanged) -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table
               id="linesTable"
@@ -493,7 +510,113 @@
               </template>
             </oj-table>
           </div>
+          </oj-bind-if>
+
+          <!-- Tab 2: Labour Rates (empty; add/edit/delete) -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'labourRates' ]]">
+          <div class="tbl-wrap" style="overflow-x:auto;">
+            <oj-table
+              id="labourRatesTable"
+              aria-label="Labour Rates Table"
+              data="[[ $variables.labourLinesADP ]]"
+              columns='[
+                {"headerText": "Client Role",          "field": "clientRole",                                "sortable": "disabled"},
+                {"headerText": "Country",              "field": "country",            "width": "120px",      "sortable": "disabled"},
+                {"headerText": "Effective Start Date", "template": "labourStartTemplate", "width": "160px",   "sortable": "disabled"},
+                {"headerText": "Effective End Date",   "template": "labourEndTemplate",   "width": "160px",   "sortable": "disabled"},
+                {"headerText": "UOM Bill Rate",        "field": "uomBillRate",        "width": "120px",      "sortable": "disabled"},
+                {"headerText": "UOM Billable Hours",   "field": "billableHours",      "width": "160px",      "sortable": "disabled"},
+                {"headerText": "Bill Rate Per Hour",   "field": "billRatePerHour",    "width": "160px",      "sortable": "disabled"},
+                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "120px", "sortable": "disabled"}
+              ]'
+              style="width:100%; height:calc(100vh - 455px);">
+
+              <template slot="labourStartTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.effStart ? $page.functions.formatDateForDisplay(cell.row.effStart, $application.variables.appDateFormat) : '' ]]"></oj-bind-text>
+              </template>
+              <template slot="labourEndTemplate" data-oj-as="cell">
+                <oj-bind-text value="[[ cell.row.effEnd ? $page.functions.formatDateForDisplay(cell.row.effEnd, $application.variables.appDateFormat) : '' ]]"></oj-bind-text>
+              </template>
+
+              <template slot="labourActionsTemplate" data-oj-as="cell">
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <oj-bind-if test="[[ $variables.canEdit ]]">
+                    <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
+                               on-oj-action="[[ function(){
+                                 $page.variables.editingLabourId = cell.row.id;
+                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate, billableHours: cell.row.billableHours, billRatePerHour: cell.row.billRatePerHour };
+                                 document.getElementById('labourRateDialog').open();
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-edit"></span>
+                    </oj-button>
+                    <oj-button label="Delete" chroming="outlined" display="icons" title="Delete"
+                               on-oj-action="[[ function(){
+                                 var arr = ($page.variables.labourRatesData || []).filter(function(r){ return r.id !== cell.row.id; });
+                                 $page.variables.labourRatesData = arr;
+                                 $page.variables.labourLinesADP.data = arr;
+                                 $page.variables.isDirty = true;
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                    </oj-button>
+                  </oj-bind-if>
+                  <oj-bind-if test="[[ !$variables.canEdit ]]">
+                    <oj-button label="View" chroming="outlined" display="icons" title="View"
+                               on-oj-action="[[ function(){
+                                 $page.variables.editingLabourId = cell.row.id;
+                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate, billableHours: cell.row.billableHours, billRatePerHour: cell.row.billRatePerHour };
+                                 document.getElementById('labourRateDialog').open();
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-view"></span>
+                    </oj-button>
+                  </oj-bind-if>
+                </div>
+              </template>
+            </oj-table>
+          </div>
+          </oj-bind-if>
         </div>
+
+        <!-- Add / Edit Labour Rate dialog -->
+        <oj-dialog id="labourRateDialog"
+                   dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
+                   cancel-behavior="icon" style="min-width:640px;">
+          <div slot="body">
+            <oj-form-layout max-columns="2" label-edge="top">
+              <oj-input-text label-hint="Client Role *" value="{{ $variables.newLabourRate.clientRole }}" required placeholder="e.g. Java Developer" readonly="[[ !$variables.canEdit ]]"></oj-input-text>
+              <oj-input-text label-hint="Country" value="{{ $variables.newLabourRate.country }}" placeholder="e.g. India" readonly="[[ !$variables.canEdit ]]"></oj-input-text>
+              <oj-input-date label-hint="Effective Start Date" value="{{ $variables.newLabourRate.effStart }}" readonly="[[ !$variables.canEdit ]]" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-date label-hint="Effective End Date" value="{{ $variables.newLabourRate.effEnd }}" readonly="[[ !$variables.canEdit ]]" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-number label-hint="UOM Bill Rate" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" readonly="[[ !$variables.canEdit ]]"
+                               on-value-changed="[[ function(){ var r=$page.variables.newLabourRate; var h=Number(r.billableHours); if(h>0){ $page.variables.newLabourRate = Object.assign({}, r, { billRatePerHour: Math.round((Number(r.uomBillRate)/h)*100)/100 }); } } ]]"></oj-input-number>
+              <oj-input-number label-hint="UOM Billable Hours" value="{{ $variables.newLabourRate.billableHours }}" min="0" readonly="[[ !$variables.canEdit ]]"
+                               on-value-changed="[[ function(){ var r=$page.variables.newLabourRate; var h=Number(r.billableHours); if(h>0){ $page.variables.newLabourRate = Object.assign({}, r, { billRatePerHour: Math.round((Number(r.uomBillRate)/h)*100)/100 }); } } ]]"></oj-input-number>
+              <oj-input-number label-hint="Bill Rate Per Hour (auto)" value="[[ $variables.newLabourRate.billRatePerHour ]]" readonly="true" placeholder="UOM Bill Rate / Billable Hours"></oj-input-number>
+            </oj-form-layout>
+          </div>
+          <div slot="footer">
+            <oj-button label="[[ $variables.canEdit ? 'Cancel' : 'Close' ]]" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('labourRateDialog').close(); } ]]"></oj-button>
+            <oj-bind-if test="[[ $variables.canEdit ]]">
+              <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
+                         on-oj-action="[[ function(){
+                           var rec = $page.variables.newLabourRate || {};
+                           if (!rec.clientRole) return;
+                           var arr = ($page.variables.labourRatesData || []).slice();
+                           if ($page.variables.editingLabourId != null) {
+                             var idx = arr.findIndex(function(r){ return r.id === $page.variables.editingLabourId; });
+                             if (idx >= 0) { arr[idx] = Object.assign({}, rec, { id: $page.variables.editingLabourId }); }
+                           } else {
+                             var nid = $page.variables.labourIdCounter;
+                             $page.variables.labourIdCounter = nid + 1;
+                             arr.push(Object.assign({}, rec, { id: nid }));
+                           }
+                           $page.variables.labourRatesData = arr;
+                           $page.variables.labourLinesADP.data = arr;
+                           $page.variables.isDirty = true;
+                           document.getElementById('labourRateDialog').close();
+                         } ]]"></oj-button>
+            </oj-bind-if>
+          </div>
+        </oj-dialog>
       </oj-bind-if>
 
       <!-- ═══════════ LABOR / T&M: Role Information ═══════════ -->
