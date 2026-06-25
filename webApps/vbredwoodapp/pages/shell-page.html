@@ -1196,6 +1196,13 @@
       </div>
 
       <div class="rw-nav-item"
+           :class="[[ $application.variables.activeNav === 'main-opportunity-master' ? 'active' : '' ]]"
+           on-click="[[$listeners.navOpportunityMaster]]">
+        <span class="oj-ux-ico-opportunity" style="font-size:14px;"></span>
+        Opportunity Master
+      </div>
+
+      <div class="rw-nav-item"
            :class="[[ $application.variables.activeNav === 'main-revenue-estimations' ? 'active' : '' ]]"
            on-click="[[$listeners.navRevenueEstimations]]">
         <span class="oj-ux-ico-chart-bar" style="font-size:14px;"></span>

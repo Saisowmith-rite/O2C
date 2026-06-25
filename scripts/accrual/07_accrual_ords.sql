@@ -27,6 +27,12 @@
 --   GET    accruals/:id/btg                          balance-to-go
 --   PUT    accruals/:id/btg                          upsert BTG + PM confirmation
 --
+-- NOTE: All write handlers emit their JSON response via HTP.P (not APEX_JSON).
+--       APEX is not installed on every target schema (e.g. o2c_uat on SIT);
+--       referencing APEX_JSON there makes ORDS reject the handler with a 403
+--       ("...function or procedure...not accessible or does not exist"). HTP.P
+--       is always available, matching migrations/20_ords_opportunities.sql.
+--
 -- Depends on: accrual/01-06.
 --==============================================================
 SET DEFINE OFF
@@ -87,14 +93,14 @@ BEGIN
         RETURNING project_id INTO v_id;
         COMMIT;
         :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('projectId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"projectId":' || v_id || '}');
       EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Project number already exists'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Project number already exists"}');
         WHEN OTHERS THEN
           ROLLBACK; :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -126,14 +132,14 @@ BEGIN
         WHERE project_id = :id;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Project not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Project not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('projectId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"projectId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   ORDS.DEFINE_HANDLER(
@@ -144,16 +150,14 @@ BEGIN
         DELETE FROM oc_project WHERE project_id = :id;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Project not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Project not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('projectId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"projectId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 409;
-        APEX_JSON.OPEN_OBJECT;
-        APEX_JSON.WRITE('error','Cannot delete: project is referenced by allocations, timesheets, accruals or revenue calcs');
-        APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"Cannot delete: project is referenced by allocations, timesheets, accruals or revenue calcs"}');
       END;
     ]');
   COMMIT;
@@ -205,10 +209,10 @@ BEGIN
         RETURNING allocation_id INTO v_id;
         COMMIT;
         :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('allocationId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"allocationId":' || v_id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -246,14 +250,14 @@ BEGIN
         WHERE allocation_id = :id;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Allocation not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Allocation not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('allocationId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"allocationId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   -- ── DELETE resources/:id ──
@@ -265,16 +269,14 @@ BEGIN
         DELETE FROM oc_resource_allocation WHERE allocation_id = :id;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Allocation not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Allocation not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('allocationId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"allocationId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 409;
-        APEX_JSON.OPEN_OBJECT;
-        APEX_JSON.WRITE('error','Cannot delete: resource is referenced by timesheets or accruals');
-        APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"Cannot delete: resource is referenced by timesheets or accruals"}');
       END;
     ]');
   COMMIT;
@@ -292,7 +294,7 @@ BEGIN
       BEGIN
         IF :projectId IS NULL THEN
           :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','projectId is required'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"projectId is required"}');
           RETURN;
         END IF;
         INSERT INTO oc_resource_allocation
@@ -309,16 +311,14 @@ BEGIN
         RETURNING allocation_id INTO v_id;
         COMMIT;
         :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('allocationId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"allocationId":' || v_id || '}');
       EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT;
-          APEX_JSON.WRITE('error','Resource already allocated to this project for that start date');
-          APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Resource already allocated to this project for that start date"}');
         WHEN OTHERS THEN
           ROLLBACK; :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -371,10 +371,10 @@ BEGIN
            EXTRACT(MONTH FROM v_date), EXTRACT(YEAR FROM v_date), v_date,
            NVL(:isWorkday,'Y'), :description, NVL(:createdBy,'SYSTEM'));
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('status','ok'); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"status":"ok"}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -421,14 +421,14 @@ BEGIN
         WHERE ts_header_id = :id;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Timesheet header not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Timesheet header not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsHeaderId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"tsHeaderId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -456,16 +456,14 @@ BEGIN
         RETURNING ts_header_id INTO v_id;
         COMMIT;
         :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsHeaderId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"tsHeaderId":' || v_id || '}');
       EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT;
-          APEX_JSON.WRITE('error','Timesheet already exists for this resource and period');
-          APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Timesheet already exists for this resource and period"}');
         WHEN OTHERS THEN
           ROLLBACK; :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -500,14 +498,14 @@ BEGIN
         RETURNING ts_line_id INTO v_id;
         COMMIT;
         :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsLineId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"tsLineId":' || v_id || '}');
       EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','A line for this date already exists'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"A line for this date already exists"}');
         WHEN OTHERS THEN
           ROLLBACK; :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -534,14 +532,14 @@ BEGIN
         WHERE ts_line_id = :lineId;
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 404;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error','Timesheet line not found'); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Timesheet line not found"}');
           RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('tsLineId', :lineId); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"tsLineId":' || :lineId || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -581,16 +579,14 @@ BEGIN
            v_label, v_h.revenue_model, v_h.currency_code, 'Draft', NVL(:createdBy,'SYSTEM'))
         RETURNING accrual_id INTO v_id;
         COMMIT; :status_code := 201;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('accrualId', v_id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"accrualId":' || v_id || '}');
       EXCEPTION
         WHEN DUP_VAL_ON_INDEX THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT;
-          APEX_JSON.WRITE('error','Accrual already exists for this project and month');
-          APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"Accrual already exists for this project and month"}');
         WHEN OTHERS THEN
           ROLLBACK; :status_code := 400;
-          APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -629,15 +625,14 @@ BEGIN
         WHERE accrual_id = :id AND status = 'Draft';
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT;
-          APEX_JSON.WRITE('error','Accrual not found or already confirmed');
-          APEX_JSON.CLOSE_OBJECT; RETURN;
+          HTP.P('{"error":"Accrual not found or already confirmed"}');
+          RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('accrualId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"accrualId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -693,19 +688,14 @@ BEGIN
          WHERE accrual_id = :id AND status = 'Draft';
         IF SQL%ROWCOUNT = 0 THEN
           ROLLBACK; :status_code := 409;
-          APEX_JSON.OPEN_OBJECT;
-          APEX_JSON.WRITE('error','Accrual not found or already confirmed');
-          APEX_JSON.CLOSE_OBJECT; RETURN;
+          HTP.P('{"error":"Accrual not found or already confirmed"}');
+          RETURN;
         END IF;
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT;
-        APEX_JSON.WRITE('accrualId', :id);
-        APEX_JSON.WRITE('totalCalcRevenue', v_total);
-        APEX_JSON.WRITE('status','Confirmed');
-        APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"accrualId":' || :id || ',"totalCalcRevenue":' || v_total || ',"status":"Confirmed"}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
@@ -763,10 +753,10 @@ BEGIN
            :confirmedBy, CASE WHEN :confirmedBy IS NULL THEN NULL ELSE SYSTIMESTAMP END,
            NVL(:confirmedBy,'SYSTEM'));
         COMMIT; :status_code := 200;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('accrualId', :id); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"accrualId":' || :id || '}');
       EXCEPTION WHEN OTHERS THEN
         ROLLBACK; :status_code := 400;
-        APEX_JSON.OPEN_OBJECT; APEX_JSON.WRITE('error', SQLERRM); APEX_JSON.CLOSE_OBJECT;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
       END;
     ]');
   COMMIT;
