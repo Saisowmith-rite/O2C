@@ -3,16 +3,56 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  /**
+   * Confirms the accrual (Draft -> Confirmed) via ORDS. The handler recomputes
+   * line revenue, rolls it up to the header, and locks the record.
+   */
   class adConfirmChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
-      $page.variables.ad_status = 'Confirmed';
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Confirmed',
-        message: (($page.variables.ad_model || '') + ' revenue confirmed for ' + ($page.variables.ad_projName || 'project') + '.').trim(),
-        type: 'confirmation', displayMode: 'transient'
-      });
+      const { $page, $application } = context;
+      var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
+      var id = $page.variables.ad_accrualId;
+
+      if (!id) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Unavailable', message: 'No accrual is loaded to confirm.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+      if ($page.variables.ad_status === 'Confirmed') {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Already confirmed', message: 'This accrual is already confirmed.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+
+      try {
+        const resp = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/confirmAccrual',
+          uriParams: { id: id },
+          body: { confirmedBy: actor }
+        });
+        if (!resp.ok) {
+          throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        }
+
+        $page.variables.ad_status = 'Confirmed';
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Confirmed',
+          message: (($page.variables.ad_model || '') + ' revenue confirmed for ' + ($page.variables.ad_projName || 'project') + '.').trim(),
+          type: 'confirmation', displayMode: 'transient'
+        });
+        // Reload to reflect server-recomputed totals/status.
+        await Actions.callChain(context, { chain: 'adLoadChain' });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Confirm Failed', message: err.message || 'Failed to confirm accrual.',
+          type: 'error', displayMode: 'transient'
+        });
+      }
     }
   }
 

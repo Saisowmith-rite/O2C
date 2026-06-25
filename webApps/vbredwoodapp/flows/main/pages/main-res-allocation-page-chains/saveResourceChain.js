@@ -3,12 +3,24 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  function num(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+
+  /**
+   * Creates (POST) or updates (PUT) a resource allocation via ORDS. Country name
+   * is resolved to country_id via raCountryMap; client role is sent as a name
+   * (client_role_id stays null for free-text roles). Reloads the grid on success.
+   */
   class saveResourceChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
+      var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var rec = $page.variables.newResourceRecord || {};
-      var fns = $page.functions;
+      var editId = $page.variables.editingResId;
 
       if (!rec.emp_name || !rec.alloc_start || !rec.alloc_end || !rec.client_role) {
         await Actions.fireNotificationEvent(context, {
@@ -27,55 +39,70 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var projName = $page.variables.selectedProjectName;
-      var raData = $page.variables.RA_DATA;
-      var proj = raData[projName];
-      if (!proj) return;
-
-      var emp = ($page.variables.EMP_MASTER || {})[rec.emp_name] || {};
-      var resources = (proj.resources || []).slice();
-      var editId = $page.variables.editingResId;
-
-      var row = {
-        res_id: editId || '',
-        emp_name: rec.emp_name,
-        emp_id: emp.emp_id || rec.emp_id || '',
-        org_desig: emp.org_desig || '',
-        alloc_start: fns.fmtDate(rec.alloc_start),
-        alloc_end: fns.fmtDate(rec.alloc_end),
-        billing: rec.billing || 'Billable',
-        res_type: rec.res_type || 'Employee',
-        country: rec.country || 'India',
-        client_role: rec.client_role,
-        grade: rec.grade || '',
-        corp_cost: rec.corp_cost || '',
-        bill_rate: rec.bill_rate || '',
-        currency: proj.currency || '',
-        hrs_day: rec.hrs_day || 8,
-        alloc_pct: (rec.alloc_pct != null ? rec.alloc_pct : 100) + '%'
-      };
-
-      if (editId) {
-        var idx = resources.findIndex(function (r) { return r.res_id === editId; });
-        if (idx >= 0) { row.org_desig = resources[idx].org_desig || row.org_desig; resources[idx] = row; }
-      } else {
-        var n = $page.variables.resIdCounter || 9;
-        row.res_id = 'RES-' + ('00' + n).slice(-3);
-        $page.variables.resIdCounter = n + 1;
-        resources.push(row);
+      var countryId = ($page.variables.raCountryMap || {})[rec.country];
+      if (countryId == null) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'Please select a valid Country.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
       }
 
-      proj.resources = resources;
-      $page.variables.resourcesADP.data = resources.slice();
+      var emp = ($page.variables.EMP_MASTER || {})[rec.emp_name] || {};
+      var body = {
+        employeeName: rec.emp_name,
+        employeeId: rec.emp_id || emp.emp_id || '',
+        orgDesignation: emp.org_desig || '',
+        allocationStart: String(rec.alloc_start).substring(0, 10),
+        allocationEnd: String(rec.alloc_end).substring(0, 10),
+        billingStatus: rec.billing || 'Billable',
+        resourceType: rec.res_type || 'Employee',
+        countryId: countryId,
+        clientRoleName: rec.client_role,
+        grade: rec.grade || null,
+        corpCostPerHr: num(rec.corp_cost),
+        billRatePerHr: num(rec.bill_rate),
+        billableHrsPerDay: num(rec.hrs_day) || 8,
+        allocationPct: num(rec.alloc_pct) != null ? num(rec.alloc_pct) : 100
+      };
 
-      document.getElementById('resourceDialog').close();
-      $page.variables.editingResId = null;
+      try {
+        var resp;
+        if (editId) {
+          var rows = $page.variables.resourcesADP.data || [];
+          var match = rows.find(function (r) { return r.res_id === editId; });
+          if (!match || !match.alloc_pk) throw new Error('Could not resolve the allocation to update.');
+          body.updatedBy = actor;
+          resp = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/updateResource',
+            uriParams: { id: match.alloc_pk }, body: body
+          });
+        } else {
+          body.createdBy = actor;
+          resp = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/addProjectResource',
+            uriParams: { id: $page.variables.ra_projPk }, body: body
+          });
+        }
+        if (!resp.ok) {
+          throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        }
 
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Success',
-        message: editId ? 'Resource updated.' : 'Resource "' + row.emp_name + '" added as ' + row.res_id + '.',
-        type: 'confirmation', displayMode: 'transient'
-      });
+        document.getElementById('resourceDialog').close();
+        $page.variables.editingResId = null;
+        await Actions.callChain(context, { chain: 'raSelectProjectChain' });
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Success',
+          message: editId ? 'Resource updated.' : 'Resource "' + rec.emp_name + '" added.',
+          type: 'confirmation', displayMode: 'transient'
+        });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Save Failed', message: err.message || 'Failed to save resource.',
+          type: 'error', displayMode: 'transient'
+        });
+      }
     }
   }
 

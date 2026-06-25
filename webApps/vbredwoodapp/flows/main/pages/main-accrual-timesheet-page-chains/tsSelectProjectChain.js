@@ -4,13 +4,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   'use strict';
 
   const SYM = { USD: '$', INR: '₹', GBP: '£', EUR: '€' };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+  /**
+   * Sets the timesheet header from the live project lookup and loads the
+   * monthly timesheet headers for the selected period from ORDS
+   * (oc.accrual / OC_TIMESHEET_HEADER). DB columns are mapped onto tsRowType.
+   */
   class tsSelectProjectChain extends ActionChain {
 
     async run(context) {
       const { $page } = context;
       var name = $page.variables.selectedProjectName;
-      var p = ($page.variables.TS_DATA || {})[name];
+      var p = ($page.variables.tsProjectsMap || {})[name];
 
       if (!p) {
         $page.variables.tsRows = [];
@@ -20,6 +26,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       $page.variables.ts_projId = p.id;
+      $page.variables.ts_projPk = p.projPk;
       $page.variables.ts_client = p.client;
       $page.variables.ts_opp = p.opp;
       $page.variables.ts_model = p.model;
@@ -27,14 +34,39 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ts_start = p.start;
       $page.variables.ts_end = p.end;
       $page.variables.tsCurrencySym = SYM[p.currency] || '';
-      $page.variables.tsWorkingDays = p.workingDays || 21;
-      $page.variables.tsToolbarTitle = 'Timesheet — Jun 2026 · ' + name;
 
-      // Clone rows so edits don't permanently mutate the seed; share identity
-      // between the plain array and the ADP for editable-cell binding.
-      var rows = (p.rows || []).map(function (r) { return Object.assign({}, r); });
-      $page.variables.tsRows = rows;
-      $page.variables.tsRowsADP.data = rows;
+      var yr = $page.variables.tsYear;
+      var mo = $page.variables.tsMonth;
+      $page.variables.tsToolbarTitle = 'Timesheet — ' + MON[mo - 1] + ' ' + yr + ' · ' + name;
+
+      try {
+        const response = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/getTimesheetHeaders',
+          uriParams: { projectId: p.projPk, year: yr, month: mo }
+        });
+        var items = (response.ok && response.body.items) ? response.body.items : [];
+        var rows = items.map(function (r) {
+          return {
+            ts_header_id: r.ts_header_id,
+            emp:      r.employee_name,
+            role:     r.client_role,
+            rate_num: r.bill_rate_per_hr,
+            cap:      r.cap_hours,
+            leave:    r.leave_hours,
+            billable: r.billable_hours,
+            nonbill:  r.non_billable_hours
+          };
+        });
+        if (items.length && items[0].working_days != null) {
+          $page.variables.tsWorkingDays = items[0].working_days;
+        }
+        $page.variables.tsRows = rows;
+        $page.variables.tsRowsADP.data = rows;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        $page.variables.tsRows = [];
+        $page.variables.tsRowsADP.data = [];
+      }
 
       await Actions.callChain(context, { chain: 'tsRecalcChain' });
     }

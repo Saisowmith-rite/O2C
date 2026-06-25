@@ -31,9 +31,13 @@
     },
     "selectedProjectName": {
       "type": "string",
-      "defaultValue": "O2C Implementation Phase 1",
+      "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
     },
+    "tsProjectsMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "tsYear":  { "type": "number", "defaultValue": 2026 },
+    "tsMonth": { "type": "number", "defaultValue": 6 },
+    "ts_projPk":   { "type": "number", "defaultValue": null },
     "ts_projId":   { "type": "string", "defaultValue": "" },
     "ts_client":   { "type": "string", "defaultValue": "" },
     "ts_opp":      { "type": "string", "defaultValue": "" },
@@ -61,25 +65,19 @@
     },
     "projectNameOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "O2C Implementation Phase 1", "label": "O2C Implementation Phase 1" },
-          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
-          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
     "tsRowType": {
       "emp": "string", "role": "string", "rate_num": "number",
-      "cap": "number", "leave": "number", "billable": "number", "nonbill": "number"
+      "cap": "number", "leave": "number", "billable": "number", "nonbill": "number",
+      "ts_header_id": "number"
     },
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "tsSelectProjectChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
     "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
     "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] }
