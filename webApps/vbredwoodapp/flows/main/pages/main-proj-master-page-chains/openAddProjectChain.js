@@ -14,9 +14,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         currency: 'USD', revenue_model: 'T&M', start_date: '', end_date: ''
       };
       // No client selected yet — start with an empty Opportunity dropdown.
+      // (projOppMap / projOppCodeMap cover all opportunities and stay intact.)
       $page.variables.oppOptionsADP.data = [];
-      $page.variables.projOppMap = {};
-      $page.variables.projOppCodeMap = {};
       document.getElementById('projectDialog').open();
     }
   }
