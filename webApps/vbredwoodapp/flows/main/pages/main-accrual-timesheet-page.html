@@ -41,7 +41,7 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
-          layout="fixed" style="width:100%; min-width:1000px;"
+          style="width:100%; min-width:1000px;"
           columns='[
             {"headerText":"Employee","field":"emp","width":"150px"},
             {"headerText":"Client Role","field":"role","width":"140px"},
@@ -58,17 +58,17 @@
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
             <oj-input-number value="{{ $variables.tsRows[cell.index].leave }}" min="0" step="1"
-                             label-edge="none" style="max-width:80px;"
+                             style="max-width:100px;"
                              on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
             <oj-input-number value="{{ $variables.tsRows[cell.index].billable }}" min="0" step="1"
-                             label-edge="none" style="max-width:90px;"
+                             style="max-width:100px;"
                              on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
             <oj-input-number value="{{ $variables.tsRows[cell.index].nonbill }}" min="0" step="1"
-                             label-edge="none" style="max-width:90px;"
+                             style="max-width:100px;"
                              on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
           </template>
           <template slot="revTmpl" data-oj-as="cell">

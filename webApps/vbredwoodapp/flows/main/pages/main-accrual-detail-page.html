@@ -98,7 +98,7 @@
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Capacity model: hours are billed at the monthly capacity level. Edit Billable Hrs to recompute revenue.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
+          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1000px;"
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"80px"},
               {"headerText":"Employee Name","field":"emp","width":"150px"},
@@ -112,7 +112,7 @@
               {"headerText":"Calculated Revenue","template":"revTmpl","width":"140px","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
-              <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" label-edge="none" style="max-width:110px;"
+              <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" style="max-width:110px;"
                                on-value-changed="[[ function(){ $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="autoTmpl" data-oj-as="cell"><span style="color:var(--rw-slate);">auto</span></template>
