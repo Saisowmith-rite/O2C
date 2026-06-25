@@ -182,11 +182,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
            and recompute PNL for all linked estimations. Non-fatal. */
         if (savedRcId && (rcModel === 'Capacity' || rcModel === 'Milestone')) {
           try {
-            await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
+            var syncResp = await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
               method: 'POST', credentials: 'include',
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
               body: JSON.stringify({ user: actor })
             });
+            if (syncResp.ok) {
+              var syncJson = await syncResp.json();
+              /* Patch headerRecord immediately so the UI reflects the recalculated
+                 estimated_revenue without waiting for loadDetailPageChain */
+              if (syncJson && syncJson.estimatedRevenue != null) {
+                $page.variables.headerRecord.estimatedRevenue = syncJson.estimatedRevenue;
+              }
+            }
           } catch (syncErr) {
             console.warn('[saveRateCardChain] sync-milestone-pnl non-fatal:', syncErr && syncErr.message);
           }
