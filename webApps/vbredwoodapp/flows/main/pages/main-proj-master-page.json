@@ -99,6 +99,11 @@
     "editingProjectId": { "type": "any", "defaultValue": null },
     "projClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "oppReloadTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "loadOppsForClientChain" }] }
+    },
     "projIdCounter": { "type": "number", "defaultValue": 4, "input": "none" },
     "pendingDeleteProjectId": { "type": "any", "defaultValue": null, "input": "none" },
     "pendingDeleteProjectName": { "type": "string", "defaultValue": "" },
