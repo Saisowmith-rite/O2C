@@ -115,6 +115,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lines = $page.variables.linesArray || [];
 
+      /* For Capacity/Milestone: derive estimated_revenue from the live milestone
+         amounts BEFORE buildPayload runs. This ensures updateRateCard writes the
+         correct value to oc_rate_card.estimated_revenue, so loadDetailPageChain
+         reads it correctly after save — no stale 88,000 ever again. */
+      if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
+        var milestoneTotal = lines.reduce(function(sum, ln) {
+          return sum + (Number(ln.fixedAmount) || 0);
+        }, 0);
+        hdr.estimatedRevenue = milestoneTotal;
+        $page.variables.headerRecord.estimatedRevenue = milestoneTotal;
+        if (milestoneTotal > 0) {
+          lines = lines.map(function(ln) {
+            return Object.assign({}, ln, {
+              percentOfTotal: parseFloat(((Number(ln.fixedAmount) || 0) / milestoneTotal * 100).toFixed(3))
+            });
+          });
+        }
+      }
+
       var customersData = $page.variables.customersADP.data || [];
       hdr.clientName = $page.functions.resolveCustomerName(customersData, hdr.clientId);
 
@@ -188,12 +207,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               body: JSON.stringify({ user: actor })
             });
             if (syncResp.ok) {
-              var syncJson = await syncResp.json();
-              /* Patch headerRecord immediately so the UI reflects the recalculated
-                 estimated_revenue without waiting for loadDetailPageChain */
-              if (syncJson && syncJson.estimatedRevenue != null) {
-                $page.variables.headerRecord.estimatedRevenue = syncJson.estimatedRevenue;
-              }
+              /* estimated_revenue is now correct in DB via updateRateCard payload;
+                 this call is for PNL recomputation on linked estimations only. */
+              await syncResp.json();
             }
           } catch (syncErr) {
             console.warn('[saveRateCardChain] sync-milestone-pnl non-fatal:', syncErr && syncErr.message);
