@@ -137,6 +137,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.linesArray    = displayLines;
           $page.variables.linesADP.data = displayLines;
 
+          /* For Capacity/Milestone: always derive estimated_revenue from
+             the loaded milestone lines so the header reflects the true sum,
+             regardless of what the DB column currently holds. */
+          if (rc.revenueModel === 'Capacity' || rc.revenueModel === 'Milestone') {
+            var lineTotal = displayLines.reduce(function(sum, ln) {
+              return sum + (Number(ln.fixedAmount) || 0);
+            }, 0);
+            $page.variables.headerRecord.estimatedRevenue = lineTotal;
+          }
+
           $page.variables.isDirty       = false;
           setTimeout(function() { $page.variables.isDirty = false; }, 500);
 
