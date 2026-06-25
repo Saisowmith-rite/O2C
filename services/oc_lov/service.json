@@ -96,6 +96,9 @@
         "operationId": "lovActiveItems",
         "summary": "Active catalogue items",
         "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster (ignored by ORDS)" }
+        ],
         "responses": {
           "200": {
             "description": "Active catalogue items",
@@ -117,6 +120,27 @@
         "responses": {
           "200": {
             "description": "Active catalogue units",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LovCatalogueUnitCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/lov/assignable-units": {
+      "get": {
+        "operationId": "lovAssignableUnits",
+        "summary": "Active units not tagged to another item (pass item_id when editing)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "item_id", "in": "query", "required": false, "schema": { "type": "integer" }, "description": "Exclude this item's own unit from the taken set (edit mode)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignable catalogue units",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/LovCatalogueUnitCollection" }
@@ -371,7 +395,9 @@
         "properties": {
           "item_id":     { "type": "integer" },
           "item_name":   { "type": "string" },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "unit_id":     { "type": "integer" },
+          "unit_name":   { "type": "string" }
         }
       },
       "LovCatalogueItemCollection": {

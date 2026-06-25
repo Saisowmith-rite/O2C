@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainRcDetailPage {
@@ -46,6 +46,7 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
           unitId:             line.unitId,
           unitName:           line.unitName || '',
           country:            line.country || null,
+          location:           (line.location && line.location.length > 0) ? line.location.join(',') : null,
           signOffDefinition:  line.signOffDefinition || '',
           impact:             line.impact || '',
           rateType:           line.rateType,
@@ -135,6 +136,69 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
       if (appDateFormat === 'yyyy-MM-dd')  return 'e.g. 2026-12-31';
       if (appDateFormat === 'dd-MMM-yyyy') return 'e.g. 31-Dec-2026';
       return 'e.g. 12/31/2026';
+    }
+
+    // Editability locks for an Approved rate card: header + most line fields are
+    // read-only; only existing-line end/target dates stay editable, and new lines
+    // (editingLineNo null) remain fully editable. Cancelled is fully editable
+    // (RF-sl-33) and re-submittable, like Draft.
+    hdrLocked(isEditMode, status) {
+      return !!isEditMode && status === 'Approved';
+    }
+    lineLocked(isEditMode, status, editingLineNo) {
+      return !!isEditMode && status === 'Approved' && !!editingLineNo;
+    }
+    lineEndLocked() {
+      return false;   // end/target date is never locked (Cancelled is editable; Approved allows it)
+    }
+
+    // Validate the header oj-validation-group (id="tracker"). When invalid, reveal the
+    // inline messages under each field and focus the first invalid one. Returns true when valid.
+    checkValidationGroup(trackerId) {
+      var tracker = document.getElementById(trackerId || 'tracker');
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      Context.getPageContext().getBusyContext().whenReady().then(function () {
+        tracker.focusOn('@firstInvalidShown');
+      });
+      return false;
+    }
+
+    // Derived unit name for the selected item (each item has one tagged unit).
+    // Reactive: re-evaluates whenever currentLine.itemId or itemsADP.data changes.
+    unitNameForItem(itemId, items) {
+      if (itemId === null || itemId === undefined || itemId === '') { return ''; }
+      var list = items || [];
+      for (var i = 0; i < list.length; i++) {
+        if (Number(list[i].item_id) === Number(itemId)) { return list[i].unit_name || ''; }
+      }
+      return '';
+    }
+
+    // Returns the first blocking submit-validation message, or '' when valid.
+    // Mirrors saveAndSubmitChain so the same rules can run BEFORE the confirm dialog.
+    firstSubmitValidationError(hdr, lines) {
+      hdr = hdr || {}; lines = lines || [];
+      if (!hdr.revenueModel) return 'Revenue Model is required.';
+      if (!hdr.clientId) return 'Client is required.';
+      if (!hdr.opportunityName || !hdr.opportunityName.trim()) return 'Opportunity is required.';
+      if (!hdr.currencyCode) return 'Currency is required.';
+      if (!hdr.effectiveStartDate) return 'Effective Start Date is required.';
+      if (!hdr.effectiveEndDate) return 'Effective End Date is required.';
+      var s = new Date(hdr.effectiveStartDate), e = new Date(hdr.effectiveEndDate);
+      if (e <= s) return 'Effective End Date must be after Effective Start Date.';
+      var today = new Date(), threeMoAgo = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+      if (s < threeMoAgo) return 'Effective Start Date cannot be more than 3 months in the past.';
+      if (lines.length === 0) return 'At least one line is required.';
+      if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
+        var sum = lines.reduce(function(a, l){ return a + (Number(l.fixedAmount) || 0); }, 0);
+        var est = Number(hdr.estimatedRevenue) || 0;
+        if (Math.abs(sum - est) > 0.001) return 'Milestone values must sum to Estimated Revenue (' + est.toLocaleString() + '). Current sum: ' + sum.toLocaleString() + '.';
+        var names = lines.map(function(l){ return (l.itemName || '').trim().toLowerCase(); });
+        if (names.some(function(n, i){ return n && names.indexOf(n) !== i; })) return 'Milestone names must be unique.';
+      }
+      return '';
     }
 
     formatDateForDisplay(isoDateStr, appDateFormat) {

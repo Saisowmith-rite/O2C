@@ -80,7 +80,7 @@
       <div class="page-floating-card">
         <div class="tbl-wrap">
           <oj-table id="itemsTable" aria-label="Catalogue Items Table" data="[[ $variables.itemsDPV.instance ]]"
-            columns='[{"headerText":"Item Name","field":"item_name","width":"20%"},{"headerText":"Description","field":"description","width":"25%"},{"headerText":"Effective Date","field":"effective_date","template":"itemEffDateTemplate","width":"14%","sortable":"disabled"},{"headerText":"In Use","template":"inUseTemplate","width":"9%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"12%"},{"headerText":"Actions","template":"itemActionsTemplate","width":"20%","sortable":"disabled"}]'
+            columns='[{"headerText":"Item Name","field":"item_name","width":"16%"},{"headerText":"Description","field":"description","width":"19%"},{"headerText":"Item Grouping","field":"grouping_name","width":"13%"},{"headerText":"Unit","field":"unit_name","width":"11%"},{"headerText":"Effective Date","field":"effective_date","template":"itemEffDateTemplate","width":"12%","sortable":"disabled"},{"headerText":"In Use","template":"inUseTemplate","width":"8%","sortable":"disabled"},{"headerText":"Status","template":"statusToggleTemplate","width":"10%"},{"headerText":"Actions","template":"itemActionsTemplate","width":"11%","sortable":"disabled"}]'
             style="width:100%;">
             <template slot="itemEffDateTemplate" data-oj-as="cell">
               <span :title="[[ $page.functions.formatDateForDisplay(cell.data, $application.variables.appDateFormat) ]]" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
@@ -100,12 +100,8 @@
             <template slot="itemActionsTemplate" data-oj-as="cell">
               <oj-button label="Edit" chroming="outlined" display="icons"
                          on-oj-action="[[ function(){
-                           var iid = cell.row.item_id;
-                           var row = ($page.variables.allItems || []).find(function(i){ return i.item_id === iid; });
-                           if (!row) return;
-                           $page.variables.editingItemId = iid;
-                           $page.variables.newItemRecord = { item_name: row.item_name||'', description: row.description||'', effective_date: row.effective_date||null };
-                           document.getElementById('addItemDialog').open();
+                           $page.variables.pendingEditItemId = cell.row.item_id;
+                           $page.variables.editItemTrigger = ($page.variables.editItemTrigger || 0) + 1;
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
               </oj-button>
@@ -145,6 +141,12 @@
                      required placeholder="e.g. Cloud Hosting"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newItemRecord.description }}"
                      placeholder="e.g. Monthly cloud hosting service"></oj-input-text>
+      <oj-select-single label-hint="Item Grouping *" data="[[ $variables.groupingsLovADP ]]"
+                        value="{{ $variables.newItemRecord.item_grouping_id }}"
+                        item-text="grouping_name" required placeholder="Select an item grouping"></oj-select-single>
+      <oj-select-single label-hint="Unit *" data="[[ $variables.unitsLovADP ]]"
+                        value="{{ $variables.newItemRecord.unit_id }}"
+                        item-text="unit_name" required placeholder="Select a unit"></oj-select-single>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newItemRecord.effective_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"

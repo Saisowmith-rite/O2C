@@ -126,6 +126,16 @@
       "defaultValue": false,
       "input": "none"
     },
+    "groupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "lineGroupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "currenciesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -208,6 +218,7 @@
         "unitId": null,
         "unitName": "",
         "country": null,
+        "location": [],
         "signOffDefinition": "",
         "impact": "",
         "rateType": "Flat",
@@ -291,6 +302,10 @@
         "keyAttributes": "value",
         "data": []
       }
+    },
+    "locationOptions": {
+      "type": "any[]",
+      "defaultValue": []
     },
     "deadbandTypesADP": {
       "type": "vb/ArrayDataProvider2",
@@ -569,6 +584,49 @@
       "type": "string",
       "defaultValue": "",
       "input": "none"
+    },
+    "volumeActiveTab": {
+      "type": "string",
+      "defaultValue": "rateCardLines",
+      "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "loadLabourRolesChain" }] }
+    },
+    "labourRatesData": {
+      "type": "any",
+      "defaultValue": [],
+      "input": "none"
+    },
+    "labourLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "labourRateType",
+        "keyAttributes": "id",
+        "data": []
+      }
+    },
+    "labourIdCounter": {
+      "type": "number",
+      "defaultValue": 1,
+      "input": "none"
+    },
+    "editingLabourId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "newLabourRate": {
+      "type": "object",
+      "defaultValue": {
+        "clientRole": "",
+        "country": "",
+        "effStart": "",
+        "effEnd": "",
+        "uomBillRate": null
+      }
+    },
+    "labourRoleOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovLabelType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
@@ -597,7 +655,10 @@
     "itemLovType": {
       "item_id": "number",
       "item_name": "string",
-      "description": "string"
+      "description": "string",
+      "unit_id": "number",
+      "unit_name": "string",
+      "item_grouping": "string"
     },
     "unitLovType": {
       "unit_id": "number",
@@ -666,6 +727,14 @@
       "performed_by": "string",
       "performed_on": "string",
       "comments": "string"
+    },
+    "labourRateType": {
+      "id": "number",
+      "clientRole": "string",
+      "country": "string",
+      "effStart": "string",
+      "effEnd": "string",
+      "uomBillRate": "number"
     }
   },
   "eventListeners": {
@@ -829,6 +898,9 @@
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
       },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
+      },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
       },
@@ -849,6 +921,12 @@
       },
       "oj-sp-smart-search-page": {
         "path": "oj-sp/smart-search-page/loader"
+      },
+      "oj-combobox-many": {
+        "path": "ojs/ojselectcombobox"
+      },
+      "oj-tab-bar": {
+        "path": "ojs/ojtabbar"
       }
     }
   }

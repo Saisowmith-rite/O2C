@@ -1,12 +1,82 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainRevenueEstimationsPage {}
 
   MainRevenueEstimationsPage.prototype.getDateConverter = function(appDateFormat) {
     return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
+  };
+
+  // Earliest Project Start Date a new estimation may use: today minus 3 months.
+  // Backdating beyond this is blocked in the date picker and by validation.
+  // Returned as an ISO date string (yyyy-MM-dd), which is what oj-input-date's
+  // `min` attribute expects regardless of the display converter.
+  MainRevenueEstimationsPage.prototype.getMinStartDate = function() {
+    var d = new Date();
+    d.setMonth(d.getMonth() - 3);
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  };
+
+  // Earliest date allowed for Project End Date / Transition End Date: the day
+  // after the chosen Project Start Date, so both must fall strictly after it.
+  // Returns null when no start date is set yet (no constraint). startDate is an
+  // ISO string (yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss) as stored by oj-input-date.
+  MainRevenueEstimationsPage.prototype.getMinEndDate = function(startDate) {
+    if (!startDate) { return null; }
+    var parts = String(startDate).substring(0, 10).split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(mo) || isNaN(d)) { return null; }
+    var dt = new Date(y, mo - 1, d + 1); // +1 day; Date normalizes month/year rollover
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var day = String(dt.getDate()).padStart(2, '0');
+    return dt.getFullYear() + '-' + m + '-' + day;
+  };
+
+  // Latest date allowed for Transition End Date: the transition period
+  // (Transition End Date - Project Start Date) may be at most 12 months, so the
+  // cap is Project Start Date + 12 calendar months (inclusive). Returns null
+  // when no start date is set yet (no constraint). startDate is an ISO string.
+  MainRevenueEstimationsPage.prototype.getMaxTransitionDate = function(startDate) {
+    if (!startDate) { return null; }
+    var parts = String(startDate).substring(0, 10).split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(mo) || isNaN(d)) { return null; }
+    var dt = new Date(y, mo - 1 + 12, d); // +12 months; Date normalizes year rollover
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var day = String(dt.getDate()).padStart(2, '0');
+    return dt.getFullYear() + '-' + m + '-' + day;
+  };
+
+  // Latest date allowed for Project End Date: the overall project duration
+  // (Project End Date - Project Start Date) may be at most 7 years, so the cap
+  // is Project Start Date + 7 years (inclusive). Returns null when no start date
+  // is set yet (no constraint). startDate is an ISO string.
+  MainRevenueEstimationsPage.prototype.getMaxEndDate = function(startDate) {
+    if (!startDate) { return null; }
+    var parts = String(startDate).substring(0, 10).split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(mo) || isNaN(d)) { return null; }
+    var dt = new Date(y + 7, mo - 1, d); // +7 years; Date normalizes day rollover
+    var m = String(dt.getMonth() + 1).padStart(2, '0');
+    var day = String(dt.getDate()).padStart(2, '0');
+    return dt.getFullYear() + '-' + m + '-' + day;
+  };
+
+  // Validate an oj-validation-group by id. On invalid, reveal the inline messages
+  // under each field and focus the first invalid one. Returns true when valid.
+  MainRevenueEstimationsPage.prototype.checkValidationGroup = function(trackerId) {
+    var tracker = document.getElementById(trackerId || 'tracker');
+    if (!tracker) return true;
+    if (tracker.valid === 'valid') return true;
+    tracker.showMessages();
+    Context.getPageContext().getBusyContext().whenReady().then(function () {
+      tracker.focusOn('@firstInvalidShown');
+    });
+    return false;
   };
 
   function _deepClone(fc) {

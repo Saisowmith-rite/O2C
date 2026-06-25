@@ -67,8 +67,34 @@
       "defaultValue": {
         "item_name": "",
         "description": "",
+        "item_grouping_id": null,
+        "unit_id": null,
         "effective_date": null
       }
+    },
+    "unitsLovADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "unitLovType",
+        "keyAttributes": "unit_id",
+        "data": []
+      }
+    },
+    "groupingsLovADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "groupingLovType",
+        "keyAttributes": "grouping_id",
+        "data": []
+      }
+    },
+    "unitsMap": {
+      "type": "object",
+      "defaultValue": {}
+    },
+    "groupingsMap": {
+      "type": "object",
+      "defaultValue": {}
     },
     "editingItemId": {
       "type": "any",
@@ -77,6 +103,11 @@
     "pendingEditItemId": {
       "type": "any",
       "defaultValue": null,
+      "input": "none"
+    },
+    "editItemTrigger": {
+      "type": "number",
+      "defaultValue": 0,
       "input": "none",
       "onValueChanged": {
         "chains": [
@@ -159,6 +190,16 @@
                 }
               }
             },
+            "ItemGroupingFilter": {
+              "label": "Item Grouping",
+              "options": {
+                "optionsData": "[[ $page.variables.groupingNameOptionsADP ]]",
+                "optionsKeys": {
+                  "label": "label",
+                  "value": "value"
+                }
+              }
+            },
             "EffectiveDateFilter": {
               "label": "Effective Date",
               "options": {
@@ -218,6 +259,14 @@
         "data": []
       }
     },
+    "groupingNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": []
+      }
+    },
     "effectiveDateOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -243,9 +292,23 @@
       "item_id": "number",
       "item_name": "string",
       "description": "string",
+      "item_grouping_id": "number",
+      "grouping_name": "string",
+      "unit_id": "number",
+      "unit_name": "string",
       "status": "string",
       "in_use": "boolean",
       "effective_date": "string"
+    },
+    "unitLovType": {
+      "unit_id": "number",
+      "unit_name": "string",
+      "description": "string"
+    },
+    "groupingLovType": {
+      "grouping_id": "number",
+      "grouping_name": "string",
+      "description": "string"
     },
     "lovOptionType": {
       "value": "string",

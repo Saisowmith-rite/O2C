@@ -91,6 +91,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               unitId:             isTM ? null : ln.unitId,
               unitName:           isTM ? (ln.uom || '') : (ln.unitName || ''),
               country:            ln.country || null,
+              location:           Array.isArray(ln.location) ? ln.location : (typeof ln.location === 'string' && ln.location ? ln.location.split(',').map(function(s) { return s.trim(); }) : []),
               signOffDefinition:  ln.signOffDefinition || '',
               impact:             ln.impact || '',
               rateType:           isTM ? 'Flat' : ln.rateType,

@@ -23,8 +23,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.lineStartDateMessages = [];
       $page.variables.lineEndDateMessages   = [];
 
+      // Required-field validation via the line dialog's oj-validation-group — empty
+      // required fields show their message inline. The detailed business rules below
+      // (date ranges, slab/tier checks, overlaps, milestone sums) still run afterward.
+      if (!$page.functions.checkValidationGroup('lineTracker')) {
+        return;
+      }
+
       function fail(msg) {
         $page.variables.lineDialogError = msg;
+      }
+
+      // Format an ISO date the same way the header displays it (app date format).
+      var appFmt = (context.$application && context.$application.variables && context.$application.variables.appDateFormat) || null;
+      function fmtD(d) {
+        return ($page.functions && $page.functions.formatDateForDisplay) ? $page.functions.formatDateForDisplay(d, appFmt) : d;
       }
 
       var isMilestoneModel = revenueModel === 'Milestone' || revenueModel === 'Capacity';
@@ -35,10 +48,29 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (/[<>"`;]/.test(cl.itemName)) { fail('Milestone Name contains invalid characters. Characters < > " ` ; are not allowed.'); return; }
         if (!cl.effectiveEndDate) { fail('Target Date is required.'); return; }
         if (cl.fixedAmount === null || cl.fixedAmount === undefined) { fail('Value is required.'); return; }
+        // Target Date must fall within the Rate Card header effective dates.
+        var hdrM = $page.variables.headerRecord;
+        if (hdrM && hdrM.effectiveStartDate && new Date(cl.effectiveEndDate) < new Date(hdrM.effectiveStartDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be before Rate Card start (' + fmtD(hdrM.effectiveStartDate) + ').' }];
+          return;
+        }
+        if (hdrM && hdrM.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdrM.effectiveEndDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after Rate Card end (' + fmtD(hdrM.effectiveEndDate) + ').' }];
+          return;
+        }
       } else {
         if (!cl.itemId) { fail('Item is required.'); return; }
+        // Volume: the unit is derived from the selected item (each item has one tagged unit).
+        if (revenueModel !== 'Labor / T&M') {
+          var itData  = ($page.variables.itemsADP && $page.variables.itemsADP.data) || [];
+          var selItem = itData.find(function(i){ return Number(i.item_id) === Number(cl.itemId); });
+          if (selItem && selItem.unit_id != null) {
+            cl.unitId   = selItem.unit_id;
+            cl.unitName = selItem.unit_name || cl.unitName || '';
+          }
+        }
         if (revenueModel === 'Labor / T&M' && !cl.country) { fail('Country is required.'); return; }
-        if (revenueModel !== 'Labor / T&M' && !cl.unitId) { fail('UOM / Unit is required.'); return; }
+        if (revenueModel !== 'Labor / T&M' && !cl.unitId) { fail('Unit is required. Tag a Unit on this Item in Catalogue → Items.'); return; }
         if (revenueModel === 'Labor / T&M' && !cl.unitId) {
           var hdrUom   = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || '';
           var uData    = ($page.variables.unitsADP && $page.variables.unitsADP.data) || [];
@@ -53,27 +85,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (revenueModel !== 'Labor / T&M' && !cl.rateType) { fail('Rate Type is required.'); return; }
       }
 
-      if (!isMilestoneModel && cl.effectiveStartDate && cl.effectiveEndDate) {
-        if (new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
-          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' }];
-          fail('Line End Date must be after Start Date.');
-          return;
-        }
-      }
-
+      // SL 25: line-level effective dates (non-milestone models). Collect ALL date
+      // problems across both fields so they surface inline together, not one at a time.
       if (!isMilestoneModel) {
-        var hdr = $page.variables.headerRecord;
-        if (hdr && hdr.effectiveStartDate && hdr.effectiveEndDate) {
-          if (cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
-            $page.variables.lineStartDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + hdr.effectiveStartDate + ').' }];
-            fail('Line Start Date cannot be before the Rate Card Effective Start Date (' + hdr.effectiveStartDate + ').');
-            return;
-          }
-          if (cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
-            $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + hdr.effectiveEndDate + ').' }];
-            fail('Line End Date cannot be after the Rate Card Effective End Date (' + hdr.effectiveEndDate + ').');
-            return;
-          }
+        var hdr       = $page.variables.headerRecord;
+        var startMsgs = [];
+        var endMsgs   = [];
+
+        // Required (backstop — empty fields are normally caught inline by the validation group)
+        if (!cl.effectiveStartDate) {
+          startMsgs.push({ severity: 'error', summary: 'Required', detail: 'Effective Start Date is required.' });
+        }
+        if (!cl.effectiveEndDate) {
+          endMsgs.push({ severity: 'error', summary: 'Required', detail: 'Effective End Date is required.' });
+        }
+
+        // End must be after start
+        if (cl.effectiveStartDate && cl.effectiveEndDate && new Date(cl.effectiveEndDate) <= new Date(cl.effectiveStartDate)) {
+          endMsgs.push({ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' });
+        }
+
+        // Within the Rate Card header's effective range
+        if (hdr && hdr.effectiveStartDate && cl.effectiveStartDate && new Date(cl.effectiveStartDate) < new Date(hdr.effectiveStartDate)) {
+          startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' });
+        }
+        if (hdr && hdr.effectiveEndDate && cl.effectiveEndDate && new Date(cl.effectiveEndDate) > new Date(hdr.effectiveEndDate)) {
+          endMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+        }
+
+        $page.variables.lineStartDateMessages = startMsgs;
+        $page.variables.lineEndDateMessages   = endMsgs;
+        if (startMsgs.length || endMsgs.length) {
+          return;
         }
       }
 
@@ -134,6 +177,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if ((cl.deadbandType === 'Tier Based' || cl.deadbandType === 'Tier Range Based') && (!$page.variables.currentTiers || $page.variables.currentTiers.length === 0)) {
           fail('At least one ARC/RRC tier is required.');
           return;
+        }
+        // SL 14: each tier's unit-rate-change % must be a positive whole multiple
+        // of the relevant deadband % (ARC → Upside %, RRC → Downside %).
+        // All offending tiers are reported together rather than one at a time.
+        if (cl.deadbandType === 'Tier Based' || cl.deadbandType === 'Tier Range Based') {
+          var tiersForPct = $page.variables.currentTiers || [];
+          var tierErrors  = [];
+          for (var ti = 0; ti < tiersForPct.length; ti++) {
+            var tier = tiersForPct[ti];
+            var step = (tier.direction === 'ARC') ? Number(cl.upsidePct) : Number(cl.downsidePct);
+            var pct  = Number(tier.unitRateChangePct);
+            var deadbandLabel = (tier.direction === 'ARC') ? 'Upside Deadband %' : 'Downside Deadband %';
+            if (tier.unitRateChangePct === null || tier.unitRateChangePct === undefined || tier.unitRateChangePct === '' || isNaN(pct) || pct <= 0) {
+              tierErrors.push(tier.tierLabel + ': % Change must be greater than 0.');
+              continue;
+            }
+            if (!step || step <= 0) {
+              tierErrors.push(tier.tierLabel + ': ' + deadbandLabel + ' must be set before entering a % Change.');
+              continue;
+            }
+            var ratio   = pct / step;
+            var nearest = Math.round(ratio);
+            if (nearest < 1 || Math.abs(ratio - nearest) > 1e-6) {
+              tierErrors.push(tier.tierLabel + ': % Change (' + pct + ') must be a positive multiple of the ' + deadbandLabel + ' (' + step + ').');
+            }
+          }
+          if (tierErrors.length > 0) {
+            fail(tierErrors.join('\n'));
+            return;
+          }
         }
       }
 

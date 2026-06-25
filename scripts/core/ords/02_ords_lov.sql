@@ -12,10 +12,13 @@
 --   active-currencies            → lovActiveCurrencies
 --   active-items                 → lovActiveItems
 --   active-units                 → lovActiveUnits
+--   active-item-groupings        → lovActiveItemGroupings
+--   assignable-units             → lovAssignableUnits (active, not tagged to another item)
 --   items-with-lock              → lovItemsWithLock
 --   units-with-lock              → lovUnitsWithLock
 --   conversion-factors           → lovConversionFactors
 --   projects-with-approved-ratecard → lovProjectsWithApprovedRatecard
+--   opportunities                → lovOpportunities (active opps; JOIN customer for client_name)
 --
 -- Depends on: core/ords/01_ords_enable.sql
 --==============================================================
@@ -118,10 +121,12 @@ BEGIN
     p_module_name => 'oc.lov', p_pattern => 'active-items',
     p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT item_id, item_name, description
-        FROM oc_catalogue_item
-       WHERE status = 'Active'
-       ORDER BY UPPER(item_name)
+      SELECT i.item_id, i.item_name, i.description,
+             i.unit_id, u.unit_name
+        FROM oc_catalogue_item i
+        LEFT JOIN oc_catalogue_unit u ON u.unit_id = i.unit_id
+       WHERE i.status = 'Active'
+       ORDER BY UPPER(i.item_name)
     ]');
   COMMIT;
 END;
@@ -138,6 +143,44 @@ BEGIN
         FROM oc_catalogue_unit
        WHERE status = 'Active'
        ORDER BY UPPER(unit_name)
+    ]');
+  COMMIT;
+END;
+/
+
+PROMPT -- active-item-groupings
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'active-item-groupings');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov', p_pattern => 'active-item-groupings',
+    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT grouping_id, grouping_name, description
+        FROM oc_item_grouping
+       WHERE status = 'Active'
+       ORDER BY UPPER(grouping_name)
+    ]');
+  COMMIT;
+END;
+/
+
+PROMPT -- assignable-units (active units NOT tagged to another item)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'assignable-units');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov', p_pattern => 'assignable-units',
+    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT u.unit_id, u.unit_name, u.description
+        FROM oc_catalogue_unit u
+       WHERE u.status = 'Active'
+         AND u.unit_id NOT IN (
+               SELECT ci.unit_id
+                 FROM oc_catalogue_item ci
+                WHERE ci.unit_id IS NOT NULL
+                  AND (:item_id IS NULL OR ci.item_id <> :item_id)
+             )
+       ORDER BY UPPER(u.unit_name)
     ]');
   COMMIT;
 END;
@@ -205,6 +248,27 @@ BEGIN
         FROM v_oc_project_with_rc
        WHERE (:customer_id IS NULL OR customer_id = :customer_id)
        ORDER BY project_number
+    ]');
+  COMMIT;
+END;
+/
+
+PROMPT -- opportunities  (active opportunities for LOV; JOINs customer for client_name)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'opportunities');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov', p_pattern => 'opportunities',
+    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT o.opportunity_id,
+             o.opportunity_name,
+             o.client_id,
+             c.customer_name AS client_name,
+             o.status
+        FROM oc_opportunities_master o
+        JOIN oc_customer c ON c.customer_id = o.client_id
+       WHERE o.status NOT IN ('Cancelled', 'Lost')
+       ORDER BY UPPER(o.opportunity_name)
     ]');
   COMMIT;
 END;

@@ -1,0 +1,96 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<style>
+  #accrualsTable .oj-table-body-row { cursor: pointer; }
+</style>
+
+<oj-sp-smart-search-page
+  id="accrualListHome"
+  page-title="Accrual Confirmation"
+  page-subtitle="Revenue Accrual — confirm monthly revenue per project"
+  display-mode="mixed">
+
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="accrualSmartSearch"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      ask-hint="Search projects, clients, opportunities…"
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border:1px solid rgba(255,255,255,0.6) !important; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Accruals table -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Projects — Jun 2026</h2>
+      </div>
+      <div class="tbl-wrap">
+        <oj-table id="accrualsTable" aria-label="Accrual Confirmation" data="[[ $variables.accrualsDPV.instance ]]"
+          layout="fixed" style="width:100%;"
+          selection-mode='{"row":"single"}'
+          on-selected-changed="[[ function(event){
+            var sel = event.detail.value;
+            if (!sel || !sel.row || typeof sel.row.values !== 'function') return;
+            var pid = null;
+            sel.row.values().forEach(function(k){ if (pid === null) pid = k; });
+            if (pid === null) return;
+            var row = ($page.variables.allAccruals || []).find(function(r){ return r.project_id === pid; });
+            if (!row) return;
+            $page.variables.pendingOpenProject = row.project_name;
+            $page.variables.openDetailTrigger = ($page.variables.openDetailTrigger || 0) + 1;
+          } ]]"
+          columns='[
+            {"headerText":"Client","field":"client","width":"13%"},
+            {"headerText":"Opportunity Name","field":"opportunity","width":"18%"},
+            {"headerText":"Revenue Model","template":"modelTmpl","width":"11%","sortable":"disabled"},
+            {"headerText":"Project Number","field":"project_id","width":"12%"},
+            {"headerText":"Project Name","template":"nameTmpl","width":"18%","sortable":"disabled"},
+            {"headerText":"Contract Number","field":"contract","width":"12%"},
+            {"headerText":"Currency","field":"currency","width":"8%"},
+            {"headerText":"Status","template":"statusTmpl","width":"8%","sortable":"disabled"}
+          ]'>
+          <template slot="modelTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.model === 'T&M' ? 'background:#E0F2FE;color:#0369A1;'
+                          : cell.row.model === 'Capacity' ? 'background:#F0FDF4;color:#166534;'
+                          : cell.row.model === 'Milestone' ? 'background:#FFF7ED;color:#9A3412;'
+                          : 'background:#F3E8FF;color:#6B21A8;' ]]">
+              <oj-bind-text value="[[ cell.row.model ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="nameTmpl" data-oj-as="cell">
+            <span style="color:var(--rw-red); font-weight:600;">
+              <oj-bind-text value="[[ cell.row.project_name ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="statusTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.status === 'Confirmed' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
+              <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+            </span>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>

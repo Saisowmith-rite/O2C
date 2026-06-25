@@ -1,0 +1,99 @@
+{
+  "description": "Timesheet — Revenue Accrual. Capture monthly billable/non-billable hours per resource (front-end seed data).",
+  "variables": {
+    "TS_DATA": {
+      "type": "object",
+      "defaultValue": {
+        "O2C Implementation Phase 1": {
+          "id": "PRJ-2026-001", "client": "Rite Digital", "opp": "Rite O2C Implementation", "model": "T&M", "currency": "USD", "start": "01-Jan-2026", "end": "31-Dec-2026", "workingDays": 21,
+          "rows": [
+            { "emp": "Santosh Kanala", "role": "Senior Developer", "rate_num": 95, "cap": 176, "leave": 8, "billable": 152, "nonbill": 16 },
+            { "emp": "Priya Sharma", "role": "Project Manager", "rate_num": 120, "cap": 176, "leave": 0, "billable": 140, "nonbill": 36 },
+            { "emp": "Rahul Mehta", "role": "Business Analyst", "rate_num": 70, "cap": 176, "leave": 16, "billable": 0, "nonbill": 160 }
+          ]
+        },
+        "HDFC Digital Transformation": {
+          "id": "PRJ-2026-002", "client": "HDFC Bank", "opp": "HDFC Digital Transformation", "model": "Capacity", "currency": "INR", "start": "15-Feb-2026", "end": "14-Aug-2026", "workingDays": 21,
+          "rows": [
+            { "emp": "Anita Kumar", "role": "QA Lead", "rate_num": 85, "cap": 176, "leave": 0, "billable": 176, "nonbill": 0 },
+            { "emp": "Rahul Mehta", "role": "Business Analyst", "rate_num": 75, "cap": 88, "leave": 8, "billable": 80, "nonbill": 0 }
+          ]
+        },
+        "Infosys ERP Modernization": {
+          "id": "PRJ-2026-003", "client": "Infosys", "opp": "Infosys ERP Modernization", "model": "Milestone", "currency": "GBP", "start": "01-Mar-2026", "end": "28-Feb-2027", "workingDays": 21,
+          "rows": [
+            { "emp": "Santosh Kanala", "role": "Senior Developer", "rate_num": 110, "cap": 176, "leave": 0, "billable": 176, "nonbill": 0 },
+            { "emp": "Priya Sharma", "role": "Project Manager", "rate_num": 130, "cap": 141, "leave": 0, "billable": 105, "nonbill": 36 },
+            { "emp": "Anita Kumar", "role": "QA Lead", "rate_num": 85, "cap": 141, "leave": 0, "billable": 0, "nonbill": 141 }
+          ]
+        }
+      }
+    },
+    "selectedProjectName": {
+      "type": "string",
+      "defaultValue": "O2C Implementation Phase 1",
+      "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
+    },
+    "ts_projId":   { "type": "string", "defaultValue": "" },
+    "ts_client":   { "type": "string", "defaultValue": "" },
+    "ts_opp":      { "type": "string", "defaultValue": "" },
+    "ts_model":    { "type": "string", "defaultValue": "" },
+    "ts_currency": { "type": "string", "defaultValue": "" },
+    "ts_start":    { "type": "string", "defaultValue": "" },
+    "ts_end":      { "type": "string", "defaultValue": "" },
+    "tsCurrencySym": { "type": "string", "defaultValue": "$" },
+    "tsWorkingDays": { "type": "number", "defaultValue": 21 },
+    "tsToolbarTitle": { "type": "string", "defaultValue": "" },
+    "tsTotalDisplay": { "type": "string", "defaultValue": "" },
+    "tsRows": { "type": "any", "defaultValue": [] },
+    "tsRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsRowType", "keyAttributes": "emp", "data": [] }
+    },
+    "tsRecalcTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsRecalcChain" }] }
+    },
+    "tsViewEmp": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsViewTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsViewChain" }] }
+    },
+    "projectNameOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType", "keyAttributes": "value",
+        "data": [
+          { "value": "O2C Implementation Phase 1", "label": "O2C Implementation Phase 1" },
+          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
+          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "tsRowType": {
+      "emp": "string", "role": "string", "rate_num": "number",
+      "cap": "number", "leave": "number", "billable": "number", "nonbill": "number"
+    },
+    "lovOptionType": { "value": "string", "label": "string" }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "tsSelectProjectChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
+    "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
+    "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

@@ -13,7 +13,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       context.$application.variables.activeNav = 'configuration';
 
-      var subPage = sub === 'units' ? 'main-units' : 'main-items';
+      var pageMap = {
+        units:        'main-units',
+        items:        'main-items',
+        itemGrouping: 'main-item-grouping'
+      };
+      var subPage = pageMap[sub] || 'main-items';
       await Actions.navigateToFlow(context, { flow: 'main', page: subPage });
     }
   }

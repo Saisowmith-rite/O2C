@@ -39,8 +39,14 @@
       "onValueChanged": { "chains": [{ "chain": "saveRlsChain" }] }
     },
 
-    "newRls_roleName":        { "type": "string", "defaultValue": "" },
-    "newRls_grade":           { "type": "string", "defaultValue": "" },
+    "newRls_roleName": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildGradeOptionsForRoleChain" }] }
+    },
+    "newRls_grade": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildCountryOptionsForRoleGradeChain" }] }
+    },
     "newRls_description":     { "type": "string", "defaultValue": "" },
     "newRls_resourceType":    { "type": "any",    "defaultValue": null },
     "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
@@ -91,6 +97,7 @@
     "newRls_utilizationPct":  { "type": "string", "defaultValue": "100" },
 
     "masterCorpRolesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
+    "corpRateMasterRaw":  { "type": "any[]", "defaultValue": [], "input": "none" },
 
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
@@ -137,6 +144,14 @@
           { "value": "Non-Billable", "label": "Non-Billable" }
         ]
       }
+    },
+    "roleNameOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
+    },
+    "gradeOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     }
   },
   "eventListeners": {

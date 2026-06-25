@@ -9,9 +9,11 @@
     /* --oj-html-font-size:   1em; */
 
     .oj-sp-color-invert-bg oj-sp-smart-search {
-    --oj-sp-smart-search-bar-bg-color: #6c3f49;
+    --oj-sp-smart-search-bar-bg-color: #6c3f49 !important;
 	}
-	
+	oj-sp-smart-search .oj-sp-smart-search-bar{
+     background-color: none !important;
+  }
 	.oj-color-invert.oj-sp-color-invert-bg {
     background-color: #6c3f49;
 }
@@ -125,6 +127,19 @@ oj-sp-smart-search-page [class*="content-container"] {
   background-color: #FAFAFA !important;
   font-weight: 700;
 }
+
+/* SL 43: Rate Card Lines — make the faint default oj-table column headers
+   clearly legible (dark, bold, slightly larger), and let longer titles wrap
+   instead of truncating to a hover tooltip. Scoped to the rate-card detail page. */
+#rcDetail .oj-table-column-header-text {
+  color: #1f2937 !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.2px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
 /* Financial Summary: hide Resource Information Summary for non-Volume revenue models */
 .fs-section-hidden {
   display: none !important;

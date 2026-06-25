@@ -10,12 +10,34 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var itemName      = $page.variables.newItemRecord.item_name;
       var description   = $page.variables.newItemRecord.description;
+      var groupingId    = $page.variables.newItemRecord.item_grouping_id;
+      var unitId        = $page.variables.newItemRecord.unit_id;
       var effectiveDate = ($page.variables.newItemRecord.effective_date || '').substring(0, 10) || null;
 
       if (!itemName || !itemName.trim()) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
           message: 'Item Name is required.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      if (groupingId === null || groupingId === undefined || groupingId === '') {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Item Grouping is required.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
+      if (unitId === null || unitId === undefined || unitId === '') {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Unit is required.',
           type: 'warning',
           displayMode: 'transient'
         });
@@ -57,6 +79,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: {
               itemName: itemName.trim(),
               description: description ? description.trim() : '',
+              itemGroupingId: groupingId,
+              unitId: unitId,
               effectiveDate: effectiveDate,
               updatedBy: 'VBCS_USER'
             }
@@ -68,6 +92,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: {
               itemName: itemName.trim(),
               description: description ? description.trim() : '',
+              itemGroupingId: groupingId,
+              unitId: unitId,
               effectiveDate: effectiveDate,
               status: 'Active',
               createdBy: 'VBCS_USER'

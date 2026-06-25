@@ -13,7 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return e.country && e.billableHours > 0;
       });
 
-      var isDaily = ($page.variables.uom || '').toLowerCase() === 'daily';
+      var uom    = $page.variables.uom || '';
+      var maxHrs = $page.functions.maxHoursForUom(uom); // undefined for unknown UOM
 
       // Block save if any row is incomplete (has one field but not the other)
       var hasIncompleteRow = allEntries.some(function(e) {
@@ -21,8 +22,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       });
 
       if (hasIncompleteRow) {
-        var incompleteMsg = isDaily
-          ? 'Each row must have a country and billable hours between 1 and 24 (Daily UOM maximum). Correct the highlighted fields before saving.'
+        var incompleteMsg = maxHrs
+          ? 'Each row must have a country and billable hours between 1 and ' + maxHrs + ' (' + uom + ' UOM maximum). Correct the highlighted fields before saving.'
           : 'Each row must have a country and billable hours greater than 0. Correct the highlighted fields before saving.';
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
@@ -33,13 +34,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      // Daily UOM: billable hours cannot exceed 24
-      if (isDaily) {
-        var exceedsDaily = allEntries.some(function(e) { return e.billableHours > 24; });
-        if (exceedsDaily) {
+      // Enforce the per-UOM maximum hours cap
+      if (maxHrs) {
+        var exceedsCap = allEntries.some(function(e) { return e.billableHours > maxHrs; });
+        if (exceedsCap) {
           await Actions.fireNotificationEvent(context, {
             summary: 'Validation',
-            message: 'UOM Billable Hours cannot exceed 24 when UOM is Daily.',
+            message: 'UOM Billable Hours cannot exceed ' + maxHrs + ' when UOM is ' + uom + '.',
             type: 'warning',
             displayMode: 'transient'
           });

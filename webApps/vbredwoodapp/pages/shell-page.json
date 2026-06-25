@@ -134,6 +134,21 @@
     "navUsers": {
       "chains": [{ "parameters": { "page": "main-users", "nav": "main-users" }, "chain": "navigateToPageChain" }]
     },
+    "navProjMaster": {
+      "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "navigateToPageChain" }]
+    },
+    "navResAllocation": {
+      "chains": [{ "parameters": { "page": "main-res-allocation", "nav": "main-res-allocation" }, "chain": "navigateToPageChain" }]
+    },
+    "navClientCalendar": {
+      "chains": [{ "parameters": { "page": "main-client-calendar", "nav": "main-client-calendar" }, "chain": "navigateToPageChain" }]
+    },
+    "navTimesheet": {
+      "chains": [{ "parameters": { "page": "main-accrual-timesheet", "nav": "main-accrual-timesheet" }, "chain": "navigateToPageChain" }]
+    },
+    "navAccrualList": {
+      "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "navigateToPageChain" }]
+    },
     "shellNavSelectionChanged": {
       "chains": [{ "parameters": { "event": "{{ $event }}" }, "chain": "shellNavSelectionChangedChain" }]
     },

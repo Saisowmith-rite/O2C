@@ -12,8 +12,10 @@
   --   conversion-factors     POST, PUT /:conversion_id
   --   catalogue-items        POST, PUT /:item_id
   --   catalogue-units        POST, PUT /:unit_id
+  --   item-groupings         POST, PUT /:grouping_id, DELETE /:grouping_id
   --   in-use-items           GET
   --   in-use-units           GET
+  --   in-use-item-groupings  GET
   --
   -- Depends on: core/ords/01_ords_enable.sql
   --==============================================================
@@ -336,8 +338,10 @@
   DECLARE
     l_body CLOB := :body_text; l_id NUMBER;
   BEGIN
-    INSERT INTO oc_catalogue_item (item_name, description, effective_date, status, created_by)
+    INSERT INTO oc_catalogue_item (item_name, description, item_grouping_id, unit_id, effective_date, status, created_by)
     VALUES (JSON_VALUE(l_body,'$.itemName'), JSON_VALUE(l_body,'$.description'),
+            TO_NUMBER(JSON_VALUE(l_body,'$.itemGroupingId')),
+            TO_NUMBER(JSON_VALUE(l_body,'$.unitId')),
             TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD'),
             NVL(JSON_VALUE(l_body,'$.status'),'Active'), JSON_VALUE(l_body,'$.createdBy'))
     RETURNING item_id INTO l_id;
@@ -358,16 +362,23 @@
       p_source_type=>ORDS.source_type_plsql, p_mimes_allowed=>'application/json',
       p_source=>q'[
   DECLARE
-    l_body       CLOB         := :body_text;
-    l_status     VARCHAR2(20) := JSON_VALUE(l_body,'$.status');
-    l_item_name  VARCHAR2(150):= JSON_VALUE(l_body,'$.itemName');
-    l_desc       VARCHAR2(500):= JSON_VALUE(l_body,'$.description');
-    l_eff_date   DATE         := TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD');
-    l_updated_by VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.updatedBy'),'VBCS_USER');
+    l_body        CLOB         := :body_text;
+    l_status      VARCHAR2(20) := JSON_VALUE(l_body,'$.status');
+    l_item_name   VARCHAR2(150):= JSON_VALUE(l_body,'$.itemName');
+    l_desc        VARCHAR2(500):= JSON_VALUE(l_body,'$.description');
+    l_grouping_id NUMBER       := TO_NUMBER(JSON_VALUE(l_body,'$.itemGroupingId'));
+    l_unit_id     NUMBER       := TO_NUMBER(JSON_VALUE(l_body,'$.unitId'));
+    l_has_group   VARCHAR2(1)  := CASE WHEN JSON_EXISTS(l_body,'$.itemGroupingId') THEN 'Y' ELSE 'N' END;
+    l_has_unit    VARCHAR2(1)  := CASE WHEN JSON_EXISTS(l_body,'$.unitId') THEN 'Y' ELSE 'N' END;
+    l_eff_date    DATE         := TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD');
+    l_updated_by  VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.updatedBy'),'VBCS_USER');
   BEGIN
     UPDATE oc_catalogue_item
       SET status = NVL(l_status, status), item_name = NVL(l_item_name, item_name),
-          description = NVL(l_desc, description), effective_date = l_eff_date,
+          description = NVL(l_desc, description),
+          item_grouping_id = CASE WHEN l_has_group = 'Y' THEN l_grouping_id ELSE item_grouping_id END,
+          unit_id          = CASE WHEN l_has_unit  = 'Y' THEN l_unit_id     ELSE unit_id END,
+          effective_date = l_eff_date,
           updated_by = l_updated_by, updated_on = SYSTIMESTAMP
     WHERE item_id = :item_id;
     IF SQL%ROWCOUNT = 0 THEN :status_code := 404; HTP.P('{"error":"Not found"}');
@@ -429,6 +440,102 @@
   EXCEPTION WHEN OTHERS THEN ROLLBACK; :status_code := 400;
     HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
   END;]');
+    COMMIT;
+  END;
+  /
+
+
+  PROMPT -- POST /oc/masters/item-groupings
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'item-groupings');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'item-groupings', p_method=>'POST',
+      p_source_type=>ORDS.source_type_plsql, p_mimes_allowed=>'application/json',
+      p_source=>q'[
+  DECLARE
+    l_body CLOB := :body_text; l_id NUMBER;
+  BEGIN
+    INSERT INTO oc_item_grouping (grouping_name, description, effective_date, status, created_by)
+    VALUES (JSON_VALUE(l_body,'$.groupingName'), JSON_VALUE(l_body,'$.description'),
+            TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD'),
+            NVL(JSON_VALUE(l_body,'$.status'),'Active'), JSON_VALUE(l_body,'$.createdBy'))
+    RETURNING grouping_id INTO l_id;
+    COMMIT; :status_code := 201;
+    HTP.P('{"groupingId":' || l_id || '}');
+  EXCEPTION WHEN OTHERS THEN ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+  END;]');
+    COMMIT;
+  END;
+  /
+
+  PROMPT -- PUT + DELETE /oc/masters/item-groupings/:grouping_id
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'item-groupings/:grouping_id');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'item-groupings/:grouping_id', p_method=>'PUT',
+      p_source_type=>ORDS.source_type_plsql, p_mimes_allowed=>'application/json',
+      p_source=>q'[
+  DECLARE
+    l_body       CLOB         := :body_text;
+    l_status     VARCHAR2(20) := JSON_VALUE(l_body,'$.status');
+    l_grp_name   VARCHAR2(150):= JSON_VALUE(l_body,'$.groupingName');
+    l_desc       VARCHAR2(500):= JSON_VALUE(l_body,'$.description');
+    l_eff_date   DATE         := TO_DATE(JSON_VALUE(l_body,'$.effectiveDate'),'YYYY-MM-DD');
+    l_updated_by VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.updatedBy'),'VBCS_USER');
+  BEGIN
+    UPDATE oc_item_grouping
+      SET status = NVL(l_status, status), grouping_name = NVL(l_grp_name, grouping_name),
+          description = NVL(l_desc, description), effective_date = l_eff_date,
+          updated_by = l_updated_by, updated_on = SYSTIMESTAMP
+    WHERE grouping_id = :grouping_id;
+    IF SQL%ROWCOUNT = 0 THEN :status_code := 404; HTP.P('{"error":"Not found"}');
+    ELSE COMMIT; HTP.P('{"groupingId":' || :grouping_id || '}'); END IF;
+  EXCEPTION WHEN OTHERS THEN ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+  END;]');
+
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'item-groupings/:grouping_id', p_method=>'DELETE',
+      p_source_type=>ORDS.source_type_plsql,
+      p_source=>q'[
+  DECLARE
+    l_grp_name  VARCHAR2(150);
+    l_item_cnt  NUMBER := 0;
+  BEGIN
+    BEGIN
+      SELECT grouping_name INTO l_grp_name FROM oc_item_grouping WHERE grouping_id = :grouping_id;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      :status_code := 404; HTP.P('{"error":"Item grouping not found"}'); RETURN;
+    END;
+
+    SELECT COUNT(*) INTO l_item_cnt
+      FROM oc_catalogue_item WHERE item_grouping_id = :grouping_id;
+
+    IF l_item_cnt > 0 THEN
+      :status_code := 409;
+      HTP.P('{"error":"Cannot delete grouping ' || REPLACE(l_grp_name,'''','\''') ||
+            ' — it is referenced by ' || l_item_cnt || ' item(s)."}');
+      RETURN;
+    END IF;
+
+    DELETE FROM oc_item_grouping WHERE grouping_id = :grouping_id;
+    IF SQL%ROWCOUNT = 0 THEN :status_code := 404; HTP.P('{"error":"Item grouping not found"}');
+    ELSE COMMIT; :status_code := 204; END IF;
+  EXCEPTION WHEN OTHERS THEN ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+  END;]');
+    COMMIT;
+  END;
+  /
+
+  PROMPT -- GET /oc/masters/in-use-item-groupings
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'in-use-item-groupings');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'in-use-item-groupings',
+      p_method=>'GET', p_source_type=>ORDS.source_type_collection_feed,
+      p_source=>q'[SELECT DISTINCT item_grouping_id AS "id" FROM oc_catalogue_item WHERE item_grouping_id IS NOT NULL]');
     COMMIT;
   END;
   /

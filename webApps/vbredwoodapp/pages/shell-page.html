@@ -1141,6 +1141,11 @@
                      on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
                   Units
                 </div>
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
+                  Item Grouping
+                </div>
               </div>
             </div>
             <div class="rw-nav-sub-item"
@@ -1202,6 +1207,47 @@
            on-click="[[$listeners.navRevenueCalculations]]">
         <span class="oj-ux-ico-calculator" style="font-size:14px;"></span>
         Revenue Calculations
+      </div>
+
+      <div class="rw-nav-group" id="navGroupAccrual">
+        <div class="rw-nav-item"
+             :class="[[ ($application.variables.activeNav === 'main-proj-master'
+                        || $application.variables.activeNav === 'main-res-allocation'
+                        || $application.variables.activeNav === 'main-client-calendar'
+                        || $application.variables.activeNav === 'main-accrual-timesheet'
+                        || $application.variables.activeNav === 'main-accrual-list') ? 'active' : '' ]]"
+             on-click="[[ function(){ document.getElementById('navGroupAccrual').classList.toggle('expanded'); } ]]">
+          <span class="oj-ux-ico-calendar" style="font-size:14px;"></span>
+          Revenue Accrual
+          <span class="rw-nav-arrow"></span>
+        </div>
+        <div class="rw-nav-sub-group">
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-proj-master' ? 'active' : '' ]]"
+               on-click="[[$listeners.navProjMaster]]">
+            Project Master
+          </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-res-allocation' ? 'active' : '' ]]"
+               on-click="[[$listeners.navResAllocation]]">
+            Resource Allocation
+          </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-client-calendar' ? 'active' : '' ]]"
+               on-click="[[$listeners.navClientCalendar]]">
+            Client Calendar
+          </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-accrual-timesheet' ? 'active' : '' ]]"
+               on-click="[[$listeners.navTimesheet]]">
+            Timesheet
+          </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-accrual-list' ? 'active' : '' ]]"
+               on-click="[[$listeners.navAccrualList]]">
+            Accrual Confirmation
+          </div>
+        </div>
       </div>
 
       <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">

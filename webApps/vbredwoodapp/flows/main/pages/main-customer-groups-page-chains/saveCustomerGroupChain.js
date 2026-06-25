@@ -75,10 +75,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.editingGroupId = null;
         $page.variables.auditOldRecord = { entity_type: '', entity_id: null, entity_name: '', old_value: '' };
 
+        // SL 18: name the group just set up, and persist so it remains visible
+        // as the user moves to the next configuration page.
         await Actions.fireNotificationEvent(context, {
           summary: 'Success',
-          message: editId ? 'Group updated successfully.' : 'Group created successfully.',
-          type: 'confirmation', displayMode: 'transient'
+          message: 'Customer group “' + groupName.trim() + '” has been ' +
+                   (editId ? 'updated' : 'created') + ' successfully.',
+          type: 'confirmation', displayMode: 'persist'
         });
 
         await Actions.callChain(context, { chain: 'fetchCustomerGroupsChain' });

@@ -21,7 +21,8 @@
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
           { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter expression" }
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter expression" },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
         ],
         "responses": {
           "200": {
@@ -91,7 +92,8 @@
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
           { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
         ],
         "responses": {
           "200": {
@@ -610,6 +612,91 @@
           }
         },
         "responses": { "200": { "description": "Updated" } }
+      }
+    },
+
+    "/oc_item_groupings/": {
+      "get": {
+        "operationId": "getItemGroupings",
+        "summary": "List all item groupings",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Item grouping list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcItemGroupingCollection" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/oc/masters/item-groupings": {
+      "post": {
+        "operationId": "createItemGrouping",
+        "summary": "Create an item grouping",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcItemGroupingPayload" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+
+    "/oc/masters/item-groupings/{grouping_id}": {
+      "put": {
+        "operationId": "patchItemGrouping",
+        "summary": "Partial update an item grouping",
+        "parameters": [
+          { "name": "grouping_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcItemGroupingPayload" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "operationId": "deleteItemGrouping",
+        "summary": "Delete an item grouping (blocked if referenced by items)",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "grouping_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+
+    "/oc/masters/in-use-item-groupings": {
+      "get": {
+        "operationId": "getInUseItemGroupingIds",
+        "summary": "Get distinct item_grouping_ids referenced by items",
+        "responses": {
+          "200": {
+            "description": "List of in-use item grouping IDs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InUseIdsResponse" }
+              }
+            }
+          }
+        }
       }
     },
 
@@ -1294,11 +1381,13 @@
       "OcCatalogueItemItem": {
         "type": "object",
         "properties": {
-          "item_id":        { "type": "integer" },
-          "item_name":      { "type": "string" },
-          "description":    { "type": "string" },
-          "effective_date": { "type": "string", "format": "date" },
-          "status":         { "type": "string" }
+          "item_id":          { "type": "integer" },
+          "item_name":        { "type": "string" },
+          "description":      { "type": "string" },
+          "item_grouping_id": { "type": "integer" },
+          "unit_id":          { "type": "integer" },
+          "effective_date":   { "type": "string", "format": "date" },
+          "status":           { "type": "string" }
         }
       },
       "OcCatalogueItemCollection": {
@@ -1313,12 +1402,14 @@
         "type": "object",
         "required": ["itemName"],
         "properties": {
-          "itemName":      { "type": "string", "maxLength": 150 },
-          "description":   { "type": "string", "maxLength": 500 },
-          "effectiveDate": { "type": "string", "format": "date" },
-          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
-          "createdBy":     { "type": "string", "maxLength": 100 },
-          "updatedBy":     { "type": "string", "maxLength": 100 }
+          "itemName":       { "type": "string", "maxLength": 150 },
+          "description":    { "type": "string", "maxLength": 500 },
+          "itemGroupingId": { "type": "integer" },
+          "unitId":         { "type": "integer" },
+          "effectiveDate":  { "type": "string", "format": "date" },
+          "status":         { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":      { "type": "string", "maxLength": 100 },
+          "updatedBy":      { "type": "string", "maxLength": 100 }
         }
       },
 
@@ -1364,6 +1455,37 @@
               }
             }
           }
+        }
+      },
+
+      "OcItemGroupingItem": {
+        "type": "object",
+        "properties": {
+          "grouping_id":    { "type": "integer" },
+          "grouping_name":  { "type": "string" },
+          "description":    { "type": "string" },
+          "effective_date": { "type": "string", "format": "date" },
+          "status":         { "type": "string" }
+        }
+      },
+      "OcItemGroupingCollection": {
+        "type": "object",
+        "properties": {
+          "items":   { "type": "array", "items": { "$ref": "#/components/schemas/OcItemGroupingItem" } },
+          "hasMore": { "type": "boolean" },
+          "count":   { "type": "integer" }
+        }
+      },
+      "OcItemGroupingPayload": {
+        "type": "object",
+        "required": ["groupingName"],
+        "properties": {
+          "groupingName":  { "type": "string", "maxLength": 150 },
+          "description":   { "type": "string", "maxLength": 500 },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "status":        { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdBy":     { "type": "string", "maxLength": 100 },
+          "updatedBy":     { "type": "string", "maxLength": 100 }
         }
       },
 
