@@ -191,6 +191,10 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Yes", "label": "Yes" }, { "value": "No", "label": "No" } ] }
     },
+    "dlgOppOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Rite O2C Implementation", "label": "Rite O2C Implementation" } ] }
+    },
     "newCalEntry": {
       "type": "object",
       "defaultValue": { "client": "Rite Digital", "opp": "Rite O2C Implementation", "location": "India", "date": "", "workday": "Yes" }
