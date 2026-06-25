@@ -143,6 +143,7 @@
   "types": {
     "opportunityType": {
       "opportunity_id":   "number",
+      "opportunity_code": "string",
       "opportunity_name": "string",
       "client_id":        "number",
       "client_name":      "string",
