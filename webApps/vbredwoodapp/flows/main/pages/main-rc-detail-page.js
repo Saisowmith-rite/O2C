@@ -165,6 +165,17 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
       return false;
     }
 
+    // Derived unit name for the selected item (each item has one tagged unit).
+    // Reactive: re-evaluates whenever currentLine.itemId or itemsADP.data changes.
+    unitNameForItem(itemId, items) {
+      if (itemId === null || itemId === undefined || itemId === '') { return ''; }
+      var list = items || [];
+      for (var i = 0; i < list.length; i++) {
+        if (Number(list[i].item_id) === Number(itemId)) { return list[i].unit_name || ''; }
+      }
+      return '';
+    }
+
     // Returns the first blocking submit-validation message, or '' when valid.
     // Mirrors saveAndSubmitChain so the same rules can run BEFORE the confirm dialog.
     firstSubmitValidationError(hdr, lines) {

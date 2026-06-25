@@ -13,9 +13,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
         if (cResp.ok) {
-          $page.variables.countriesADP.data = (cResp.body.items || []).map(function(c) {
+          var countryOpts = (cResp.body.items || []).map(function(c) {
             return { value: c.country_name, label: c.country_name };
           });
+          $page.variables.countriesADP.data = countryOpts;
+          $page.variables.countriesList     = countryOpts;
         }
       } catch (e) { /* no-op */ }
 

@@ -11,6 +11,16 @@
       },
       "data": {}
     },
+    "ItemGroupingFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Item Grouping",
+      "options": {
+        "field": "grouping_name",
+        "optionsData": "[[ $search.filters.ItemGroupingFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ItemGroupingFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
     "EffectiveDateFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Effective Date",

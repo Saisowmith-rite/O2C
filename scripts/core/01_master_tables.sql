@@ -190,15 +190,17 @@ PROMPT ============================================================
 BEGIN
   EXECUTE IMMEDIATE q'[
     CREATE TABLE oc_catalogue_item (
-      ITEM_ID         NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-      ITEM_NAME       VARCHAR2(150 CHAR) NOT NULL,
-      DESCRIPTION     VARCHAR2(500 CHAR),
-      EFFECTIVE_DATE  DATE,
-      STATUS          VARCHAR2(20)       DEFAULT 'Active' NOT NULL,
-      CREATED_BY      VARCHAR2(100)      NOT NULL,
-      CREATED_ON      TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
-      UPDATED_BY      VARCHAR2(100),
-      UPDATED_ON      TIMESTAMP,
+      ITEM_ID           NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      ITEM_NAME         VARCHAR2(150 CHAR) NOT NULL,
+      DESCRIPTION       VARCHAR2(500 CHAR),
+      ITEM_GROUPING_ID  NUMBER,
+      UNIT_ID           NUMBER,
+      EFFECTIVE_DATE    DATE,
+      STATUS            VARCHAR2(20)       DEFAULT 'Active' NOT NULL,
+      CREATED_BY        VARCHAR2(100)      NOT NULL,
+      CREATED_ON        TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
+      UPDATED_BY        VARCHAR2(100),
+      UPDATED_ON        TIMESTAMP,
       CONSTRAINT chk_oc_item_status CHECK (status IN ('Active','Inactive')),
       CONSTRAINT uk_oc_item_name   UNIQUE (item_name)
     )
@@ -235,6 +237,69 @@ END;
 /
 
 
+PROMPT ============================================================
+PROMPT [8/8] OC_ITEM_GROUPING  (Item grouping master)
+PROMPT ============================================================
+
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_item_grouping (
+      GROUPING_ID     NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      GROUPING_NAME   VARCHAR2(150 CHAR) NOT NULL,
+      DESCRIPTION     VARCHAR2(500 CHAR),
+      EFFECTIVE_DATE  DATE,
+      STATUS          VARCHAR2(20)       DEFAULT 'Active' NOT NULL,
+      CREATED_BY      VARCHAR2(100)      NOT NULL,
+      CREATED_ON      TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
+      UPDATED_BY      VARCHAR2(100),
+      UPDATED_ON      TIMESTAMP,
+      CONSTRAINT chk_oc_ig_status CHECK (status IN ('Active','Inactive')),
+      CONSTRAINT uk_oc_ig_name    UNIQUE (grouping_name)
+    )
+  ]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+
+-- FK: catalogue item -> item grouping  (added after both tables exist)
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE INDEX ix_oc_item_grouping ON oc_catalogue_item(item_grouping_id)';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    ALTER TABLE oc_catalogue_item ADD CONSTRAINT fk_oc_item_grouping
+      FOREIGN KEY (item_grouping_id) REFERENCES oc_item_grouping(grouping_id)
+  ]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -2275 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+
+-- FK + UNIQUE: catalogue item -> unit (a unit may be tagged to at most one item)
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    ALTER TABLE oc_catalogue_item ADD CONSTRAINT fk_oc_item_unit
+      FOREIGN KEY (unit_id) REFERENCES oc_catalogue_unit(unit_id)
+  ]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -2275 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    ALTER TABLE oc_catalogue_item ADD CONSTRAINT uk_oc_item_unit UNIQUE (unit_id)
+  ]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE IN (-2261, -2264, -955, -1442, -2260) THEN NULL; ELSE RAISE; END IF;
+END;
+/
+
+
 PROMPT >> core/01_master_tables.sql complete.
 PROMPT >> Tables: OC_CUSTOMER_GROUP, OC_CUSTOMER, OC_COUNTRY, OC_CURRENCY,
-PROMPT >>         OC_CONVERSION_FACTOR, OC_CATALOGUE_ITEM, OC_CATALOGUE_UNIT
+PROMPT >>         OC_CONVERSION_FACTOR, OC_CATALOGUE_ITEM, OC_CATALOGUE_UNIT,
+PROMPT >>         OC_ITEM_GROUPING
