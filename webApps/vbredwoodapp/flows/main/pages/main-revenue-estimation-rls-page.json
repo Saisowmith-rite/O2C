@@ -38,7 +38,10 @@
       "onValueChanged": { "chains": [{ "chain": "saveRlsChain" }] }
     },
 
-    "newRls_roleName":        { "type": "string", "defaultValue": "" },
+    "newRls_roleName": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildGradeOptionsForRoleChain" }] }
+    },
     "newRls_grade":           { "type": "string", "defaultValue": "" },
     "newRls_description":     { "type": "string", "defaultValue": "" },
     "newRls_resourceType":    { "type": "any",    "defaultValue": null },

@@ -237,12 +237,7 @@
                           data="[[ $variables.roleNameOptions ]]"
                           value="{{ $variables.newRls_roleName }}"
                           item-text="label" required
-                          placeholder="Select role"
-                          on-value-changed="[[ function(e){
-                            var rn = e.detail.value;
-                            var match = ($page.variables.corpRateMasterRaw || []).find(function(r){ return r.role_name === rn; });
-                            if (match && match.grade) { $page.variables.newRls_grade = match.grade; }
-                          } ]]"></oj-select-single>
+                          placeholder="Select role"></oj-select-single>
         <oj-select-single label-hint="Grade"
                           data="[[ $variables.gradeOptions ]]"
                           value="{{ $variables.newRls_grade }}"

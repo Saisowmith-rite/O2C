@@ -41,19 +41,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.countryOptions.data = countryOpts;
         }
 
-        /* Role Name + Grade dropdowns sourced from the Corporate Rate Master
-         * (oc_corp_master/listCorpRates) — distinct role_name / grade values */
+        /* Role Name dropdown sourced from the Corporate Rate Master
+         * (oc_corp_master/listCorpRates) — distinct role_name values.
+         * Grade options are derived per selected role — see buildGradeOptionsForRoleChain. */
         if (ratesResp.ok) {
           var rateRows = (ratesResp.body && ratesResp.body.items) || [];
           $page.variables.corpRateMasterRaw = rateRows;
-          var rateRoleSet = {}, rateGradeSet = {};
+          var rateRoleSet = {};
           rateRows.forEach(function(r) {
             if (r.role_name) rateRoleSet[r.role_name] = true;
-            if (r.grade)     rateGradeSet[r.grade] = true;
           });
           $page.variables.roleNameOptions.data = Object.keys(rateRoleSet).sort()
-            .map(function(n) { return { value: n, label: n }; });
-          $page.variables.gradeOptions.data = Object.keys(rateGradeSet).sort()
             .map(function(n) { return { value: n, label: n }; });
         }
 
