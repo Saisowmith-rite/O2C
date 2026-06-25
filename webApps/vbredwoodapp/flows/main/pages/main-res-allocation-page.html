@@ -52,7 +52,7 @@
             {"headerText":"Billing Status","template":"billingTmpl","width":"110px","sortable":"disabled"},
             {"headerText":"Resource Type","field":"res_type","width":"100px"},
             {"headerText":"Country","field":"country","width":"80px"},
-            {"headerText":"Role Name","field":"client_role","width":"130px"},
+            {"headerText":"Client Role","field":"client_role","width":"130px"},
             {"headerText":"Grade","field":"grade","width":"60px"},
             {"headerText":"Corp Cost/hr","field":"corp_cost","width":"90px"},
             {"headerText":"Bill Rate/hr","field":"bill_rate","width":"90px"},
@@ -141,18 +141,9 @@
                         value="{{ $variables.newResourceRecord.res_type }}" item-text="label" required></oj-select-single>
       <oj-select-single label-hint="Country *" data="[[ $variables.countryOptionsADP ]]"
                         value="{{ $variables.newResourceRecord.country }}" item-text="label" required></oj-select-single>
-      <oj-select-single label-hint="Role Name *" data="[[ $variables.roleNameOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.client_role }}" item-text="label" required placeholder="Select role…"
-                        on-value-changed="[[ function(e){
-                          var rn = e.detail.value;
-                          var match = ($page.variables.corpRatesData || []).find(function(r){ return r.role_name === rn; });
-                          $page.variables.newResourceRecord = Object.assign({}, $page.variables.newResourceRecord, {
-                            client_role: rn,
-                            grade: (match && match.grade) ? match.grade : $page.variables.newResourceRecord.grade
-                          });
-                        } ]]"></oj-select-single>
-      <oj-select-single label-hint="Grade" data="[[ $variables.gradeOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.grade }}" item-text="label" placeholder="Select grade…"></oj-select-single>
+      <oj-select-single label-hint="Client Role *" data="[[ $variables.roleOptionsADP ]]"
+                        value="{{ $variables.newResourceRecord.client_role }}" item-text="label" required placeholder="Select role…"></oj-select-single>
+      <oj-input-text label-hint="Grade" value="{{ $variables.newResourceRecord.grade }}" placeholder="e.g. L4"></oj-input-text>
       <oj-input-text label-hint="Corp Cost/hr" value="{{ $variables.newResourceRecord.corp_cost }}" placeholder="e.g. $45"></oj-input-text>
       <oj-input-text label-hint="Bill Rate/hr" value="{{ $variables.newResourceRecord.bill_rate }}" placeholder="e.g. $95"></oj-input-text>
       <oj-input-number label-hint="Billable Hours/Day *" value="{{ $variables.newResourceRecord.hrs_day }}" min="0" max="24" step="1"></oj-input-number>

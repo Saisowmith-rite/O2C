@@ -29,6 +29,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
           $page.variables.clientRoleOptions.data = roleOpts;
+
+          /* Distinct Role Name + Grade options for the Add Resource dialog dropdowns
+           * (sourced from the corporate role/rate master) */
+          var roleNameSet = {}, gradeSet = {};
+          rawRoles.forEach(function(r) {
+            if (r.role_name) roleNameSet[r.role_name] = true;
+            if (r.grade)     gradeSet[r.grade] = true;
+          });
+          $page.variables.roleNameOptions.data = Object.keys(roleNameSet).sort()
+            .map(function(n) { return { value: n, label: n }; });
+          $page.variables.gradeOptions.data = Object.keys(gradeSet).sort()
+            .map(function(n) { return { value: n, label: n }; });
         }
 
         if (countriesResp.ok) {

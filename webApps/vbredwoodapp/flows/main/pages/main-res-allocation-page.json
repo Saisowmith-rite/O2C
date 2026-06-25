@@ -118,17 +118,6 @@
           { "value": "QA Lead", "label": "QA Lead" }
         ]
       }
-    },
-    "corpRatesData": {
-      "type": "any", "input": "none", "defaultValue": []
-    },
-    "roleNameOptionsADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
-    },
-    "gradeOptionsADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
@@ -141,7 +130,7 @@
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "raSelectProjectChain" }, { "chain": "loadResAllocLovsChain" }] },
+    "vbEnter": { "chains": [{ "chain": "raSelectProjectChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "accrualNavChain" }] },
     "openAddResource": { "chains": [{ "chain": "openAddResourceChain" }] },
     "saveResource": { "chains": [{ "chain": "saveResourceChain" }] }

@@ -136,6 +136,14 @@
           { "value": "Non-Billable", "label": "Non-Billable" }
         ]
       }
+    },
+    "roleNameOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
+    },
+    "gradeOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     }
   },
   "eventListeners": {
