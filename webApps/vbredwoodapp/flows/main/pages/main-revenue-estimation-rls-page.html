@@ -233,12 +233,16 @@
 
       <!-- Row 1: Role Name | Grade -->
       <oj-form-layout max-columns="2" label-edge="top">
-        <oj-input-text label-hint="Role Name *"
-                       value="{{ $variables.newRls_roleName }}"
-                       required placeholder="e.g. Java Developer"></oj-input-text>
-        <oj-input-text label-hint="Grade"
-                       value="{{ $variables.newRls_grade }}"
-                       placeholder="e.g. G3"></oj-input-text>
+        <oj-select-single label-hint="Role Name *"
+                          data="[[ $variables.roleNameOptions ]]"
+                          value="{{ $variables.newRls_roleName }}"
+                          item-text="label" required
+                          placeholder="Select role"></oj-select-single>
+        <oj-select-single label-hint="Grade"
+                          data="[[ $variables.gradeOptions ]]"
+                          value="{{ $variables.newRls_grade }}"
+                          item-text="label"
+                          placeholder="Select grade"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Description (full-width textarea) -->

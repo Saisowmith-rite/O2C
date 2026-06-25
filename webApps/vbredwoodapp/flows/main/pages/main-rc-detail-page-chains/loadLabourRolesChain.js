@@ -1,0 +1,44 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  class loadLabourRolesChain extends ActionChain {
+
+    /* Loads the Client Role dropdown options for the Volume "Labour Rates" tab
+     * from the Role Catalogue (same source the Labor / T&M model uses). */
+    async run(context) {
+      const { $page } = context;
+
+      if ($page.variables.volumeActiveTab !== 'labourRates') return;
+
+      // Already loaded — don't refetch on every tab switch
+      var existing = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+      if (existing.length > 0) return;
+
+      var clientId = ($page.variables.headerRecord && $page.variables.headerRecord.clientId) || null;
+
+      try {
+        var resp = await Actions.callRest(context, {
+          endpoint: 'oc_ratecard/listRoleCatalogue',
+          queryParams: Object.assign({ status: 'Active' }, clientId ? { client_id: clientId } : {})
+        });
+
+        if (resp.ok) {
+          var roles = (resp.body && resp.body.items) || [];
+          var seen = {}, opts = [];
+          roles.forEach(function (r) {
+            var nm = r.role_name;
+            if (nm && !seen[nm]) { seen[nm] = true; opts.push({ value: nm, label: nm }); }
+          });
+          opts.sort(function (a, b) { return a.label.localeCompare(b.label); });
+          $page.variables.labourRoleOptionsADP.data = opts;
+        }
+      } catch (e) {
+        // Non-fatal — the dropdown stays empty if the catalogue can't be loaded
+      }
+    }
+  }
+
+  return loadLabourRolesChain;
+});

@@ -63,21 +63,22 @@
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="corpRatesTable" aria-label="Corporate Rate Master Table"
             data="[[ $variables.corpRatesDPV.instance ]]"
+            layout="fixed"
             columns='[
-              {"headerText":"Role Name","field":"role_name","width":"14%"},
+              {"headerText":"Role Name","field":"role_name","width":"13%"},
               {"headerText":"Grade","field":"grade","width":"6%"},
-              {"headerText":"Country","field":"country_name","width":"10%"},
+              {"headerText":"Country","field":"country_name","width":"9%"},
               {"headerText":"Currency","field":"currency_code","width":"8%"},
-              {"headerText":"Cost/Month","field":"cost_per_month","width":"10%","sortable":"disabled","template":"costMonthTemplate"},
-              {"headerText":"Cost/hr","field":"cost_per_hr","width":"8%","sortable":"disabled","template":"costHrTemplate"},
-              {"headerText":"Margin %","field":"margin_pct","width":"8%","sortable":"disabled","template":"marginTemplate"},
-              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"9%","sortable":"disabled","template":"revHrTemplate"},
-              {"headerText":"Eff. Start","field":"effective_start_date","width":"9%"},
-              {"headerText":"Eff. End","field":"effective_end_date","width":"9%"},
+              {"headerText":"Cost/Month","field":"cost_per_month","width":"9%","sortable":"disabled","template":"costMonthTemplate"},
+              {"headerText":"Cost/hr","field":"cost_per_hr","width":"7%","sortable":"disabled","template":"costHrTemplate"},
+              {"headerText":"Margin %","field":"margin_pct","width":"7%","sortable":"disabled","template":"marginTemplate"},
+              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"8%","sortable":"disabled","template":"revHrTemplate"},
+              {"headerText":"Eff. Start","field":"effective_start_date","width":"8%"},
+              {"headerText":"Eff. End","field":"effective_end_date","width":"8%"},
               {"headerText":"Status","template":"statusToggleTemplate","width":"7%","sortable":"disabled"},
-              {"headerText":"Actions","template":"corpRateActionsTemplate","width":"2%","sortable":"disabled"}
+              {"headerText":"Actions","template":"corpRateActionsTemplate","width":"10%","sortable":"disabled"}
             ]'
-            style="width:100%; min-width:1100px;">
+            style="width:100%; min-width:1150px;">
 
             <template slot="costMonthTemplate" data-oj-as="cell">
               <span style="text-align:right; display:block;">

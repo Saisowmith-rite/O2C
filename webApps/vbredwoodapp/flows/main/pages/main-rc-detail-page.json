@@ -584,6 +584,49 @@
       "type": "string",
       "defaultValue": "",
       "input": "none"
+    },
+    "volumeActiveTab": {
+      "type": "string",
+      "defaultValue": "rateCardLines",
+      "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "loadLabourRolesChain" }] }
+    },
+    "labourRatesData": {
+      "type": "any",
+      "defaultValue": [],
+      "input": "none"
+    },
+    "labourLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "labourRateType",
+        "keyAttributes": "id",
+        "data": []
+      }
+    },
+    "labourIdCounter": {
+      "type": "number",
+      "defaultValue": 1,
+      "input": "none"
+    },
+    "editingLabourId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "none"
+    },
+    "newLabourRate": {
+      "type": "object",
+      "defaultValue": {
+        "clientRole": "",
+        "country": "",
+        "effStart": "",
+        "effEnd": "",
+        "uomBillRate": null
+      }
+    },
+    "labourRoleOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "lovLabelType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
@@ -684,6 +727,14 @@
       "performed_by": "string",
       "performed_on": "string",
       "comments": "string"
+    },
+    "labourRateType": {
+      "id": "number",
+      "clientRole": "string",
+      "country": "string",
+      "effStart": "string",
+      "effEnd": "string",
+      "uomBillRate": "number"
     }
   },
   "eventListeners": {
@@ -873,6 +924,9 @@
       },
       "oj-combobox-many": {
         "path": "ojs/ojselectcombobox"
+      },
+      "oj-tab-bar": {
+        "path": "ojs/ojtabbar"
       }
     }
   }
