@@ -11,11 +11,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!pid) return;
 
       var name = $page.variables.pendingDeleteProjectName || pid;
-      $page.variables.allProjects = ($page.variables.allProjects || []).filter(function (p) {
+      var remaining = ($page.variables.allProjects || []).filter(function (p) {
         return p.project_id !== pid;
       });
-
-      await Actions.callChain(context, { chain: 'applyProjFilterChain' });
+      $page.variables.allProjects = remaining;
+      $page.variables.projectsADP.data = remaining.slice();
 
       $page.variables.pendingDeleteProjectId = null;
       $page.variables.pendingDeleteProjectName = '';

@@ -6,6 +6,25 @@
   page-subtitle="Revenue Accrual — maintain projects, opportunities and contracts"
   display-mode="mixed">
 
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
+    <oj-sp-smart-search
+      id="projSmartSearch"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      ask-hint="Search projects, clients, opportunities…"
+      style="flex:1; min-width:0;">
+    </oj-sp-smart-search>
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button class="btn btn-outline btn-sm"
+              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border:1px solid rgba(255,255,255,0.6) !important; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
+              on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+  </div>
+
   <div style="padding:20px 24px 36px;">
 
     <!-- Toolbar: back + new project -->
@@ -15,38 +34,13 @@
       <oj-button label="+ New Project" chroming="solid" on-oj-action="[[$listeners.openAddProject]]"></oj-button>
     </div>
 
-    <!-- Filter bar -->
-    <div class="page-floating-card" style="margin-top:14px; padding:12px 16px;">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <oj-input-text
-          value="{{ $variables.projSearch }}"
-          placeholder="Search by project name, client…"
-          style="max-width:320px; flex:1; min-width:220px;"
-          on-raw-value-changed="[[ function(e){ $page.variables.projSearch = e.detail.value || ''; } ]]">
-          <span slot="start" class="oj-ux-ico-search" style="margin:0 4px; color:var(--rw-slate);"></span>
-        </oj-input-text>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <oj-button label="All" :chroming="[[ $variables.projModelFilter === 'All' ? 'solid' : 'outlined' ]]"
-                     on-oj-action="[[ function(){ $page.variables.projModelFilter = 'All'; } ]]"></oj-button>
-          <oj-button label="T&amp;M" :chroming="[[ $variables.projModelFilter === 'T&M' ? 'solid' : 'outlined' ]]"
-                     on-oj-action="[[ function(){ $page.variables.projModelFilter = 'T&M'; } ]]"></oj-button>
-          <oj-button label="Capacity" :chroming="[[ $variables.projModelFilter === 'Capacity' ? 'solid' : 'outlined' ]]"
-                     on-oj-action="[[ function(){ $page.variables.projModelFilter = 'Capacity'; } ]]"></oj-button>
-          <oj-button label="Milestone" :chroming="[[ $variables.projModelFilter === 'Milestone' ? 'solid' : 'outlined' ]]"
-                     on-oj-action="[[ function(){ $page.variables.projModelFilter = 'Milestone'; } ]]"></oj-button>
-          <oj-button label="Volume" :chroming="[[ $variables.projModelFilter === 'Volume' ? 'solid' : 'outlined' ]]"
-                     on-oj-action="[[ function(){ $page.variables.projModelFilter = 'Volume'; } ]]"></oj-button>
-        </div>
-      </div>
-    </div>
-
     <!-- Projects Table -->
     <div class="page-floating-card" style="margin-top:14px;">
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Projects</h2>
       </div>
       <div class="tbl-wrap">
-        <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsADP ]]"
+        <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsDPV.instance ]]"
           layout="fixed" style="width:100%;"
           columns='[
             {"headerText":"Project ID","field":"project_id","width":"11%"},

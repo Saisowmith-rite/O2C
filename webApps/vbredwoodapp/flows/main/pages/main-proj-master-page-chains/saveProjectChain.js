@@ -62,9 +62,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       $page.variables.allProjects = all;
+      $page.variables.projectsADP.data = all.slice();
       document.getElementById('projectDialog').close();
-
-      await Actions.callChain(context, { chain: 'applyProjFilterChain' });
 
       await Actions.fireNotificationEvent(context, {
         summary: 'Success',

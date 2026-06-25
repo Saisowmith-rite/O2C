@@ -1,0 +1,34 @@
+{
+  "filters": {
+    "ClientFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Client",
+      "options": {
+        "field": "client",
+        "optionsData": "[[ $search.filters.ClientFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ClientFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ModelFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Revenue Model",
+      "options": {
+        "field": "revenue_model",
+        "optionsData": "[[ $search.filters.ModelFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ModelFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "CurrencyFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Currency",
+      "options": {
+        "field": "currency",
+        "optionsData": "[[ $search.filters.CurrencyFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.CurrencyFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
