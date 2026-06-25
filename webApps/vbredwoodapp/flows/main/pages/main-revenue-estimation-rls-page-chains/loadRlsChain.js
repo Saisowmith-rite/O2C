@@ -13,10 +13,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var [response, rolesResp, countriesResp, ratesResp] = await Promise.all([
+        var [response, rolesResp, ratesResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' }),
           Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
 
@@ -30,15 +29,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
           $page.variables.clientRoleOptions.data = roleOpts;
-        }
-
-        if (countriesResp.ok) {
-          var rawCountries = (countriesResp.body && countriesResp.body.items) || [];
-          var countryOpts = rawCountries.map(function(c) {
-            return { value: c.country_id, label: c.country_name };
-          });
-          countryOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          $page.variables.countryOptions.data = countryOpts;
         }
 
         /* Role Name dropdown sourced from the Corporate Rate Master

@@ -42,7 +42,10 @@
       "type": "string", "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "buildGradeOptionsForRoleChain" }] }
     },
-    "newRls_grade":           { "type": "string", "defaultValue": "" },
+    "newRls_grade": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildCountryOptionsForRoleGradeChain" }] }
+    },
     "newRls_description":     { "type": "string", "defaultValue": "" },
     "newRls_resourceType":    { "type": "any",    "defaultValue": null },
     "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
