@@ -20,7 +20,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         opp: opps.length ? opps[0].value : '',
         location: $page.variables.selectedLocation || 'India',
         date: '',
-        workday: 'Yes'
+        workday: 'Yes',
+        description: ''
       };
       document.getElementById('calEntryDialog').open();
     }

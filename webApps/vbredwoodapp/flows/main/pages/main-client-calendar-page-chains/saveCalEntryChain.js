@@ -43,7 +43,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             customerId: custId, countryId: ctryId,
             opportunityId: oppMatch ? oppMatch.opportunity_id : null,
             calDate: iso, isWorkday: rec.workday === 'Yes' ? 'Y' : 'N',
-            description: rec.workday === 'Yes' ? 'Working Day' : 'Holiday',
+            description: (rec.description && String(rec.description).trim())
+              ? String(rec.description).trim()
+              : (rec.workday === 'Yes' ? 'Working Day' : 'Holiday'),
             createdBy: actor
           }
         });
