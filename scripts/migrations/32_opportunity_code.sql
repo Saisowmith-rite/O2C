@@ -107,6 +107,17 @@ PROMPT
 PROMPT [4/5] ORDS — add opportunity_code to GET handlers
 PROMPT
 
+-- Ensure the oc.masters opportunity templates exist, ONCE, before any handler.
+-- (They are normally created by core masters / migrations 05 & 20.) Defining a
+-- template after its handlers are attached can orphan them — so we never call
+-- DEFINE_TEMPLATE again below; every handler is attached after this block.
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'opportunities'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'opportunities/:opportunity_id'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  COMMIT;
+END;
+/
+
 -- GET /oc/masters/opportunities
 BEGIN
   ORDS.DEFINE_HANDLER(
@@ -151,6 +162,129 @@ ORDER BY o.opportunity_name]');
   DBMS_OUTPUT.PUT_LINE('  GET oc.lov/opportunities updated.');
 EXCEPTION WHEN OTHERS THEN
   DBMS_OUTPUT.PUT_LINE('  GET oc.lov/opportunities error: ' || SQLERRM);
+END;
+/
+
+-- ============================================================
+-- [4b/5] ORDS — APEX-free POST/PUT/DELETE for oc.masters/opportunities
+--   Some schemas (e.g. o2c_uat) still have the original APEX_JSON-based
+--   write handlers, which fail with "...function or procedure...not
+--   accessible..." because APEX isn't installed. Re-define them with HTP.P
+--   so Opportunity Master create/update/delete works everywhere.
+-- ============================================================
+PROMPT
+PROMPT [4b/5] ORDS — APEX-free opportunity write handlers
+PROMPT
+
+-- POST /oc/masters/opportunities  (template already ensured above)
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'[
+DECLARE
+  v_body CLOB          := :body_text;
+  v_name VARCHAR2(200) := TRIM(JSON_VALUE(v_body, '$.opportunityName'));
+  v_cid  NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.clientId'));
+  v_st   VARCHAR2(20)  := NVL(JSON_VALUE(v_body, '$.status'), 'Open');
+  v_by   VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.createdBy'), 'SYSTEM');
+  v_id   NUMBER;
+BEGIN
+  IF v_name IS NULL THEN
+    :status_code := 400; HTP.P('{"error":"opportunityName is required"}'); RETURN;
+  END IF;
+  IF v_cid IS NULL THEN
+    :status_code := 400; HTP.P('{"error":"clientId is required"}'); RETURN;
+  END IF;
+  INSERT INTO oc_opportunities_master (opportunity_name, client_id, status, created_by, created_on)
+  VALUES (v_name, v_cid, v_st, v_by, SYSTIMESTAMP)
+  RETURNING opportunity_id INTO v_id;
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"opportunityId":' || v_id || '}');
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN
+    ROLLBACK; :status_code := 409; HTP.P('{"error":"Opportunity name already exists"}');
+  WHEN OTHERS THEN
+    ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('  POST oc.masters/opportunities updated (APEX-free).');
+EXCEPTION WHEN OTHERS THEN
+  DBMS_OUTPUT.PUT_LINE('  POST oc.masters/opportunities error: ' || SQLERRM);
+END;
+/
+
+-- PUT / DELETE /oc/masters/opportunities/:opportunity_id  (template already ensured above)
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities/:opportunity_id', p_method => 'PUT',
+    p_source_type => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'[
+DECLARE
+  v_body CLOB          := :body_text;
+  v_id   NUMBER        := :opportunity_id;
+  v_name VARCHAR2(200) := TRIM(JSON_VALUE(v_body, '$.opportunityName'));
+  v_cid  NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.clientId'));
+  v_st   VARCHAR2(20)  := JSON_VALUE(v_body, '$.status');
+  v_by   VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.updatedBy'), 'SYSTEM');
+BEGIN
+  UPDATE oc_opportunities_master
+     SET opportunity_name = NVL(v_name, opportunity_name),
+         client_id        = NVL(v_cid,  client_id),
+         status           = NVL(v_st,   status),
+         updated_by       = v_by,
+         updated_on       = SYSTIMESTAMP
+   WHERE opportunity_id   = v_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    ROLLBACK; :status_code := 404; HTP.P('{"error":"Opportunity not found"}'); RETURN;
+  END IF;
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"opportunityId":' || v_id || '}');
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN
+    ROLLBACK; :status_code := 409; HTP.P('{"error":"Opportunity name already exists"}');
+  WHEN OTHERS THEN
+    ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities/:opportunity_id', p_method => 'DELETE',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+DECLARE
+  v_id        NUMBER := :opportunity_id;
+  l_rc_count  NUMBER := 0;
+  l_est_count NUMBER := 0;
+BEGIN
+  SELECT COUNT(*) INTO l_rc_count  FROM oc_rate_card  WHERE opportunity_id = v_id;
+  SELECT COUNT(*) INTO l_est_count FROM oc_estimation WHERE opportunity_id = v_id;
+  IF l_rc_count > 0 OR l_est_count > 0 THEN
+    :status_code := 409;
+    HTP.P('{"error":"Cannot delete — referenced by ' || l_rc_count ||
+          ' rate card(s) and ' || l_est_count || ' estimation(s)."}');
+    RETURN;
+  END IF;
+  DELETE FROM oc_opportunities_master WHERE opportunity_id = v_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    ROLLBACK; :status_code := 404; HTP.P('{"error":"Opportunity not found"}'); RETURN;
+  END IF;
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"opportunityId":' || v_id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('  PUT/DELETE oc.masters/opportunities/:id updated (APEX-free).');
+EXCEPTION WHEN OTHERS THEN
+  DBMS_OUTPUT.PUT_LINE('  PUT/DELETE oc.masters/opportunities/:id error: ' || SQLERRM);
 END;
 /
 
