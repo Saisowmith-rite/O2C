@@ -376,25 +376,16 @@ BEGIN
         ELSE
           BEGIN
             SELECT billable_hours INTO l_hours
-              FROM oc_rc_uom_billable
-             WHERE rate_card_id = l_rc_id
-               AND LOWER(country) = LOWER(ln.country)
-               AND ROWNUM = 1;
+              FROM oc_billable_hours
+             WHERE LOWER(country) = LOWER(ln.country)
+               AND LOWER(uom)     = LOWER(ln.uom)
+               AND status         = 'Active'
+               AND effective_from = (
+                     SELECT MAX(effective_from) FROM oc_billable_hours
+                      WHERE LOWER(country) = LOWER(ln.country)
+                        AND LOWER(uom)     = LOWER(ln.uom)
+                        AND status         = 'Active');
           EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
-          IF l_hours IS NULL THEN
-            BEGIN
-              SELECT billable_hours INTO l_hours
-                FROM oc_billable_hours
-               WHERE LOWER(country) = LOWER(ln.country)
-                 AND LOWER(uom)     = LOWER(ln.uom)
-                 AND status         = 'Active'
-                 AND effective_from = (
-                       SELECT MAX(effective_from) FROM oc_billable_hours
-                        WHERE LOWER(country) = LOWER(ln.country)
-                          AND LOWER(uom)     = LOWER(ln.uom)
-                          AND status         = 'Active');
-            EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
-          END IF;
           IF l_hours IS NOT NULL AND l_hours > 0 THEN
             l_bph := ROUND(ln.uom_bill_rate / l_hours, 2);
           END IF;
@@ -775,25 +766,16 @@ BEGIN
         ELSE
           BEGIN
             SELECT billable_hours INTO l_hours
-              FROM oc_rc_uom_billable
-             WHERE rate_card_id = l_rc_id
-               AND LOWER(country) = LOWER(ln.country)
-               AND ROWNUM = 1;
+              FROM oc_billable_hours
+             WHERE LOWER(country) = LOWER(ln.country)
+               AND LOWER(uom)     = LOWER(ln.uom)
+               AND status         = 'Active'
+               AND effective_from = (
+                     SELECT MAX(effective_from) FROM oc_billable_hours
+                      WHERE LOWER(country) = LOWER(ln.country)
+                        AND LOWER(uom)     = LOWER(ln.uom)
+                        AND status         = 'Active');
           EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
-          IF l_hours IS NULL THEN
-            BEGIN
-              SELECT billable_hours INTO l_hours
-                FROM oc_billable_hours
-               WHERE LOWER(country) = LOWER(ln.country)
-                 AND LOWER(uom)     = LOWER(ln.uom)
-                 AND status         = 'Active'
-                 AND effective_from = (
-                       SELECT MAX(effective_from) FROM oc_billable_hours
-                        WHERE LOWER(country) = LOWER(ln.country)
-                          AND LOWER(uom)     = LOWER(ln.uom)
-                          AND status         = 'Active');
-            EXCEPTION WHEN NO_DATA_FOUND THEN l_hours := NULL; END;
-          END IF;
           IF l_hours IS NOT NULL AND l_hours > 0 THEN
             l_bph := ROUND(ln.uom_bill_rate / l_hours, 2);
           END IF;
@@ -1457,24 +1439,27 @@ END;
 
 
 -- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
--- getUomBillableHours: per-RC billable hours (oc_rc_uom_billable)
+-- getUomBillableHours: return billable-hours rows for the RC's UOM
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'GET',
     p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT country, billable_hours
-        FROM oc_rc_uom_billable
-       WHERE rate_card_id = :id
-       ORDER BY country
+      SELECT bh.country, bh.billable_hours, bh.uom
+        FROM oc_billable_hours bh
+        JOIN oc_rate_card rc ON rc.uom = bh.uom
+       WHERE rc.rate_card_id = :id
+         AND bh.status = 'Active'
+         AND bh.effective_to IS NULL
+       ORDER BY bh.country
     ]');
   COMMIT;
 END;
 /
 
 -- ── POST /oc/ratecards/:id/billable-hours ─────────────────────
--- saveUomBillableHours: replace per-RC billable hours (oc_rc_uom_billable)
+-- saveUomBillableHours: upsert billable hours per country for the RC's UOM
 BEGIN
   ORDS.DEFINE_HANDLER(
     p_module_name   => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'POST',
@@ -1483,24 +1468,37 @@ BEGIN
     p_source => q'~
 DECLARE
   l_body VARCHAR2(32767) := :body_text;
-  l_user VARCHAR2(100)  := NVL(JSON_VALUE(l_body, '$.createdBy'), 'VBCS_USER');
+  l_uom  VARCHAR2(30)    := JSON_VALUE(l_body, '$.uom');
 BEGIN
-  DELETE FROM oc_rc_uom_billable WHERE rate_card_id = :id;
+  FOR e IN (
+    SELECT j.country, j.billable_hours
+      FROM JSON_TABLE(l_body, '$.entries[*]'
+        COLUMNS (
+          country        VARCHAR2(50)  PATH '$.country',
+          billable_hours NUMBER        PATH '$.billableHours'
+        )
+      ) j
+     WHERE j.country IS NOT NULL AND j.billable_hours > 0
+  ) LOOP
+    UPDATE oc_billable_hours
+       SET billable_hours = e.billable_hours,
+           updated_by     = 'VBCS_USER',
+           updated_on     = SYSTIMESTAMP
+     WHERE country      = e.country
+       AND uom          = l_uom
+       AND effective_to IS NULL
+       AND status       = 'Active';
 
-  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by)
-  SELECT :id, j.country, j.billable_hours, l_user
-    FROM JSON_TABLE(l_body, '$.entries[*]' COLUMNS (
-      country        VARCHAR2(50) PATH '$.country',
-      billable_hours NUMBER       PATH '$.billableHours'
-    )) j
-   WHERE j.country IS NOT NULL AND j.billable_hours > 0;
+    IF SQL%ROWCOUNT = 0 THEN
+      INSERT INTO oc_billable_hours
+        (country, uom, billable_hours, effective_from, status, created_by)
+      VALUES
+        (e.country, l_uom, e.billable_hours, SYSDATE, 'Active', 'VBCS_USER');
+    END IF;
+  END LOOP;
 
   COMMIT;
   HTP.P('{"status":"ok"}');
-EXCEPTION WHEN OTHERS THEN
-  ROLLBACK;
-  :status_code := 400;
-  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
 ~');
   COMMIT;
