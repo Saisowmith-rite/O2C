@@ -10,9 +10,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         sessionStorage.setItem('rcDetailDraft', JSON.stringify({
+          rateCardId:       $page.variables.rateCardId,
           headerRecord:     $page.variables.headerRecord    || {},
           linesArray:       $page.variables.linesArray      || [],
-          uomChangeWarning: $page.variables.uomChangeWarning || false
+          uomChangeWarning: $page.variables.uomChangeWarning || false,
+          labourRatesData:  $page.variables.labourRatesData || [],
+          volumeActiveTab:  $page.variables.volumeActiveTab || 'rateCardLines'
         }));
       } catch (e) { /* no-op */ }
 
