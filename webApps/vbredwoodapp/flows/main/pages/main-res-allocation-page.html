@@ -42,10 +42,13 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
-          style="width:100%; min-width:1880px;"
+          scroll-policy="loadMoreOnScroll"
+          scroll-policy-options='{"fetchSize": 50}'
+          style="width:100%; height:calc(100vh - 400px); min-height:240px;"
           columns='[
-            {"headerText":"Resource ID","field":"res_id","width":"110px"},
-            {"headerText":"Employee Name","field":"emp_name","width":"180px"},
+            {"headerText":"Resource ID","field":"res_id","width":"110px","frozenEdge":"start"},
+            {"headerText":"Employee Name","field":"emp_name","width":"180px","frozenEdge":"start"},
+            {"headerText":"Client Role","field":"client_role","width":"150px","frozenEdge":"start"},
             {"headerText":"Emp ID","field":"emp_id","width":"90px"},
             {"headerText":"Org Designation","field":"org_desig","width":"150px"},
             {"headerText":"Alloc Start","field":"alloc_start","width":"110px"},
@@ -53,7 +56,6 @@
             {"headerText":"Billing Status","template":"billingTmpl","width":"120px","sortable":"disabled"},
             {"headerText":"Resource Type","field":"res_type","width":"130px"},
             {"headerText":"Country","field":"country","width":"100px"},
-            {"headerText":"Client Role","field":"client_role","width":"150px"},
             {"headerText":"Grade","field":"grade","width":"80px"},
             {"headerText":"Corp Cost/hr","field":"corp_cost","width":"120px"},
             {"headerText":"Bill Rate/hr","field":"bill_rate","width":"120px"},
