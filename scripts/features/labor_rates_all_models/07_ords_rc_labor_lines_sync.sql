@@ -89,21 +89,37 @@ BEGIN
       EXCEPTION WHEN NO_DATA_FOUND THEN v_role_id := NULL; END;
     END IF;
 
-    -- Derive bill_rate_per_hour from UOM billable hours
+    -- Derive bill_rate_per_hour: rate-card-specific hours first, then global max effective_from
     v_bh  := NULL; v_bph := NULL;
     IF rec.uom_bill_rate IS NOT NULL AND rec.country IS NOT NULL AND rec.uom IS NOT NULL THEN
+      -- Step 1: rate-card-specific override (oc_rc_uom_billable)
       BEGIN
-        SELECT NVL(billable_hours, 0) INTO v_bh
-          FROM oc_billable_hours
-         WHERE country = rec.country
-           AND uom     = rec.uom
-           AND status  = 'Active'
-           AND ROWNUM  = 1;
-        IF v_bh > 0 THEN
-          v_bph := ROUND(rec.uom_bill_rate / v_bh, 4);
-        END IF;
-      EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
-      END;
+        SELECT billable_hours INTO v_bh
+          FROM oc_rc_uom_billable
+         WHERE rate_card_id        = v_rc_id
+           AND LOWER(country)      = LOWER(rec.country)
+           AND ROWNUM              = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
+      -- Step 2: global fallback — most-recent active row for this country+uom
+      IF v_bh IS NULL THEN
+        BEGIN
+          SELECT billable_hours INTO v_bh
+            FROM oc_billable_hours
+           WHERE LOWER(country)   = LOWER(rec.country)
+             AND LOWER(uom)       = LOWER(rec.uom)
+             AND status           = 'Active'
+             AND effective_from   = (
+                   SELECT MAX(effective_from)
+                     FROM oc_billable_hours
+                    WHERE LOWER(country) = LOWER(rec.country)
+                      AND LOWER(uom)     = LOWER(rec.uom)
+                      AND status         = 'Active'
+                 );
+        EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
+      END IF;
+      IF NVL(v_bh, 0) > 0 THEN
+        v_bph := ROUND(rec.uom_bill_rate / v_bh, 4);
+      END IF;
     END IF;
 
     -- Resolve line_no for MERGE key
