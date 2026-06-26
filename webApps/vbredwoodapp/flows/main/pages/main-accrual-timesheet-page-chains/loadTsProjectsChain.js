@@ -39,10 +39,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.tsProjectsMap = map;
         $page.variables.projectNameOptionsADP.data = opts;
 
-        if (opts.length) {
-          $page.variables.selectedProjectName = opts[0].value;
-          await Actions.callChain(context, { chain: 'tsSelectProjectChain' });
-        }
+        // Do NOT auto-select a project — the user picks one. Selecting it
+        // (selectedProjectName onValueChanged) triggers tsSelectProjectChain.
       } catch (err) {
         if (err.name === 'AbortError') return;
         await Actions.fireNotificationEvent(context, {

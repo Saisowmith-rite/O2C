@@ -12,6 +12,8 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
+      <oj-button label="Get Timesheet" chroming="callToAction"
+                 on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
       <oj-button label="Generate Timesheets" chroming="outlined"
                  on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
     </div>

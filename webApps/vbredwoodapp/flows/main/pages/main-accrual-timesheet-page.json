@@ -94,6 +94,7 @@
     "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
     "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] },
     "generateTimesheets": { "chains": [{ "chain": "generateTimesheetsChain" }] },
+    "getTimesheet": { "chains": [{ "chain": "getTimesheetChain" }] },
     "addTsDay": { "chains": [{ "chain": "addTsDayChain" }] },
     "saveTsLines": { "chains": [{ "chain": "saveTsLinesChain" }] }
   },
