@@ -72,6 +72,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
+        var rlsModel = $page.variables.revenueModel || '';
         items = items.map(function(item) {
           var staffedRole = roleMap[item.role_id];
           if (staffedRole && !item.grade) {
@@ -82,6 +83,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             item.client_role_name = clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '');
           } else {
             item.client_role_name = '';
+          }
+          /* Capacity and Milestone have no agreed per-resource bill rate —
+             revenue comes from RC milestones. Show dash instead of a
+             stale or misleading hourly rate. */
+          if (rlsModel === 'Capacity' || rlsModel === 'Milestone') {
+            item.bill_rate_per_hr = null;
           }
           return item;
         });

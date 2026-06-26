@@ -617,6 +617,7 @@
     "newLabourRate": {
       "type": "object",
       "defaultValue": {
+        "roleCatalogueId": null,
         "clientRole": "",
         "country": "",
         "effStart": "",
@@ -730,8 +731,11 @@
     },
     "labourRateType": {
       "id": "number",
+      "lineId": "number",
+      "roleCatalogueId": "number",
       "clientRole": "string",
       "country": "string",
+      "uom": "string",
       "effStart": "string",
       "effEnd": "string",
       "uomBillRate": "number"

@@ -12,11 +12,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!estimationId || ar == null || ar === '' || Number(ar) <= 0) return;
 
       var user = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS';
+      var gr = $page.variables.grossRevenue || 0;
+      var discountPct = (gr > 0 && Number(ar) > 0)
+        ? parseFloat(((gr - Number(ar)) / gr * 100).toFixed(3))
+        : 0;
       try {
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_estimation/saveAdjustRevenue',
           uriParams: { id: estimationId },
-          body: { adjusted_revenue: Number(ar), apply_uniformly: 'Y', user: user }
+          body: { adjustedRevenue: Number(ar), discountPct: discountPct, applyUniformly: 'Y', user: user }
         });
         if (!resp.ok && resp.status !== 304) throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
         $page.variables.discountApplied = true;

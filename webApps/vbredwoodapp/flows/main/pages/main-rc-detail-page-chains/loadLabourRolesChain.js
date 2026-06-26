@@ -26,10 +26,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         if (resp.ok) {
           var roles = (resp.body && resp.body.items) || [];
-          var seen = {}, opts = [];
+          var opts = [];
           roles.forEach(function (r) {
-            var nm = r.role_name;
-            if (nm && !seen[nm]) { seen[nm] = true; opts.push({ value: nm, label: nm }); }
+            if (!r.role_id && !r.role_catalogue_id) return;
+            var rid   = r.role_id || r.role_catalogue_id;
+            var nm    = r.role_name || '';
+            var grade = r.band_grade || '';
+            var label = nm + (grade ? ' (' + grade + ')' : '');
+            opts.push({ value: rid, label: label });
           });
           opts.sort(function (a, b) { return a.label.localeCompare(b.label); });
           $page.variables.labourRoleOptionsADP.data = opts;

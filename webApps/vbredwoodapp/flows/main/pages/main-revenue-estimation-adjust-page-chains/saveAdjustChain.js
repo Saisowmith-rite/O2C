@@ -17,19 +17,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
       var user = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS';
+      var gr = $page.variables.grossRevenue || 0;
+      var discountPct = (gr > 0 && Number(ar) > 0)
+        ? parseFloat(((gr - Number(ar)) / gr * 100).toFixed(3))
+        : 0;
       try {
+        /* applyUniformly='Y' always — Save applies the discount to all RLS bill rates
+           and stores the record. The estimation gross revenue will then reflect the
+           new rates. The Rate Card estimated_revenue must be updated to match before
+           the estimation can be saved. */
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_estimation/saveAdjustRevenue',
           uriParams: { id: estimationId },
-          body: { adjusted_revenue: Number(ar), apply_uniformly: 'N', user: user }
+          body: { adjustedRevenue: Number(ar), discountPct: discountPct, applyUniformly: 'Y', user: user }
         });
         if (!resp.ok && resp.status !== 304) throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        $page.variables.discountApplied = true;
         await Actions.fireNotificationEvent(context, {
-          summary: 'Saved', message: 'Revenue adjustment saved.', type: 'confirmation', displayMode: 'transient'
+          summary: 'Applied',
+          message: 'Discount applied to all bill rates. Update the Rate Card estimated revenue to match before saving the estimation.',
+          type: 'confirmation', displayMode: 'transient'
         });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Save Error', message: (err && err.message) || 'Failed to save revenue adjustment.',
+          summary: 'Save Error', message: (err && err.message) || 'Failed to apply revenue adjustment.',
           type: 'error', displayMode: 'transient'
         });
       }

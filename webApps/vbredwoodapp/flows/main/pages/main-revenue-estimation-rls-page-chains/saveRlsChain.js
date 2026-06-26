@@ -3,6 +3,8 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+
   class saveRlsChain extends ActionChain {
 
     async run(context) {
@@ -62,6 +64,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         if (!response.ok) {
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+        }
+
+        /* For Capacity and Milestone estimations, sync RC milestone amounts
+           to reflect the updated RLS total so estimation and RC revenue stay aligned. */
+        var rlsModel = $page.variables.revenueModel || '';
+        if (rlsModel === 'Capacity' || rlsModel === 'Milestone') {
+          try {
+            await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/sync-milestones', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: context.$application.variables.currentEmail || 'system' })
+            });
+          } catch (syncErr) {
+            console.warn('[saveRls] milestone sync non-fatal:', syncErr && syncErr.message);
+          }
         }
 
         await Actions.fireNotificationEvent(context, {

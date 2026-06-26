@@ -407,6 +407,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     -- Other cost amount
     v_cost_amount   NUMBER;
 
+    -- Employee monthly cost lookup from Corp Rate Master
+    v_cost_month    NUMBER;
+
   BEGIN
     SELECT * INTO v_est FROM oc_estimation WHERE estimation_id = p_estimation_id;
 
@@ -443,7 +446,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
 
       -- ---- [1] RLS contributions --------------------------------
       FOR rls IN (
-        SELECT r.line_id, r.resource_type, r.billing_status,
+        SELECT r.line_id, r.role_id, r.resource_type, r.billing_status,
                r.resource_count, r.allocation_pct, r.utilization_pct,
                r.billable_hrs_per_day, r.bill_rate_per_hr,
                r.corp_rate_per_hr, r.cost_rate_per_hr,
@@ -486,8 +489,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         get_cola(p_estimation_id, rls.country_id, v_yidx, v_contr_cola, v_rate_disc);
         v_cola_pow := POWER(1 + v_rate_disc / 100, GREATEST(0, v_yidx - 1));
 
-        -- Labor Revenue (billable lines only)
-        IF rls.billing_status = 'Billable' THEN
+        -- Labor Revenue: T&M and non-fixed-price models only.
+        -- Capacity and Milestone revenue comes entirely from RC milestones
+        -- (fixed_revenue); computing labor_rev here would double-count.
+        IF rls.billing_status = 'Billable'
+           AND v_est.model NOT IN ('Capacity', 'Milestone') THEN
           IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
             -- Option B: use uom_bill_rate (monthly flat amount) directly from rate card.
             -- Revenue = HC × uom_bill_rate × util%  (no hours multiplication needed).
@@ -525,14 +531,33 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
 
         -- Resource Cost
         IF rls.resource_type = 'Contractor' THEN
+          -- Contractor: negotiated rate stored on RLS line, COLA-compounded year-on-year
           v_eff_cost := NVL(rls.contractor_cost_per_hr, NVL(rls.cost_rate_per_hr, 0))
                         * POWER(1 + v_contr_cola / 100, GREATEST(0, v_yidx - 1));
+          v_res_cost := v_res_cost +
+                        ROUND(v_hc * C_STD_HRS * C_STD_DAYS * v_eff_cost, 2);
         ELSE
-          -- Employee: use corp_rate (internal benchmark); no COLA compounding on costs
-          v_eff_cost := NVL(rls.corp_rate_per_hr, NVL(rls.cost_rate_per_hr, 0));
+          -- Employee: cost_per_month from Corp Rate Master, filtered by role/country/currency
+          -- so INR and USD entries for the same role do not mix.
+          -- Fallback to stored corp_rate_per_hr × std hours if no master entry found.
+          BEGIN
+            SELECT NVL(cost_per_month, 0)
+              INTO v_cost_month
+              FROM oc_corp_rate_master
+             WHERE role_id       = rls.role_id
+               AND country_id    = rls.country_id
+               AND currency_code = v_est.currency_code
+               AND status        = 'Active'
+               AND SYSDATE BETWEEN effective_start_date
+                               AND NVL(effective_end_date, DATE '9999-12-31')
+               AND ROWNUM = 1;
+          EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+              v_cost_month := NVL(rls.corp_rate_per_hr, NVL(rls.cost_rate_per_hr, 0))
+                              * C_STD_HRS * C_STD_DAYS;
+          END;
+          v_res_cost := v_res_cost + ROUND(v_hc * v_cost_month, 2);
         END IF;
-        v_res_cost := v_res_cost +
-                      ROUND(v_hc * C_STD_HRS * C_STD_DAYS * v_eff_cost, 2);
 
       END LOOP;  -- RLS
 
