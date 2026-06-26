@@ -306,9 +306,9 @@ BEGIN
          notes              = NVL(JSON_VALUE(l_body,'$.notes'), notes),
          updated_by         = JSON_VALUE(l_body,'$.updatedBy'),
          updated_on         = SYSTIMESTAMP
-   WHERE estimation_id = :id AND status = 'Draft';
+   WHERE estimation_id = :id;
   IF SQL%ROWCOUNT = 0 THEN
-    :status_code := 404; HTP.P('{"error":"Estimation not found or not in Draft"}');
+    :status_code := 404; HTP.P('{"error":"Estimation not found"}');
   ELSE COMMIT; HTP.P('{"status":"updated"}'); END IF;
 EXCEPTION WHEN OTHERS THEN
   ROLLBACK; :status_code := 400;
