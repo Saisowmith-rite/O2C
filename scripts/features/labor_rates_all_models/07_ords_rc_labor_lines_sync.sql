@@ -96,19 +96,19 @@ BEGIN
       BEGIN
         SELECT billable_hours INTO v_bh
           FROM oc_rc_uom_billable
-         WHERE rate_card_id        = v_rc_id
-           AND LOWER(country)      = LOWER(rec.country)
-           AND ROWNUM              = 1;
+         WHERE rate_card_id   = v_rc_id
+           AND LOWER(country) = LOWER(rec.country)
+           AND ROWNUM         = 1;
       EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
       -- Step 2: global fallback — most-recent active row for this country+uom
       IF v_bh IS NULL THEN
         BEGIN
           SELECT billable_hours INTO v_bh
             FROM oc_billable_hours
-           WHERE LOWER(country)   = LOWER(rec.country)
-             AND LOWER(uom)       = LOWER(rec.uom)
-             AND status           = 'Active'
-             AND effective_from   = (
+           WHERE LOWER(country) = LOWER(rec.country)
+             AND LOWER(uom)     = LOWER(rec.uom)
+             AND status         = 'Active'
+             AND effective_from = (
                    SELECT MAX(effective_from)
                      FROM oc_billable_hours
                     WHERE LOWER(country) = LOWER(rec.country)

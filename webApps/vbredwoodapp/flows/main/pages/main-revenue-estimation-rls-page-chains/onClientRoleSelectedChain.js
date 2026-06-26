@@ -29,8 +29,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var estimationId = $page.variables.estimationId;
         var rcLookupUrl  = 'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' +
                            estimationId + '/rc-bill-rate' +
-                           '?role_catalogue_id=' + encodeURIComponent(roleId) +
-                           '&country_id='        + encodeURIComponent(countryId);
+                           '?corp_role_id=' + encodeURIComponent(roleId) +
+                           '&country_id='  + encodeURIComponent(countryId);
 
         var [corpResp, rcResp] = await Promise.all([
           Actions.callRest(context, {

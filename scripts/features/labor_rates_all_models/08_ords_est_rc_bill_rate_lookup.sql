@@ -4,20 +4,24 @@
 --
 -- Adds GET :id/rc-bill-rate handler under oc.estimation.
 --
--- Returns the bill_rate_per_hour from the rate card labour line
--- matching the given role + country for the estimation's linked
--- rate card. Used by the Add Resource dialog to pre-populate the
--- Bill Rate / HR field from the rate card instead of Corp Master.
+-- Computes bill_rate_per_hour on-the-fly (uom_bill_rate / billable_hours)
+-- using the same two-step billable hours lookup as the rate card UI:
+--   1. oc_rc_uom_billable (rate-card-specific override)
+--   2. oc_billable_hours with MAX(effective_from) (global fallback)
+-- This always matches what the Labour Rates tab displays, regardless
+-- of what is stored in oc_rc_labor_line.bill_rate_per_hour.
 --
 -- Query params:
---   role_catalogue_id  NUMBER  — the client role to look up
---   country_id         NUMBER  — resolved to country_name via oc_country
+--   corp_role_id  NUMBER  — oc_corp_role_master.role_id (from the RLS dialog dropdown)
+--   country_id    NUMBER  — resolved to country_name via oc_country
+--
+-- The corp role name is used to match oc_rc_labor_line.role_name, since
+-- the RLS dropdown uses oc_corp_role_master IDs which differ from
+-- oc_rc_labor_line.role_catalogue_id (oc_role_catalogue IDs).
 --
 -- Response:
---   {"bill_rate_per_hour": 78.125}   — when a match is found
---   {"bill_rate_per_hour": null}     — when no match (caller falls back)
---
--- Depends on: 07_ords_rc_labor_lines_sync.sql (oc_rc_labor_line populated)
+--   {"bill_rate_per_hour": 87.5}   — when a match is found
+--   {"bill_rate_per_hour": null}   — when no match (caller falls back)
 --==============================================================
 SET DEFINE OFF
 SET SERVEROUTPUT ON
@@ -32,18 +36,23 @@ BEGIN
     p_mimes_allowed => '',
     p_source => q'~
 DECLARE
-  l_est_id      NUMBER := :id;
-  l_role_id     NUMBER;
-  l_country_id  NUMBER;
-  l_rc_id       NUMBER;
-  l_country_nm  VARCHAR2(50);
-  l_bill_rate   NUMBER;
+  l_est_id        NUMBER := :id;
+  l_corp_role_id  NUMBER;
+  l_country_id    NUMBER;
+  l_rc_id         NUMBER;
+  l_role_nm       VARCHAR2(200);
+  l_country_nm    VARCHAR2(50);
+  l_uom_bill_rate NUMBER;
+  l_uom           VARCHAR2(30);
+  l_bh            NUMBER;
+  l_bill_rate     NUMBER;
 BEGIN
   -- Safely convert query params (null when omitted)
-  BEGIN l_role_id    := TO_NUMBER(:role_catalogue_id); EXCEPTION WHEN OTHERS THEN l_role_id    := NULL; END;
-  BEGIN l_country_id := TO_NUMBER(:country_id);        EXCEPTION WHEN OTHERS THEN l_country_id := NULL; END;
+  -- corp_role_id may arrive as either :corp_role_id or legacy :role_catalogue_id
+  BEGIN l_corp_role_id := TO_NUMBER(NVL(:corp_role_id, :role_catalogue_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
+  BEGIN l_country_id   := TO_NUMBER(:country_id);                            EXCEPTION WHEN OTHERS THEN l_country_id   := NULL; END;
 
-  IF l_role_id IS NULL OR l_country_id IS NULL THEN
+  IF l_corp_role_id IS NULL OR l_country_id IS NULL THEN
     HTP.P('{"bill_rate_per_hour":null}');
     RETURN;
   END IF;
@@ -62,6 +71,17 @@ BEGIN
     RETURN;
   END IF;
 
+  -- Resolve corp_role_id → role_name (oc_rc_labor_line stores role_name, not corp role_id)
+  BEGIN
+    SELECT role_name INTO l_role_nm
+      FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
+  EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
+
+  IF l_role_nm IS NULL THEN
+    HTP.P('{"bill_rate_per_hour":null}');
+    RETURN;
+  END IF;
+
   -- Resolve country_id → country_name (oc_rc_labor_line stores name, not id)
   BEGIN
     SELECT country_name INTO l_country_nm
@@ -73,15 +93,55 @@ BEGIN
     RETURN;
   END IF;
 
-  -- Look up the labour line in the rate card
+  -- Get uom_bill_rate and uom from the labour line matching by role_name + country
   BEGIN
-    SELECT bill_rate_per_hour INTO l_bill_rate
+    SELECT uom_bill_rate, uom
+      INTO l_uom_bill_rate, l_uom
       FROM oc_rc_labor_line
      WHERE rate_card_id      = l_rc_id
-       AND role_catalogue_id = l_role_id
-       AND country           = l_country_nm
+       AND UPPER(role_name)  = UPPER(l_role_nm)
+       AND UPPER(country)    = UPPER(l_country_nm)
        AND ROWNUM            = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN l_bill_rate := NULL; END;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    HTP.P('{"bill_rate_per_hour":null}');
+    RETURN;
+  END;
+
+  IF NVL(l_uom_bill_rate, 0) = 0 THEN
+    HTP.P('{"bill_rate_per_hour":null}');
+    RETURN;
+  END IF;
+
+  -- Step 1: rate-card-specific billable hours override
+  BEGIN
+    SELECT billable_hours INTO l_bh
+      FROM oc_rc_uom_billable
+     WHERE rate_card_id   = l_rc_id
+       AND LOWER(country) = LOWER(l_country_nm)
+       AND ROWNUM         = 1;
+  EXCEPTION WHEN NO_DATA_FOUND THEN l_bh := NULL; END;
+
+  -- Step 2: global fallback — most-recent active row for this country+uom
+  IF l_bh IS NULL THEN
+    BEGIN
+      SELECT billable_hours INTO l_bh
+        FROM oc_billable_hours
+       WHERE LOWER(country) = LOWER(l_country_nm)
+         AND LOWER(uom)     = LOWER(l_uom)
+         AND status         = 'Active'
+         AND effective_from = (
+               SELECT MAX(effective_from)
+                 FROM oc_billable_hours
+                WHERE LOWER(country) = LOWER(l_country_nm)
+                  AND LOWER(uom)     = LOWER(l_uom)
+                  AND status         = 'Active'
+             );
+    EXCEPTION WHEN NO_DATA_FOUND THEN l_bh := NULL; END;
+  END IF;
+
+  IF NVL(l_bh, 0) > 0 THEN
+    l_bill_rate := ROUND(l_uom_bill_rate / l_bh, 4);
+  END IF;
 
   HTP.P('{"bill_rate_per_hour":' || NVL(TO_CHAR(l_bill_rate), 'null') || '}');
 EXCEPTION WHEN OTHERS THEN
