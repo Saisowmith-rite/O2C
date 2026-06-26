@@ -4570,7 +4570,8 @@ END;
 --            total_amount, monthly_amounts:{label:amount,...}}]
 -- ================================================================
 BEGIN
-  ORDS.DELETE_HANDLER('oc.estimation', ':id/other-costs', 'GET');
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers).
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
   COMMIT;
 EXCEPTION WHEN OTHERS THEN NULL;
 END;
@@ -4643,7 +4644,8 @@ END;
 --        vendorName, description, months:[{label:"MMM YY",amount}], user}
 -- ================================================================
 BEGIN
-  ORDS.DELETE_HANDLER('oc.estimation', ':id/other-costs/upsert', 'POST');
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers).
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs/upsert');
   COMMIT;
 EXCEPTION WHEN OTHERS THEN NULL;
 END;
@@ -6787,7 +6789,7 @@ PROMPT ============================================================
 PROMPT STEP 4: Verify — list all oc.lov templates
 PROMPT ============================================================
 
-SELECT t.module_name, t.uri_template
+SELECT m.name AS module_name, t.uri_template
   FROM user_ords_templates t
   JOIN user_ords_modules   m ON m.id = t.module_id
  WHERE m.name = 'oc.lov'
@@ -7525,13 +7527,13 @@ PROMPT ============================================================
 PROMPT [5/5] Verify handler counts for oc.estimation OCR patterns
 PROMPT ============================================================
 
-SELECT p.pattern, h.method, h.source_type
+SELECT p.uri_template, h.method, h.source_type
   FROM user_ords_templates p
   JOIN user_ords_handlers  h ON p.id = h.template_id
   JOIN user_ords_modules   m ON p.module_id = m.id
  WHERE m.name = 'oc.estimation'
-   AND p.pattern LIKE '%other-cost%'
- ORDER BY p.pattern, h.method;
+   AND p.uri_template LIKE '%other-cost%'
+ ORDER BY p.uri_template, h.method;
 
 PROMPT
 PROMPT ============================================================
@@ -9198,6 +9200,10 @@ PROMPT ============================================================
 
 PROMPT -- POST /oc/masters/catalogue-items
 BEGIN
+  -- Idempotent redefine: ORDS has no DELETE_HANDLER, and DEFINE_HANDLER raises a
+  -- bare "null" error if this handler already exists (e.g. from core 03_ords_masters above).
+  BEGIN ORDS.DELETE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items');
   ORDS.DEFINE_HANDLER(
     p_module_name=>'oc.masters', p_pattern=>'catalogue-items', p_method=>'POST',
     p_source_type=>ORDS.source_type_plsql, p_mimes_allowed=>'application/json',
@@ -9223,6 +9229,10 @@ END;
 
 PROMPT -- PUT /oc/masters/catalogue-items/:item_id
 BEGIN
+  -- Idempotent redefine: ORDS has no DELETE_HANDLER, and DEFINE_HANDLER raises a
+  -- bare "null" error if this handler already exists (e.g. from core 03_ords_masters above).
+  BEGIN ORDS.DELETE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id');
   ORDS.DEFINE_HANDLER(
     p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id', p_method=>'PUT',
     p_source_type=>ORDS.source_type_plsql, p_mimes_allowed=>'application/json',

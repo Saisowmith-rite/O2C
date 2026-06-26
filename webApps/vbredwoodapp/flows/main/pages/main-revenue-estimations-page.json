@@ -271,7 +271,10 @@
       "type": "string",
       "defaultValue": "",
       "onValueChanged": {
-        "chains": [{ "chain": "filterOpportunitiesChain" }]
+        "chains": [
+          { "chain": "filterModelsByClientChain" },
+          { "chain": "filterOpportunitiesChain" }
+        ]
       }
     },
     "newEst_autofillTrigger": {
@@ -291,7 +294,6 @@
       "defaultValue": null,
       "onValueChanged": {
         "chains": [
-          { "chain": "filterClientsByModelChain" },
           { "chain": "filterOpportunitiesChain" }
         ]
       }
@@ -328,12 +330,7 @@
       "defaultValue": {
         "itemType": "lovOptionType",
         "keyAttributes": "value",
-        "data": [
-          { "value": "Labor / T&M", "label": "Labor / T&M" },
-          { "value": "Capacity",    "label": "Capacity" },
-          { "value": "Milestone",   "label": "Milestone" },
-          { "value": "Volume",      "label": "Volume" }
-        ]
+        "data": []
       }
     },
     "currencyOptionsForNew": {

@@ -61,8 +61,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             return { value: c.customer_name, label: c.customer_name };
           });
           masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          // Full client list (source of truth) + the displayed list, which
-          // filterClientsByModelChain narrows when a revenue model is selected.
+          // Full client list (source of truth) + the displayed list. Client is the
+          // top-level driver in the New dialog: picking one narrows the Revenue Model
+          // options (filterModelsByClientChain) and then the Opportunity options.
           $page.variables.clientOptionsAllRaw      = masterClients;
           $page.variables.clientOptionsForNew.data = masterClients;
         }
