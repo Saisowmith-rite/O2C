@@ -55,7 +55,10 @@
       "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
     },
     "newRls_city":            { "type": "string", "defaultValue": "" },
-    "newRls_billingStatus":   { "type": "any",    "defaultValue": "Billable" },
+    "newRls_billingStatus": {
+      "type": "any", "defaultValue": "Billable",
+      "onValueChanged": { "chains": [{ "chain": "onBillingStatusChangedChain" }] }
+    },
     "newRls_clientRole": {
       "type": "any", "defaultValue": null,
       "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
