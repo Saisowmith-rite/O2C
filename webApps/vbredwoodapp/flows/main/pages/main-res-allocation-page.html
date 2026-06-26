@@ -44,14 +44,21 @@
         <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
           style="width:100%;"
           columns='[
-            {"headerText":"Resource ID","field":"res_id","width":"140px"},
-            {"headerText":"Employee Name","field":"emp_name","width":"24%"},
-            {"headerText":"Client Role","field":"client_role","width":"18%"},
-            {"headerText":"Allocation Start","field":"alloc_start","width":"160px"},
-            {"headerText":"Allocation End","field":"alloc_end","width":"160px"},
-            {"headerText":"Country","field":"country","width":"14%"},
-            {"headerText":"Actions","template":"viewTmpl","width":"110px","sortable":"disabled"}
+            {"headerText":"Resource ID","field":"res_id","width":"130px"},
+            {"headerText":"Employee Name","field":"emp_name","width":"22%"},
+            {"headerText":"Client Role","field":"client_role","width":"16%"},
+            {"headerText":"Allocation Start","field":"alloc_start","width":"150px"},
+            {"headerText":"Allocation End","field":"alloc_end","width":"150px"},
+            {"headerText":"Billing Status","template":"billingTmpl","width":"150px"},
+            {"headerText":"Country","field":"country","width":"12%"},
+            {"headerText":"Actions","template":"viewTmpl","width":"100px","sortable":"disabled"}
           ]'>
+          <template slot="billingTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.billing === 'Billable' ? 'background:#E0F2FE;color:#0369A1;' : 'background:#F0FDF4;color:#166534;' ]]">
+              <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
+            </span>
+          </template>
           <template slot="viewTmpl" data-oj-as="cell">
             <oj-button label="View details" chroming="borderless" display="icons"
                        title="View all details"
