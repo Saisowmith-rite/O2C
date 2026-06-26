@@ -70,10 +70,11 @@ Page: `main-res-allocation-page` → button wired to `getResourcesChain`.
 
 **Project key:** projects are matched across systems by **project code**
 (`oc_project.project_number`, e.g. `PRJ-2026-1002`), identical in both. The RitePulse
-call passes it as `project_id=<code>`; the O2C import endpoint uses the numeric PK.
+call passes it as `project_code=<code>` (their `project_id` param is numeric and
+returns 422 for a code); the O2C import endpoint uses the numeric PK.
 
 Flow:
-1. `GET https://ritepulse-dev.rite.digital/api/revenue/multiple?filter=resource_allocation_line_item&project_id=<projectCode>`
+1. `GET https://ritepulse-dev.rite.digital/api/revenue/multiple?filter=resource_allocation_line_item&project_code=<projectCode>`
 2. For each record → `POST /oc/accrual/projects/<projectPk>/resources/import`
    (handler resolves country_id, corp_cost_per_hr, bill_rate_per_hr from masters — see `migrations/35_resource_import_handler.sql`).
 3. Reload the grid; toast "Imported N / M failed".

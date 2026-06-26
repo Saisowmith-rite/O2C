@@ -9,7 +9,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
    * resolves country_id, corp_cost_per_hr (corp rate master) and bill_rate_per_hr
    * (project rate card) from the O2C masters; org_designation = role_name.
    *
-   *   RitePulse: GET /api/revenue/multiple?filter=resource_allocation_line_item&project_id=<code>
+   *   RitePulse: GET /api/revenue/multiple?filter=resource_allocation_line_item&project_code=<code>
    *   Import:    POST /oc/accrual/projects/<projPk>/resources/import   (one per resource)
    *
    * Projects are matched across systems by PROJECT CODE (oc_project.project_number,
@@ -40,7 +40,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       try {
-        var rpUrl = RP_BASE + '?filter=resource_allocation_line_item&project_id=' + encodeURIComponent(projCode);
+        var rpUrl = RP_BASE + '?filter=resource_allocation_line_item&project_code=' + encodeURIComponent(projCode);
         var rpResp = await fetch(rpUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
         if (!rpResp.ok) throw new Error('RitePulse HTTP ' + rpResp.status);
         var rows = await rpResp.json();
