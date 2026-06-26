@@ -376,11 +376,6 @@
       "defaultValue": [],
       "input": "none"
     },
-    "clientOptionsAllRaw": {
-      "type": "any[]",
-      "defaultValue": [],
-      "input": "none"
-    },
     "editEstDialogOpen":          { "type": "boolean", "defaultValue": false, "input": "none" },
     "editEst_id":                 { "type": "any",     "defaultValue": null,  "input": "none" },
     "editEst_estimationNumber":   { "type": "string",  "defaultValue": "",    "input": "none" },

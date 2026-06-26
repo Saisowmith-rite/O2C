@@ -38,19 +38,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
         $page.variables.rateCardsRaw = rateCards;
 
-        // Populate New Estimation dialog dropdowns from master data
+        // New Estimation dialog — the Client dropdown is sourced from RATE CARDS (the
+        // same source as Opportunity and Revenue Model). This way every client shown
+        // has at least one rate card -> at least one opportunity and model, so the
+        // top-down cascade (Client -> Opportunity -> Revenue Model) never dead-ends.
+        var seenRcClient = {};
+        var rcClients = [];
+        rateCards.forEach(function(rc) {
+          var name = rc.client_name;
+          if (!name || seenRcClient[name]) { return; }
+          seenRcClient[name] = true;
+          rcClients.push({ value: name, label: name });
+        });
+        rcClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.clientOptionsForNew.data = rcClients;
+
+        // Master customers are still loaded — used to resolve a client_name to its
+        // customer_id for the project-number lookup (onClientSelectedChain).
         if (clientsResp.ok) {
-          var rawCustomers = clientsResp.body.items || [];
-          $page.variables.masterCustomersRaw = rawCustomers;
-          var masterClients = rawCustomers.map(function(c) {
-            return { value: c.customer_name, label: c.customer_name };
-          });
-          masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          // Full client list (source of truth) + the displayed list. Client is the
-          // top-level driver in the New dialog: picking one narrows the Opportunity
-          // options (filterOpportunitiesChain), then the Revenue Model options.
-          $page.variables.clientOptionsAllRaw      = masterClients;
-          $page.variables.clientOptionsForNew.data = masterClients;
+          $page.variables.masterCustomersRaw = clientsResp.body.items || [];
         }
 
         if (oppsResp.ok) {
