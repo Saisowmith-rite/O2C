@@ -252,7 +252,7 @@ PROMPT ============================================================
 PROMPT STEP 4: Verify — list all oc.lov templates
 PROMPT ============================================================
 
-SELECT t.module_name, t.uri_template
+SELECT m.name AS module_name, t.uri_template
   FROM user_ords_templates t
   JOIN user_ords_modules   m ON m.id = t.module_id
  WHERE m.name = 'oc.lov'

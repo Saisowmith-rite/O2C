@@ -377,15 +377,8 @@
 
       <oj-validation-group id="estTracker" valid="{{ $variables.estGroupValid }}">
 
-      <!-- Row 1: Revenue Model | Client Name -->
+      <!-- Row 1: Client Name | Revenue Model  (top-down: client drives model) -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-        <oj-select-single label-hint="Revenue Model *"
-                          data="[[ $variables.revenueModelOptionsForNew ]]"
-                          value="{{ $variables.newEst_model }}"
-                          item-text="label"
-                          required
-                          translations.required.message-detail="Revenue Model is required."
-                          placeholder="Select revenue model"></oj-select-single>
         <oj-select-single label-hint="Client Name *"
                           data="[[ $variables.clientOptionsForNew ]]"
                           value="{{ $variables.newEst_client }}"
@@ -393,6 +386,14 @@
                           required
                           translations.required.message-detail="Client Name is required."
                           placeholder="Select client"></oj-select-single>
+        <oj-select-single label-hint="Revenue Model *"
+                          data="[[ $variables.revenueModelOptionsForNew ]]"
+                          value="{{ $variables.newEst_model }}"
+                          item-text="label"
+                          required
+                          disabled="[[ !$variables.newEst_client ]]"
+                          translations.required.message-detail="Revenue Model is required."
+                          placeholder="[[ $variables.newEst_client ? 'Select revenue model' : 'Select client first' ]]"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Opportunity Name | Rate Card Currency -->
@@ -414,8 +415,9 @@
                                 $page.variables.newEst_rateCardId      = opp.rate_card_id;
                                 $page.variables.newEst_opportunityId   = opp.opportunity_id;
                                 $page.variables.newEst_opportunity     = opp.opportunity_name || '';
-                                $page.variables.newEst_client          = opp.client_name || '';
-                                $page.variables.newEst_model           = opp.revenue_model || $page.variables.newEst_model;
+                                /* Top-down flow: the opportunity does NOT change the
+                                   user-selected Client or Revenue Model — only its own
+                                   downstream detail fields are auto-filled below. */
                                 if (opp.currency_code)        $page.variables.newEst_currency       = opp.currency_code;
                                 $page.variables.newEst_contractNumber  = opp.contract_number || '';
                                 if (opp.effective_start_date) $page.variables.newEst_startDate      = opp.effective_start_date;

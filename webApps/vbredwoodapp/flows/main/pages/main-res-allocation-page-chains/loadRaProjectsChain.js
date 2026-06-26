@@ -15,11 +15,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       try {
-        const [response, ctryRes] = await Promise.all([
+        const [response, ctryRes, oppRes] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_accrual/getAccrualProjects' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' })
+          Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' })
         ]);
         if (!response.ok) return;
+
+        // opportunity_id -> opportunity_code map (project header feed has no code).
+        const oppCodeById = {};
+        if (oppRes.ok) {
+          (oppRes.body.items || []).forEach(function (o) {
+            oppCodeById[o.opportunity_id] = o.opportunity_code;
+          });
+        }
 
         // Country name -> id map + live dropdown (country_id is required on save).
         if (ctryRes.ok) {
@@ -41,6 +50,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             client: p.customer_name,
             opp:    p.opportunity_name,
             oppId:  p.opportunity_id,
+            oppCode: oppCodeById[p.opportunity_id] || '',
             model:  p.revenue_model,
             start:  p.project_start_date,
             end:    p.project_end_date

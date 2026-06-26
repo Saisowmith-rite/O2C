@@ -259,13 +259,13 @@ PROMPT ============================================================
 PROMPT [5/5] Verify handler counts for oc.estimation OCR patterns
 PROMPT ============================================================
 
-SELECT p.pattern, h.method, h.source_type
+SELECT p.uri_template, h.method, h.source_type
   FROM user_ords_templates p
   JOIN user_ords_handlers  h ON p.id = h.template_id
   JOIN user_ords_modules   m ON p.module_id = m.id
  WHERE m.name = 'oc.estimation'
-   AND p.pattern LIKE '%other-cost%'
- ORDER BY p.pattern, h.method;
+   AND p.uri_template LIKE '%other-cost%'
+ ORDER BY p.uri_template, h.method;
 
 PROMPT
 PROMPT ============================================================

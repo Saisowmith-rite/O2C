@@ -4237,3 +4237,92 @@ PROMPT ============================================================
 PROMPT accrual/05_accrual complete.
 PROMPT ============================================================
 
+
+
+-- ============================================================
+-- SOURCE: migrations/32_opportunity_code.sql  [DDL: opportunity_code column + trigger + backfill + unique index]
+-- (appended 2026-06-26 — session sync)
+-- ============================================================
+
+-- ============================================================
+-- [1/5] Add OPPORTUNITY_CODE column (idempotent)
+-- ============================================================
+PROMPT
+PROMPT [1/5] OC_OPPORTUNITIES_MASTER — add OPPORTUNITY_CODE column
+PROMPT
+
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE oc_opportunities_master ADD (opportunity_code VARCHAR2(30))';
+  DBMS_OUTPUT.PUT_LINE('  opportunity_code column added.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN
+    DBMS_OUTPUT.PUT_LINE('  opportunity_code column already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
+/
+
+-- ============================================================
+-- [2/5] BEFORE INSERT trigger — stamp OPP-<ISO date>-<NNNNN>
+-- ============================================================
+PROMPT
+PROMPT [2/5] Trigger trg_opp_code_bi
+PROMPT
+
+CREATE OR REPLACE TRIGGER trg_opp_code_bi
+  BEFORE INSERT ON oc_opportunities_master
+  FOR EACH ROW
+  WHEN (NEW.opportunity_code IS NULL)
+DECLARE
+  v_dt   DATE;
+  v_day  VARCHAR2(10);
+  v_seq  NUMBER;
+BEGIN
+  -- Anchor the code to the row's creation date (falls back to "now").
+  v_dt  := TRUNC(NVL(:NEW.created_on, SYSTIMESTAMP));
+  v_day := TO_CHAR(v_dt, 'YYYY-MM-DD');
+
+  -- Next per-day sequence = max existing tail (+1) for this date.
+  SELECT NVL(MAX(TO_NUMBER(SUBSTR(opportunity_code, -5))), 0) + 1
+    INTO v_seq
+    FROM oc_opportunities_master
+   WHERE opportunity_code LIKE 'OPP-' || v_day || '-%';
+
+  :NEW.opportunity_code := 'OPP-' || v_day || '-' || LPAD(v_seq, 5, '0');
+END;
+/
+
+-- ============================================================
+-- [3/5] Backfill existing rows (only those without a code)
+-- ============================================================
+PROMPT
+PROMPT [3/5] Backfill existing OPPORTUNITY_CODE values
+PROMPT
+
+BEGIN
+  FOR r IN (
+    SELECT opportunity_id,
+           'OPP-' || TO_CHAR(created_on, 'YYYY-MM-DD') || '-' ||
+           LPAD(ROW_NUMBER() OVER (PARTITION BY TRUNC(created_on)
+                                   ORDER BY opportunity_id), 5, '0') AS code
+      FROM oc_opportunities_master
+     WHERE opportunity_code IS NULL
+  ) LOOP
+    UPDATE oc_opportunities_master
+       SET opportunity_code = r.code
+     WHERE opportunity_id = r.opportunity_id;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('  Backfill complete: ' || SQL%ROWCOUNT || ' rows in final batch.');
+  COMMIT;
+END;
+/
+
+-- Enforce uniqueness now that all rows are populated (idempotent).
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE UNIQUE INDEX uq_opp_code ON oc_opportunities_master(opportunity_code)';
+  DBMS_OUTPUT.PUT_LINE('  uq_opp_code unique index created.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN
+    DBMS_OUTPUT.PUT_LINE('  uq_opp_code already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
+/

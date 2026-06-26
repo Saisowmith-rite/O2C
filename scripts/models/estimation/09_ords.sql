@@ -811,7 +811,9 @@ END;
 --            total_amount, monthly_amounts:{label:amount,...}}]
 -- ================================================================
 BEGIN
-  ORDS.DELETE_HANDLER('oc.estimation', ':id/other-costs', 'GET');
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers)
+  -- so the DEFINE_TEMPLATE/DEFINE_HANDLER below can recreate it idempotently.
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
   COMMIT;
 EXCEPTION WHEN OTHERS THEN NULL;
 END;
@@ -884,7 +886,8 @@ END;
 --        vendorName, description, months:[{label:"MMM YY",amount}], user}
 -- ================================================================
 BEGIN
-  ORDS.DELETE_HANDLER('oc.estimation', ':id/other-costs/upsert', 'POST');
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers).
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs/upsert');
   COMMIT;
 EXCEPTION WHEN OTHERS THEN NULL;
 END;
