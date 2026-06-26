@@ -59,8 +59,7 @@
             {"headerText":"Bill Rate/hr","field":"bill_rate","width":"90px"},
             {"headerText":"Currency","field":"currency","width":"75px"},
             {"headerText":"Hrs/Day","field":"hrs_day","width":"70px"},
-            {"headerText":"Alloc %","field":"alloc_pct","width":"70px"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"90px","sortable":"disabled"}
+            {"headerText":"Alloc %","field":"alloc_pct","width":"70px"}
           ]'>
           <template slot="billingTmpl" data-oj-as="cell">
             <span class="chip"
@@ -68,17 +67,7 @@
               <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
             </span>
           </template>
-          <template slot="actionsTmpl" data-oj-as="cell">
-            <!-- Edit hidden: resource details are sourced from RitePulse and are read-only. -->
-            <oj-button label="Delete" chroming="borderless" display="icons"
-                       on-oj-action="[[ function(){
-                         $page.variables.pendingDeleteResId = cell.row.res_id;
-                         $page.variables.pendingDeleteResName = cell.row.emp_name;
-                         document.getElementById('confirmDeleteResDialog').open();
-                       } ]]">
-              <span slot="startIcon" class="oj-ux-ico-trash"></span>
-            </oj-button>
-          </template>
+          <!-- Actions (Edit/Delete) hidden: resource lines are sourced from RitePulse and are read-only for now. -->
         </oj-table>
       </div>
     </div>
