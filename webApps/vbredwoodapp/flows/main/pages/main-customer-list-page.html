@@ -128,7 +128,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete Customer Confirm Dialog -->
-<oj-dialog id="confirmDeleteCustomerDialog" dialog-title="Delete Customer" cancel-behavior="icon" style="min-width:400px;"
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteCustomerDialog" dialog-title="Delete Customer" cancel-behavior="icon" style="min-width:400px;"
            on-oj-open="[[ function(){ $page.variables.deleteCustomerError = ''; } ]]">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete customer "<oj-bind-text value="[[ $variables.pendingDeleteCustomerName ]]"></oj-bind-text>"?</p>
@@ -159,7 +159,7 @@
 </oj-dialog>
 
 <!-- Customer Dialog (Add / Edit) -->
-<oj-dialog id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
+<oj-dialog drag-affordance="title-bar" id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">

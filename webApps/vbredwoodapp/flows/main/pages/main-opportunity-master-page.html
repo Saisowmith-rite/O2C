@@ -118,7 +118,7 @@
 
 
 <!-- Delete Confirm Dialog -->
-<oj-dialog id="confirmDeleteOpportunityDialog" dialog-title="Delete Opportunity" cancel-behavior="icon" style="min-width:420px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteOpportunityDialog" dialog-title="Delete Opportunity" cancel-behavior="icon" style="min-width:420px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">
       Are you sure you want to delete opportunity
@@ -136,7 +136,7 @@
 
 
 <!-- Add / Edit Opportunity Dialog -->
-<oj-dialog id="addOpportunityDialog"
+<oj-dialog drag-affordance="title-bar" id="addOpportunityDialog"
            dialog-title="[[ $variables.editingOpportunityId ? 'Edit Opportunity' : 'Add Opportunity' ]]"
            cancel-behavior="icon" style="min-width:500px;">
   <div slot="body">

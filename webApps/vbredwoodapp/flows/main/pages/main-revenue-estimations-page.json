@@ -272,7 +272,6 @@
       "defaultValue": "",
       "onValueChanged": {
         "chains": [
-          { "chain": "filterModelsByClientChain" },
           { "chain": "filterOpportunitiesChain" }
         ]
       }
@@ -285,16 +284,23 @@
         "chains": [{ "chain": "onClientSelectedChain" }]
       }
     },
-    "newEst_opportunity":         { "type": "string",  "defaultValue": "" },
+    "newEst_opportunity": {
+      "type": "string",
+      "defaultValue": "",
+      "onValueChanged": {
+        "chains": [
+          { "chain": "filterModelsByOpportunityChain" }
+        ]
+      }
+    },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
-    "newEst_oppRcId":             { "type": "any",     "defaultValue": null },
     "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
     "newEst_model": {
       "type": "any",
       "defaultValue": null,
       "onValueChanged": {
         "chains": [
-          { "chain": "filterOpportunitiesChain" }
+          { "chain": "autofillFromModelChain" }
         ]
       }
     },
@@ -361,28 +367,13 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "oppRcOptionType",
-        "keyAttributes": "rate_card_id",
+        "keyAttributes": "opportunity_name",
         "data": []
       }
     },
     "rateCardsRaw": {
       "type": "any[]",
       "defaultValue": [],
-      "input": "none"
-    },
-    "clientOptionsAllRaw": {
-      "type": "any[]",
-      "defaultValue": [],
-      "input": "none"
-    },
-    "clientModelMap": {
-      "type": "any",
-      "defaultValue": {},
-      "input": "none"
-    },
-    "newEst_isNewOpp": {
-      "type": "boolean",
-      "defaultValue": false,
       "input": "none"
     },
     "editEstDialogOpen":          { "type": "boolean", "defaultValue": false, "input": "none" },

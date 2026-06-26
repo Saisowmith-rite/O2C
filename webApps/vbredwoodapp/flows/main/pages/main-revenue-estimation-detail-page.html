@@ -294,7 +294,7 @@
 
 <!-- Confirm Dialog -->
 <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
-  <oj-dialog initial-visibility="show" style="min-width:420px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" style="min-width:420px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]">
     <div slot="header">
@@ -320,7 +320,7 @@
 
 <!-- Reject Dialog -->
 <oj-bind-if test="[[ $variables.rejectDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Reject Estimation" style="min-width:480px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Reject Estimation" style="min-width:480px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
@@ -346,7 +346,7 @@
 
 <!-- Version History Dialog -->
 <oj-bind-if test="[[ $variables.versionHistoryDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Version History" style="min-width:520px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Version History" style="min-width:520px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.versionHistoryDialogOpen = false; } ]]">
     <div slot="body" style="padding:16px;">

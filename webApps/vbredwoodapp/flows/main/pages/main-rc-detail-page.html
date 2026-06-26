@@ -594,7 +594,7 @@
         </div>
 
         <!-- Add / Edit Labour Rate dialog -->
-        <oj-dialog id="labourRateDialog"
+        <oj-dialog drag-affordance="title-bar" id="labourRateDialog"
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
@@ -1145,7 +1145,7 @@
 
       <!-- Shared Add / Edit Labour Rate dialog (Capacity + Milestone) -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-dialog id="labourRateDialogCM"
+        <oj-dialog drag-affordance="title-bar" id="labourRateDialogCM"
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
@@ -1686,7 +1686,7 @@
 </oj-dialog>
 
 <!-- Delete Slab Confirm Dialog -->
-<oj-dialog id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Slab #<oj-bind-text value="[[ $variables.pendingDeleteSlabNo ]]"></oj-bind-text></strong>?</p>
     <oj-bind-if test="[[ $variables.slabDeleteError ]]">
@@ -1713,7 +1713,7 @@
 </oj-dialog>
 
 <!-- Delete Line Confirm Dialog -->
-<oj-dialog id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Line <oj-bind-text value="[[ $variables.pendingDeleteLineNo ]]"></oj-bind-text></strong>? This will save the rate card immediately.</p>
   </div>
@@ -1725,7 +1725,7 @@
 </oj-dialog>
 
 <!-- UOM Change Warning Dialog -->
-<oj-dialog id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:480px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Please revisit the rate line items and UOM billable hours to ensure that the bill rate/hr is populated accurately.</p>
   </div>
@@ -1741,7 +1741,7 @@
 </oj-dialog>
 
 <!-- Submit Confirm Dialog -->
-<oj-dialog id="confirmSubmitDialog" dialog-title="Submit for Approval" cancel-behavior="icon" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="confirmSubmitDialog" dialog-title="Submit for Approval" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.saveAndSubmitConfirmMsg ]]"></oj-bind-text></p>
   </div>
@@ -1757,7 +1757,7 @@
 </oj-dialog>
 
 <!-- Save Confirmation Dialog (for saves that reset approval workflow) -->
-<oj-dialog id="confirmSaveDialog" dialog-title="Save Rate Card" cancel-behavior="icon" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="confirmSaveDialog" dialog-title="Save Rate Card" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.saveConfirmMsg ]]"></oj-bind-text></p>
   </div>
@@ -1775,7 +1775,7 @@
 </oj-dialog>
 
 <!-- Submit Success Dialog -->
-<oj-dialog id="submitSuccessDialog" dialog-title="Submitted" cancel-behavior="none" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="submitSuccessDialog" dialog-title="Submitted" cancel-behavior="none" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.submitSuccessMsg ]]"></oj-bind-text></p>
   </div>
@@ -1790,7 +1790,7 @@
 </oj-dialog>
 
 <!-- Line Saved Dialog -->
-<oj-dialog id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
@@ -1800,7 +1800,7 @@
 </oj-dialog>
 
 <!-- Copy Confirm Dialog -->
-<oj-dialog id="copyConfirmDialog" dialog-title="Copy Rate Card" cancel-behavior="icon" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="copyConfirmDialog" dialog-title="Copy Rate Card" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body">
     <p style="margin:0 0 8px 0; color:var(--rw-ink-2);">
       Create a new <strong>Draft</strong> rate card with all header fields and lines copied from
@@ -1817,7 +1817,7 @@
 </oj-dialog>
 
 <!-- Approve Rate Card Dialog -->
-<oj-dialog id="approveDetailDialog" dialog-title="Approve Rate Card" cancel-behavior="icon" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="approveDetailDialog" dialog-title="Approve Rate Card" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to approve this rate card?</p>
   </div>
@@ -1832,7 +1832,7 @@
 </oj-dialog>
 
 <!-- Submit Validation Error Dialog -->
-<oj-dialog id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:480px;">
   <div slot="body" style="padding:16px;">
     <div style="display:flex; align-items:flex-start; gap:12px;">
       <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:24px; flex-shrink:0; margin-top:2px;"></span>
@@ -1853,7 +1853,7 @@
 </oj-dialog>
 
 <!-- Reject Rate Card Dialog -->
-<oj-dialog id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 16px;">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-text-area label-hint="Rejection Comments (required)" value="{{ $variables.rejectComments }}" placeholder="Explain why this rate card is being rejected..." rows="4" required></oj-text-area>
@@ -1867,7 +1867,7 @@
 </oj-dialog>
 
 <!-- Reject Success Dialog -->
-<oj-dialog id="rejectSuccessDialog" dialog-title="Rate Card Rejected" cancel-behavior="none" style="min-width:440px;">
+<oj-dialog drag-affordance="title-bar" id="rejectSuccessDialog" dialog-title="Rate Card Rejected" cancel-behavior="none" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
   </div>

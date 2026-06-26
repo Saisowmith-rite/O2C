@@ -1,4 +1,4 @@
-﻿<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
 <oj-sp-smart-search-page
   id="currencyHome"
@@ -115,7 +115,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete Currency Confirm Dialog -->
-<oj-dialog id="confirmDeleteCurrencyDialog" dialog-title="Delete Currency" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteCurrencyDialog" dialog-title="Delete Currency" cancel-behavior="icon" style="min-width:400px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete this currency?</p>
   </div>
@@ -129,7 +129,7 @@
 
 <!-- Currency Dialog (Add / Edit) -->
 <oj-dialog id="addCurrencyDialog" dialog-title="[[ $variables.editingCurrencyId ? 'Edit Currency' : 'Add Currency' ]]"
-           cancel-behavior="icon" style="min-width:400px;">
+  cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]"

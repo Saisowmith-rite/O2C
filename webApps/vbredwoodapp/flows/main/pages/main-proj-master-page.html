@@ -113,7 +113,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete confirm -->
-<oj-dialog id="confirmDeleteProjectDialog" dialog-title="Delete Project" cancel-behavior="icon" style="min-width:420px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteProjectDialog" dialog-title="Delete Project" cancel-behavior="icon" style="min-width:420px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">
       Are you sure you want to delete project
@@ -129,7 +129,7 @@
 </oj-dialog>
 
 <!-- Add / Edit Project -->
-<oj-dialog id="projectDialog"
+<oj-dialog drag-affordance="title-bar" id="projectDialog"
            dialog-title="[[ $variables.editingProjectId ? 'Edit Project' : 'New Project' ]]"
            cancel-behavior="icon" style="min-width:640px;">
   <div slot="body">

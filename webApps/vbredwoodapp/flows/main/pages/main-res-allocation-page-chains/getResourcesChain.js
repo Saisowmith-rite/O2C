@@ -31,9 +31,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var projPk   = $page.variables.ra_projPk;   // numeric PK — for the O2C import endpoint
       var projCode = $page.variables.ra_projId;    // project code (PRJ-…) — the cross-system key
-      if (!projPk || !projCode) {
+      if (!$page.variables.selectedProjectName || !projPk || !projCode) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Select a project', message: 'Pick a project before getting resources.',
+          summary: 'Project required',
+          message: 'Please select a Project Name before getting resources.',
           type: 'warning', displayMode: 'transient'
         });
         return;

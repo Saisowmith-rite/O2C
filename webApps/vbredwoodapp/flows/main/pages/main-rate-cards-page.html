@@ -209,7 +209,7 @@
 
 <!-- Shared Simple Confirm Dialog -->
 <oj-bind-if test="[[ $variables.confirmDialogOpen ]]">
-  <oj-dialog initial-visibility="show" style="min-width:420px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" style="min-width:420px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.confirmDialogOpen = false; } ]]">
     <div slot="header">
@@ -236,7 +236,7 @@
 
 <!-- Reject Dialog -->
 <oj-bind-if test="[[ $variables.rejectDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Reject Rate Card" style="min-width:480px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Reject Rate Card" style="min-width:480px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
@@ -256,7 +256,7 @@
 
 <!-- Reject Success Dialog -->
 <oj-bind-if test="[[ $variables.rejectSuccessDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Rate Card Rejected"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Rate Card Rejected"
              cancel-behavior="none" style="min-width:440px;">
     <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.rejectSuccessMsg ]]"></oj-bind-text></p>
@@ -270,7 +270,7 @@
 
 <!-- Cancel Confirmation Dialog -->
 <oj-bind-if test="[[ $variables.cancelConfirmDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Cancel Rate Card" style="min-width:480px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Cancel Rate Card" style="min-width:480px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
@@ -300,7 +300,7 @@
 
 <!-- Cancel Success Dialog -->
 <oj-bind-if test="[[ $variables.cancelSuccessDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Rate Card Cancelled"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Rate Card Cancelled"
              cancel-behavior="none" style="min-width:440px;">
     <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;"><oj-bind-text value="[[ $variables.cancelSuccessMsg ]]"></oj-bind-text></p>

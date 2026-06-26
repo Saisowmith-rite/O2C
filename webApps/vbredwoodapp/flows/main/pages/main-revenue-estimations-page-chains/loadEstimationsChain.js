@@ -38,34 +38,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
         $page.variables.rateCardsRaw = rateCards;
 
-        // Build client_name -> [revenue_model,...] from RATE CARDS ONLY, to stay
-        // consistent with the Opportunity dropdown (also rate-card sourced). This
-        // guarantees every client shown for a revenue model has at least one rate
-        // card -> at least one selectable opportunity (no dead-ends). Estimations
-        // are intentionally NOT used here: a client with only an estimation (no
-        // rate card) for a model would otherwise appear with no opportunities.
-        var clientModelMap = {};
-        var addModel = function (map, key, model) {
-          if (!key || !model) { return; }
-          if (!map[key]) { map[key] = []; }
-          if (map[key].indexOf(model) === -1) { map[key].push(model); }
-        };
-        rateCards.forEach(function(rc) { addModel(clientModelMap, rc.client_name, rc.revenue_model); });
-        $page.variables.clientModelMap = clientModelMap;
+        // New Estimation dialog — the Client dropdown is sourced from RATE CARDS (the
+        // same source as Opportunity and Revenue Model). This way every client shown
+        // has at least one rate card -> at least one opportunity and model, so the
+        // top-down cascade (Client -> Opportunity -> Revenue Model) never dead-ends.
+        var seenRcClient = {};
+        var rcClients = [];
+        rateCards.forEach(function(rc) {
+          var name = rc.client_name;
+          if (!name || seenRcClient[name]) { return; }
+          seenRcClient[name] = true;
+          rcClients.push({ value: name, label: name });
+        });
+        rcClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.clientOptionsForNew.data = rcClients;
 
-        // Populate New Estimation dialog dropdowns from master data
+        // Master customers are still loaded — used to resolve a client_name to its
+        // customer_id for the project-number lookup (onClientSelectedChain).
         if (clientsResp.ok) {
-          var rawCustomers = clientsResp.body.items || [];
-          $page.variables.masterCustomersRaw = rawCustomers;
-          var masterClients = rawCustomers.map(function(c) {
-            return { value: c.customer_name, label: c.customer_name };
-          });
-          masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          // Full client list (source of truth) + the displayed list. Client is the
-          // top-level driver in the New dialog: picking one narrows the Revenue Model
-          // options (filterModelsByClientChain) and then the Opportunity options.
-          $page.variables.clientOptionsAllRaw      = masterClients;
-          $page.variables.clientOptionsForNew.data = masterClients;
+          $page.variables.masterCustomersRaw = clientsResp.body.items || [];
         }
 
         if (oppsResp.ok) {
