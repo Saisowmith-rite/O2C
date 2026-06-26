@@ -22,11 +22,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } catch (e) { return []; }
       }
 
-      const [customers, countries, opps] = await Promise.all([
+      const [customers, countries, opps, projects] = await Promise.all([
         fetchItems('oc_lov/lovActiveCustomers'),
         fetchItems('oc_lov/lovActiveCountries'),
-        fetchItems('oc_lov/lovOpportunities')
+        fetchItems('oc_lov/lovOpportunities'),
+        fetchItems('oc_accrual/getAccrualProjects')
       ]);
+
+      // (client_name|opportunity_name) -> project_code (project_number), used to
+      // call RitePulse client_calendar. On collision keep the most recent
+      // project (highest project_id).
+      const projCodeMap = {};
+      projects.forEach(function (p) {
+        var key = (p.customer_name || '') + '|' + (p.opportunity_name || '');
+        var prev = projCodeMap[key];
+        if (!prev || Number(p.project_id) > Number(prev.pk)) {
+          projCodeMap[key] = { code: p.project_number, pk: p.project_id };
+        }
+      });
+      const ccProjectCodeMap = {};
+      Object.keys(projCodeMap).forEach(function (k) { ccProjectCodeMap[k] = projCodeMap[k].code; });
+      $page.variables.ccProjectCodeMap = ccProjectCodeMap;
 
       const clientMap = {}, countryMap = {};
       const clientOpts = customers.map(function (c) {
