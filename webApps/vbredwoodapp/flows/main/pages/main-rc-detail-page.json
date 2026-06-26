@@ -730,8 +730,10 @@
     },
     "labourRateType": {
       "id": "number",
+      "lineId": "number",
       "clientRole": "string",
       "country": "string",
+      "uom": "string",
       "effStart": "string",
       "effEnd": "string",
       "uomBillRate": "number"

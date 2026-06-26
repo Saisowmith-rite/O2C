@@ -182,6 +182,39 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        /* Save labour lines for all models (Volume, Capacity, Milestone; T&M handled inline).
+           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest. */
+        try {
+          var labourLines = $page.variables.labourRatesData || [];
+          var rcUom       = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || null;
+          if (savedRcId) {
+            var labourPayload = {
+              user:  actor,
+              lines: labourLines.map(function(lr) {
+                return {
+                  lineId:             lr.lineId || null,
+                  roleName:           lr.clientRole || '',
+                  country:            lr.country || '',
+                  uom:                lr.uom || rcUom,
+                  uomBillRate:        lr.uomBillRate || 0,
+                  effectiveStartDate: lr.effStart || null,
+                  effectiveEndDate:   lr.effEnd   || null
+                };
+              })
+            };
+            await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/labor-lines/sync',
+              {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(labourPayload)
+              }
+            );
+          }
+        } catch (labourErr) {
+          console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
+        }
+
         if (!isEdit && createdId) {
           $page.variables.rateCardId  = createdId;
           $page.variables.isEditMode  = true;
