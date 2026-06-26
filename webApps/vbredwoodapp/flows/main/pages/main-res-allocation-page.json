@@ -129,7 +129,8 @@
     "vbEnter": { "chains": [{ "chain": "loadRaProjectsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "accrualNavChain" }] },
     "openAddResource": { "chains": [{ "chain": "openAddResourceChain" }] },
-    "saveResource": { "chains": [{ "chain": "saveResourceChain" }] }
+    "saveResource": { "chains": [{ "chain": "saveResourceChain" }] },
+    "getResources": { "chains": [{ "chain": "getResourcesChain" }] }
   },
   "imports": {
     "components": {

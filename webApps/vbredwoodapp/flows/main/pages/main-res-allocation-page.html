@@ -37,6 +37,7 @@
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Resource Lines</h2>
         <div style="flex:1;"></div>
+        <oj-button label="Get Resources" chroming="callToAction" on-oj-action="[[$listeners.getResources]]" style="margin-right:8px;"></oj-button>
         <oj-button label="+ Add Resource" chroming="outlined" on-oj-action="[[$listeners.openAddResource]]"></oj-button>
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
