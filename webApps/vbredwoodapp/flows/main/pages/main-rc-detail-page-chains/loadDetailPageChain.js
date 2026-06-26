@@ -27,6 +27,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.linesArray       = draft.linesArray;
               $page.variables.linesADP.data    = draft.linesArray;
               $page.variables.uomChangeWarning = draft.uomChangeWarning || false;
+              // Preserve the Volume "Labour Rates" tab data + active tab across navigation
+              $page.variables.labourRatesData      = draft.labourRatesData || [];
+              $page.variables.labourLinesADP.data  = draft.labourRatesData || [];
+              if (draft.volumeActiveTab) { $page.variables.volumeActiveTab = draft.volumeActiveTab; }
               if (draftMatchesExisting) {
                 $page.variables.isEditMode = true;
               }
