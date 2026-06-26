@@ -128,8 +128,8 @@
 </oj-dialog>
 
 <!-- Currency Dialog (Add / Edit) -->
-<oj-dialog drag-affordance="title-bar" id="addCurrencyDialog" dialog-title="[[ $variables.editingCurrencyId ? 'Edit Currency' : 'Add Currency' ]]"
-           cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog id="addCurrencyDialog" dialog-title="[[ $variables.editingCurrencyId ? 'Edit Currency' : 'Add Currency' ]]"
+  cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]"
