@@ -43,7 +43,7 @@
         <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsDPV.instance ]]"
           layout="fixed" style="width:100%;"
           columns='[
-            {"headerText":"Project ID","field":"project_id","width":"11%"},
+            {"headerText":"Project Code","field":"project_id","width":"11%"},
             {"headerText":"Project Name","field":"project_name","width":"16%"},
             {"headerText":"Client","field":"client","width":"10%"},
             {"headerText":"Opportunity","field":"opportunity","width":"14%"},
@@ -160,7 +160,7 @@
                      required placeholder="e.g. CTR-2026-004"></oj-input-text>
       <oj-input-text label-hint="Project Name *" value="{{ $variables.newProjectRecord.project_name }}"
                      required placeholder="Enter project name"></oj-input-text>
-      <oj-input-text label-hint="Project ID" value="{{ $variables.newProjectRecord.project_id }}"
+      <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
                      placeholder="Auto on save" readonly="true"></oj-input-text>
       <oj-select-single label-hint="Functional Currency *" data="[[ $variables.currencyOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.currency }}" item-text="label"
