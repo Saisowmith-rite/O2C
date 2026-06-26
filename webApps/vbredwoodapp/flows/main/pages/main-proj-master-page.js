@@ -18,6 +18,17 @@ define([], () => {
     return d + '-' + MONTHS[m - 1] + '-' + y;
   };
 
+  // Filter the preloaded opportunity list down to the selected client, by matching
+  // each opportunity's client_id against the customer_id resolved from clientMap.
+  // Mirrors the item -> unit derivation on the rate-card line dialog (preload + filter).
+  MainProjMasterPage.prototype.oppsForClient = function (allOpps, clientMap, clientName) {
+    var cid = (clientMap || {})[clientName];
+    if (cid == null) return [];
+    return (allOpps || [])
+      .filter(function (o) { return Number(o.client_id) === Number(cid); })
+      .map(function (o) { return { value: o.opportunity_name, label: o.opportunity_name }; });
+  };
+
   // ── Smart-search filter-criterion mapping (keyword search across attributes) ──
   function _deepClone(fc) { return JSON.parse(JSON.stringify(fc)); }
 

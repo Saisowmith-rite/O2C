@@ -20,8 +20,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var oppResp    = results[0];
         var clientResp = results[1];
 
+        // Build a customer_id -> name map first so opportunity rows can show the
+        // client name (the listOpportunities feed returns client_id only).
+        var clientNameById = {};
+        if (clientResp.ok) {
+          var clientItems = clientResp.body.items || [];
+          $page.variables.clientOptionsADP.data = clientItems.map(function(c) {
+            clientNameById[c.customer_id] = c.customer_name;
+            return { value: c.customer_id, label: c.customer_name };
+          });
+        }
+
         if (oppResp.ok) {
-          var opps = oppResp.body.items || [];
+          var opps = (oppResp.body.items || []).map(function(o) {
+            return Object.assign({}, o, {
+              client_name: o.client_name || clientNameById[o.client_id] || ''
+            });
+          });
           opps.sort(function(a, b) {
             return (a.opportunity_name || '').localeCompare(b.opportunity_name || '');
           });
@@ -33,13 +48,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             message: 'Failed to fetch opportunities: ' + oppResp.statusText,
             type: 'error', displayMode: 'transient'
           });
-        }
-
-        if (clientResp.ok) {
-          var clients = (clientResp.body.items || []).map(function(c) {
-            return { value: c.customer_id, label: c.customer_name };
-          });
-          $page.variables.clientOptionsADP.data = clients;
         }
 
       } catch (err) {

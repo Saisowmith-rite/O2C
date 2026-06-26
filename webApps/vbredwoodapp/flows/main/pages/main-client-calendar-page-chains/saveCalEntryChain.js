@@ -3,59 +3,71 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-
+  /**
+   * Upserts a calendar day via ORDS (POST calendar). Client/location names are
+   * resolved to customer_id / country_id via the lookup maps; opportunity name
+   * (optional) resolves to opportunity_id from the live Opportunity master.
+   */
   class saveCalEntryChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
+      var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var rec = $page.variables.newCalEntry || {};
 
       if (!rec.client || !rec.location || !rec.date) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Client, Location and Date are required.',
+          summary: 'Validation', message: 'Client, Location and Date are required.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+
+      var custId = ($page.variables.ccClientMap || {})[rec.client];
+      var ctryId = ($page.variables.ccCountryMap || {})[rec.location];
+      if (custId == null || ctryId == null) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation', message: 'Could not resolve client/location to master records.',
           type: 'warning', displayMode: 'transient'
         });
         return;
       }
 
       var iso = String(rec.date).substring(0, 10);
-      var parts = iso.split('-');
-      var jsDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-      var disp = parts[2] + '-' + MONTHS[parseInt(parts[1], 10) - 1] + '-' + parts[0];
-      var work = rec.workday === 'Yes';
+      var oppMatch = ($page.variables.ccOppList || []).find(function (o) { return o.opportunity_name === rec.opp; });
 
-      var ccData = $page.variables.CC_DATA;
-      var client = ccData[rec.client];
-      if (!client) { client = { opps: [], locations: {} }; ccData[rec.client] = client; }
-      if (!client.locations[rec.location]) client.locations[rec.location] = [];
+      try {
+        const resp = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/upsertCalendarEntry',
+          body: {
+            customerId: custId, countryId: ctryId,
+            opportunityId: oppMatch ? oppMatch.opportunity_id : null,
+            calDate: iso, isWorkday: rec.workday === 'Yes' ? 'Y' : 'N',
+            description: (rec.description && String(rec.description).trim())
+              ? String(rec.description).trim()
+              : (rec.workday === 'Yes' ? 'Working Day' : 'Holiday'),
+            createdBy: actor
+          }
+        });
+        if (!resp.ok) {
+          throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        }
 
-      var arr = client.locations[rec.location];
-      var existing = arr.find(function (r) { return r.date === disp; });
-      if (existing) {
-        existing.work = work;
-        existing.desc = work ? 'Working Day' : 'Holiday';
-      } else {
-        arr.push({ date: disp, day: DAYS[jsDate.getDay()], desc: work ? 'Working Day' : 'Holiday', work: work });
-        arr.sort(function (a, b) {
-          return parseInt(a.date.substring(0, 2), 10) - parseInt(b.date.substring(0, 2), 10);
+        document.getElementById('calEntryDialog').close();
+        $page.variables.selectedLocation = rec.location;
+        $page.variables.selectedClient = rec.client;
+        await Actions.callChain(context, { chain: 'ccReloadChain' });
+
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Saved', message: 'Calendar entry for ' + iso + ' (' + rec.location + ') saved.',
+          type: 'confirmation', displayMode: 'transient'
+        });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Save Failed', message: err.message || 'Failed to save calendar entry.',
+          type: 'error', displayMode: 'transient'
         });
       }
-
-      document.getElementById('calEntryDialog').close();
-
-      // switch the view to the saved entry's client + location, then refresh
-      $page.variables.selectedLocation = rec.location;
-      $page.variables.selectedClient = rec.client;
-      await Actions.callChain(context, { chain: 'ccReloadChain' });
-
-      await Actions.fireNotificationEvent(context, {
-        summary: 'Saved',
-        message: 'Calendar entry for ' + disp + ' (' + rec.location + ') saved.',
-        type: 'confirmation', displayMode: 'transient'
-      });
     }
   }
 

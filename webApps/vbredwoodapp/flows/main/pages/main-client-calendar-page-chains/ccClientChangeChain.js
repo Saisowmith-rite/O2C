@@ -3,16 +3,26 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  /**
+   * When the client changes, narrow the opportunity dropdown to that client's
+   * opportunities (from the live Opportunity master) and reload the calendar.
+   */
   class ccClientChangeChain extends ActionChain {
 
     async run(context) {
       const { $page } = context;
       var client = $page.variables.selectedClient;
-      var data = ($page.variables.CC_DATA || {})[client];
-      var opps = (data && data.opps) || [];
+      var clientId = ($page.variables.ccClientMap || {})[client];
 
-      $page.variables.oppOptionsADP.data = opps.map(function (o) { return { value: o, label: o }; });
-      $page.variables.selectedOpp = opps.length ? opps[0] : '';
+      var opps = ($page.variables.ccOppList || []).filter(function (o) {
+        return Number(o.client_id) === Number(clientId);
+      }).map(function (o) {
+        return { value: o.opportunity_name, label: o.opportunity_name };
+      });
+
+      $page.variables.oppOptionsADP.data = opps;
+      $page.variables.dlgOppOptionsADP.data = opps;
+      $page.variables.selectedOpp = opps.length ? opps[0].value : '';
 
       await Actions.callChain(context, { chain: 'ccReloadChain' });
     }

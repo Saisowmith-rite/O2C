@@ -151,15 +151,20 @@
     },
     "selectedClient": {
       "type": "string",
-      "defaultValue": "Rite Digital",
+      "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "ccClientChangeChain" }] }
     },
-    "selectedOpp": { "type": "string", "defaultValue": "Rite O2C Implementation" },
+    "selectedOpp": { "type": "string", "defaultValue": "" },
     "selectedLocation": {
       "type": "string",
-      "defaultValue": "India",
+      "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "ccReloadChain" }] }
     },
+    "ccClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "ccCountryMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "ccOppList": { "type": "any", "defaultValue": [], "input": "none" },
+    "ccYear": { "type": "number", "defaultValue": 2026 },
+    "ccMonth": { "type": "number", "defaultValue": 6 },
     "calendarTitle": { "type": "string", "defaultValue": "" },
     "calendarADP": {
       "type": "vb/ArrayDataProvider2",
@@ -167,25 +172,15 @@
     },
     "clientOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "Rite Digital", "label": "Rite Digital" },
-          { "value": "HDFC Bank", "label": "HDFC Bank" },
-          { "value": "Infosys", "label": "Infosys" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "oppOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Rite O2C Implementation", "label": "Rite O2C Implementation" } ] }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "locationOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [ { "value": "India", "label": "India" }, { "value": "UK", "label": "UK" }, { "value": "USA", "label": "USA" } ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "workdayOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -193,11 +188,11 @@
     },
     "dlgOppOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [ { "value": "Rite O2C Implementation", "label": "Rite O2C Implementation" } ] }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "newCalEntry": {
       "type": "object",
-      "defaultValue": { "client": "Rite Digital", "opp": "Rite O2C Implementation", "location": "India", "date": "", "workday": "Yes" }
+      "defaultValue": { "client": "", "opp": "", "location": "", "date": "", "workday": "Yes" }
     },
     "pendingToggleDate": { "type": "string", "defaultValue": "", "input": "none" },
     "ccToggleTrigger": {
@@ -212,7 +207,7 @@
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "ccReloadChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadCcMastersChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
     "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] },

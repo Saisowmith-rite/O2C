@@ -31,9 +31,13 @@
     },
     "selectedProjectName": {
       "type": "string",
-      "defaultValue": "O2C Implementation Phase 1",
+      "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
     },
+    "tsProjectsMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "tsYear":  { "type": "number", "defaultValue": 2026 },
+    "tsMonth": { "type": "number", "defaultValue": 6 },
+    "ts_projPk":   { "type": "number", "defaultValue": null },
     "ts_projId":   { "type": "string", "defaultValue": "" },
     "ts_client":   { "type": "string", "defaultValue": "" },
     "ts_opp":      { "type": "string", "defaultValue": "" },
@@ -55,43 +59,54 @@
       "onValueChanged": { "chains": [{ "chain": "tsRecalcChain" }] }
     },
     "tsViewEmp": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsViewHeaderId": { "type": "number", "defaultValue": null, "input": "none" },
+    "tsViewTitle": { "type": "string", "defaultValue": "Daily Timesheet" },
+    "tsLines": { "type": "any", "defaultValue": [] },
+    "tsLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsLineType", "keyAttributes": "rowKey", "data": [] }
+    },
     "tsViewTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsViewChain" }] }
     },
     "projectNameOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "O2C Implementation Phase 1", "label": "O2C Implementation Phase 1" },
-          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
-          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     }
   },
   "types": {
     "tsRowType": {
       "emp": "string", "role": "string", "rate_num": "number",
-      "cap": "number", "leave": "number", "billable": "number", "nonbill": "number"
+      "cap": "number", "leave": "number", "billable": "number", "nonbill": "number",
+      "ts_header_id": "number"
+    },
+    "tsLineType": {
+      "rowKey": "string", "ts_line_id": "number", "entry_date": "string",
+      "billable_hours": "number", "non_billable_hours": "number",
+      "is_leave": "string", "remarks": "string"
     },
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "tsSelectProjectChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
     "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
-    "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] }
+    "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] },
+    "generateTimesheets": { "chains": [{ "chain": "generateTimesheetsChain" }] },
+    "addTsDay": { "chains": [{ "chain": "addTsDayChain" }] },
+    "saveTsLines": { "chains": [{ "chain": "saveTsLinesChain" }] }
   },
   "imports": {
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }

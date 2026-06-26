@@ -3,11 +3,7 @@
   "variables": {
     "allProjects": {
       "type": "any",
-      "defaultValue": [
-        { "project_id": "PRJ-2026-001", "project_name": "O2C Implementation Phase 1", "client": "Rite Digital", "opportunity": "Rite O2C Implementation", "opportunity_id": "OPP-2025-042", "order_id": "ORD-10045", "contract_id": "CTR-2026-001", "revenue_model": "T&M", "start_date": "2026-01-01", "end_date": "2026-12-31", "currency": "USD" },
-        { "project_id": "PRJ-2026-002", "project_name": "HDFC Digital Transformation", "client": "HDFC Bank", "opportunity": "HDFC Digital Transformation", "opportunity_id": "OPP-2025-043", "order_id": "ORD-10046", "contract_id": "CTR-2026-002", "revenue_model": "Capacity", "start_date": "2026-02-15", "end_date": "2026-08-14", "currency": "INR" },
-        { "project_id": "PRJ-2026-003", "project_name": "Infosys ERP Modernization", "client": "Infosys", "opportunity": "Infosys ERP Modernization", "opportunity_id": "OPP-2025-044", "order_id": "ORD-10047", "contract_id": "CTR-2026-003", "revenue_model": "Milestone", "start_date": "2026-03-01", "end_date": "2027-02-28", "currency": "GBP" }
-      ],
+      "defaultValue": [],
       "onValueChanged": { "chains": [{ "chain": "buildProjFilterOptionsChain" }] }
     },
     "projectsADP": {
@@ -15,11 +11,7 @@
       "defaultValue": {
         "itemType": "projectType",
         "keyAttributes": "project_id",
-        "data": [
-          { "project_id": "PRJ-2026-001", "project_name": "O2C Implementation Phase 1", "client": "Rite Digital", "opportunity": "Rite O2C Implementation", "opportunity_id": "OPP-2025-042", "order_id": "ORD-10045", "contract_id": "CTR-2026-001", "revenue_model": "T&M", "start_date": "2026-01-01", "end_date": "2026-12-31", "currency": "USD" },
-          { "project_id": "PRJ-2026-002", "project_name": "HDFC Digital Transformation", "client": "HDFC Bank", "opportunity": "HDFC Digital Transformation", "opportunity_id": "OPP-2025-043", "order_id": "ORD-10046", "contract_id": "CTR-2026-002", "revenue_model": "Capacity", "start_date": "2026-02-15", "end_date": "2026-08-14", "currency": "INR" },
-          { "project_id": "PRJ-2026-003", "project_name": "Infosys ERP Modernization", "client": "Infosys", "opportunity": "Infosys ERP Modernization", "opportunity_id": "OPP-2025-044", "order_id": "ORD-10047", "contract_id": "CTR-2026-003", "revenue_model": "Milestone", "start_date": "2026-03-01", "end_date": "2027-02-28", "currency": "GBP" }
-        ]
+        "data": []
       }
     },
     "filterCriterion": { "type": "any", "defaultValue": null },
@@ -105,6 +97,10 @@
       }
     },
     "editingProjectId": { "type": "any", "defaultValue": null },
+    "projClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "allOpps": { "type": "any", "defaultValue": [], "input": "none" },
     "projIdCounter": { "type": "number", "defaultValue": 4, "input": "none" },
     "pendingDeleteProjectId": { "type": "any", "defaultValue": null, "input": "none" },
     "pendingDeleteProjectName": { "type": "string", "defaultValue": "" },
@@ -114,37 +110,15 @@
     },
     "clientOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "Rite Digital", "label": "Rite Digital" },
-          { "value": "HDFC Bank", "label": "HDFC Bank" },
-          { "value": "Infosys", "label": "Infosys" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "oppOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "Rite O2C Implementation", "label": "Rite O2C Implementation" },
-          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
-          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "currencyOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "USD", "label": "USD" },
-          { "value": "INR", "label": "INR" },
-          { "value": "GBP", "label": "GBP" },
-          { "value": "EUR", "label": "EUR" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "modelOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -162,6 +136,7 @@
   "types": {
     "projectType": {
       "project_id": "string",
+      "project_pk": "number",
       "project_name": "string",
       "client": "string",
       "opportunity": "string",
@@ -177,7 +152,7 @@
     "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "buildProjFilterOptionsChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadProjectsChain" }, { "chain": "loadProjLovsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddProject": { "chains": [{ "chain": "openAddProjectChain" }] },
     "saveProject": { "chains": [{ "chain": "saveProjectChain" }] }

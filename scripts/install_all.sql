@@ -189,6 +189,40 @@ PROMPT [MIGRATION] T&M estimation wiring (RC_LABOR_LINE_ID on RLS line)...
 @@migrations/26_tm_estimation_wiring.sql
 
 -- ============================================================
+-- ACCRUAL — Revenue Accrual & Confirmation module
+-- (after core + models + opportunity master migration)
+-- Requires: migrations/05_opportunity_master.sql (oc_opportunities_master)
+-- ============================================================
+
+PROMPT
+PROMPT [ACCRUAL 1/7] Extend OC_PROJECT for accrual...
+@@accrual/01_extend_project.sql
+
+PROMPT
+PROMPT [ACCRUAL 2/7] Resource Allocation table...
+@@accrual/02_resource_allocation.sql
+
+PROMPT
+PROMPT [ACCRUAL 3/7] Client Calendar table...
+@@accrual/03_client_calendar.sql
+
+PROMPT
+PROMPT [ACCRUAL 4/7] Timesheet header + line tables...
+@@accrual/04_timesheet.sql
+
+PROMPT
+PROMPT [ACCRUAL 5/7] Accrual header/line/milestone-snap/BTG tables...
+@@accrual/05_accrual.sql
+
+PROMPT
+PROMPT [ACCRUAL 6/7] Accrual views...
+@@accrual/06_accrual_views.sql
+
+PROMPT
+PROMPT [ACCRUAL 7/7] Accrual ORDS module (oc.accrual)...
+@@accrual/07_accrual_ords.sql
+
+-- ============================================================
 
 PROMPT
 PROMPT ============================================================

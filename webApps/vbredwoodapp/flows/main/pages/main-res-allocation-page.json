@@ -41,9 +41,12 @@
     },
     "selectedProjectName": {
       "type": "string",
-      "defaultValue": "O2C Implementation Phase 1",
+      "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "raSelectProjectChain" }] }
     },
+    "raProjectsMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "raCountryMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "ra_projPk":  { "type": "number", "defaultValue": null },
     "ra_projId":  { "type": "string", "defaultValue": "" },
     "ra_client":  { "type": "string", "defaultValue": "" },
     "ra_opp":     { "type": "string", "defaultValue": "" },
@@ -74,14 +77,7 @@
     },
     "projectNameOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "O2C Implementation Phase 1", "label": "O2C Implementation Phase 1" },
-          { "value": "HDFC Digital Transformation", "label": "HDFC Digital Transformation" },
-          { "value": "Infosys ERP Modernization", "label": "Infosys ERP Modernization" }
-        ]
-      }
+      "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "employeeOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -122,7 +118,7 @@
   },
   "types": {
     "resourceType": {
-      "res_id": "string", "emp_name": "string", "emp_id": "string", "org_desig": "string",
+      "res_id": "string", "alloc_pk": "number", "emp_name": "string", "emp_id": "string", "org_desig": "string",
       "alloc_start": "string", "alloc_end": "string", "billing": "string", "res_type": "string",
       "country": "string", "client_role": "string", "grade": "string", "corp_cost": "string",
       "bill_rate": "string", "currency": "string", "hrs_day": "number", "alloc_pct": "string"
@@ -130,7 +126,7 @@
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
-    "vbEnter": { "chains": [{ "chain": "raSelectProjectChain" }] },
+    "vbEnter": { "chains": [{ "chain": "loadRaProjectsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "accrualNavChain" }] },
     "openAddResource": { "chains": [{ "chain": "openAddResourceChain" }] },
     "saveResource": { "chains": [{ "chain": "saveResourceChain" }] }
