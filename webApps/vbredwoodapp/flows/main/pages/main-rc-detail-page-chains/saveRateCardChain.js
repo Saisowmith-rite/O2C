@@ -75,6 +75,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lines = $page.variables.linesArray || [];
 
+      /* For Capacity/Milestone: derive estimated_revenue from the live milestone
+         amounts BEFORE buildPayload runs. This ensures updateRateCard writes the
+         correct value to oc_rate_card.estimated_revenue, so loadDetailPageChain
+         reads it correctly after save — no stale 88,000 ever again. */
+      if (hdr.revenueModel === 'Capacity' || hdr.revenueModel === 'Milestone') {
+        var milestoneTotal = lines.reduce(function(sum, ln) {
+          return sum + (Number(ln.fixedAmount) || 0);
+        }, 0);
+        hdr.estimatedRevenue = milestoneTotal;
+        $page.variables.headerRecord.estimatedRevenue = milestoneTotal;
+        if (milestoneTotal > 0) {
+          lines = lines.map(function(ln) {
+            return Object.assign({}, ln, {
+              percentOfTotal: parseFloat(((Number(ln.fixedAmount) || 0) / milestoneTotal * 100).toFixed(3))
+            });
+          });
+        }
+      }
+
       var customersData = $page.variables.customersADP.data || [];
       hdr.clientName = $page.functions.resolveCustomerName(customersData, hdr.clientId);
 
@@ -141,6 +160,61 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         result = result || {};
 
         var createdId = result.rateCardId || result.rate_card_id;
+        var savedRcId = isEdit ? $page.variables.rateCardId : createdId;
+        var rcModel   = hdr.revenueModel || '';
+
+        /* For Capacity/Milestone RCs, sync estimated_revenue, percent_of_total,
+           and recompute PNL for all linked estimations. Non-fatal. */
+        if (savedRcId && (rcModel === 'Capacity' || rcModel === 'Milestone')) {
+          try {
+            var syncResp = await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: actor })
+            });
+            if (syncResp.ok) {
+              /* estimated_revenue is now correct in DB via updateRateCard payload;
+                 this call is for PNL recomputation on linked estimations only. */
+              await syncResp.json();
+            }
+          } catch (syncErr) {
+            console.warn('[saveRateCardChain] sync-milestone-pnl non-fatal:', syncErr && syncErr.message);
+          }
+        }
+
+        /* Save labour lines for all models (Volume, Capacity, Milestone; T&M handled inline).
+           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest. */
+        try {
+          var labourLines = $page.variables.labourRatesData || [];
+          var rcUom       = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || null;
+          if (savedRcId) {
+            var labourPayload = {
+              user:  actor,
+              lines: labourLines.map(function(lr) {
+                return {
+                  lineId:             lr.lineId          || null,
+                  roleCatalogueId:    lr.roleCatalogueId || null,
+                  roleName:           lr.clientRole      || '',
+                  country:            lr.country         || '',
+                  uom:                lr.uom             || rcUom,
+                  uomBillRate:        lr.uomBillRate     || 0,
+                  effectiveStartDate: lr.effStart        || null,
+                  effectiveEndDate:   lr.effEnd          || null
+                };
+              })
+            };
+            await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/labor-lines/sync',
+              {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(labourPayload)
+              }
+            );
+          }
+        } catch (labourErr) {
+          console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
+        }
 
         if (!isEdit && createdId) {
           $page.variables.rateCardId  = createdId;

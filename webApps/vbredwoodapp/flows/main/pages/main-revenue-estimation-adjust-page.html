@@ -55,7 +55,7 @@
       </div>
     </oj-bind-if>
 
-    <!-- ADJUST REVENUE CARD -->
+    <!-- ADJUST REVENUE CARD — same for all models -->
     <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Adjust Revenue</div>
@@ -67,8 +67,8 @@
           <oj-input-text label-hint="Margin %"      value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"                                  readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <!-- Row 2: adjusted revenue (editable) + derived figures -->
-        <oj-form-layout max-columns="3" label-edge="top">
+        <!-- Row 2: target revenue input + derived figures -->
+        <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:16px;">
           <oj-input-number label-hint="Adjusted Revenue"
             value="{{ $variables.adjustedRevenue }}"
             readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
@@ -81,23 +81,16 @@
             readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <!-- Apply discount + applied note -->
         <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
-          <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <oj-button label="Apply Discount Uniformly Across Roles" chroming="callToAction"
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <oj-button label="Save" chroming="callToAction"
                        disabled="[[ !($variables.adjustedRevenue > 0) ]]"
-                       on-oj-action="[[ function(){ $page.variables.applyDialogOpen = true; } ]]"></oj-button>
+                       on-oj-action="[[ function(){ $page.variables.saveTrigger = ($page.variables.saveTrigger || 0) + 1; } ]]"></oj-button>
             <oj-bind-if test="[[ $variables.discountApplied ]]">
-              <span style="font-size:12px; color:#64748B;">
-                Discount of <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> has been applied to the Bill Rate/hr of all roles.
+              <span style="font-size:12px; color:#16A34A;">
+                &#10003; Discount of <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> applied to all bill rates. Update the Rate Card to match before saving the estimation.
               </span>
             </oj-bind-if>
-          </div>
-
-          <!-- Save -->
-          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
-            <oj-button label="Save" chroming="callToAction"
-                       on-oj-action="[[ function(){ $page.variables.saveTrigger = ($page.variables.saveTrigger || 0) + 1; } ]]"></oj-button>
           </div>
         </oj-bind-if>
       </div>
@@ -106,25 +99,3 @@
   </div>
 
 </oj-sp-smart-search-page>
-
-<!-- Apply Discount confirmation -->
-<oj-bind-if test="[[ $variables.applyDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Apply Discount Uniformly" style="min-width:440px;"
-             cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.applyDialogOpen = false; } ]]">
-    <div slot="body" style="padding:8px 16px; color:#475569;">
-      <p style="margin:0;">Apply the calculated discount of
-        <strong><oj-bind-text value="[[ $page.functions.discountPctRaw($variables.adjustedRevenue, $variables.grossRevenue) + '%' ]]"></oj-bind-text></strong>
-        uniformly to the Bill Rate/hr of all roles in the Resource Loading?</p>
-      <p style="margin:10px 0 0; font-size:12px; color:#64748B;">If No, you can instead adjust individual rates in the Rate Card to arrive at the desired revenue.</p>
-    </div>
-    <div slot="footer">
-      <oj-button label="No" on-oj-action="[[ function(){ $page.variables.applyDialogOpen = false; } ]]"></oj-button>
-      <oj-button label="Yes, Apply to All Roles" chroming="callToAction"
-                 on-oj-action="[[ function(){
-                   $page.variables.applyDialogOpen = false;
-                   $page.variables.applyTrigger = ($page.variables.applyTrigger || 0) + 1;
-                 } ]]"></oj-button>
-    </div>
-  </oj-dialog>
-</oj-bind-if>

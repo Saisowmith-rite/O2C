@@ -38,6 +38,37 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 var bDraft = sessionStorage.getItem('rcUomBillableDraft');
                 if (bDraft) { $page.variables.uomBillableEntries = JSON.parse(bDraft); }
               } catch (e) { /* no-op */ }
+              if (rcId) {
+                try {
+                  var draftLabourResp = await fetch(
+                    'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcId + '/labor-lines',
+                    { credentials: 'include', headers: { 'Accept': 'application/json' } }
+                  );
+                  if (draftLabourResp.ok) {
+                    var draftLabourBody = await draftLabourResp.json();
+                    var draftLabourItems = (draftLabourBody && draftLabourBody.items) || [];
+                    var draftLabourArr = draftLabourItems.map(function(item) {
+                      var catName  = item.catalogue_role_name || item.role_name || '';
+                      var catGrade = item.catalogue_band_grade || item.band_grade || '';
+                      return {
+                        id:              item.line_id,
+                        lineId:          item.line_id,
+                        roleCatalogueId: item.role_catalogue_id || null,
+                        clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
+                        country:         item.country   || '',
+                        uom:             item.uom       || '',
+                        effStart:        item.effective_start_date || null,
+                        effEnd:          item.effective_end_date   || null,
+                        uomBillRate:     item.uom_bill_rate        || 0
+                      };
+                    });
+                    var draftMaxId = draftLabourArr.reduce(function(m, it) { return Math.max(m, it.id || 0); }, 0);
+                    $page.variables.labourRatesData     = draftLabourArr;
+                    $page.variables.labourLinesADP.data = draftLabourArr;
+                    $page.variables.labourIdCounter     = draftMaxId + 1;
+                  }
+                } catch (e) { /* non-fatal */ }
+              }
               $page.variables.isFetching = false;
               return;
             }
@@ -142,6 +173,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.linesArray    = displayLines;
           $page.variables.linesADP.data = displayLines;
 
+          /* For Capacity/Milestone: always derive estimated_revenue from
+             the loaded milestone lines so the header reflects the true sum,
+             regardless of what the DB column currently holds. */
+          if (rc.revenueModel === 'Capacity' || rc.revenueModel === 'Milestone') {
+            var lineTotal = displayLines.reduce(function(sum, ln) {
+              return sum + (Number(ln.fixedAmount) || 0);
+            }, 0);
+            $page.variables.headerRecord.estimatedRevenue = lineTotal;
+          }
+
           $page.variables.isDirty       = false;
           setTimeout(function() { $page.variables.isDirty = false; }, 500);
 
@@ -155,6 +196,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
           } catch (appErr) {
             console.warn('Could not load approval history:', appErr.message);
+          }
+
+          try {
+            var labourResp = await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcId + '/labor-lines',
+              { credentials: 'include', headers: { 'Accept': 'application/json' } }
+            );
+            if (labourResp.ok) {
+              var labourBody = await labourResp.json();
+              var labourItems = (labourBody && labourBody.items) || [];
+              var labourArr = labourItems.map(function(item) {
+                var catName  = item.catalogue_role_name || item.role_name || '';
+                var catGrade = item.catalogue_band_grade || item.band_grade || '';
+                return {
+                  id:              item.line_id,
+                  lineId:          item.line_id,
+                  roleCatalogueId: item.role_catalogue_id || null,
+                  clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
+                  country:         item.country   || '',
+                  uom:             item.uom       || '',
+                  effStart:        item.effective_start_date || null,
+                  effEnd:          item.effective_end_date   || null,
+                  uomBillRate:     item.uom_bill_rate        || 0
+                };
+              });
+              var maxId = labourArr.reduce(function(m, it) { return Math.max(m, it.id || 0); }, 0);
+              $page.variables.labourRatesData     = labourArr;
+              $page.variables.labourLinesADP.data = labourArr;
+              $page.variables.labourIdCounter     = maxId + 1;
+            }
+          } catch (labErr) {
+            console.warn('Could not load labour lines:', labErr.message);
           }
         }
       } catch (err) {
