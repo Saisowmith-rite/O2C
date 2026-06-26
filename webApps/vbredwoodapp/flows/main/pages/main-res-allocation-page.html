@@ -128,14 +128,13 @@
            dialog-title="[[ 'Resource Details — ' + ($variables.viewResource.emp_name || '') ]]"
            cancel-behavior="icon" style="min-width:680px;">
   <div slot="body">
-    <oj-form-layout max-columns="2" label-edge="top" readonly="true">
+    <oj-form-layout max-columns="2" label-edge="top">
       <oj-input-text label-hint="Resource ID"        value="[[ $variables.viewResource.res_id ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Employee Name"      value="[[ $variables.viewResource.emp_name ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Employee ID"        value="[[ $variables.viewResource.emp_id ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Org Designation"    value="[[ $variables.viewResource.org_desig ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Client Role"        value="[[ $variables.viewResource.client_role ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Grade"              value="[[ $variables.viewResource.grade ]]" readonly="true"></oj-input-text>
-      <oj-input-text label-hint="Skill"              value="[[ $variables.viewResource.skill ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Allocation Start"   value="[[ $variables.viewResource.alloc_start ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Allocation End"     value="[[ $variables.viewResource.alloc_end ]]" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Billing Status"     value="[[ $variables.viewResource.billing ]]" readonly="true"></oj-input-text>
