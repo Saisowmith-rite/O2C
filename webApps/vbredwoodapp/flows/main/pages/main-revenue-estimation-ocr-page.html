@@ -154,7 +154,7 @@
 
 <!-- Add / Edit Dialog -->
 <oj-bind-if test="[[ $variables.addLineDialogOpen ]]">
-  <oj-dialog id="addOcrDialog" initial-visibility="show"
+  <oj-dialog drag-affordance="title-bar" id="addOcrDialog" initial-visibility="show"
              style="min-width:580px; max-width:700px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; $page.variables.editOcrId = null; } ]]">
@@ -262,7 +262,7 @@
 
 <!-- Delete Confirm Dialog -->
 <oj-bind-if test="[[ $variables.deleteConfirmOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Delete Line" style="min-width:360px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Delete Line" style="min-width:360px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px; color:#475569;">

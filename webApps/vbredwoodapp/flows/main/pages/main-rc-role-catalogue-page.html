@@ -155,7 +155,7 @@
   </div>
 
   <!-- Add / Edit Role Dialog -->
-  <oj-dialog id="addRoleDialog" dialog-title="[[ $variables.editingRoleId ? 'Edit Role' : 'Add Role to Catalogue' ]]" cancel-behavior="icon" style="min-width:600px; max-width:700px;">
+  <oj-dialog drag-affordance="title-bar" id="addRoleDialog" dialog-title="[[ $variables.editingRoleId ? 'Edit Role' : 'Add Role to Catalogue' ]]" cancel-behavior="icon" style="min-width:600px; max-width:700px;">
     <div slot="body" style="padding:12px 20px;">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
@@ -212,7 +212,7 @@
   </oj-dialog>
 
   <!-- Confirm Delete Role Dialog -->
-  <oj-dialog id="confirmDeleteRoleDialog" dialog-title="Delete Role" cancel-behavior="icon" style="min-width:400px;">
+  <oj-dialog drag-affordance="title-bar" id="confirmDeleteRoleDialog" dialog-title="Delete Role" cancel-behavior="icon" style="min-width:400px;">
     <div slot="body" style="padding:8px 16px;">
       <p style="margin:0; color:var(--rw-ink-2);">
         Are you sure you want to delete role "<oj-bind-text value="[[ $variables.pendingDeleteRoleName ]]"></oj-bind-text>"?

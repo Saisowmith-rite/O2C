@@ -74,7 +74,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Add Calendar Entry -->
-<oj-dialog id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
+<oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"

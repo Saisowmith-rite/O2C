@@ -205,7 +205,7 @@
 
 <!-- Delete Confirm Dialog -->
 <oj-bind-if test="[[ $variables.deleteConfirmOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Delete Resource" style="min-width:420px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Delete Resource" style="min-width:420px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.deleteConfirmOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px; color:#475569;">
@@ -224,7 +224,7 @@
 
 <!-- Add / Edit Resource Dialog -->
 <oj-bind-if test="[[ $variables.addResourceDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="[[ $variables.editRlsRow ? 'Edit Resource — Resource Loading' : 'Add Resource — Resource Loading' ]]"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="[[ $variables.editRlsRow ? 'Edit Resource — Resource Loading' : 'Add Resource — Resource Loading' ]]"
              style="min-width:780px; max-height:92vh;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountYears = []; } ]]">

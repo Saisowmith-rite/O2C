@@ -118,7 +118,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete Group Confirm Dialog -->
-<oj-dialog id="confirmDeleteGroupDialog" dialog-title="Delete Group" cancel-behavior="icon" style="min-width:400px;"
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteGroupDialog" dialog-title="Delete Group" cancel-behavior="icon" style="min-width:400px;"
            on-oj-open="[[ function(){ $page.variables.deleteGroupError = ''; } ]]">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete group "<oj-bind-text value="[[ $variables.pendingDeleteGroupName ]]"></oj-bind-text>"?</p>
@@ -149,7 +149,7 @@
 </oj-dialog>
 
 <!-- Group Dialog (Add / Edit) -->
-<oj-dialog id="addGroupDialog" dialog-title="[[ $variables.editingGroupId ? 'Edit Group' : 'Add Group' ]]"
+<oj-dialog drag-affordance="title-bar" id="addGroupDialog" dialog-title="[[ $variables.editingGroupId ? 'Edit Group' : 'Add Group' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
