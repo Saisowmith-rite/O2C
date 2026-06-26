@@ -89,11 +89,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var newId = respBody.estimationId || respBody.estimation_id;
 
         /* Reset all new-estimation form fields */
-        $page.variables.newEst_isNewOpp          = false;
         $page.variables.newEst_client            = '';
         $page.variables.newEst_opportunity       = '';
         $page.variables.newEst_opportunityId     = null;
-        $page.variables.newEst_oppRcId           = null;
         $page.variables.newEst_rateCardId        = null;
         $page.variables.newEst_model             = null;
         $page.variables.newEst_currency          = null;
