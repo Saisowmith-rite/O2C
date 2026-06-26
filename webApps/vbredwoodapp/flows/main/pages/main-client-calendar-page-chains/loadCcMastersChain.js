@@ -60,10 +60,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.clientOptionsADP.data = clientOpts;
       $page.variables.locationOptionsADP.data = locOpts;
 
-      if (clientOpts.length) $page.variables.selectedClient = clientOpts[0].value;
-      if (locOpts.length)    $page.variables.selectedLocation = locOpts[0].value;
-
-      await Actions.callChain(context, { chain: 'ccClientChangeChain' });
+      // Do NOT auto-select anything — the user picks Client first (which filters
+      // the Opportunity dropdown via ccClientChangeChain), then Location.
     }
   }
 
