@@ -69,23 +69,7 @@
             </span>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
-            <oj-button label="Edit" chroming="borderless" display="icons"
-                       on-oj-action="[[ function(){
-                         var row = cell.row;
-                         if (!row) return;
-                         $page.variables.editingResId = row.res_id;
-                         $page.variables.newResourceRecord = {
-                           emp_name: row.emp_name, emp_id: row.emp_id,
-                           alloc_start: $page.functions.toIso(row.alloc_start), alloc_end: $page.functions.toIso(row.alloc_end),
-                           billing: row.billing, res_type: row.res_type, country: row.country,
-                           client_role: row.client_role, grade: row.grade,
-                           corp_cost: row.corp_cost, bill_rate: row.bill_rate,
-                           hrs_day: row.hrs_day, alloc_pct: parseInt(row.alloc_pct, 10) || 0
-                         };
-                         document.getElementById('resourceDialog').open();
-                       } ]]">
-              <span slot="startIcon" class="oj-ux-ico-edit"></span>
-            </oj-button>
+            <!-- Edit hidden: resource details are sourced from RitePulse and are read-only. -->
             <oj-button label="Delete" chroming="borderless" display="icons"
                        on-oj-action="[[ function(){
                          $page.variables.pendingDeleteResId = cell.row.res_id;
