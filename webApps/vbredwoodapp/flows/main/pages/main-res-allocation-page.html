@@ -1,20 +1,5 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<style>
-  /* Let Resource Lines column headers wrap to two lines instead of truncating,
-     so full labels show alongside the sort arrows. */
-  #resourcesTable .oj-table-column-header-text {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    line-height: 1.2;
-  }
-  #resourcesTable .oj-table-column-header-cell {
-    height: auto;
-    vertical-align: middle;
-  }
-</style>
-
 <oj-sp-smart-search-page
   id="resAllocationHome"
   page-title="Resource Allocation"
@@ -57,7 +42,7 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
-          layout="fixed" style="width:100%; min-width:1880px;"
+          style="width:100%; min-width:1880px;"
           columns='[
             {"headerText":"Resource ID","field":"res_id","width":"110px"},
             {"headerText":"Employee Name","field":"emp_name","width":"180px"},
