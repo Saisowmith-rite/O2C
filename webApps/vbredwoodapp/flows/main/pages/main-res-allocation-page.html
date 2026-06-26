@@ -42,34 +42,26 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
-          scroll-policy="loadMoreOnScroll"
-          scroll-policy-options='{"fetchSize": 50}'
-          style="width:100%; height:calc(100vh - 400px); min-height:240px;"
+          style="width:100%;"
           columns='[
-            {"headerText":"Resource ID","field":"res_id","width":"110px","frozenEdge":"start"},
-            {"headerText":"Employee Name","field":"emp_name","width":"180px","frozenEdge":"start"},
-            {"headerText":"Client Role","field":"client_role","width":"150px","frozenEdge":"start"},
-            {"headerText":"Emp ID","field":"emp_id","width":"90px"},
-            {"headerText":"Org Designation","field":"org_desig","width":"150px"},
-            {"headerText":"Alloc Start","field":"alloc_start","width":"110px"},
-            {"headerText":"Alloc End","field":"alloc_end","width":"110px"},
-            {"headerText":"Billing Status","template":"billingTmpl","width":"120px","sortable":"disabled"},
-            {"headerText":"Resource Type","field":"res_type","width":"130px"},
-            {"headerText":"Country","field":"country","width":"100px"},
-            {"headerText":"Grade","field":"grade","width":"80px"},
-            {"headerText":"Corp Cost/hr","field":"corp_cost","width":"120px"},
-            {"headerText":"Bill Rate/hr","field":"bill_rate","width":"120px"},
-            {"headerText":"Currency","field":"currency","width":"100px"},
-            {"headerText":"Hrs/Day","field":"hrs_day","width":"90px"},
-            {"headerText":"Alloc %","field":"alloc_pct","width":"90px"}
+            {"headerText":"Resource ID","field":"res_id","width":"140px"},
+            {"headerText":"Employee Name","field":"emp_name","width":"24%"},
+            {"headerText":"Client Role","field":"client_role","width":"18%"},
+            {"headerText":"Allocation Start","field":"alloc_start","width":"160px"},
+            {"headerText":"Allocation End","field":"alloc_end","width":"160px"},
+            {"headerText":"Country","field":"country","width":"14%"},
+            {"headerText":"Actions","template":"viewTmpl","width":"110px","sortable":"disabled"}
           ]'>
-          <template slot="billingTmpl" data-oj-as="cell">
-            <span class="chip"
-                  :style="[[ cell.row.billing === 'Billable' ? 'background:#E0F2FE;color:#0369A1;' : 'background:#F0FDF4;color:#166534;' ]]">
-              <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
-            </span>
+          <template slot="viewTmpl" data-oj-as="cell">
+            <oj-button label="View details" chroming="borderless" display="icons"
+                       title="View all details"
+                       on-oj-action="[[ function(){
+                         $page.variables.viewResource = cell.row;
+                         document.getElementById('viewResourceDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
+            </oj-button>
           </template>
-          <!-- Actions (Edit/Delete) hidden: resource lines are sourced from RitePulse and are read-only for now. -->
         </oj-table>
       </div>
     </div>
@@ -128,5 +120,35 @@
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('resourceDialog').close(); } ]]"></oj-button>
     <oj-button label="[[ $variables.editingResId ? 'Save Changes' : 'Add Resource' ]]" chroming="solid" on-oj-action="[[$listeners.saveResource]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- View all details (read-only) -->
+<oj-dialog id="viewResourceDialog"
+           dialog-title="[[ 'Resource Details — ' + ($variables.viewResource.emp_name || '') ]]"
+           cancel-behavior="icon" style="min-width:680px;">
+  <div slot="body">
+    <oj-form-layout max-columns="2" label-edge="top" readonly="true">
+      <oj-input-text label-hint="Resource ID"        value="[[ $variables.viewResource.res_id ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Employee Name"      value="[[ $variables.viewResource.emp_name ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Employee ID"        value="[[ $variables.viewResource.emp_id ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Org Designation"    value="[[ $variables.viewResource.org_desig ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Client Role"        value="[[ $variables.viewResource.client_role ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Grade"              value="[[ $variables.viewResource.grade ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Skill"              value="[[ $variables.viewResource.skill ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation Start"   value="[[ $variables.viewResource.alloc_start ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation End"     value="[[ $variables.viewResource.alloc_end ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Billing Status"     value="[[ $variables.viewResource.billing ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Resource Type"      value="[[ $variables.viewResource.res_type ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Country"            value="[[ $variables.viewResource.country ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Corp Cost / Hr"     value="[[ $variables.viewResource.corp_cost ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Bill Rate / Hr"     value="[[ $variables.viewResource.bill_rate ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Currency"           value="[[ $variables.viewResource.currency ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Billable Hrs / Day" value="[[ $variables.viewResource.hrs_day ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation %"       value="[[ $variables.viewResource.alloc_pct ]]" readonly="true"></oj-input-text>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Close" chroming="solid" on-oj-action="[[ function(){ document.getElementById('viewResourceDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>

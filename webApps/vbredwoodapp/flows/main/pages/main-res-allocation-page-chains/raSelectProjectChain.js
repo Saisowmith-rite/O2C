@@ -57,6 +57,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               country:     r.country_name,
               client_role: r.client_role_name,
               grade:       r.grade,
+              skill:       r.skill,
               corp_cost:   r.corp_cost_per_hr != null ? String(r.corp_cost_per_hr) : '',
               bill_rate:   r.bill_rate_per_hr != null ? String(r.bill_rate_per_hr) : '',
               currency:    r.rate_currency,
