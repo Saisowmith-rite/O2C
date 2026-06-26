@@ -23,26 +23,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // Only fetch corp rates when both role and country are selected
       if (!roleId || !countryId) return;
 
-      /* Run corp-rates fetch and RC bill-rate lookup in parallel */
-      var corpRateResp, rcBillRate = null;
+      /* Run corp-rates and RC bill-rate lookups in parallel using direct fetch()
+         so URL parameter names match ORDS bind variables exactly. */
+      var corpRateItems = [], rcBillRate = null;
       try {
+        var ORDS_BASE    = 'https://ords-sit.rite.digital/ords/o2c_uat';
         var estimationId = $page.variables.estimationId;
-        var rcLookupUrl  = 'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' +
+
+        var corpRatesUrl = ORDS_BASE + '/oc/estimations/corp-rates' +
+                           '?roleId='    + encodeURIComponent(roleId) +
+                           '&countryId=' + encodeURIComponent(countryId);
+        var rcLookupUrl  = ORDS_BASE + '/oc/estimations/' +
                            estimationId + '/rc-bill-rate' +
                            '?corp_role_id=' + encodeURIComponent(roleId) +
-                           '&country_id='  + encodeURIComponent(countryId);
+                           '&country_id='   + encodeURIComponent(countryId);
 
-        var [corpResp, rcResp] = await Promise.all([
-          Actions.callRest(context, {
-            endpoint:   'oc_estimation/getCorpRates',
-            parameters: { roleId: roleId, countryId: countryId }
-          }),
-          fetch(rcLookupUrl, { credentials: 'include', headers: { 'Accept': 'application/json' } })
+        var [corpJson, rcResp] = await Promise.all([
+          fetch(corpRatesUrl, { credentials: 'include', headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .catch(function()  { return null; }),
+          fetch(rcLookupUrl,  { credentials: 'include', headers: { 'Accept': 'application/json' } })
             .then(function(r) { return r.ok ? r.json() : null; })
             .catch(function()  { return null; })
         ]);
 
-        corpRateResp = corpResp;
+        corpRateItems = (corpJson && corpJson.items) || [];
 
         if (rcResp && rcResp.bill_rate_per_hour != null) {
           rcBillRate = rcResp.bill_rate_per_hour;
@@ -52,41 +57,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       try {
-        if (corpRateResp && corpRateResp.ok) {
-          var allItems = (corpRateResp.body && corpRateResp.body.items) || [];
-          var currencyCode = $page.variables.currencyCode || 'INR';
+        var currencyCode = $page.variables.currencyCode || 'INR';
+        var items = corpRateItems.filter(function(r) { return r.currency_code === currencyCode; });
 
-          /* Filter by estimation currency — same role/country may have INR and USD rows */
-          var items = allItems.filter(function(r) {
-            return r.currency_code === currencyCode;
+        if (items.length === 0) {
+          /* Clear stale value from any previously selected role */
+          $page.variables.newRls_corpRate = '';
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Corp Rate Not Defined',
+            message: 'No active Corp Rate Master entry found for this role / country / ' + currencyCode + '. Please define it before saving.',
+            type: 'warning',
+            displayMode: 'transient'
           });
-
-          if (items.length === 0) {
-            /* No entry for this role/country/currency — warn the user */
-            await Actions.fireNotificationEvent(context, {
-              summary: 'Corp Rate Not Defined',
-              message: 'No active Corp Rate Master entry found for this role / country / ' + currencyCode + '. Please define it before saving.',
-              type: 'warning',
-              displayMode: 'transient'
-            });
-          } else {
-            var rate = items[0];
-            if (rate.cost_per_hr != null) { $page.variables.newRls_corpRate = String(rate.cost_per_hr); }
-          }
+        } else {
+          if (items[0].cost_per_hr != null) { $page.variables.newRls_corpRate = String(items[0].cost_per_hr); }
         }
 
-        /* Bill rate priority: RC labour line > corp master revenue_rate_per_hr.
-           Only seed when the field is empty — preserves manually entered rates on edit. */
+        /* Bill rate priority: RC labour line > corp master revenue_rate_per_hr. */
         if (!$page.variables.newRls_billRate) {
           if (rcBillRate != null) {
             $page.variables.newRls_billRate = String(rcBillRate);
-          } else if (corpRateResp && corpRateResp.ok) {
-            var allItemsFallback = (corpRateResp.body && corpRateResp.body.items) || [];
-            var currFallback     = $page.variables.currencyCode || 'INR';
-            var matchFallback    = allItemsFallback.filter(function(r) { return r.currency_code === currFallback; });
-            if (matchFallback.length > 0 && matchFallback[0].revenue_rate_per_hr != null) {
-              $page.variables.newRls_billRate = String(matchFallback[0].revenue_rate_per_hr);
-            }
+          } else if (items.length > 0 && items[0].revenue_rate_per_hr != null) {
+            $page.variables.newRls_billRate = String(items[0].revenue_rate_per_hr);
           }
         }
       } catch (err) {
