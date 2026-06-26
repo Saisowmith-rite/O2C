@@ -1,0 +1,533 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OC Revenue Accrual & Confirmation Service",
+    "description": "Endpoints from ORDS module oc.accrual — projects, resource allocation, client calendar, timesheet, and accrual confirmation.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "vb-catalog://backends/oc_accrual",
+      "description": "ORDS Cleanserite schema (resolved via VBCS catalog)"
+    }
+  ],
+  "paths": {
+
+    "/oc/accrual/projects": {
+      "get": {
+        "operationId": "getAccrualProjects",
+        "summary": "List active projects with accrual context",
+        "x-vb": { "actionHint": "getMany" },
+        "responses": {
+          "200": {
+            "description": "Project headers",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProjectHeaderCollection" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create a project",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProjectPayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+    "/oc/accrual/projects/{id}": {
+      "put": {
+        "operationId": "updateProject",
+        "summary": "Update a project",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProjectPayload" } } } },
+        "responses": { "200": { "description": "Updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "summary": "Delete a project",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/projects/{id}/resources": {
+      "get": {
+        "operationId": "getProjectResources",
+        "summary": "Resource allocations for a project",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resource allocation lines",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResourceAllocationCollection" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addProjectResource",
+        "summary": "Add a resource allocation",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResourceAllocationPayload" } } }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/resources": {
+      "post": {
+        "operationId": "createResourceAllocation",
+        "summary": "Create a resource allocation (projectId in body)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResourceAllocationPayload" } } }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } }
+        }
+      }
+    },
+    "/oc/accrual/resources/{id}": {
+      "put": {
+        "operationId": "updateResource",
+        "summary": "Update a resource allocation",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResourceAllocationPayload" } } }
+        },
+        "responses": { "200": { "description": "Updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      },
+      "delete": {
+        "operationId": "deleteResource",
+        "summary": "Remove a resource allocation",
+        "x-vb": { "actionHint": "delete" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/calendar/{customerId}/{countryId}/{year}/{month}": {
+      "get": {
+        "operationId": "getClientCalendar",
+        "summary": "Client calendar for a client+location+month",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "customerId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "countryId",  "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "year",       "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "month",      "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Calendar days", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CalendarCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/calendar": {
+      "post": {
+        "operationId": "upsertCalendarEntry",
+        "summary": "Create or update a calendar day",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CalendarPayload" } } }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/timesheet/{projectId}/{year}/{month}": {
+      "get": {
+        "operationId": "getTimesheetHeaders",
+        "summary": "Monthly timesheet headers for a project",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "year",      "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "month",     "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Timesheet headers", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetHeaderCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/timesheet/header/{id}": {
+      "put": {
+        "operationId": "updateTimesheetHeader",
+        "summary": "Update monthly timesheet header hours",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetHeaderPayload" } } } },
+        "responses": { "200": { "description": "Updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/timesheet": {
+      "post": {
+        "operationId": "createTimesheet",
+        "summary": "Create a monthly timesheet header",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetCreatePayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+    "/oc/accrual/timesheet/lines/{headerId}": {
+      "get": {
+        "operationId": "getTimesheetLines",
+        "summary": "Daily timesheet lines for a header",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "headerId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Daily lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetLineCollection" } } } }
+        }
+      },
+      "post": {
+        "operationId": "createTimesheetLine",
+        "summary": "Add a daily timesheet line",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "headerId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetLinePayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/timesheet/lines/{lineId}/update": {
+      "put": {
+        "operationId": "updateTimesheetLine",
+        "summary": "Update a daily timesheet line (T&M adjustment)",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "lineId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TimesheetLinePayload" } } } },
+        "responses": { "200": { "description": "Updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals": {
+      "get": {
+        "operationId": "getAccruals",
+        "summary": "List accruals (Accrual Confirmation List)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string" }, "description": "ORDS filter expression" }
+        ],
+        "responses": {
+          "200": { "description": "Accrual list rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualListCollection" } } } }
+        }
+      },
+      "post": {
+        "operationId": "createAccrual",
+        "summary": "Create an accrual for a project + month",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateAccrualPayload" } } } },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}": {
+      "get": {
+        "operationId": "getAccrualById",
+        "summary": "Accrual header detail",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Accrual header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualHeaderCollection" } } } }
+        }
+      },
+      "put": {
+        "operationId": "saveAccrualDraft",
+        "summary": "Save draft accrual header",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SaveAccrualPayload" } } } },
+        "responses": { "200": { "description": "Saved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/lines": {
+      "get": {
+        "operationId": "getAccrualLines",
+        "summary": "Accrual detail lines (per resource)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Accrual lines", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualLineCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/confirm": {
+      "post": {
+        "operationId": "confirmAccrual",
+        "summary": "Confirm revenue accrual (Draft -> Confirmed)",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmAccrualPayload" } } } },
+        "responses": { "200": { "description": "Confirmed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/milestones": {
+      "get": {
+        "operationId": "getAccrualMilestones",
+        "summary": "Milestone snapshot for an accrual",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Milestone snapshot", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MilestoneSnapCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/btg": {
+      "get": {
+        "operationId": "getAccrualBtg",
+        "summary": "Balance-to-Go for an accrual",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "BTG record", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BtgCollection" } } } }
+        }
+      },
+      "put": {
+        "operationId": "saveAccrualBtg",
+        "summary": "Upsert BTG with PM confirmation",
+        "x-vb": { "actionHint": "update" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BtgPayload" } } } },
+        "responses": { "200": { "description": "Saved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    }
+
+  },
+
+  "components": {
+    "schemas": {
+
+      "IdResponse":     { "type": "object", "properties": { "allocationId": { "type": "integer" }, "accrualId": { "type": "integer" }, "tsHeaderId": { "type": "integer" }, "tsLineId": { "type": "integer" }, "error": { "type": "string" } } },
+      "StatusResponse": { "type": "object", "properties": { "status": { "type": "string" }, "error": { "type": "string" } } },
+      "ConfirmResponse":{ "type": "object", "properties": { "accrualId": { "type": "integer" }, "totalCalcRevenue": { "type": "number" }, "status": { "type": "string" }, "error": { "type": "string" } } },
+
+      "ProjectHeaderItem": {
+        "type": "object",
+        "properties": {
+          "project_id": { "type": "integer" }, "project_number": { "type": "string" }, "project_name": { "type": "string" },
+          "customer_id": { "type": "integer" }, "customer_name": { "type": "string" },
+          "opportunity_id": { "type": "integer" }, "opportunity_name": { "type": "string" },
+          "order_id": { "type": "string" }, "contract_id": { "type": "string" },
+          "revenue_model": { "type": "string" }, "currency_code": { "type": "string" },
+          "project_start_date": { "type": "string" }, "project_end_date": { "type": "string" },
+          "rate_card_id": { "type": "integer" }, "rate_card_number": { "type": "string" }, "status": { "type": "string" }
+        }
+      },
+      "ProjectHeaderCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ProjectHeaderItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "ProjectPayload": {
+        "type": "object",
+        "properties": {
+          "projectName": { "type": "string" }, "customerId": { "type": "integer" },
+          "opportunityId": { "type": "integer" }, "orderId": { "type": "string" }, "contractId": { "type": "string" },
+          "rateCardId": { "type": "integer" }, "revenueModel": { "type": "string" }, "currencyCode": { "type": "string" },
+          "projectStartDate": { "type": "string" }, "projectEndDate": { "type": "string" },
+          "status": { "type": "string" }, "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+
+      "ResourceAllocationItem": {
+        "type": "object",
+        "properties": {
+          "allocation_id": { "type": "integer" }, "resource_number": { "type": "string" }, "project_id": { "type": "integer" },
+          "employee_name": { "type": "string" }, "employee_id": { "type": "string" }, "org_designation": { "type": "string" },
+          "allocation_start": { "type": "string" }, "allocation_end": { "type": "string" },
+          "billing_status": { "type": "string" }, "resource_type": { "type": "string" },
+          "country_id": { "type": "integer" }, "country_name": { "type": "string" },
+          "client_role_id": { "type": "integer" }, "client_role_name": { "type": "string" },
+          "grade": { "type": "string" }, "skill": { "type": "string" },
+          "corp_cost_per_hr": { "type": "number" }, "bill_rate_per_hr": { "type": "number" }, "rate_currency": { "type": "string" },
+          "billable_hrs_per_day": { "type": "number" }, "allocation_pct": { "type": "number" }, "status": { "type": "string" }
+        }
+      },
+      "ResourceAllocationCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ResourceAllocationItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "ResourceAllocationPayload": {
+        "type": "object",
+        "properties": {
+          "projectId": { "type": "integer" },
+          "employeeName": { "type": "string" }, "employeeId": { "type": "string" }, "orgDesignation": { "type": "string" },
+          "corpRoleId": { "type": "integer" }, "roleName": { "type": "string" },
+          "allocationStart": { "type": "string" }, "allocationEnd": { "type": "string" },
+          "billingStatus": { "type": "string" }, "resourceType": { "type": "string" }, "countryId": { "type": "integer" },
+          "clientRoleId": { "type": "integer" }, "clientRoleName": { "type": "string" },
+          "grade": { "type": "string" }, "skill": { "type": "string" },
+          "corpCostPerHr": { "type": "number" }, "billRatePerHr": { "type": "number" }, "rateCurrency": { "type": "string" },
+          "billableHrsPerDay": { "type": "number" }, "allocationPct": { "type": "number" }, "status": { "type": "string" },
+          "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+
+      "CalendarItem": {
+        "type": "object",
+        "properties": {
+          "calendar_id": { "type": "integer" }, "customer_id": { "type": "integer" }, "opportunity_id": { "type": "integer" },
+          "country_id": { "type": "integer" }, "cal_month": { "type": "integer" }, "cal_year": { "type": "integer" },
+          "cal_date": { "type": "string" }, "day_of_week": { "type": "string" }, "is_workday": { "type": "string" }, "description": { "type": "string" }
+        }
+      },
+      "CalendarCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/CalendarItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "CalendarPayload": {
+        "type": "object",
+        "properties": {
+          "customerId": { "type": "integer" }, "countryId": { "type": "integer" }, "opportunityId": { "type": "integer" },
+          "calDate": { "type": "string" }, "isWorkday": { "type": "string" }, "description": { "type": "string" },
+          "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+
+      "TimesheetHeaderItem": {
+        "type": "object",
+        "properties": {
+          "ts_header_id": { "type": "integer" }, "project_id": { "type": "integer" }, "allocation_id": { "type": "integer" },
+          "employee_id": { "type": "string" }, "employee_name": { "type": "string" }, "billing_status": { "type": "string" },
+          "period_year": { "type": "integer" }, "period_month": { "type": "integer" }, "working_days": { "type": "integer" },
+          "cap_type": { "type": "string" }, "cap_hours": { "type": "number" }, "leave_hours": { "type": "number" },
+          "billable_hours": { "type": "number" }, "non_billable_hours": { "type": "number" }, "total_hours": { "type": "number" },
+          "client_role": { "type": "string" }, "bill_rate_per_hr": { "type": "number" }, "revenue": { "type": "number" }, "status": { "type": "string" }
+        }
+      },
+      "TimesheetHeaderCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/TimesheetHeaderItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "TimesheetHeaderPayload": {
+        "type": "object",
+        "properties": {
+          "workingDays": { "type": "integer" }, "capType": { "type": "string" }, "capHours": { "type": "number" },
+          "leaveHours": { "type": "number" }, "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" },
+          "billRatePerHr": { "type": "number" }, "status": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+
+      "TimesheetLineItem": {
+        "type": "object",
+        "properties": {
+          "ts_line_id": { "type": "integer" }, "ts_header_id": { "type": "integer" }, "entry_date": { "type": "string" },
+          "billable_hours": { "type": "number" }, "non_billable_hours": { "type": "number" }, "is_leave": { "type": "string" }, "remarks": { "type": "string" }
+        }
+      },
+      "TimesheetLineCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/TimesheetLineItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "TimesheetLinePayload": {
+        "type": "object",
+        "properties": {
+          "entryDate": { "type": "string" }, "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" }, "isLeave": { "type": "string" }, "remarks": { "type": "string" }, "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+      "TimesheetCreatePayload": {
+        "type": "object",
+        "properties": {
+          "projectId": { "type": "integer" }, "allocationId": { "type": "integer" },
+          "employeeId": { "type": "string" }, "employeeName": { "type": "string" }, "billingStatus": { "type": "string" },
+          "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "workingDays": { "type": "integer" },
+          "capType": { "type": "string" }, "capHours": { "type": "number" }, "leaveHours": { "type": "number" },
+          "billableHours": { "type": "number" }, "nonBillableHours": { "type": "number" },
+          "clientRole": { "type": "string" }, "billRatePerHr": { "type": "number" }, "createdBy": { "type": "string" }
+        }
+      },
+
+      "AccrualListItem": {
+        "type": "object",
+        "properties": {
+          "accrual_id": { "type": "integer" }, "project_number": { "type": "string" }, "project_name": { "type": "string" },
+          "customer_name": { "type": "string" }, "opportunity_name": { "type": "string" }, "revenue_model": { "type": "string" },
+          "contract_number": { "type": "string" }, "currency_code": { "type": "string" }, "status": { "type": "string" },
+          "period_label": { "type": "string" }, "period_year": { "type": "integer" }, "period_month": { "type": "integer" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" }
+        }
+      },
+      "AccrualListCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualListItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+
+      "AccrualHeaderItem": {
+        "type": "object",
+        "properties": {
+          "accrual_id": { "type": "integer" }, "project_id": { "type": "integer" }, "project_number": { "type": "string" }, "project_name": { "type": "string" },
+          "customer_name": { "type": "string" }, "opportunity_name": { "type": "string" }, "contract_number": { "type": "string" },
+          "period_year": { "type": "integer" }, "period_month": { "type": "integer" }, "period_label": { "type": "string" },
+          "revenue_model": { "type": "string" }, "currency_code": { "type": "string" }, "revenue_source": { "type": "string" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" }, "total_resources": { "type": "integer" },
+          "status": { "type": "string" }, "confirmed_by": { "type": "string" }, "confirmed_on": { "type": "string" }
+        }
+      },
+      "AccrualHeaderCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualHeaderItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+
+      "AccrualLineItem": {
+        "type": "object",
+        "properties": {
+          "accrual_line_id": { "type": "integer" }, "accrual_id": { "type": "integer" }, "allocation_id": { "type": "integer" },
+          "employee_id": { "type": "string" }, "employee_name": { "type": "string" }, "billing_status": { "type": "string" },
+          "cap_type": { "type": "string" }, "cap_hours": { "type": "number" }, "total_ts_hours": { "type": "number" },
+          "billable_hours": { "type": "number" }, "non_billable_hours": { "type": "number" }, "client_role": { "type": "string" },
+          "country": { "type": "string" }, "bill_rate_per_hr": { "type": "number" }, "calculated_revenue": { "type": "number" },
+          "volume_tier": { "type": "string" }, "effective_rate": { "type": "number" }, "volume_revenue": { "type": "number" }, "pq_revenue": { "type": "number" }
+        }
+      },
+      "AccrualLineCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualLineItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+
+      "MilestoneSnapItem": {
+        "type": "object",
+        "properties": {
+          "snap_id": { "type": "integer" }, "accrual_id": { "type": "integer" }, "milestone_id": { "type": "integer" },
+          "milestone_name": { "type": "string" }, "due_date": { "type": "string" }, "amount": { "type": "number" }, "is_billed": { "type": "string" }
+        }
+      },
+      "MilestoneSnapCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/MilestoneSnapItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+
+      "BtgItem": {
+        "type": "object",
+        "properties": {
+          "btg_id": { "type": "integer" }, "accrual_id": { "type": "integer" }, "total_effort_hrs": { "type": "number" },
+          "effort_to_go_hrs": { "type": "number" }, "pm_confirmation_note": { "type": "string" }, "confirmed_by": { "type": "string" }, "confirmed_on": { "type": "string" }
+        }
+      },
+      "BtgCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/BtgItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "BtgPayload": {
+        "type": "object",
+        "properties": {
+          "totalEffortHrs": { "type": "number" }, "effortToGoHrs": { "type": "number" }, "pmConfirmationNote": { "type": "string" }, "confirmedBy": { "type": "string" }
+        }
+      },
+
+      "CreateAccrualPayload": { "type": "object", "properties": { "projectId": { "type": "integer" }, "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "createdBy": { "type": "string" } } },
+      "SaveAccrualPayload": { "type": "object", "properties": { "revenueSource": { "type": "string" }, "totalCalcRevenue": { "type": "number" }, "totalMilestoneRevenue": { "type": "number" }, "totalResources": { "type": "integer" }, "updatedBy": { "type": "string" } } },
+      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" } } }
+
+    }
+  }
+}

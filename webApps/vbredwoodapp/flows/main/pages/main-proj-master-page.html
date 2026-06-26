@@ -83,6 +83,14 @@
                            project_id: row.project_id, currency: row.currency, revenue_model: row.revenue_model,
                            start_date: row.start_date, end_date: row.end_date
                          };
+                         // Filter the dropdown to this client's opportunities and show its code.
+                         $page.variables.oppOptionsADP.data =
+                           $page.functions.oppsForClient($page.variables.allOpps, $page.variables.projClientMap, row.client);
+                         var _code = ($page.variables.projOppCodeMap || {})[row.opportunity];
+                         if (_code) {
+                           $page.variables.newProjectRecord =
+                             Object.assign({}, $page.variables.newProjectRecord, { opportunity_id: _code });
+                         }
                          document.getElementById('projectDialog').open();
                        } ]]">
               <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -128,12 +136,24 @@
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.client }}" item-text="label"
-                        required placeholder="Select client…"></oj-select-single>
+                        required placeholder="Select client…"
+                        on-value-changed="[[ function(ev){
+                          if (ev.detail.previousValue === undefined) return;
+                          $page.variables.oppOptionsADP.data =
+                            $page.functions.oppsForClient($page.variables.allOpps, $page.variables.projClientMap, ev.detail.value);
+                          $page.variables.newProjectRecord =
+                            Object.assign({}, $page.variables.newProjectRecord, { opportunity: '', opportunity_id: '' });
+                        } ]]"></oj-select-single>
       <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.oppOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.opportunity }}" item-text="label"
-                        required placeholder="Select opportunity…"></oj-select-single>
-      <oj-input-text label-hint="Opportunity ID" value="{{ $variables.newProjectRecord.opportunity_id }}"
-                     placeholder="Auto" readonly="true"></oj-input-text>
+                        required placeholder="Select opportunity…"
+                        on-value-changed="[[ function(ev){
+                          var code = ($page.variables.projOppCodeMap || {})[ev.detail.value] || '';
+                          $page.variables.newProjectRecord =
+                            Object.assign({}, $page.variables.newProjectRecord, { opportunity_id: code });
+                        } ]]"></oj-select-single>
+      <oj-input-text label-hint="Opportunity Code" value="{{ $variables.newProjectRecord.opportunity_id }}"
+                     placeholder="Auto from opportunity" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Order ID" value="{{ $variables.newProjectRecord.order_id }}"
                      placeholder="Auto on save" readonly="true"></oj-input-text>
       <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
