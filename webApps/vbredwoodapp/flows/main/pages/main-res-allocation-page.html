@@ -71,10 +71,9 @@
           <template slot="actionsTmpl" data-oj-as="cell">
             <oj-button label="Edit" chroming="borderless" display="icons"
                        on-oj-action="[[ function(){
-                         var proj = $page.variables.RA_DATA[$page.variables.selectedProjectName];
-                         var row = (proj.resources || []).find(function(r){ return r.res_id === cell.row.res_id; });
+                         var row = cell.row;
                          if (!row) return;
-                         $page.variables.editingResId = cell.row.res_id;
+                         $page.variables.editingResId = row.res_id;
                          $page.variables.newResourceRecord = {
                            emp_name: row.emp_name, emp_id: row.emp_id,
                            alloc_start: $page.functions.toIso(row.alloc_start), alloc_end: $page.functions.toIso(row.alloc_end),
