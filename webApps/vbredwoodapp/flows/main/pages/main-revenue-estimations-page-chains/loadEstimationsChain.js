@@ -38,21 +38,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
         $page.variables.rateCardsRaw = rateCards;
 
-        // Build client_name -> [revenue_model,...] from RATE CARDS ONLY, to stay
-        // consistent with the Opportunity dropdown (also rate-card sourced). This
-        // guarantees every client shown for a revenue model has at least one rate
-        // card -> at least one selectable opportunity (no dead-ends). Estimations
-        // are intentionally NOT used here: a client with only an estimation (no
-        // rate card) for a model would otherwise appear with no opportunities.
-        var clientModelMap = {};
-        var addModel = function (map, key, model) {
-          if (!key || !model) { return; }
-          if (!map[key]) { map[key] = []; }
-          if (map[key].indexOf(model) === -1) { map[key].push(model); }
-        };
-        rateCards.forEach(function(rc) { addModel(clientModelMap, rc.client_name, rc.revenue_model); });
-        $page.variables.clientModelMap = clientModelMap;
-
         // Populate New Estimation dialog dropdowns from master data
         if (clientsResp.ok) {
           var rawCustomers = clientsResp.body.items || [];
@@ -62,8 +47,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           masterClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
           // Full client list (source of truth) + the displayed list. Client is the
-          // top-level driver in the New dialog: picking one narrows the Revenue Model
-          // options (filterModelsByClientChain) and then the Opportunity options.
+          // top-level driver in the New dialog: picking one narrows the Opportunity
+          // options (filterOpportunitiesChain), then the Revenue Model options.
           $page.variables.clientOptionsAllRaw      = masterClients;
           $page.variables.clientOptionsForNew.data = masterClients;
         }
