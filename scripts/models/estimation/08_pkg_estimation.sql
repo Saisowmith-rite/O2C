@@ -529,16 +529,19 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         v_working_hrs := v_working_hrs + v_hc * C_STD_HRS * C_STD_DAYS;
         v_hc_total    := v_hc_total + v_hc;
 
-        -- Resource Cost
+        -- Resource Cost: all resources (Billable and Non-Billable) incur cost.
         IF rls.resource_type = 'Contractor' THEN
-          -- Contractor: negotiated rate stored on RLS line, COLA-compounded year-on-year
-          v_eff_cost := NVL(rls.contractor_cost_per_hr, NVL(rls.cost_rate_per_hr, 0))
+          -- Contractor: use contractor_cost_per_hr first, then corp_rate_per_hr (user-entered
+          -- in the Corp Cost / HR field for contractors), then cost_rate_per_hr as last resort.
+          v_eff_cost := NVL(rls.contractor_cost_per_hr,
+                        NVL(rls.corp_rate_per_hr,
+                        NVL(rls.cost_rate_per_hr, 0)))
                         * POWER(1 + v_contr_cola / 100, GREATEST(0, v_yidx - 1));
           v_res_cost := v_res_cost +
                         ROUND(v_hc * C_STD_HRS * C_STD_DAYS * v_eff_cost, 2);
         ELSE
-          -- Employee: cost_per_month from Corp Rate Master, filtered by role/country/currency
-          -- so INR and USD entries for the same role do not mix.
+          -- Employee/Subcontractor: cost_per_month from Corp Rate Master, filtered by
+          -- role/country/currency so INR and USD entries do not mix.
           -- Fallback to stored corp_rate_per_hr × std hours if no master entry found.
           BEGIN
             SELECT NVL(cost_per_month, 0)
