@@ -48,7 +48,10 @@
       "onValueChanged": { "chains": [{ "chain": "buildCountryOptionsForRoleGradeChain" }] }
     },
     "newRls_description":     { "type": "string", "defaultValue": "" },
-    "newRls_resourceType":    { "type": "any",    "defaultValue": null },
+    "newRls_resourceType": {
+      "type": "any", "defaultValue": null,
+      "onValueChanged": { "chains": [{ "chain": "onResourceTypeChangedChain" }] }
+    },
     "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
     "newRls_country": {
       "type": "any", "defaultValue": null,
