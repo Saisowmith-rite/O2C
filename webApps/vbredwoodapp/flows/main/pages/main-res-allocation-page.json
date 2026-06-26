@@ -68,6 +68,7 @@
       }
     },
     "editingResId": { "type": "any", "defaultValue": null },
+    "viewResource": { "type": "object", "defaultValue": {}, "input": "none" },
     "resIdCounter": { "type": "number", "defaultValue": 9, "input": "none" },
     "pendingDeleteResId": { "type": "any", "defaultValue": null, "input": "none" },
     "pendingDeleteResName": { "type": "string", "defaultValue": "" },
