@@ -44,15 +44,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                     var draftLabourBody = await draftLabourResp.json();
                     var draftLabourItems = (draftLabourBody && draftLabourBody.items) || [];
                     var draftLabourArr = draftLabourItems.map(function(item) {
+                      var catName  = item.catalogue_role_name || item.role_name || '';
+                      var catGrade = item.catalogue_band_grade || item.band_grade || '';
                       return {
-                        id:          item.line_id,
-                        lineId:      item.line_id,
-                        clientRole:  item.role_name || item.catalogue_role_name || '',
-                        country:     item.country   || '',
-                        uom:         item.uom       || '',
-                        effStart:    item.effective_start_date || null,
-                        effEnd:      item.effective_end_date   || null,
-                        uomBillRate: item.uom_bill_rate        || 0
+                        id:              item.line_id,
+                        lineId:          item.line_id,
+                        roleCatalogueId: item.role_catalogue_id || null,
+                        clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
+                        country:         item.country   || '',
+                        uom:             item.uom       || '',
+                        effStart:        item.effective_start_date || null,
+                        effEnd:          item.effective_end_date   || null,
+                        uomBillRate:     item.uom_bill_rate        || 0
                       };
                     });
                     var draftMaxId = draftLabourArr.reduce(function(m, it) { return Math.max(m, it.id || 0); }, 0);
@@ -200,15 +203,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var labourBody = await labourResp.json();
               var labourItems = (labourBody && labourBody.items) || [];
               var labourArr = labourItems.map(function(item) {
+                var catName  = item.catalogue_role_name || item.role_name || '';
+                var catGrade = item.catalogue_band_grade || item.band_grade || '';
                 return {
-                  id:          item.line_id,
-                  lineId:      item.line_id,
-                  clientRole:  item.role_name || item.catalogue_role_name || '',
-                  country:     item.country   || '',
-                  uom:         item.uom       || '',
-                  effStart:    item.effective_start_date || null,
-                  effEnd:      item.effective_end_date   || null,
-                  uomBillRate: item.uom_bill_rate        || 0
+                  id:              item.line_id,
+                  lineId:          item.line_id,
+                  roleCatalogueId: item.role_catalogue_id || null,
+                  clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
+                  country:         item.country   || '',
+                  uom:             item.uom       || '',
+                  effStart:        item.effective_start_date || null,
+                  effEnd:          item.effective_end_date   || null,
+                  uomBillRate:     item.uom_bill_rate        || 0
                 };
               });
               var maxId = labourArr.reduce(function(m, it) { return Math.max(m, it.id || 0); }, 0);

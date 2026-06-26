@@ -68,6 +68,7 @@ BEGIN
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
         line_id              NUMBER        PATH '$.lineId',
+        role_catalogue_id    NUMBER        PATH '$.roleCatalogueId',
         role_name            VARCHAR2(200) PATH '$.roleName',
         country              VARCHAR2(50)  PATH '$.country',
         uom                  VARCHAR2(30)  PATH '$.uom',
@@ -76,9 +77,9 @@ BEGIN
         effective_end_date   VARCHAR2(10)  PATH '$.effectiveEndDate'
       )) jt
   ) LOOP
-    -- Resolve role_catalogue_id from role name
-    v_role_id := NULL;
-    IF rec.role_name IS NOT NULL THEN
+    -- Use explicit roleCatalogueId if provided; fall back to name lookup
+    v_role_id := rec.role_catalogue_id;
+    IF v_role_id IS NULL AND rec.role_name IS NOT NULL THEN
       BEGIN
         SELECT role_id INTO v_role_id
           FROM oc_role_catalogue
