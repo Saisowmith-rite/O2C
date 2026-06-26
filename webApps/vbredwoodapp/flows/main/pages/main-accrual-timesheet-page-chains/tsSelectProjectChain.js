@@ -49,6 +49,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return {
             ts_header_id: r.ts_header_id,
             emp:      r.employee_name,
+            emp_id:   r.employee_id,
             role:     r.client_role,
             rate_num: r.bill_rate_per_hr,
             cap:      r.cap_hours,
