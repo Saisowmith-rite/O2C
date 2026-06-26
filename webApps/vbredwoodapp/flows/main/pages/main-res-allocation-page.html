@@ -1,5 +1,20 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
+<style>
+  /* Let Resource Lines column headers wrap to two lines instead of truncating,
+     so full labels show alongside the sort arrows. */
+  #resourcesTable .oj-table-column-header-text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.2;
+  }
+  #resourcesTable .oj-table-column-header-cell {
+    height: auto;
+    vertical-align: middle;
+  }
+</style>
+
 <oj-sp-smart-search-page
   id="resAllocationHome"
   page-title="Resource Allocation"
@@ -55,10 +70,10 @@
             {"headerText":"Country","field":"country","width":"100px"},
             {"headerText":"Client Role","field":"client_role","width":"150px"},
             {"headerText":"Grade","field":"grade","width":"80px"},
-            {"headerText":"Corp Cost/hr","field":"corp_cost","width":"110px"},
-            {"headerText":"Bill Rate/hr","field":"bill_rate","width":"110px"},
-            {"headerText":"Currency","field":"currency","width":"95px"},
-            {"headerText":"Hrs/Day","field":"hrs_day","width":"85px"},
+            {"headerText":"Corp Cost/hr","field":"corp_cost","width":"120px"},
+            {"headerText":"Bill Rate/hr","field":"bill_rate","width":"120px"},
+            {"headerText":"Currency","field":"currency","width":"100px"},
+            {"headerText":"Hrs/Day","field":"hrs_day","width":"90px"},
             {"headerText":"Alloc %","field":"alloc_pct","width":"90px"}
           ]'>
           <template slot="billingTmpl" data-oj-as="cell">
