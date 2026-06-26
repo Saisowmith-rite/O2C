@@ -146,26 +146,57 @@ BEGIN
     END IF;
   END IF;
 
-  INSERT INTO oc_resource_allocation
-    (project_id, employee_name, employee_id, org_designation, corp_role_id, role_name,
-     allocation_start, allocation_end, billing_status, resource_type, country_id,
-     client_role_id, client_role_name, grade, skill, corp_cost_per_hr, bill_rate_per_hr,
-     rate_currency, billable_hrs_per_day, allocation_pct, status, created_by)
-  VALUES
-    (v_proj, v_emp_name, v_emp_id, v_role_name, v_corp_role, v_role_name,
-     TO_DATE(v_start,'YYYY-MM-DD'), TO_DATE(v_end,'YYYY-MM-DD'), v_billing, v_restype, v_country_id,
-     NULL, v_role_name, v_grade, v_skill, v_corp_cost, v_bill_rate,
-     v_currency, NVL(v_hrs_day,8), NVL(v_alloc_pct,100), 'Active', v_by)
-  RETURNING allocation_id INTO v_id;
+  -- Upsert on the natural key (project_id, employee_id, allocation_start) so
+  -- re-running "Get Resources" refreshes existing rows instead of failing on
+  -- the unique constraint.
+  UPDATE oc_resource_allocation
+     SET employee_name        = v_emp_name,
+         org_designation      = v_role_name,
+         corp_role_id         = v_corp_role,
+         role_name            = v_role_name,
+         allocation_end       = TO_DATE(v_end,'YYYY-MM-DD'),
+         billing_status       = v_billing,
+         resource_type        = v_restype,
+         country_id           = v_country_id,
+         client_role_name     = v_role_name,
+         grade                = v_grade,
+         skill                = v_skill,
+         corp_cost_per_hr     = v_corp_cost,
+         bill_rate_per_hr     = v_bill_rate,
+         rate_currency        = v_currency,
+         billable_hrs_per_day = NVL(v_hrs_day,8),
+         allocation_pct       = NVL(v_alloc_pct,100),
+         updated_by           = v_by,
+         updated_on           = SYSTIMESTAMP
+   WHERE project_id       = v_proj
+     AND employee_id      = v_emp_id
+     AND allocation_start = TO_DATE(v_start,'YYYY-MM-DD');
+
+  IF SQL%ROWCOUNT = 0 THEN
+    INSERT INTO oc_resource_allocation
+      (project_id, employee_name, employee_id, org_designation, corp_role_id, role_name,
+       allocation_start, allocation_end, billing_status, resource_type, country_id,
+       client_role_id, client_role_name, grade, skill, corp_cost_per_hr, bill_rate_per_hr,
+       rate_currency, billable_hrs_per_day, allocation_pct, status, created_by)
+    VALUES
+      (v_proj, v_emp_name, v_emp_id, v_role_name, v_corp_role, v_role_name,
+       TO_DATE(v_start,'YYYY-MM-DD'), TO_DATE(v_end,'YYYY-MM-DD'), v_billing, v_restype, v_country_id,
+       NULL, v_role_name, v_grade, v_skill, v_corp_cost, v_bill_rate,
+       v_currency, NVL(v_hrs_day,8), NVL(v_alloc_pct,100), 'Active', v_by)
+    RETURNING allocation_id INTO v_id;
+    :status_code := 201;
+  ELSE
+    SELECT allocation_id INTO v_id
+      FROM oc_resource_allocation
+     WHERE project_id = v_proj AND employee_id = v_emp_id
+       AND allocation_start = TO_DATE(v_start,'YYYY-MM-DD');
+    :status_code := 200;
+  END IF;
   COMMIT;
-  :status_code := 201;
   HTP.P('{"allocationId":' || v_id ||
         ',"corpCostPerHr":' || NVL(TO_CHAR(v_corp_cost),'null') ||
         ',"billRatePerHr":' || NVL(TO_CHAR(v_bill_rate),'null') || '}');
 EXCEPTION
-  WHEN DUP_VAL_ON_INDEX THEN
-    ROLLBACK; :status_code := 409;
-    HTP.P('{"error":"Resource already allocated to this project for that start date"}');
   WHEN OTHERS THEN
     ROLLBACK; :status_code := 400;
     HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');

@@ -22,7 +22,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.oppOptionsADP.data = opps;
       $page.variables.dlgOppOptionsADP.data = opps;
-      $page.variables.selectedOpp = opps.length ? opps[0].value : '';
+      // Clear the opportunity so the user picks from the filtered list (top-down).
+      $page.variables.selectedOpp = '';
 
       await Actions.callChain(context, { chain: 'ccReloadChain' });
     }
