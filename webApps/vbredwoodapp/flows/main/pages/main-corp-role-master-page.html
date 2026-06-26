@@ -121,7 +121,7 @@
 
 
 <!-- Delete Confirm Dialog -->
-<oj-dialog id="confirmDeleteRoleDialog" dialog-title="Delete Corporate Role" cancel-behavior="icon" style="min-width:420px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteRoleDialog" dialog-title="Delete Corporate Role" cancel-behavior="icon" style="min-width:420px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">
       Are you sure you want to delete role
@@ -139,7 +139,7 @@
 
 
 <!-- Add / Edit Corp Role Dialog -->
-<oj-dialog id="addCorpRoleDialog"
+<oj-dialog drag-affordance="title-bar" id="addCorpRoleDialog"
            dialog-title="[[ $variables.editingRoleId ? 'Edit Corporate Role' : 'Add Corporate Role' ]]"
            cancel-behavior="icon" style="min-width:480px;">
   <div slot="body">

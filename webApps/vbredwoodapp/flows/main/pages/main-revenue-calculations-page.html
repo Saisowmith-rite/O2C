@@ -166,7 +166,7 @@
 
 <!-- Save Success Dialog -->
 <oj-bind-if test="[[ $variables.saveSuccessDialogOpen ]]">
-  <oj-dialog initial-visibility="show" dialog-title="Saved" style="min-width:380px;"
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Saved" style="min-width:380px;"
              cancel-behavior="none">
     <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
       <p style="margin:0;">Revenue calculation has been saved successfully.</p>

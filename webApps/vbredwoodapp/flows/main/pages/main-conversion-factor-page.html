@@ -121,7 +121,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete Conversion Factor Confirm Dialog -->
-<oj-dialog id="confirmDeleteCFDialog" dialog-title="Delete Conversion Factor" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteCFDialog" dialog-title="Delete Conversion Factor" cancel-behavior="icon" style="min-width:400px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete this conversion factor?</p>
   </div>
@@ -134,7 +134,7 @@
 </oj-dialog>
 
 <!-- Conversion Factor Dialog (Add / Edit) -->
-<oj-dialog id="addCFDialog" dialog-title="[[ $variables.editingCFId ? 'Edit Conversion Factor' : 'Add Conversion Factor' ]]"
+<oj-dialog drag-affordance="title-bar" id="addCFDialog" dialog-title="[[ $variables.editingCFId ? 'Edit Conversion Factor' : 'Add Conversion Factor' ]]"
            cancel-behavior="icon" style="min-width:450px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">

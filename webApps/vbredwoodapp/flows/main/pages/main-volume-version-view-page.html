@@ -167,7 +167,7 @@
 </oj-sp-smart-search-page>
 
 <!-- LINE VIEW DIALOG (read-only line + slabs + tiers) -->
-<oj-dialog id="lineViewDialog"
+<oj-dialog drag-affordance="title-bar" id="lineViewDialog"
            dialog-title="[[ 'Line ' + ($variables.currentLine.lineNo || '') + ' — ' + ($variables.currentLine.itemName || '') ]]"
            cancel-behavior="icon"
            on-oj-close="[[$listeners.closeLineView]]"

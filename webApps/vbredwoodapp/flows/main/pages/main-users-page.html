@@ -152,7 +152,7 @@
 </oj-sp-smart-search-page>
 
 <!-- INVITE USER DIALOG -->
-<oj-dialog id="inviteUserDialog" dialog-title="Invite New User" style="min-width:500px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="inviteUserDialog" dialog-title="Invite New User" style="min-width:500px;" cancel-behavior="icon">
   <div slot="body">
     <p style="color:var(--rw-slate); font-size:13px; margin:0 0 16px 0;">
       Enter the user's details below. They will receive an invite token to set their own password.
@@ -187,7 +187,7 @@
 </oj-dialog>
 
 <!-- USER ALREADY EXISTS DIALOG -->
-<oj-dialog id="userExistsDialog" dialog-title="User Already Exists" cancel-behavior="none" style="min-width:420px;">
+<oj-dialog drag-affordance="title-bar" id="userExistsDialog" dialog-title="User Already Exists" cancel-behavior="none" style="min-width:420px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.userExistsMsg ]]"></oj-bind-text></p>
   </div>
@@ -198,7 +198,7 @@
 </oj-dialog>
 
 <!-- RESET PASSWORD RESULT DIALOG -->
-<oj-dialog id="resetResultDialog" dialog-title="Password Reset" cancel-behavior="icon" style="min-width:520px;">
+<oj-dialog drag-affordance="title-bar" id="resetResultDialog" dialog-title="Password Reset" cancel-behavior="icon" style="min-width:520px;">
   <div slot="body">
     <div style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:6px; padding:16px;">
       <strong style="color:#065f46; font-size:14px;">
@@ -225,7 +225,7 @@
 </oj-dialog>
 
 <!-- EDIT USER DIALOG -->
-<oj-dialog id="editUserDialog" dialog-title="Edit User" style="min-width:480px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="editUserDialog" dialog-title="Edit User" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"

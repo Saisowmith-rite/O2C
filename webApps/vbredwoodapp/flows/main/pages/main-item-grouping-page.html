@@ -124,7 +124,7 @@
 </oj-sp-smart-search-page>
 
 <!-- Delete Item Grouping Confirm Dialog -->
-<oj-dialog id="confirmDeleteGroupingDialog" dialog-title="Delete Item Grouping" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteGroupingDialog" dialog-title="Delete Item Grouping" cancel-behavior="icon" style="min-width:400px;">
   <div slot="body" style="padding:8px 16px;">
     <p style="margin:0; color:var(--rw-ink-2);">Are you sure you want to delete this item grouping?</p>
   </div>
@@ -137,7 +137,7 @@
 </oj-dialog>
 
 <!-- Item Grouping Dialog (Add / Edit) -->
-<oj-dialog id="addGroupingDialog" dialog-title="[[ $variables.editingGroupingId ? 'Edit Item Grouping' : 'Add Item Grouping' ]]"
+<oj-dialog drag-affordance="title-bar" id="addGroupingDialog" dialog-title="[[ $variables.editingGroupingId ? 'Edit Item Grouping' : 'Add Item Grouping' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-form-layout max-columns="1" label-edge="top">
