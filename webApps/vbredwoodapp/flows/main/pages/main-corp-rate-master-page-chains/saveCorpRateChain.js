@@ -12,28 +12,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var editId = $page.variables.editingRateId;
       var actor  = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
 
-      if (!rec.role_id) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please select a Role.',
-          type: 'error', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!rec.country_id) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please select a Country.',
-          type: 'error', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!(rec.currency_code || '').trim()) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Currency Code.',
-          type: 'error', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('rateTracker')) {
         return;
       }
       if (!rec.cost_per_month || parseFloat(rec.cost_per_month) <= 0) {

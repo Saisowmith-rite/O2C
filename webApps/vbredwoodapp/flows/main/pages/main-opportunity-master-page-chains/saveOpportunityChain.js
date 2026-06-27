@@ -14,21 +14,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var status   = rec.status || 'Open';
       var editId   = $page.variables.editingOpportunityId;
 
-      if (!oppName) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter an Opportunity Name before saving.',
-          type: 'error', displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (!clientId) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please select a Client before saving.',
-          type: 'error', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('oppTracker')) {
         return;
       }
 

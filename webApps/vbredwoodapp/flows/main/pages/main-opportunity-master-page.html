@@ -140,10 +140,12 @@
            dialog-title="[[ $variables.editingOpportunityId ? 'Edit Opportunity' : 'Add Opportunity' ]]"
            cancel-behavior="icon" style="min-width:500px;">
   <div slot="body">
+    <oj-validation-group id="oppTracker" valid="{{ $variables.oppTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Opportunity Name *"
                      value="{{ $variables.newOppRecord.opportunity_name }}"
                      required
+                     translations.required.message-detail="Opportunity Name is required."
                      placeholder="e.g. Acme Corp Cloud Migration"
                      maxlength="200"></oj-input-text>
       <oj-select-single label-hint="Client *"
@@ -151,6 +153,7 @@
                         value="{{ $variables.newOppRecord.client_id }}"
                         item-text="label"
                         required
+                        translations.required.message-detail="Client is required."
                         placeholder="Select client…"></oj-select-single>
       <oj-select-single label-hint="Status"
                         data="[[ $variables.oppStatusOptionsADP ]]"
@@ -158,6 +161,7 @@
                         item-text="label"
                         placeholder="Select status…"></oj-select-single>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddOpportunityDialog]]"></oj-button>
