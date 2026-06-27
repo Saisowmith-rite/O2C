@@ -198,6 +198,11 @@
                 $page.variables.headerRecord.opportunityId   = null;
                 $page.variables.headerRecord.opportunityName = '';
               }
+              /* Show only this client's opportunities and clear any stale selection. */
+              var allOpps = $page.variables.allOpportunitiesRaw || [];
+              $page.variables.opportunitiesADP.data = allOpps.filter(function(o){ return Number(o.client_id) === Number(cid); });
+              $page.variables.headerRecord.opportunityId = null;
+              $page.variables.headerRecord.opportunityName = '';
               $page.variables.isDirty = true;
             } ]]">
           </oj-select-single>
