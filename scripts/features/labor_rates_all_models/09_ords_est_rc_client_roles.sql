@@ -4,20 +4,18 @@
 --
 -- Adds GET :id/rc-client-roles handler under oc.estimation.
 --
--- Returns the distinct role_name values from the labour lines of
--- the estimation's linked rate card.  The RLS "Client Role" dropdown
--- shows only roles actually configured on the rate card.
+-- Returns the distinct corp roles (from oc_corp_role_master) whose
+-- role_name appears in the labour lines of the estimation's linked
+-- rate card.  The RLS "Client Role" dropdown should only show roles
+-- that are actually configured on the rate card, not all corp roles.
 --
--- NOTE: role_id is returned as the same string as role_name so that
--- the frontend ADP uses { value: role_name, label: role_name } — the
--- client role is now stored as a free-text name, not a numeric FK.
---
+-- Matching is case-insensitive on role_name (same as rc-bill-rate).
 -- When the estimation has no linked rate card, or the rate card has
 -- no labour lines, the response is an empty items array.
 --
 -- Response:
 --   { "items": [
---       { "role_id": "Scrum master", "role_name": "Scrum master", "grade": null },
+--       { "role_id": 3, "role_name": "Scrum master", "grade": "G5" },
 --       ...
 --     ] }
 --==============================================================
@@ -32,15 +30,18 @@ BEGIN
     p_pattern       => ':id/rc-client-roles', p_method => 'GET',
     p_source_type   => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT DISTINCT
-             lbl.role_name        AS role_id,
-             lbl.role_name        AS role_name,
-             CAST(NULL AS VARCHAR2(10)) AS grade
-        FROM oc_rc_labor_line lbl
-        JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
-       WHERE e.estimation_id = :id
-         AND lbl.role_name   IS NOT NULL
-       ORDER BY lbl.role_name
+      SELECT crm.role_id,
+             crm.role_name,
+             crm.grade
+        FROM oc_corp_role_master crm
+       WHERE UPPER(crm.role_name) IN (
+               SELECT UPPER(lbl.role_name)
+                 FROM oc_rc_labor_line lbl
+                 JOIN oc_estimation    e   ON e.rate_card_id  = lbl.rate_card_id
+                WHERE e.estimation_id = :id
+                  AND lbl.role_name  IS NOT NULL
+             )
+       ORDER BY crm.role_name, crm.grade
     ]');
   COMMIT;
 END;

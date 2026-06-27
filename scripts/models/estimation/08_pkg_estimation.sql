@@ -675,14 +675,47 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     p_estimation_id IN NUMBER,
     p_user          IN VARCHAR2
   ) IS
-    v_status oc_estimation.status%TYPE;
+    v_status    oc_estimation.status%TYPE;
+    v_model     oc_estimation.model%TYPE;
+    v_adj_rev   NUMBER;
+    v_gross_rev NUMBER;
   BEGIN
-    SELECT status INTO v_status FROM oc_estimation WHERE estimation_id = p_estimation_id;
+    SELECT status, model INTO v_status, v_model
+      FROM oc_estimation WHERE estimation_id = p_estimation_id;
+
     IF v_status != 'Draft' THEN
       RAISE_APPLICATION_ERROR(-20102, 'Cannot submit: estimation is ' || v_status || ', not Draft.');
     END IF;
 
     compute_pnl(p_estimation_id, p_user);
+
+    -- Volume submission gate: if adjusted revenue was set, gross revenue must match.
+    IF v_model = 'Volume' THEN
+      BEGIN
+        SELECT adjusted_revenue
+          INTO v_adj_rev
+          FROM oc_est_adjust_revenue
+         WHERE estimation_id = p_estimation_id;
+      EXCEPTION WHEN NO_DATA_FOUND THEN
+        v_adj_rev := NULL;
+      END;
+
+      IF v_adj_rev IS NOT NULL THEN
+        SELECT NVL(SUM(gross_revenue), 0)
+          INTO v_gross_rev
+          FROM oc_est_pnl_monthly
+         WHERE estimation_id = p_estimation_id;
+
+        IF ABS(v_gross_rev - v_adj_rev) > 0.01 THEN
+          RAISE_APPLICATION_ERROR(-20110,
+            'Volume revenue mismatch: gross revenue (' ||
+            ROUND(v_gross_rev, 2) ||
+            ') does not equal adjusted revenue (' ||
+            ROUND(v_adj_rev, 2) ||
+            '). Apply discount uniformly or adjust rates manually until they match before submitting.');
+        END IF;
+      END IF;
+    END IF;
 
     UPDATE oc_estimation
        SET status       = 'PendingL1',
@@ -756,6 +789,39 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
                     '}';
       INSERT INTO oc_estimation_history (estimation_id, version_no, snapshot_json, created_by)
       VALUES (p_estimation_id, v_new_ver, v_snapshot, p_user);
+
+      -- Auto-approve the linked RC when it is still in Draft (created by
+      -- the apply-discount flow to hold discounted rates for this estimation).
+      DECLARE
+        v_rc_id     NUMBER;
+        v_rc_status VARCHAR2(20);
+      BEGIN
+        SELECT rate_card_id INTO v_rc_id
+          FROM oc_estimation
+         WHERE estimation_id = p_estimation_id;
+
+        IF v_rc_id IS NOT NULL THEN
+          SELECT status INTO v_rc_status
+            FROM oc_rate_card
+           WHERE rate_card_id = v_rc_id;
+
+          IF v_rc_status = 'Draft' THEN
+            UPDATE oc_rate_card
+               SET status         = 'Approved',
+                   l2_approved_by = p_user,
+                   l2_approved_on = SYSTIMESTAMP,
+                   updated_by     = p_user,
+                   updated_on     = SYSTIMESTAMP
+             WHERE rate_card_id   = v_rc_id;
+
+            INSERT INTO oc_rate_card_approval (
+              rate_card_id, action, prev_status, new_status, performed_by, comments)
+            VALUES (v_rc_id, 'AutoApproved', 'Draft', 'Approved', p_user,
+                    'Auto-approved with estimation ' || v_est.estimation_number);
+          END IF;
+        END IF;
+      EXCEPTION WHEN NO_DATA_FOUND THEN NULL; -- estimation has no RC — skip
+      END;
 
     ELSE
       RAISE_APPLICATION_ERROR(-20105, 'Invalid approval level: ' || p_level || '. Must be 1 or 2.');

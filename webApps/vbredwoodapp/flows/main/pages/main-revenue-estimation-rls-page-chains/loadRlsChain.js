@@ -36,8 +36,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
            rate card) so the dropdown only shows roles actually on the rate card.
            Falls back to all corp roles when the RC has no labour lines yet. */
         var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
-        var roleOpts = rcRoles.map(function(r) {
-          return { value: r.role_id, label: r.role_name };
+        var roleSource = rcRoles.length > 0
+          ? rcRoles
+          : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
+        var roleOpts = roleSource.map(function(r) {
+          return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
         });
         roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
         $page.variables.clientRoleOptions.data = roleOpts;
