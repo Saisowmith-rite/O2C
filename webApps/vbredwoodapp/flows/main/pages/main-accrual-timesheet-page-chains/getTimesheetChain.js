@@ -50,6 +50,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   '&from_date=' + encodeURIComponent(fromDate) + '&to_date=' + encodeURIComponent(toDate);
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
         if (resp.status === 404) {
+          // Project isn't in RitePulse — clear the grid so stale rows from a
+          // previously-viewed project don't linger.
+          $page.variables.tsRows = [];
+          $page.variables.tsRowsADP.data = [];
+          $page.variables.tsTotalDisplay = '';
+          $page.variables.tsLastSynced = '';
           await Actions.fireNotificationEvent(context, {
             summary: 'Project not found',
             message: 'Project details not found in your Project Management System.',

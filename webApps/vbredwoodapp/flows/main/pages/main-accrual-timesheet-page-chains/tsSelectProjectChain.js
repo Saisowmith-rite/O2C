@@ -40,10 +40,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var mo = $page.variables.tsMonth;
       $page.variables.tsToolbarTitle = 'Timesheet — ' + MON[mo - 1] + ' ' + yr + ' · ' + name;
 
+      // Blank the grid immediately; it repopulates only if this project has data.
+      $page.variables.tsRows = [];
+      $page.variables.tsRowsADP.data = [];
+      $page.variables.tsLastSynced = '';
+
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_accrual/getTimesheetHeaders',
-          uriParams: { projectId: p.projPk, year: yr, month: mo }
+          uriParams: { projectId: p.projPk, year: yr, month: mo },
+          queryParams: { nocache: Date.now() }
         });
         var items = (response.ok && response.body.items) ? response.body.items : [];
         var rows = items.map(function (r) {
