@@ -171,6 +171,7 @@
       "oj-text-area":            { "path": "ojs/ojinputtextarea" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-label-value":          { "path": "ojs/ojlabelvalue" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
