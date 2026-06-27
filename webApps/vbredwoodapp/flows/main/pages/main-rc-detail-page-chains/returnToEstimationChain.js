@@ -15,6 +15,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estId = $page.variables.returnEstimationId;
       if (estId == null || estId === '') return;
 
+      // Returning to the estimation — the marker has done its job.
+      try { sessionStorage.removeItem('rcReturnEstimation'); } catch (e) { /* no-op */ }
+
       var rcId = $page.variables.rateCardId;
       if (rcId) {
         try {
