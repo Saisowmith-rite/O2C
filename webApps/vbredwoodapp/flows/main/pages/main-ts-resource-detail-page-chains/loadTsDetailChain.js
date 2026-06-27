@@ -71,8 +71,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.tsdRangeLabel = pretty(fromIso) + ' – ' + pretty(toIso);
 
       if (!projCode || !empId) {
-        $page.variables.tsdLines = [];
         $page.variables.tsdLinesADP.data = [];
+        $page.variables.tsdLines = [];
         $page.variables.tsdTotBill = 0;
         $page.variables.tsdTotNonBill = 0;
         $page.variables.tsdTotLeave = 0;
@@ -88,8 +88,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
 
         if (resp.status === 404) {
-          $page.variables.tsdLines = [];
           $page.variables.tsdLinesADP.data = [];
+          $page.variables.tsdLines = [];
           $page.variables.tsdTotBill = 0;
           $page.variables.tsdTotNonBill = 0;
           $page.variables.tsdTotLeave = 0;
@@ -140,8 +140,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
-        $page.variables.tsdLines = [];
         $page.variables.tsdLinesADP.data = [];
+        $page.variables.tsdLines = [];
         $page.variables.tsdTotBill = 0;
         $page.variables.tsdTotNonBill = 0;
         $page.variables.tsdTotLeave = 0;

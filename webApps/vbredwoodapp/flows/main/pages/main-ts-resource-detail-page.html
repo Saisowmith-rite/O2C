@@ -83,23 +83,26 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="tsdLinesTable" aria-label="Resource timesheet hours" data="[[ $variables.tsdLinesADP ]]"
-          layout="fixed" style="width:100%; min-width:880px;"
+          layout="fixed" style="width:100%; min-width:1080px;"
           columns='[
-            {"headerText":"Date","field":"entry_date","width":"15%"},
+            {"headerText":"Date","field":"entry_date","width":"14%"},
             {"headerText":"Task","field":"task_name","width":"30%"},
             {"headerText":"Billing Status","field":"billing_status","width":"15%"},
             {"headerText":"Billable Hrs","template":"blTmpl","width":"14%","sortable":"disabled"},
-            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"16%","sortable":"disabled"},
-            {"headerText":"Leave Hrs","template":"lvTmpl","width":"10%","sortable":"disabled"}
+            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"15%","sortable":"disabled"},
+            {"headerText":"Leave Hrs","template":"lvTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <template slot="blTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.billable_hours) ]]"></oj-bind-text>
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].billable_hours }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.non_billable_hours) ]]"></oj-bind-text>
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].non_billable_hours }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.leave) ]]"></oj-bind-text>
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].leave }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
           </template>
         </oj-table>
       </div>
