@@ -84,12 +84,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } else {
             item.client_role_name = '';
           }
-          /* Capacity and Milestone have no agreed per-resource bill rate —
-             revenue comes from RC milestones. Show dash instead of a
-             stale or misleading hourly rate. */
-          if (rlsModel === 'Capacity' || rlsModel === 'Milestone') {
-            item.bill_rate_per_hr = null;
-          }
+          /* bill_rate_per_hr is shown for all models — updated by the
+             RC labour line discount flow and visible here for reference. */
           return item;
         });
 

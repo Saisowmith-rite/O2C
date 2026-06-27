@@ -131,7 +131,7 @@ BEGIN
   );
 
   -- [6] Recompute PNL from updated rates
-  pkg_estimation.compute_pnl(p_estimation_id => :id, p_computed_by => l_user);
+  pkg_oc_estimation.save_estimation(p_estimation_id => :id, p_user => l_user);
 
   COMMIT;
   HTP.P('{"status":"applied"' ||
