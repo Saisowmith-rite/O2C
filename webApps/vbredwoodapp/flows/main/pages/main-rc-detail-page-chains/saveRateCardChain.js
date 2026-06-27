@@ -196,7 +196,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               lines: labourLines.map(function(lr) {
                 return {
                   lineId:             lr.lineId          || null,
-                  roleCatalogueId:    lr.roleCatalogueId || null,
+                  roleCatalogueId:    lr.roleCatalogueId ? Number(lr.roleCatalogueId) : null,
                   roleName:           lr.clientRole      || '',
                   country:            lr.country         || '',
                   uom:                lr.uom             || rcUom,
