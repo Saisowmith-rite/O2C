@@ -133,10 +133,11 @@
            dialog-title="[[ $variables.editingProjectId ? 'Edit Project' : 'New Project' ]]"
            cancel-behavior="icon" style="min-width:640px;">
   <div slot="body">
+    <oj-validation-group id="projTracker" valid="{{ $variables.projTrackerValid }}">
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.client }}" item-text="label"
-                        required placeholder="Select client…"
+                        required translations.required.message-detail="Client Name is required." placeholder="Select client…"
                         on-value-changed="[[ function(ev){
                           if (ev.detail.previousValue === undefined) return;
                           $page.variables.oppOptionsADP.data =
@@ -146,7 +147,7 @@
                         } ]]"></oj-select-single>
       <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.oppOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.opportunity }}" item-text="label"
-                        required placeholder="Select opportunity…"
+                        required translations.required.message-detail="Opportunity Name is required." placeholder="Select opportunity…"
                         on-value-changed="[[ function(ev){
                           var code = ($page.variables.projOppCodeMap || {})[ev.detail.value] || '';
                           $page.variables.newProjectRecord =
@@ -162,8 +163,8 @@
       <oj-input-date label-hint="Project Start Date *" value="{{ $variables.newProjectRecord.start_date }}"
                      required placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Project End Date *" value="{{ $variables.newProjectRecord.end_date }}"
-                     required placeholder="dd-mm-yyyy"
+      <oj-input-date label-hint="Project End Date" value="{{ $variables.newProjectRecord.end_date }}"
+                     required translations.required.message-detail="Project End Date is required." placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
                      placeholder="Auto on save" readonly="true"></oj-input-text>
@@ -175,6 +176,7 @@
                         value="{{ $variables.newProjectRecord.currency }}" item-text="label"
                         required placeholder="Select currency…"></oj-select-single>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('projectDialog').close(); } ]]"></oj-button>
