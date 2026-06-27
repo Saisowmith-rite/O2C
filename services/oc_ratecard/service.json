@@ -466,6 +466,51 @@
       }
     },
 
+    "/oc/ratecards/{id}/labor-lines": {
+      "get": {
+        "operationId": "getLabourLines",
+        "summary": "Get labour lines (client roles) for a rate card — all models",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Labour lines for the rate card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "line_id":               { "type": "integer" },
+                          "role_catalogue_id":     { "type": "integer" },
+                          "catalogue_role_name":   { "type": "string" },
+                          "catalogue_band_grade":  { "type": "string" },
+                          "role_name":             { "type": "string" },
+                          "band_grade":            { "type": "string" },
+                          "country":               { "type": "string" },
+                          "uom":                   { "type": "string" },
+                          "uom_bill_rate":         { "type": "number" },
+                          "bill_rate_per_hour":    { "type": "number" },
+                          "effective_start_date":  { "type": "string" },
+                          "effective_end_date":    { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
     "/oc/ratecards/{id}/billable-hours": {
       "get": {
         "operationId": "getUomBillableHours",

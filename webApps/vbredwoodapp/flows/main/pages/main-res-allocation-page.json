@@ -108,12 +108,7 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "lovOptionType", "keyAttributes": "value",
-        "data": [
-          { "value": "Senior Developer", "label": "Senior Developer" },
-          { "value": "Project Manager", "label": "Project Manager" },
-          { "value": "Business Analyst", "label": "Business Analyst" },
-          { "value": "QA Lead", "label": "QA Lead" }
-        ]
+        "data": []
       }
     }
   },

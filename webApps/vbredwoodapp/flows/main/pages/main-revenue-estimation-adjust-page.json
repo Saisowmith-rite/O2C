@@ -11,13 +11,22 @@
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "rateCardId":       { "type": "number", "input": "fromCaller", "defaultValue": null },
 
-    "isFetching":      { "type": "boolean", "defaultValue": false, "input": "none" },
-    "adjustedRevenue": { "type": "any",     "defaultValue": null,  "input": "none" },
-    "discountApplied": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "isFetching":       { "type": "boolean", "defaultValue": false, "input": "none" },
+    "adjustedRevenue":  { "type": "any",     "defaultValue": null,  "input": "none" },
+    "discountApplied":  { "type": "boolean", "defaultValue": false, "input": "none" },
+    "adjustmentSaved":  { "type": "boolean", "defaultValue": false, "input": "none" },
 
     "saveTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "saveAdjustChain" }] }
+    },
+    "applyUniformTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "applyDiscountChain" }] }
+    },
+    "saveManualTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveManualChain" }] }
     },
     "goToRcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -42,6 +51,7 @@
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
   }

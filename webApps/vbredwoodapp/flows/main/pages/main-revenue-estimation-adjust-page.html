@@ -86,9 +86,21 @@
             <oj-button label="Save" chroming="callToAction"
                        disabled="[[ !($variables.adjustedRevenue > 0) ]]"
                        on-oj-action="[[ function(){ $page.variables.saveTrigger = ($page.variables.saveTrigger || 0) + 1; } ]]"></oj-button>
+
+            <!-- Uniform discount applied -->
             <oj-bind-if test="[[ $variables.discountApplied ]]">
-              <span style="font-size:12px; color:#16A34A;">
-                &#10003; Discount of <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> applied to all bill rates. Update the Rate Card to match before saving the estimation.
+              <span style="font-size:12px; color:#16A34A; line-height:1.4;">
+                &#10003; <oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> discount applied uniformly to all role bill rates.
+                <oj-bind-if test="[[ $variables.revenueModel === 'Capacity' || $variables.revenueModel === 'Milestone' ]]">
+                  Also update the Rate Card milestone amounts to match before submitting.
+                </oj-bind-if>
+              </span>
+            </oj-bind-if>
+
+            <!-- Manual target saved (no auto-discount) -->
+            <oj-bind-if test="[[ $variables.adjustmentSaved && !$variables.discountApplied ]]">
+              <span style="font-size:12px; color:#D97706; line-height:1.4;">
+                &#9432; Revenue target saved. Adjust role bill rates or other costs manually until gross revenue matches the target, then submit.
               </span>
             </oj-bind-if>
           </div>
@@ -97,5 +109,33 @@
     </oj-bind-if>
 
   </div>
+
+
+  <!-- ── Uniform Discount Confirmation Dialog ─────────────────────────────── -->
+  <oj-dialog id="uniformDiscountDialog"
+             dialog-title="Apply Revenue Discount"
+             cancel-behavior="none"
+             style="--oj-dialog-width:440px;">
+    <div slot="body" style="padding:4px 8px 12px;">
+      <p style="margin:0 0 12px; font-size:14px; color:#1E293B; line-height:1.5;">
+        A discount of
+        <strong><oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text></strong>
+        will reduce gross revenue from
+        <strong><oj-bind-text value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text></strong>
+        to
+        <strong><oj-bind-text value="[[ $page.functions.formatCurrency(Number($variables.adjustedRevenue || 0), $variables.currencyCode) ]]"></oj-bind-text></strong>.
+      </p>
+      <p style="margin:0; font-size:13px; color:#64748B; line-height:1.5;">
+        Apply this discount <strong>uniformly</strong> to all role bill rates automatically,
+        or save the target and adjust rates manually?
+      </p>
+    </div>
+    <div slot="footer" style="display:flex; gap:8px; justify-content:flex-end; padding:8px 8px 0;">
+      <oj-button label="No — Adjust Manually" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.saveManualTrigger = ($page.variables.saveManualTrigger || 0) + 1; } ]]"></oj-button>
+      <oj-button label="Yes — Apply Uniformly" chroming="callToAction"
+                 on-oj-action="[[ function(){ $page.variables.applyUniformTrigger = ($page.variables.applyUniformTrigger || 0) + 1; } ]]"></oj-button>
+    </div>
+  </oj-dialog>
 
 </oj-sp-smart-search-page>

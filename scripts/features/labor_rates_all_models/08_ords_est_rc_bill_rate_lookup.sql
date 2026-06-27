@@ -8,16 +8,16 @@
 -- using the same two-step billable hours lookup as the rate card UI:
 --   1. oc_rc_uom_billable (rate-card-specific override)
 --   2. oc_billable_hours with MAX(effective_from) (global fallback)
--- This always matches what the Labour Rates tab displays, regardless
--- of what is stored in oc_rc_labor_line.bill_rate_per_hour.
+-- This always matches what the Labour Rates tab displays.
 --
--- Query params:
---   corp_role_id  NUMBER  — oc_corp_role_master.role_id (from the RLS dialog dropdown)
---   country_id    NUMBER  — resolved to country_name via oc_country
+-- Query params (one of the two role params is required):
+--   role_name     VARCHAR2 — labour line role_name (preferred, new)
+--   corp_role_id  NUMBER   — oc_corp_role_master.role_id (legacy fallback)
+--   country_id    NUMBER   — resolved to country_name via oc_country
 --
--- The corp role name is used to match oc_rc_labor_line.role_name, since
--- the RLS dropdown uses oc_corp_role_master IDs which differ from
--- oc_rc_labor_line.role_catalogue_id (oc_role_catalogue IDs).
+-- When role_name is provided it is used directly (no corp role lookup).
+-- When only corp_role_id is provided, it is resolved via oc_corp_role_master
+-- to a role_name which is then matched against oc_rc_labor_line.role_name.
 --
 -- Response:
 --   {"bill_rate_per_hour": 87.5}   — when a match is found
@@ -47,12 +47,22 @@ DECLARE
   l_bh            NUMBER;
   l_bill_rate     NUMBER;
 BEGIN
-  -- Safely convert query params (null when omitted)
-  -- corp_role_id may arrive as either :corp_role_id or legacy :role_catalogue_id
-  BEGIN l_corp_role_id := TO_NUMBER(NVL(:corp_role_id, :role_catalogue_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
-  BEGIN l_country_id   := TO_NUMBER(:country_id);                            EXCEPTION WHEN OTHERS THEN l_country_id   := NULL; END;
+  -- Accept role_name directly; fall back to resolving via corp_role_id
+  l_role_nm := :role_name;
 
-  IF l_corp_role_id IS NULL OR l_country_id IS NULL THEN
+  IF l_role_nm IS NULL THEN
+    BEGIN l_corp_role_id := TO_NUMBER(NVL(:corp_role_id, :role_catalogue_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
+    IF l_corp_role_id IS NOT NULL THEN
+      BEGIN
+        SELECT role_name INTO l_role_nm
+          FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
+    END IF;
+  END IF;
+
+  BEGIN l_country_id := TO_NUMBER(:country_id); EXCEPTION WHEN OTHERS THEN l_country_id := NULL; END;
+
+  IF l_role_nm IS NULL OR l_country_id IS NULL THEN
     HTP.P('{"bill_rate_per_hour":null}');
     RETURN;
   END IF;
@@ -71,18 +81,7 @@ BEGIN
     RETURN;
   END IF;
 
-  -- Resolve corp_role_id → role_name (oc_rc_labor_line stores role_name, not corp role_id)
-  BEGIN
-    SELECT role_name INTO l_role_nm
-      FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
-
-  IF l_role_nm IS NULL THEN
-    HTP.P('{"bill_rate_per_hour":null}');
-    RETURN;
-  END IF;
-
-  -- Resolve country_id → country_name (oc_rc_labor_line stores name, not id)
+  -- Resolve country_id → country_name
   BEGIN
     SELECT country_name INTO l_country_nm
       FROM oc_country WHERE country_id = l_country_id;

@@ -135,13 +135,18 @@
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
       <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <!-- 3-column header: oj-form-layout (direction=row) lays each oj-label-value pair into one column.
+           Custom uppercase label goes in slot="label"; the label-edge=none field plus any inline
+           note/links go in slot="value" so notes/links sit directly under their own field.
+           oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
+      <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form">
 
         <!-- Revenue Model -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Revenue Model <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             label-hint="Revenue Model"
             label-edge="none"
@@ -156,13 +161,14 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </div>
-        <div></div><!-- spacer: keeps Revenue Model in left column only -->
+        </oj-label-value>
 
         <!-- Client Name -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Client Name <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             data="[[ $variables.customersADP ]]"
             value="{{ $variables.headerRecord.clientId }}"
@@ -177,6 +183,7 @@
               var cid = (event.detail && event.detail.value != null) ? event.detail.value : $page.variables.headerRecord.clientId;
               if (event.detail && event.detail.itemContext) {
                 $page.variables.headerRecord.clientName = event.detail.itemContext.data.customer_name || '';
+                cid = event.detail.itemContext.data.customer_id;
               }
               /* Show only this client's opportunities and clear any stale selection. */
               var allOpps = $page.variables.allOpportunitiesRaw || [];
@@ -187,12 +194,14 @@
             } ]]">
           </oj-select-single>
         </div>
+        </oj-label-value>
 
         <!-- Opportunity Name (select existing or type new — new created on save) -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-bind-if test="[[ !$variables.isNewOpp ]]">
             <oj-select-single
               data="[[ $variables.opportunitiesADP ]]"
@@ -248,12 +257,14 @@
               } ]]">← Select existing</div>
           </oj-bind-if>
         </div>
+        </oj-label-value>
 
         <!-- Rate Card Currency -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Rate Card Currency <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             data="[[ $variables.currenciesADP ]]"
             value="{{ $variables.headerRecord.currencyCode }}"
@@ -268,13 +279,15 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </div>
+        </oj-label-value>
 
         <!-- Contract Number -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Contract Number
             <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
           </div>
+          <div slot="value">
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
@@ -287,13 +300,15 @@
             &#9888; Required for rate card details to flow to the Revenue Generation module.
           </div>
         </div>
+        </oj-label-value>
 
         <!-- Effective Start Date -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             <oj-bind-text value="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
             <span style="color:#C74634;"> *</span>
           </div>
+          <div slot="value">
           <oj-input-date
             label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
             label-edge="none"
@@ -309,13 +324,15 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-date>
         </div>
+        </oj-label-value>
 
         <!-- Effective End Date -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             <oj-bind-text value="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
             <span style="color:#C74634;"> *</span>
           </div>
+          <div slot="value">
           <oj-input-date
             label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
             label-edge="none"
@@ -330,61 +347,63 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-input-date>
         </div>
+        </oj-label-value>
 
-      </div>
+        <!-- UOM (Labor / T&M, Volume, Capacity, Milestone) — shares the Effective End Date row.
+             Inside the validation group but NOT required-gated (manual * only, no `required`) so
+             Save-as-Draft stays lenient, exactly as when it lived outside the group. -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            UOM <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-select-single
+            label-hint="UOM"
+            label-edge="none"
+            data="[[ $variables.uomValuesADP ]]"
+            value="{{ $variables.headerRecord.uom }}"
+            item-text="label"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+            placeholder="Select UOM"
+            on-value-changed="[[ function(event){
+              $page.variables.isDirty = true;
+              var newUom = event && event.detail && event.detail.value;
+              if (newUom && ($page.variables.linesArray || []).length > 0) {
+                $page.variables.uomChangeWarning = true;
+                $page.variables.uomWarnPendingSubmit = false;
+                document.getElementById('uomChangeWarningDialog').open();
+              }
+            } ]]">
+          </oj-select-single>
+        </div>
+        </oj-label-value>
+        </oj-bind-if>
+
+        <!-- Estimated Revenue (Capacity / Milestone) — shares the Effective End Date row; manual * only,
+             not group-gated. Submit still enforces it via the milestone sum check in firstSubmitValidationError. -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Estimated Revenue <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-input-number
+            label-hint="Estimated Revenue"
+            label-edge="none"
+            value="{{ $variables.headerRecord.estimatedRevenue }}"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-number>
+        </div>
+        </oj-label-value>
+        </oj-bind-if>
+
+      </oj-form-layout>
       </oj-validation-group>
-
-      <!-- Labor / T&M, Volume, Capacity, Milestone: UOM (used by Labour Rates rate-per-hour calc) -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
-          <div>
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              UOM <span style="color:#C74634;">*</span>
-            </div>
-            <oj-select-single
-              label-hint="UOM"
-              label-edge="none"
-              data="[[ $variables.uomValuesADP ]]"
-              value="{{ $variables.headerRecord.uom }}"
-              item-text="label"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="Select UOM"
-              on-value-changed="[[ function(event){
-                $page.variables.isDirty = true;
-                var newUom = event && event.detail && event.detail.value;
-                if (newUom && ($page.variables.linesArray || []).length > 0) {
-                  $page.variables.uomChangeWarning = true;
-                  $page.variables.uomWarnPendingSubmit = false;
-                  document.getElementById('uomChangeWarningDialog').open();
-                }
-              } ]]">
-            </oj-select-single>
-          </div>
-        </div>
-      </oj-bind-if>
-
-      <!-- Capacity / Milestone: Estimated Revenue -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
-          <div>
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              Estimated Revenue <span style="color:#C74634;">*</span>
-            </div>
-            <oj-input-number
-              label-hint="Estimated Revenue"
-              label-edge="none"
-              value="{{ $variables.headerRecord.estimatedRevenue }}"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="0.00"
-              step="0.01"
-              min="0"
-              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-            </oj-input-number>
-          </div>
-        </div>
-      </oj-bind-if>
 
 
     </div>

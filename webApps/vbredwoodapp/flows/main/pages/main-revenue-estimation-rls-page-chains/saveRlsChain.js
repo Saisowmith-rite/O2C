@@ -31,6 +31,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         roleName:            $page.variables.newRls_roleName                      || null,
         roleId:              Number($page.variables.newRls_clientRole)            || null,
         clientRoleId:        Number($page.variables.newRls_clientRole)            || null,
+        clientRoleName:      $page.variables.newRls_clientRole && isNaN(Number($page.variables.newRls_clientRole))
+                               ? ($page.variables.newRls_clientRole || null)
+                               : null,
         grade:               $page.variables.newRls_grade                         || null,
         description:         $page.variables.newRls_description                  || null,
         resourceType:        $page.variables.newRls_resourceType                  || null,
