@@ -94,9 +94,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (x) { fail++; }
         }
 
+        // Stamp the last-sync time shown on the timesheet header.
+        var _n = new Date();
+        var _p = function (v) { return (v < 10 ? '0' : '') + v; };
+        var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        $page.variables.tsLastSynced = _p(_n.getDate()) + '-' + MON[_n.getMonth()] + '-' + _n.getFullYear() +
+                                       ' ' + _p(_n.getHours()) + ':' + _p(_n.getMinutes());
+
         await Actions.callChain(context, { chain: 'tsSelectProjectChain' });
         await Actions.fireNotificationEvent(context, {
-          summary: 'Get Timesheet',
+          summary: 'Sync Time',
           message: 'Imported ' + ok + ' timesheet header(s)' + (fail ? ', ' + fail + ' failed.' : '.') +
                    ' Click View on a row for daily lines.',
           type: fail ? 'warning' : 'confirmation', displayMode: 'transient'

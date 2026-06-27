@@ -12,7 +12,7 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
-      <oj-button label="Get Timesheet" chroming="callToAction"
+      <oj-button label="Sync Time" chroming="callToAction"
                  on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
       <oj-button label="Generate Timesheets" chroming="outlined"
                  on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
@@ -41,7 +41,8 @@
           <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
         </h2>
         <div style="flex:1;"></div>
-        <span style="font-size:12px; color:var(--rw-slate);">Working Days: <oj-bind-text value="[[ $variables.tsWorkingDays ]]"></oj-bind-text></span>
+        <span style="font-size:12px; color:var(--rw-slate);"
+              :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
