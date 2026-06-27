@@ -1966,8 +1966,8 @@ END;
 
 -- ================================================================
 -- RC BILL RATE LOOKUP  GET /oc/estimations/:id/rc-bill-rate
--- Computes bill_rate_per_hour from the rate card labour line
--- matching the given role_name (or corp_role_id) + country_id.
+-- Returns bill_rate_per_hr directly from the RC labour line
+-- matching role_catalogue_id + country_id.
 -- ================================================================
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
@@ -1979,32 +1979,17 @@ BEGIN
     p_mimes_allowed => '',
     p_source => q'~
 DECLARE
-  l_est_id        NUMBER := :id;
-  l_corp_role_id  NUMBER;
-  l_country_id    NUMBER;
-  l_rc_id         NUMBER;
-  l_role_nm       VARCHAR2(200);
-  l_country_nm    VARCHAR2(50);
-  l_uom_bill_rate NUMBER;
-  l_uom           VARCHAR2(30);
-  l_bh            NUMBER;
-  l_bill_rate     NUMBER;
+  l_est_id       NUMBER := :id;
+  l_corp_role_id NUMBER;
+  l_country_id   NUMBER;
+  l_rc_id        NUMBER;
+  l_country_nm   VARCHAR2(50);
+  l_bill_rate    NUMBER;
 BEGIN
-  l_role_nm := :role_name;
+  BEGIN l_corp_role_id := TO_NUMBER(NVL(:role_catalogue_id, :corp_role_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
+  BEGIN l_country_id   := TO_NUMBER(:country_id);                            EXCEPTION WHEN OTHERS THEN l_country_id   := NULL; END;
 
-  IF l_role_nm IS NULL THEN
-    BEGIN l_corp_role_id := TO_NUMBER(NVL(:corp_role_id, :role_catalogue_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
-    IF l_corp_role_id IS NOT NULL THEN
-      BEGIN
-        SELECT role_name INTO l_role_nm
-          FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
-      EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
-    END IF;
-  END IF;
-
-  BEGIN l_country_id := TO_NUMBER(:country_id); EXCEPTION WHEN OTHERS THEN l_country_id := NULL; END;
-
-  IF l_role_nm IS NULL OR l_country_id IS NULL THEN
+  IF l_corp_role_id IS NULL OR l_country_id IS NULL THEN
     HTP.P('{"bill_rate_per_hour":null}'); RETURN;
   END IF;
 
@@ -2029,49 +2014,13 @@ BEGIN
   END IF;
 
   BEGIN
-    SELECT uom_bill_rate, uom
-      INTO l_uom_bill_rate, l_uom
+    SELECT bill_rate_per_hour INTO l_bill_rate
       FROM oc_rc_labor_line
      WHERE rate_card_id      = l_rc_id
-       AND UPPER(role_name)  = UPPER(l_role_nm)
+       AND role_catalogue_id = l_corp_role_id
        AND UPPER(country)    = UPPER(l_country_nm)
        AND ROWNUM            = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN
-    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
-  END;
-
-  IF NVL(l_uom_bill_rate, 0) = 0 THEN
-    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
-  END IF;
-
-  BEGIN
-    SELECT billable_hours INTO l_bh
-      FROM oc_rc_uom_billable
-     WHERE rate_card_id   = l_rc_id
-       AND LOWER(country) = LOWER(l_country_nm)
-       AND ROWNUM         = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN l_bh := NULL; END;
-
-  IF l_bh IS NULL THEN
-    BEGIN
-      SELECT billable_hours INTO l_bh
-        FROM oc_billable_hours
-       WHERE LOWER(country) = LOWER(l_country_nm)
-         AND LOWER(uom)     = LOWER(l_uom)
-         AND status         = 'Active'
-         AND effective_from = (
-               SELECT MAX(effective_from)
-                 FROM oc_billable_hours
-                WHERE LOWER(country) = LOWER(l_country_nm)
-                  AND LOWER(uom)     = LOWER(l_uom)
-                  AND status         = 'Active'
-             );
-    EXCEPTION WHEN NO_DATA_FOUND THEN l_bh := NULL; END;
-  END IF;
-
-  IF NVL(l_bh, 0) > 0 THEN
-    l_bill_rate := ROUND(l_uom_bill_rate / l_bh, 4);
-  END IF;
+  EXCEPTION WHEN NO_DATA_FOUND THEN l_bill_rate := NULL; END;
 
   HTP.P('{"bill_rate_per_hour":' || NVL(TO_CHAR(l_bill_rate), 'null') || '}');
 EXCEPTION WHEN OTHERS THEN

@@ -43,6 +43,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
         $page.variables.clientRoleOptions.data = roleOpts;
 
+        /* Map from role_catalogue_id → RC role info, used to display
+           client_role_name using the RC label (not the corp master label). */
+        var rcRoleMap = {};
+        rcRoles.forEach(function(r) { rcRoleMap[r.role_id] = r; });
+
         /* Role Name dropdown sourced from the Corporate Rate Master
          * (oc_corp_master/listCorpRates) — distinct role_name values.
          * Grade options are derived per selected role — see buildGradeOptionsForRoleChain. */
@@ -72,7 +77,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             item.grade = staffedRole.grade || '';
           }
           if (!item.client_role_name) {
-            var clientRole = roleMap[item.client_role_id];
+            /* Prefer RC role label (exact name from the rate card) over corp master */
+            var rcRole     = rcRoleMap[item.client_role_id];
+            var clientRole = rcRole || roleMap[item.client_role_id];
             item.client_role_name = clientRole
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
               : (item.client_role_id ? String(item.client_role_id) : '');
