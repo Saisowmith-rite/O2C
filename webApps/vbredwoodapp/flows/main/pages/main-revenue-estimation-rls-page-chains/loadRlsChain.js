@@ -75,7 +75,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var clientRole = roleMap[item.client_role_id];
             item.client_role_name = clientRole
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
-              : '';
+              : (item.client_role_id ? String(item.client_role_id) : '');
           }
           /* bill_rate_per_hr is shown for all models — updated by the
              RC labour line discount flow and visible here for reference. */
