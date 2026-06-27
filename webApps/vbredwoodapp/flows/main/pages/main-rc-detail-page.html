@@ -281,27 +281,6 @@
         </div>
         </oj-label-value>
 
-        <!-- Contract Number -->
-        <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Contract Number
-            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
-          </div>
-          <div slot="value">
-          <oj-input-text
-            value="{{ $variables.headerRecord.contractNumber }}"
-            label-hint="Contract Number"
-            label-edge="none"
-            readonly="[[ false ]]"
-            placeholder="e.g. CONT001"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-text>
-          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
-            &#9888; Required for rate card details to flow to the Revenue Generation module.
-          </div>
-        </div>
-        </oj-label-value>
-
         <!-- Effective Start Date -->
         <oj-label-value>
           <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
@@ -349,7 +328,28 @@
         </div>
         </oj-label-value>
 
-        <!-- UOM (Labor / T&M, Volume, Capacity, Milestone) — shares the Effective End Date row.
+        <!-- Contract Number — row 3 (after the Start/End date row), alongside UOM / Estimated Revenue -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Contract Number
+            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
+          </div>
+          <div slot="value">
+          <oj-input-text
+            value="{{ $variables.headerRecord.contractNumber }}"
+            label-hint="Contract Number"
+            label-edge="none"
+            readonly="[[ false ]]"
+            placeholder="e.g. CONT001"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-text>
+          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
+            &#9888; Required for rate card details to flow to the Revenue Generation module.
+          </div>
+        </div>
+        </oj-label-value>
+
+        <!-- UOM (Labor / T&M, Volume, Capacity, Milestone) — row 3, after Contract Number.
              Inside the validation group but NOT required-gated (manual * only, no `required`) so
              Save-as-Draft stays lenient, exactly as when it lived outside the group. -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
@@ -380,7 +380,7 @@
         </oj-label-value>
         </oj-bind-if>
 
-        <!-- Estimated Revenue (Capacity / Milestone) — shares the Effective End Date row; manual * only,
+        <!-- Estimated Revenue (Capacity / Milestone) — row 3, after UOM; manual * only,
              not group-gated. Submit still enforces it via the milestone sum check in firstSubmitValidationError. -->
         <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
         <oj-label-value>
