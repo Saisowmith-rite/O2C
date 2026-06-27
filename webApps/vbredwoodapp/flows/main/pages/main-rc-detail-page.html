@@ -134,8 +134,8 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px 24px; align-items:start;">
-      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}" style="display:contents;">
+      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
         <!-- Revenue Model -->
         <div>
@@ -156,6 +156,7 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </div>
+        <div></div><!-- spacer: keeps Revenue Model in left column only -->
 
         <!-- Client Name -->
         <div>
@@ -262,6 +263,25 @@
           </oj-select-single>
         </div>
 
+        <!-- Contract Number -->
+        <div>
+          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Contract Number
+            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
+          </div>
+          <oj-input-text
+            value="{{ $variables.headerRecord.contractNumber }}"
+            label-hint="Contract Number"
+            label-edge="none"
+            readonly="[[ false ]]"
+            placeholder="e.g. CONT001"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-text>
+          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
+            &#9888; Required for rate card details to flow to the Revenue Generation module.
+          </div>
+        </div>
+
         <!-- Effective Start Date -->
         <div>
           <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
@@ -305,29 +325,12 @@
           </oj-input-date>
         </div>
 
-        <!-- Contract Number -->
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Contract Number
-            <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
-          </div>
-          <oj-input-text
-            value="{{ $variables.headerRecord.contractNumber }}"
-            label-hint="Contract Number"
-            label-edge="none"
-            readonly="[[ false ]]"
-            placeholder="e.g. CONT001"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-input-text>
-          <div style="font-size:11px; color:#92400E; margin-top:4px; background:#FFFBEB; border-radius:4px; padding:4px 8px;">
-            &#9888; Required for rate card details to flow to the Revenue Generation module.
-          </div>
-        </div>
+      </div>
       </oj-validation-group>
 
-        <!-- UOM (Labor / T&M, Volume, Capacity, Milestone) — sits on row 3 beside Contract Number.
-             Kept OUTSIDE the validation group so "Save as Draft" doesn't force it; still required for Submit. -->
-        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+      <!-- Labor / T&M, Volume, Capacity, Milestone: UOM (used by Labour Rates rate-per-hour calc) -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
           <div>
             <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               UOM <span style="color:#C74634;">*</span>
@@ -352,10 +355,12 @@
               } ]]">
             </oj-select-single>
           </div>
-        </oj-bind-if>
+        </div>
+      </oj-bind-if>
 
-        <!-- Estimated Revenue (Capacity / Milestone) — row 3, third column. Outside the validation group, same rationale as UOM. -->
-        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+      <!-- Capacity / Milestone: Estimated Revenue -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
           <div>
             <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               Estimated Revenue <span style="color:#C74634;">*</span>
@@ -372,9 +377,8 @@
               on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
             </oj-input-number>
           </div>
-        </oj-bind-if>
-
-      </div>
+        </div>
+      </oj-bind-if>
 
 
     </div>
