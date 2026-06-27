@@ -97,6 +97,7 @@
       }
     },
     "editingProjectId": { "type": "any", "defaultValue": null },
+    "projTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
     "projClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
@@ -164,6 +165,7 @@
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-if": { "path": "ojs/ojbindif" },

@@ -5,6 +5,16 @@ define([], () => {
 
   class MainProjMasterPage {}
 
+  // Validate all editable fields inside an oj-validation-group; show inline messages if invalid.
+  MainProjMasterPage.prototype.checkValidationGroup = function (trackerId) {
+    var tracker = document.getElementById(trackerId);
+    if (!tracker) return true;
+    if (tracker.valid === 'valid') return true;
+    tracker.showMessages();
+    tracker.focusOn('@firstInvalidShown');
+    return false;
+  };
+
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   // Format an ISO date (yyyy-mm-dd) for display as DD-Mon-YYYY.

@@ -16,12 +16,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rec = $page.variables.newProjectRecord || {};
       var editId = $page.variables.editingProjectId;
 
-      if (!rec.client || !rec.opportunity || !rec.contract_id || !rec.project_name || !rec.start_date || !rec.end_date) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Client, Opportunity, Contract ID, Project Name, Start Date and End Date are required.',
-          type: 'warning', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('projTracker')) {
         return;
       }
       if (String(rec.end_date).substring(0, 10) < String(rec.start_date).substring(0, 10)) {
