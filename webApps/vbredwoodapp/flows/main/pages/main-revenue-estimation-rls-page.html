@@ -155,9 +155,9 @@
                              $page.variables.newRls_effEnd          = r.eff_end_date || '';
                              $page.variables.newRls_resCount        = String(r.resource_count || 1);
                              $page.variables.newRls_clientRole      = r.role_id || null;
-                             $page.variables.newRls_corpRate        = r.corp_rate_per_hr != null ? String(r.corp_rate_per_hr) : '';
-                             $page.variables.newRls_billRate        = r.bill_rate_per_hr != null ? String(r.bill_rate_per_hr) : '';
-                             $page.variables.newRls_contractorCost  = r.contractor_cost_per_hr != null ? String(r.contractor_cost_per_hr) : '';
+                             $page.variables.newRls_corpRate        = r.corp_rate_per_hr != null ? String(Math.round(r.corp_rate_per_hr * 100) / 100) : '';
+                             $page.variables.newRls_billRate        = r.bill_rate_per_hr != null ? String(Math.round(r.bill_rate_per_hr * 100) / 100) : '';
+                             $page.variables.newRls_contractorCost  = r.contractor_cost_per_hr != null ? String(Math.round(r.contractor_cost_per_hr * 100) / 100) : '';
                              $page.variables.newRls_allocPct        = String(r.allocation_pct || 100);
                              $page.variables.newRls_billHrsDay      = String(r.billable_hrs_per_day || 8);
                              $page.variables.newRls_utilizationPct  = String(r.utilization_pct || 100);

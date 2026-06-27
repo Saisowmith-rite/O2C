@@ -31,7 +31,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             .catch(function()  { return null; });
 
           if (rcResp && rcResp.bill_rate_per_hour != null) {
-            $page.variables.newRls_billRate = String(rcResp.bill_rate_per_hour);
+            $page.variables.newRls_billRate = String(Math.round(rcResp.bill_rate_per_hour * 100) / 100);
           }
         } catch (err) {
           // Non-blocking

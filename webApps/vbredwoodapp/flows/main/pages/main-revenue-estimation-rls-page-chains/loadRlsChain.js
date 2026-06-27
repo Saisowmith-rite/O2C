@@ -84,8 +84,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
               : (item.client_role_id ? String(item.client_role_id) : '');
           }
-          /* bill_rate_per_hr is shown for all models — updated by the
-             RC labour line discount flow and visible here for reference. */
+          /* Round rate columns to 2 dp for display in the grid */
+          if (item.corp_rate_per_hr        != null) item.corp_rate_per_hr        = Math.round(item.corp_rate_per_hr        * 100) / 100;
+          if (item.bill_rate_per_hr        != null) item.bill_rate_per_hr        = Math.round(item.bill_rate_per_hr        * 100) / 100;
+          if (item.contractor_cost_per_hr  != null) item.contractor_cost_per_hr  = Math.round(item.contractor_cost_per_hr  * 100) / 100;
           return item;
         });
 
