@@ -119,7 +119,6 @@
               {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
               {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
               {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
-              {"headerText": "Client Interview",   "field": "client_interview",      "width": "120px", "sortable": "disabled"},
               {"headerText": "Country",            "field": "country_name",          "width": "100px"},
               {"headerText": "City",               "field": "city",                  "width": "100px"},
               {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
@@ -252,18 +251,13 @@
                       placeholder="Brief role description / responsibilities"></oj-text-area>
       </oj-form-layout>
 
-      <!-- Row 3: Resource Type | Client Interview -->
+      <!-- Row 3: Resource Type -->
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single label-hint="Resource Type *"
                           data="[[ $variables.resourceTypeOptions ]]"
                           value="{{ $variables.newRls_resourceType }}"
                           item-text="label" required
                           placeholder="Select type"></oj-select-single>
-        <oj-select-single label-hint="Client Interview *"
-                          data="[[ $variables.clientInterviewOptions ]]"
-                          value="{{ $variables.newRls_clientInterview }}"
-                          item-text="label" required
-                          placeholder="Yes / No"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 4: Country | City -->

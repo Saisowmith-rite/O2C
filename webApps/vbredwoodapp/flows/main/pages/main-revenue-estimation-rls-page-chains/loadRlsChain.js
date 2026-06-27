@@ -132,22 +132,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        var monthly = items.map(function(item) {
-          var row = { row_label: item.role_name || ('Line ' + item.line_no) };
+        var monthlyMap = {};
+        items.forEach(function(item) {
+          var label  = item.role_name || ('Line ' + item.line_no);
           var iStart = item.eff_start_date ? new Date(item.eff_start_date) : null;
           var iEnd   = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
           var rc     = item.resource_count  || 1;
           var alloc  = (item.allocation_pct || 100) / 100;
+          if (!monthlyMap[label]) { monthlyMap[label] = { row_label: label }; }
+          var row = monthlyMap[label];
           monthCols.forEach(function(m) {
-            if (!iStart || !iEnd) { row[m.field] = ''; return; }
+            if (!iStart || !iEnd) { return; }
             var mS = new Date(m.year, m.month - 1, 1);
             var mE = new Date(m.year, m.month, 0);
-            if (iEnd < mS || iStart > mE) { row[m.field] = ''; return; }
+            if (iEnd < mS || iStart > mE) { return; }
             var oS   = iStart > mS ? iStart : mS;
             var oE   = iEnd   < mE ? iEnd   : mE;
             var days = Math.round((oE - oS) / 86400000) + 1;
             var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
-            row[m.field] = hc > 0 ? String(hc) : '';
+            row[m.field] = Math.round(((Number(row[m.field]) || 0) + hc) * 100) / 100;
+          });
+        });
+        var monthly = Object.keys(monthlyMap).map(function(k) {
+          var row = monthlyMap[k];
+          monthCols.forEach(function(m) {
+            row[m.field] = row[m.field] > 0 ? String(row[m.field]) : '';
           });
           return row;
         });
