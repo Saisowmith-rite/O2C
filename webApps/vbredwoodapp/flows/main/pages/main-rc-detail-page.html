@@ -134,8 +134,12 @@
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
-      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <!-- Single 3-column grid. The 7 always-on fields stay inside the validation group
+           (display:contents lets them be direct grid items without changing what is tracked);
+           UOM and Estimated Revenue flow in as grid siblings AFTER it, deliberately OUTSIDE the
+           group so they are not required for Save as Draft. -->
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; align-items:start;">
+      <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}" style="display:contents;">
 
         <!-- Revenue Model -->
         <div>
@@ -156,7 +160,6 @@
             on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </div>
-        <div></div><!-- spacer: keeps Revenue Model in left column only -->
 
         <!-- Client Name -->
         <div>
@@ -325,12 +328,11 @@
           </oj-input-date>
         </div>
 
-      </div>
       </oj-validation-group>
 
-      <!-- Labor / T&M, Volume, Capacity, Milestone: UOM (used by Labour Rates rate-per-hour calc) -->
+      <!-- UOM — inline as the next grid cell, kept OUTSIDE the validation group so an empty UOM
+           never blocks Save as Draft (it is enforced only by the Submit-for-Approval rules). -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
           <div>
             <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               UOM <span style="color:#C74634;">*</span>
@@ -355,12 +357,11 @@
               } ]]">
             </oj-select-single>
           </div>
-        </div>
       </oj-bind-if>
 
-      <!-- Capacity / Milestone: Estimated Revenue -->
+      <!-- Estimated Revenue — inline grid cell, also OUTSIDE the validation group. For
+           Capacity/Milestone it is auto-derived from the milestone line amounts at save. -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
           <div>
             <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               Estimated Revenue <span style="color:#C74634;">*</span>
@@ -377,11 +378,10 @@
               on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
             </oj-input-number>
           </div>
-        </div>
       </oj-bind-if>
 
-
-    </div>
+      </div><!-- /3-column header grid -->
+    </div><!-- /detail-section (Header Details) -->
 
     <!-- Rate Card Lines — only show after a Revenue Model is chosen -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel ]]">
