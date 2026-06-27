@@ -19,16 +19,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var estimationId = $page.variables.estimationId;
           /* clientRole may be a role_name string or numeric id — pass as-is;
              the endpoint searches by role_name or role_catalogue_id. */
+          /* Pass role_catalogue_id (numeric) so the endpoint's fallback resolves
+             the role name from oc_corp_role_master before querying RC labour lines. */
           var rcLookupUrl = ORDS_BASE + '/oc/estimations/' +
                             estimationId + '/rc-bill-rate' +
-                            '?role_name='  + encodeURIComponent(clientRole) +
-                            '&country_id=' + encodeURIComponent(countryId);
+                            '?role_catalogue_id=' + encodeURIComponent(clientRole) +
+                            '&country_id='        + encodeURIComponent(countryId);
 
           var rcResp = await fetch(rcLookupUrl, { credentials: 'include', headers: { 'Accept': 'application/json' } })
             .then(function(r) { return r.ok ? r.json() : null; })
             .catch(function()  { return null; });
 
-          if (rcResp && rcResp.bill_rate_per_hour != null && !$page.variables.newRls_billRate) {
+          if (rcResp && rcResp.bill_rate_per_hour != null) {
             $page.variables.newRls_billRate = String(rcResp.bill_rate_per_hour);
           }
         } catch (err) {
