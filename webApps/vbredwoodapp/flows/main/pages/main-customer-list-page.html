@@ -171,15 +171,19 @@
                      required translations.required.message-detail="Customer Name is required." placeholder="e.g. Tata Motors"></oj-input-text>
       <oj-input-text label-hint="Customer Code *" value="{{ $variables.newCustomerRecord.customer_code }}"
                      required translations.required.message-detail="Customer Code is required." placeholder="e.g. TATA" style="text-transform:uppercase;"></oj-input-text>
-      <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
+      <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCustomerRecord.effective_date }}"
+                     required
+                     translations.required.message-detail="Effective Date is required."
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                     converter-hint="none" user-assistance-density="compact"
+                     converter-hint="none" user-assistance-density="reflow"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
-      <oj-input-date label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
+      <oj-input-date label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCustomerRecord.effective_end_date }}"
+                     required
+                     translations.required.message-detail="Effective End Date is required."
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                     converter-hint="none" user-assistance-density="compact"
+                     converter-hint="none" user-assistance-density="reflow"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
     </oj-form-layout>
     </oj-validation-group>
