@@ -278,12 +278,13 @@
                        placeholder="e.g. Hyderabad"></oj-input-text>
       </oj-form-layout>
 
-      <!-- Row 5: Billing Status (full-width) -->
+      <!-- Row 5: Billing Status (full-width) — locked to Billable for Contractor type -->
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-select-single label-hint="Billing Status *"
                           data="[[ $variables.billingStatusOptions ]]"
                           value="{{ $variables.newRls_billingStatus }}"
                           item-text="label" required
+                          disabled="[[ $variables.newRls_resourceType === 'Contractor' ]]"
                           placeholder="Select status"></oj-select-single>
       </oj-form-layout>
 
@@ -316,12 +317,15 @@
       </oj-form-layout>
 
       <!-- Row 8: Corporate Cost / HR | Bill Rate / HR -->
+      <!-- Corp Cost editable only for Contractor (manual entry); rate card populates it for others -->
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-input-text label-hint="Corporate Cost / HR"
                        value="{{ $variables.newRls_corpRate }}"
+                       readonly="[[ $variables.newRls_resourceType !== 'Contractor' ]]"
                        placeholder="0.00"></oj-input-text>
         <oj-input-text label-hint="Bill Rate / HR"
                        value="{{ $variables.newRls_billRate }}"
+                       readonly="true"
                        placeholder="0.00"></oj-input-text>
       </oj-form-layout>
 

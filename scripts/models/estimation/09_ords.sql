@@ -306,9 +306,9 @@ BEGIN
          notes              = NVL(JSON_VALUE(l_body,'$.notes'), notes),
          updated_by         = JSON_VALUE(l_body,'$.updatedBy'),
          updated_on         = SYSTIMESTAMP
-   WHERE estimation_id = :id AND status = 'Draft';
+   WHERE estimation_id = :id;
   IF SQL%ROWCOUNT = 0 THEN
-    :status_code := 404; HTP.P('{"error":"Estimation not found or not in Draft"}');
+    :status_code := 404; HTP.P('{"error":"Estimation not found"}');
   ELSE COMMIT; HTP.P('{"status":"updated"}'); END IF;
 EXCEPTION WHEN OTHERS THEN
   ROLLBACK; :status_code := 400;
@@ -1535,8 +1535,8 @@ BEGIN
         FROM oc_corp_rate_master cr
         JOIN oc_corp_role_master rm ON cr.role_id    = rm.role_id
         JOIN oc_country          c  ON cr.country_id = c.country_id
-       WHERE (:role_id    IS NULL OR cr.role_id    = TO_NUMBER(:role_id))
-         AND (:country_id IS NULL OR cr.country_id = TO_NUMBER(:country_id))
+       WHERE (:roleId    IS NULL OR cr.role_id    = TO_NUMBER(:roleId))
+         AND (:countryId IS NULL OR cr.country_id = TO_NUMBER(:countryId))
          AND cr.status = 'Active'
          AND (cr.effective_end_date IS NULL OR cr.effective_end_date >= TRUNC(SYSDATE))
        ORDER BY rm.role_name, c.country_name

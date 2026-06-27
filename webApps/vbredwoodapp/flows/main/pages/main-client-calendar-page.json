@@ -163,6 +163,7 @@
     "ccClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "ccCountryMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "ccOppList": { "type": "any", "defaultValue": [], "input": "none" },
+    "ccProjectCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "ccYear": { "type": "number", "defaultValue": 2026 },
     "ccMonth": { "type": "number", "defaultValue": 6 },
     "calendarTitle": { "type": "string", "defaultValue": "" },
@@ -210,6 +211,7 @@
     "vbEnter": { "chains": [{ "chain": "loadCcMastersChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
+    "getCalendar": { "chains": [{ "chain": "ccSyncFromRitePulseChain" }] },
     "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] },
     "prevMonth": { "chains": [{ "parameters": { "month": "May 2026" }, "chain": "ccMonthNavChain" }] },
     "nextMonth": { "chains": [{ "parameters": { "month": "Jul 2026" }, "chain": "ccMonthNavChain" }] }

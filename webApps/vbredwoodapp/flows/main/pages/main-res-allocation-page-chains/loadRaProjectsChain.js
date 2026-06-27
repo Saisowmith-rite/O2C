@@ -61,11 +61,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.raProjectsMap = map;
         $page.variables.projectNameOptionsADP.data = opts;
 
-        if (opts.length) {
-          $page.variables.selectedProjectName = opts[0].value;
-          // Ensure the resource grid loads even if the name didn't change.
-          await Actions.callChain(context, { chain: 'raSelectProjectChain' });
-        }
+        // Do NOT auto-select a project — the user picks one. Selecting a project
+        // (selectedProjectName onValueChanged) triggers raSelectProjectChain to
+        // load that project's header + resource lines.
       } catch (err) {
         if (err.name === 'AbortError') return;
         await Actions.fireNotificationEvent(context, {

@@ -42,25 +42,16 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="resourcesTable" aria-label="Resource Lines" data="[[ $variables.resourcesADP ]]"
-          layout="fixed" style="width:100%; min-width:1500px;"
+          style="width:100%;"
           columns='[
-            {"headerText":"Resource ID","field":"res_id","width":"90px"},
-            {"headerText":"Employee Name","field":"emp_name","width":"130px"},
-            {"headerText":"Emp ID","field":"emp_id","width":"80px"},
-            {"headerText":"Org Designation","field":"org_desig","width":"140px"},
-            {"headerText":"Alloc Start","field":"alloc_start","width":"100px"},
-            {"headerText":"Alloc End","field":"alloc_end","width":"100px"},
-            {"headerText":"Billing Status","template":"billingTmpl","width":"110px","sortable":"disabled"},
-            {"headerText":"Resource Type","field":"res_type","width":"100px"},
-            {"headerText":"Country","field":"country","width":"80px"},
-            {"headerText":"Client Role","field":"client_role","width":"130px"},
-            {"headerText":"Grade","field":"grade","width":"60px"},
-            {"headerText":"Corp Cost/hr","field":"corp_cost","width":"90px"},
-            {"headerText":"Bill Rate/hr","field":"bill_rate","width":"90px"},
-            {"headerText":"Currency","field":"currency","width":"75px"},
-            {"headerText":"Hrs/Day","field":"hrs_day","width":"70px"},
-            {"headerText":"Alloc %","field":"alloc_pct","width":"70px"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"90px","sortable":"disabled"}
+            {"headerText":"Resource ID","field":"res_id","width":"150px"},
+            {"headerText":"Employee Name","field":"emp_name","width":"20%"},
+            {"headerText":"Client Role","field":"client_role","width":"15%"},
+            {"headerText":"Allocation Start","field":"alloc_start","width":"190px"},
+            {"headerText":"Allocation End","field":"alloc_end","width":"185px"},
+            {"headerText":"Billing Status","template":"billingTmpl","width":"160px"},
+            {"headerText":"Country","field":"country","width":"12%"},
+            {"headerText":"Actions","template":"viewTmpl","width":"90px","sortable":"disabled"}
           ]'>
           <template slot="billingTmpl" data-oj-as="cell">
             <span class="chip"
@@ -68,32 +59,24 @@
               <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
             </span>
           </template>
-          <template slot="actionsTmpl" data-oj-as="cell">
-            <oj-button label="Edit" chroming="borderless" display="icons"
+          <template slot="viewTmpl" data-oj-as="cell">
+            <oj-button label="View details" chroming="borderless" display="icons"
+                       title="View all details"
                        on-oj-action="[[ function(){
-                         var proj = $page.variables.RA_DATA[$page.variables.selectedProjectName];
-                         var row = (proj.resources || []).find(function(r){ return r.res_id === cell.row.res_id; });
-                         if (!row) return;
-                         $page.variables.editingResId = cell.row.res_id;
-                         $page.variables.newResourceRecord = {
-                           emp_name: row.emp_name, emp_id: row.emp_id,
-                           alloc_start: $page.functions.toIso(row.alloc_start), alloc_end: $page.functions.toIso(row.alloc_end),
-                           billing: row.billing, res_type: row.res_type, country: row.country,
-                           client_role: row.client_role, grade: row.grade,
-                           corp_cost: row.corp_cost, bill_rate: row.bill_rate,
-                           hrs_day: row.hrs_day, alloc_pct: parseInt(row.alloc_pct, 10) || 0
-                         };
-                         document.getElementById('resourceDialog').open();
+                         $page.variables.viewResource = cell.row;
+                         document.getElementById('viewResourceDialog').open();
                        } ]]">
-              <span slot="startIcon" class="oj-ux-ico-edit"></span>
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
             </oj-button>
-            <oj-button label="Delete" chroming="borderless" display="icons"
+          </template>
+          <template slot="viewTmpl" data-oj-as="cell">
+            <oj-button label="View details" chroming="borderless" display="icons"
+                       title="View all details"
                        on-oj-action="[[ function(){
-                         $page.variables.pendingDeleteResId = cell.row.res_id;
-                         $page.variables.pendingDeleteResName = cell.row.emp_name;
-                         document.getElementById('confirmDeleteResDialog').open();
+                         $page.variables.viewResource = cell.row;
+                         document.getElementById('viewResourceDialog').open();
                        } ]]">
-              <span slot="startIcon" class="oj-ux-ico-trash"></span>
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
             </oj-button>
           </template>
         </oj-table>
@@ -154,5 +137,34 @@
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('resourceDialog').close(); } ]]"></oj-button>
     <oj-button label="[[ $variables.editingResId ? 'Save Changes' : 'Add Resource' ]]" chroming="solid" on-oj-action="[[$listeners.saveResource]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- View all details (read-only) -->
+<oj-dialog id="viewResourceDialog"
+           dialog-title="[[ 'Resource Details — ' + ($variables.viewResource.emp_name || '') ]]"
+           cancel-behavior="icon" style="min-width:680px;">
+  <div slot="body">
+    <oj-form-layout max-columns="2" label-edge="top">
+      <oj-input-text label-hint="Resource ID"        value="[[ $variables.viewResource.res_id ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Employee Name"      value="[[ $variables.viewResource.emp_name ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Employee ID"        value="[[ $variables.viewResource.emp_id ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Org Designation"    value="[[ $variables.viewResource.org_desig ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Client Role"        value="[[ $variables.viewResource.client_role ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Grade"              value="[[ $variables.viewResource.grade ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation Start"   value="[[ $variables.viewResource.alloc_start ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation End"     value="[[ $variables.viewResource.alloc_end ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Billing Status"     value="[[ $variables.viewResource.billing ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Resource Type"      value="[[ $variables.viewResource.res_type ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Country"            value="[[ $variables.viewResource.country ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Corp Cost / Hr"     value="[[ $variables.viewResource.corp_cost ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Bill Rate / Hr"     value="[[ $variables.viewResource.bill_rate ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Currency"           value="[[ $variables.viewResource.currency ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Billable Hrs / Day" value="[[ $variables.viewResource.hrs_day ]]" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Allocation %"       value="[[ $variables.viewResource.alloc_pct ]]" readonly="true"></oj-input-text>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Close" chroming="solid" on-oj-action="[[ function(){ document.getElementById('viewResourceDialog').close(); } ]]"></oj-button>
   </div>
 </oj-dialog>

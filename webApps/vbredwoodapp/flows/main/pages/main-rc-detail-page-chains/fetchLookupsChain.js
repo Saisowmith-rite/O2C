@@ -64,7 +64,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           endpoint: 'oc_lov/lovOpportunities'
         });
         if (oppResp.ok) {
-          $page.variables.opportunitiesADP.data = oppResp.body.items || [];
+          var oppItems = oppResp.body.items || [];
+          // Keep the full list; the Opportunity dropdown shows only the selected
+          // client's opportunities (filtered here on load and on client change).
+          $page.variables.allOpportunitiesRaw = oppItems;
+          var cid = $page.variables.headerRecord && $page.variables.headerRecord.clientId;
+          $page.variables.opportunitiesADP.data = cid
+            ? oppItems.filter(function (o) { return Number(o.client_id) === Number(cid); })
+            : oppItems;
         }
 
         $page.variables.revenueModelsADP.data = [

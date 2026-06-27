@@ -121,6 +121,11 @@
         "data": []
       }
     },
+    "allOpportunitiesRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
+    },
     "isNewOpp": {
       "type": "boolean",
       "defaultValue": false,
@@ -607,6 +612,11 @@
     "labourIdCounter": {
       "type": "number",
       "defaultValue": 1,
+      "input": "none"
+    },
+    "labourRatesLoaded": {
+      "type": "boolean",
+      "defaultValue": false,
       "input": "none"
     },
     "editingLabourId": {

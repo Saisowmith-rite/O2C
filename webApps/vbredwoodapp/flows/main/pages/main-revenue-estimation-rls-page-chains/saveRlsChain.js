@@ -42,7 +42,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         allocationPct:       Number($page.variables.newRls_allocPct)              || 100,
         billableHrsPerDay:   Number($page.variables.newRls_billHrsDay)            || 8,
         utilizationPct:      Number($page.variables.newRls_utilizationPct)        || 100,
-        billRatePerHr:       Number($page.variables.newRls_billRate)              || null,
+        billRatePerHr:       $page.variables.newRls_billingStatus === 'Non-Billable'
+                               ? 0
+                               : (Number($page.variables.newRls_billRate) || null),
         corpRatePerHr:       Number($page.variables.newRls_corpRate)              || null,
         contractorCostPerHr: Number($page.variables.newRls_contractorCost)        || null,
         effStartDate:        $page.variables.newRls_effStart                      || null,
