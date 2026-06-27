@@ -96,16 +96,16 @@
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <template slot="blTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].billable_hours }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsdLines[cell.index].billable_hours }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].non_billable_hours }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].leave }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsdLines[cell.index].leave }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
             <oj-button label="View tasks" chroming="borderless" display="icons"
@@ -120,6 +120,9 @@
             </oj-button>
           </template>
         </oj-table>
+      </div>
+      <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--rw-border);">
+        <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
       </div>
     </div>
 

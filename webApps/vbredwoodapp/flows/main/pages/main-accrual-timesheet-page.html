@@ -62,19 +62,19 @@
             <oj-bind-text value="[[ $variables.tsCurrencySym + cell.row.rate_num ]]"></oj-bind-text>
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsRows[cell.index].leave }}" min="0" step="1"
-                             style="max-width:100px;"
-                             on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsRows[cell.index].leave }}"
+                           style="max-width:100px;"
+                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsRows[cell.index].billable }}" min="0" step="1"
-                             style="max-width:100px;"
-                             on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsRows[cell.index].billable }}"
+                           style="max-width:100px;"
+                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsRows[cell.index].nonbill }}" min="0" step="1"
-                             style="max-width:100px;"
-                             on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            <oj-input-text value="{{ $variables.tsRows[cell.index].nonbill }}"
+                           style="max-width:100px;"
+                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="revTmpl" data-oj-as="cell">
             <strong><oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, ($variables.tsRows[cell.index].billable||0) * ($variables.tsRows[cell.index].rate_num||0)) ]]"></oj-bind-text></strong>

@@ -28,7 +28,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           currency:     $page.variables.ts_currency,
           currencySym:  $page.variables.tsCurrencySym,
           projStart:    $page.variables.ts_start,
-          projEnd:      $page.variables.ts_end
+          projEnd:      $page.variables.ts_end,
+          employeeHeaderId: row.ts_header_id != null ? Number(row.ts_header_id) : null
         }
       });
     }
