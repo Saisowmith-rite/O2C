@@ -49,6 +49,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
                   '&from_date=' + encodeURIComponent(fromDate) + '&to_date=' + encodeURIComponent(toDate);
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        if (resp.status === 404) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Project not found',
+            message: 'Project details not found in your Project Management System.',
+            type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
         if (!resp.ok) throw new Error('RitePulse HTTP ' + resp.status);
         var rows = await resp.json();
         if (!Array.isArray(rows) || rows.length === 0) {

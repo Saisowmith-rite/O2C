@@ -56,6 +56,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rpUrl = RP_BASE + '?filter=client_calendar&project_code=' + encodeURIComponent(projCode) +
                     '&country=' + encodeURIComponent(loc);
         var rpResp = await fetch(rpUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        if (rpResp.status === 404) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Project not found',
+            message: 'Project details not found in your Project Management System.',
+            type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
         if (!rpResp.ok) throw new Error('RitePulse HTTP ' + rpResp.status);
         var rows = await rpResp.json();
         if (!Array.isArray(rows) || rows.length === 0) {
