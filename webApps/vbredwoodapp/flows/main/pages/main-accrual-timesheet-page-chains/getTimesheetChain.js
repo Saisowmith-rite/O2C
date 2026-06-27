@@ -39,9 +39,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
-      var ym = yr + '-' + pad(mo);   // selected month, e.g. 2026-06
-      var fromDate = ym + '-01';
-      var toDate   = ym + '-' + pad(new Date(yr, mo, 0).getDate());  // last day of the month
+      // Entire project to date: from project start up to TODAY (not project end,
+      // which may be in the future and have no data yet).
+      var _t = new Date();
+      var fromDate = String($page.variables.ts_start || '').substring(0, 10);
+      var toDate   = _t.getFullYear() + '-' + pad(_t.getMonth() + 1) + '-' + pad(_t.getDate());
 
       try {
         var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
@@ -62,7 +64,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         rows.forEach(function (r) {
           var id = r.employee_id;
           if (!id) return;
-          if (String(r.date_field || '').substring(0, 7) !== ym) return;
           if (!emp[id]) {
             emp[id] = { employeeId: id, employeeName: r.employee_name,
                         billRate: num(r.bill_rate_per_hr), billing: r.billing_status,
