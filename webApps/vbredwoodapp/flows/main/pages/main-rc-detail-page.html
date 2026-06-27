@@ -440,7 +440,7 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, roleValueItem: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
                              document.getElementById('labourRateDialog').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -586,7 +586,7 @@
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -605,7 +605,7 @@
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -624,7 +624,7 @@
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" value-item="{{ $variables.newLabourRate.roleValueItem }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-input-date label-hint="Effective Start Date *" value="{{ $variables.newLabourRate.effStart }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
               <oj-input-date label-hint="Effective End Date *" value="{{ $variables.newLabourRate.effEnd }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
@@ -810,7 +810,7 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { roleCatalogueId: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, roleValueItem: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
                              document.getElementById('labourRateDialogCM').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -940,7 +940,7 @@
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -959,7 +959,7 @@
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1002,7 +1002,7 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { roleCatalogueId: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, roleValueItem: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
                              document.getElementById('labourRateDialogCM').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -1136,7 +1136,7 @@
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1155,7 +1155,7 @@
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, roleValueItem: cell.row.roleCatalogueId ? { key: cell.row.roleCatalogueId, data: { value: cell.row.roleCatalogueId, label: cell.row.clientRole } } : null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1176,7 +1176,7 @@
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" value-item="{{ $variables.newLabourRate.roleValueItem }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-input-date label-hint="Effective Start Date *" value="{{ $variables.newLabourRate.effStart }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
               <oj-input-date label-hint="Effective End Date *" value="{{ $variables.newLabourRate.effEnd }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>

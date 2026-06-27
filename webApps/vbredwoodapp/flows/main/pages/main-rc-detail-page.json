@@ -628,6 +628,7 @@
       "type": "object",
       "defaultValue": {
         "roleCatalogueId": null,
+        "roleValueItem": null,
         "clientRole": "",
         "country": "",
         "effStart": "",
