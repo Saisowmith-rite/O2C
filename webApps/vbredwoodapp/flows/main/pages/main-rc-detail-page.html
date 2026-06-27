@@ -174,15 +174,24 @@
             $page.variables.isDirty = true;
           } ]]">
         </oj-select-single>
+           
+      
+        <!-- <div style="font-size:11px; color:#92400E; background:#FFFBEB; border-radius:4px; padding:5px 9px; width:max-content; max-width:100%;">
+          &#9888; Contract Number is required for rate card details to flow to the Revenue Generation module.
+        </div> -->
+     
 
         <!-- Opportunity Name — existing (select) or new (text). The create/select toggle is
              rendered just below the form (oj-form-layout lays out only field controls). -->
+           
         <oj-bind-if test="[[ !$variables.isNewOpp ]]">
+           <div style="margin-top:5px">
+            <label>Opportunity Name *</label>
           <oj-select-single
             data="[[ $variables.opportunitiesADP ]]"
             value="{{ $variables.headerRecord.opportunityId }}"
             label-hint="Opportunity Name *"
-            item-text="opportunity_name"
+            item-text="opportunity_name"           
             required
             translations.required.message-detail="Opportunity Name is required."
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
@@ -206,8 +215,31 @@
               $page.variables.isDirty = true;
             } ]]">
           </oj-select-single>
+          
+           <oj-bind-if test="[[ !$variables.isNewOpp && !$page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]">          
+          
+          <div style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; width:max-content;position:relative;top:-20px"
+            on-click="[[ function() {
+              $page.variables.isNewOpp = true;
+              $page.variables.headerRecord.opportunityId = null;
+              $page.variables.headerRecord.opportunityName = '';
+              $page.variables.isDirty = true;
+            } ]]">+ Create new opportunity</div>
+           
         </oj-bind-if>
+        
+        
+       
+          </div>
+        
+            
+        </oj-bind-if>
+           
+        
+     
         <oj-bind-if test="[[ $variables.isNewOpp ]]">
+          <div style="margin-top:5px">
+               <label>Opportunity Name</label>
           <oj-input-text
             value="{{ $variables.headerRecord.opportunityName }}"
             label-hint="Opportunity Name *"
@@ -217,6 +249,18 @@
             placeholder="Enter new opportunity name"
             on-value-changed="[[ function() { $page.variables.isDirty = true; } ]]">
           </oj-input-text>
+          <span >
+<oj-bind-if test="[[ $variables.isNewOpp ]]">
+          <div style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; width:max-content;position:relative;top:-20px"
+            on-click="[[ function() {
+              $page.variables.isNewOpp = false;
+              $page.variables.headerRecord.opportunityId = null;
+              $page.variables.headerRecord.opportunityName = '';
+              $page.variables.isDirty = true;
+            } ]]">&#8592; Select existing opportunity</div>
+        </oj-bind-if>
+          </span>
+          </div>
         </oj-bind-if>
 
         <!-- Rate Card Currency -->
@@ -312,30 +356,9 @@
 
       <!-- Helpers oj-form-layout can't host between fields (it lays out only field controls):
            the Opportunity create/select toggle and the Contract Number flow-through warning. -->
-      <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
-        <oj-bind-if test="[[ !$variables.isNewOpp && !$page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]">
-          <div style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; width:max-content;"
-            on-click="[[ function() {
-              $page.variables.isNewOpp = true;
-              $page.variables.headerRecord.opportunityId = null;
-              $page.variables.headerRecord.opportunityName = '';
-              $page.variables.isDirty = true;
-            } ]]">+ Create new opportunity</div>
-        </oj-bind-if>
-        <oj-bind-if test="[[ $variables.isNewOpp ]]">
-          <div style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; width:max-content;"
-            on-click="[[ function() {
-              $page.variables.isNewOpp = false;
-              $page.variables.headerRecord.opportunityId = null;
-              $page.variables.headerRecord.opportunityName = '';
-              $page.variables.isDirty = true;
-            } ]]">&#8592; Select existing opportunity</div>
-        </oj-bind-if>
-        <div style="font-size:11px; color:#92400E; background:#FFFBEB; border-radius:4px; padding:5px 9px; width:max-content; max-width:100%;">
-          &#9888; Contract Number is required for rate card details to flow to the Revenue Generation module.
-        </div>
-      </div>
+
       </oj-validation-group>
+         
     </div><!-- /detail-section (Header Details) -->
 
     <!-- Rate Card Lines — only show after a Revenue Model is chosen -->
