@@ -162,14 +162,15 @@
 <oj-dialog drag-affordance="title-bar" id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
+    <oj-validation-group id="customerTracker" valid="{{ $variables.customerTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Group *" data="[[ $variables.customerGroupsLovADP ]]"
                         value="{{ $variables.newCustomerRecord.group_id }}"
-                        item-text="group_name" required placeholder="Select a group"></oj-select-single>
+                        item-text="group_name" required translations.required.message-detail="Group is required." placeholder="Select a group"></oj-select-single>
       <oj-input-text label-hint="Customer Name *" value="{{ $variables.newCustomerRecord.customer_name }}"
-                     required placeholder="e.g. Tata Motors"></oj-input-text>
+                     required translations.required.message-detail="Customer Name is required." placeholder="e.g. Tata Motors"></oj-input-text>
       <oj-input-text label-hint="Customer Code *" value="{{ $variables.newCustomerRecord.customer_code }}"
-                     required placeholder="e.g. TATA" style="text-transform:uppercase;"></oj-input-text>
+                     required translations.required.message-detail="Customer Code is required." placeholder="e.g. TATA" style="text-transform:uppercase;"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newCustomerRecord.effective_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
@@ -181,6 +182,7 @@
                      converter-hint="none" user-assistance-density="compact"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCustomerDialog]]"></oj-button>
