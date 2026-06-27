@@ -9,13 +9,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       var rec = $page.variables.newCurrencyRecord;
-      if (!rec.country_id || !rec.currency_code) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Please fill in all required fields.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('currencyTracker')) {
         return;
       }
 
