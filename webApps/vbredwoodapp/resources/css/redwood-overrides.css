@@ -144,3 +144,20 @@ oj-sp-smart-search-page [class*="content-container"] {
 .fs-section-hidden {
   display: none !important;
 }
+
+/* New Rate Card header — 3-column oj-form-layout built from value-only oj-label-value cells.
+   Each cell holds its own custom label + label-edge=none field + inline note/links in slot="value",
+   so the Opportunity links and Contract Number note sit directly under their own field.
+   Collapse any empty label area JET reserves for the (intentionally unused) label slot, and let
+   the value content use the full cell width. :empty guards keep these no-ops if the markup differs. */
+.rc-hdr-form oj-label-value .oj-label-value-label:empty,
+.rc-hdr-form oj-label-value .oj-flex-item:empty {
+  display: none !important;
+}
+.rc-hdr-form oj-label-value {
+  width: 100%;
+}
+.rc-hdr-form oj-label-value [slot="value"],
+.rc-hdr-form oj-label-value .oj-label-value-value {
+  width: 100%;
+}
