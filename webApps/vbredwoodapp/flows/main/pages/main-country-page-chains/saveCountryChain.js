@@ -13,34 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var countryCode = ($page.variables.newCountryRecord.country_code || '').trim();
       var editId      = $page.variables.editingCountryId;
 
-      // ── Required fields ──────────────────────────────────────────────────
-      if (!continent) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Continent before saving.',
-          type: 'error',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (!countryName) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Country Name before saving.',
-          type: 'error',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (!countryCode) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Country Code before saving.',
-          type: 'error',
-          displayMode: 'transient'
-        });
+      // ── Required fields — inline via the dialog's oj-validation-group ─────
+      if (!$page.functions.checkValidationGroup('countryTracker')) {
         return;
       }
 
