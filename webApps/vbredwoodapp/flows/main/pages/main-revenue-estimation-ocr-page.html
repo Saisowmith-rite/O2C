@@ -164,6 +164,7 @@
       </h4>
     </div>
     <div slot="body" style="padding:8px 16px; min-width:540px;">
+      <oj-validation-group id="ocrTracker" valid="{{ $variables.ocrTrackerValid }}">
 
       <!-- Row 1: Category | Cost/Revenue Type -->
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
@@ -171,12 +172,14 @@
                           data="[[ $variables.categoryOptions ]]"
                           item-text="label"
                           value="{{ $variables.newOcr_category }}"
-                          required></oj-select-single>
+                          required
+                          translations.required.message-detail="Other Cost / Revenue is required."></oj-select-single>
         <oj-select-single label-hint="Cost/Revenue Type *"
                           data="[[ $variables.costTypeOptions ]]"
                           item-text="label"
                           value="{{ $variables.newOcr_costType }}"
-                          required></oj-select-single>
+                          required
+                          translations.required.message-detail="Cost/Revenue Type is required."></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 2: Vendor Name | Description -->
@@ -244,6 +247,7 @@
         </oj-bind-if>
       </div>
 
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
@@ -253,6 +257,7 @@
                  } ]]"></oj-button>
       <oj-button label="Save Line" chroming="callToAction"
                  on-oj-action="[[ function(){
+                   if (!$page.functions.checkValidationGroup('ocrTracker')) return;
                    $page.variables.addLineDialogOpen = false;
                    $page.variables.saveOcrTrigger = ($page.variables.saveOcrTrigger || 0) + 1;
                  } ]]"></oj-button>
