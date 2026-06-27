@@ -1949,13 +1949,14 @@ BEGIN
     p_source_type   => ORDS.source_type_collection_feed,
     p_source => q'[
       SELECT DISTINCT
-             lbl.role_name        AS role_id,
-             lbl.role_name        AS role_name,
+             lbl.role_catalogue_id AS role_id,
+             lbl.role_name         AS role_name,
              CAST(NULL AS VARCHAR2(10)) AS grade
         FROM oc_rc_labor_line lbl
         JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
-       WHERE e.estimation_id = :id
-         AND lbl.role_name   IS NOT NULL
+       WHERE e.estimation_id      = :id
+         AND lbl.role_name        IS NOT NULL
+         AND lbl.role_catalogue_id IS NOT NULL
        ORDER BY lbl.role_name
     ]');
   COMMIT;
