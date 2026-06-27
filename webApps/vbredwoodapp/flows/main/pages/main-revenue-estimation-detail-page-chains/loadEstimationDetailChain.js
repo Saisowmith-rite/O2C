@@ -127,6 +127,52 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         //    reactive regardless of typed-variable behaviour or VB Studio version) ──
         $page.variables.estRateCardId        = src.rateCardId        || src.rate_card_id       || null;
         $page.variables.estRateCardNumber    = src.rateCardNumber    || src.rate_card_number   || '';
+
+        /* Auto-link: if no RC is linked yet, find an exact match (client + opportunity +
+           revenue model) and write the FK back to the estimation silently.
+           Runs only once — after the link is saved, subsequent loads find rate_card_id. */
+        if (!$page.variables.estRateCardId) {
+          try {
+            var autoModel  = src.model || src.revenue_model || '';
+            var autoClient = src.clientName || src.client_name || '';
+            var autoOpp    = (src.opportunityName || src.opportunity_name || '').toLowerCase();
+            var autoClientL = autoClient.toLowerCase();
+            var rcListResp = await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/listRateCards'
+            });
+            if (rcListResp && rcListResp.ok) {
+              var rcListBody = rcListResp.body || {};
+              if (typeof rcListBody === 'string') { try { rcListBody = JSON.parse(rcListBody); } catch(e) { rcListBody = {}; } }
+              var allRc = Array.isArray(rcListBody.items) ? rcListBody.items
+                        : (Array.isArray(rcListBody) ? rcListBody : []);
+              // Exact match: same client + opportunity + revenue model
+              var matched = allRc.filter(function(rc) {
+                return (rc.revenue_model || '') === autoModel &&
+                       (rc.client_name || '').toLowerCase() === autoClientL &&
+                       (rc.opportunity_name || '').toLowerCase() === autoOpp;
+              });
+              // Prefer highest rate_card_id (most recent) when multiple match
+              matched.sort(function(a, b) { return (b.rate_card_id || 0) - (a.rate_card_id || 0); });
+              var bestRc = matched[0] || null;
+              if (bestRc && bestRc.rate_card_id) {
+                try {
+                  await Actions.callRest(context, {
+                    endpoint:  'oc_estimation/updateEstimation',
+                    uriParams: { id: estimationId },
+                    body:      { rateCardId: bestRc.rate_card_id }
+                  });
+                  $page.variables.estRateCardId     = bestRc.rate_card_id;
+                  $page.variables.estRateCardNumber = bestRc.rate_card_number || String(bestRc.rate_card_id);
+                } catch (linkErr) {
+                  console.warn('[detailChain] auto-link write non-fatal:', linkErr && linkErr.message);
+                }
+              }
+            }
+          } catch (autoLinkErr) {
+            console.warn('[detailChain] auto-link lookup non-fatal:', autoLinkErr && autoLinkErr.message);
+          }
+        }
+
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';
         $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';

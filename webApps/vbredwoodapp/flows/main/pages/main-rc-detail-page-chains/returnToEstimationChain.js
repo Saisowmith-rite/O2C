@@ -5,7 +5,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   /* Navigate back to the estimation that opened this Revenue Model Definition.
      Only reachable when returnEstimationId was passed in (i.e. arrived from an
-     estimation via the "Revenue Model Definition" button). */
+     estimation via the "Revenue Model Definition" button).
+     Writes the rate_card_id FK back to the estimation so the bill rate lookup
+     and compute_pnl work correctly for T&M and Capacity models. */
   class returnToEstimationChain extends ActionChain {
 
     async run(context) {
@@ -13,18 +15,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estId = $page.variables.returnEstimationId;
       if (estId == null || estId === '') return;
 
-      /* Write the rate_card_id FK back to the estimation so compute_pnl can
-         read milestones (Capacity) or labor lines (T&M) from the correct RC. */
       var rcId = $page.variables.rateCardId;
       if (rcId) {
         try {
-          await Actions.callRest(context, {
-            endpoint:   'oc_estimation/updateEstimation',
-            uriParams:  { id: estId },
-            body:       { rateCardId: rcId }
+          var resp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/updateEstimation',
+            uriParams: { id: estId },
+            body:      { rateCardId: rcId }
           });
+          if (!resp.ok) {
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Rate Card Link Failed',
+              message: (resp.body && resp.body.error) || ('HTTP ' + resp.status),
+              type: 'error', displayMode: 'transient'
+            });
+          }
         } catch (e) {
-          console.warn('[returnToEstimation] rate_card_id link failed (non-fatal):', e && e.message);
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Rate Card Link Failed',
+            message: e && e.message ? e.message : 'Network error linking rate card.',
+            type: 'error', displayMode: 'transient'
+          });
         }
       }
 

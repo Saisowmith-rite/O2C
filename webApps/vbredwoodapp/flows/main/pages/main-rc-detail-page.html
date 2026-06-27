@@ -392,8 +392,8 @@
           <div class="page-card-toolbar" style="align-items:center; gap:8px;">
             <oj-tab-bar id="volumeTabBar" edge="top" selection="{{ $variables.volumeActiveTab }}" style="min-width:0; max-width:360px;">
               <ul>
-                <li id="rateCardLines"><a href="#">Rate Card Lines</a></li>
                 <li id="labourRates"><a href="#">Labour Rates</a></li>
+                <li id="rateCardLines"><a href="#">Rate Card Lines</a></li>
               </ul>
             </oj-tab-bar>
             <div style="flex:1;"></div>
@@ -641,6 +641,7 @@
                            }
                            $page.variables.labourRatesData = arr;
                            $page.variables.labourLinesADP.data = arr;
+                           $page.variables.labourRatesLoaded = true;
                            $page.variables.isDirty = true;
                            document.getElementById('labourRateDialog').close();
                          } ]]"></oj-button>
@@ -761,8 +762,8 @@
           <div class="page-card-toolbar" style="align-items:center; gap:8px;">
             <oj-tab-bar id="capacityTabBar" edge="top" selection="{{ $variables.volumeActiveTab }}" style="min-width:0; max-width:360px;">
               <ul>
-                <li id="rateCardLines"><a href="#">Milestones</a></li>
                 <li id="labourRates"><a href="#">Labour Rates</a></li>
+                <li id="rateCardLines"><a href="#">Milestones</a></li>
               </ul>
             </oj-tab-bar>
             <div style="flex:1;"></div>
@@ -784,7 +785,7 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
                              document.getElementById('labourRateDialogCM').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -914,7 +915,7 @@
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -933,7 +934,7 @@
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -953,8 +954,8 @@
           <div class="page-card-toolbar" style="align-items:center; gap:8px;">
             <oj-tab-bar id="milestoneTabBar" edge="top" selection="{{ $variables.volumeActiveTab }}" style="min-width:0; max-width:360px;">
               <ul>
-                <li id="rateCardLines"><a href="#">Milestones</a></li>
                 <li id="labourRates"><a href="#">Labour Rates</a></li>
+                <li id="rateCardLines"><a href="#">Milestones</a></li>
               </ul>
             </oj-tab-bar>
             <div style="flex:1;"></div>
@@ -976,7 +977,7 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
                              document.getElementById('labourRateDialogCM').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -1110,7 +1111,7 @@
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1129,7 +1130,7 @@
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1150,7 +1151,7 @@
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.clientRole }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-input-date label-hint="Effective Start Date *" value="{{ $variables.newLabourRate.effStart }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
               <oj-input-date label-hint="Effective End Date *" value="{{ $variables.newLabourRate.effEnd }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
@@ -1175,18 +1176,24 @@
               <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
                          on-oj-action="[[ function(){
                            var rec = $page.variables.newLabourRate || {};
-                           if (!rec.clientRole) return;
+                           if (!rec.roleCatalogueId) return;
+                           // Resolve display label from role options (same pattern as Volume dialog)
+                           var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                           var roleOpt  = roleOpts.find(function(o){ return o.value === rec.roleCatalogueId; });
+                           var roleLbl  = roleOpt ? roleOpt.label : (rec.clientRole || '');
+                           var entry = Object.assign({}, rec, { clientRole: roleLbl });
                            var arr = ($page.variables.labourRatesData || []).slice();
                            if ($page.variables.editingLabourId != null) {
                              var idx = arr.findIndex(function(r){ return r.id === $page.variables.editingLabourId; });
-                             if (idx >= 0) { arr[idx] = Object.assign({}, rec, { id: $page.variables.editingLabourId }); }
+                             if (idx >= 0) { arr[idx] = Object.assign({}, entry, { id: $page.variables.editingLabourId, lineId: arr[idx].lineId }); }
                            } else {
                              var nid = $page.variables.labourIdCounter;
                              $page.variables.labourIdCounter = nid + 1;
-                             arr.push(Object.assign({}, rec, { id: nid }));
+                             arr.push(Object.assign({}, entry, { id: nid, lineId: null }));
                            }
                            $page.variables.labourRatesData = arr;
                            $page.variables.labourLinesADP.data = arr;
+                           $page.variables.labourRatesLoaded = true;
                            $page.variables.isDirty = true;
                            document.getElementById('labourRateDialogCM').close();
                          } ]]"></oj-button>

@@ -183,17 +183,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         /* Save labour lines for all models (Volume, Capacity, Milestone; T&M handled inline).
-           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest. */
+           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest.
+           Guard: only sync when labourRatesLoaded=true (set after a successful GET or after the
+           user explicitly adds/edits a line). Without this, a failed GET labour-lines fetch would
+           leave labourRatesData=[] and the sync would delete every line in the DB. */
         try {
           var labourLines = $page.variables.labourRatesData || [];
           var rcUom       = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || null;
-          if (savedRcId) {
+          if (savedRcId && $page.variables.labourRatesLoaded) {
             var labourPayload = {
               user:  actor,
               lines: labourLines.map(function(lr) {
                 return {
                   lineId:             lr.lineId          || null,
-                  roleCatalogueId:    lr.roleCatalogueId || null,
+                  roleCatalogueId:    lr.roleCatalogueId ? Number(lr.roleCatalogueId) : null,
                   roleName:           lr.clientRole      || '',
                   country:            lr.country         || '',
                   uom:                lr.uom             || rcUom,
@@ -203,7 +206,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 };
               })
             };
-            await fetch(
+            var labourSyncResp = await fetch(
               'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/labor-lines/sync',
               {
                 method: 'POST', credentials: 'include',
@@ -211,6 +214,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 body: JSON.stringify(labourPayload)
               }
             );
+            if (!labourSyncResp.ok) {
+              var labourErrBody;
+              try { labourErrBody = await labourSyncResp.json(); } catch(e) { labourErrBody = null; }
+              console.error('[saveRateCardChain] Labour sync FAILED', labourSyncResp.status,
+                labourErrBody, 'payload:', JSON.stringify(labourPayload));
+            }
           }
         } catch (labourErr) {
           console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
