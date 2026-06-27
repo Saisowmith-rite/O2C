@@ -29,7 +29,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var opts = [];
           roles.forEach(function (r) {
             if (!r.role_id && !r.role_catalogue_id) return;
-            var rid   = String(Number(r.role_id || r.role_catalogue_id));
+            var rid   = Number(r.role_id || r.role_catalogue_id);
             var nm    = r.role_name || '';
             var grade = r.band_grade || '';
             var label = nm + (grade ? ' (' + grade + ')' : '');

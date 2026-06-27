@@ -53,7 +53,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                       return {
                         id:              item.line_id,
                         lineId:          item.line_id,
-                        roleCatalogueId: item.role_catalogue_id ? String(item.role_catalogue_id) : null,
+                        roleCatalogueId: item.role_catalogue_id || null,
                         clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
                         country:         item.country   || '',
                         uom:             item.uom       || '',
@@ -213,7 +213,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 return {
                   id:              item.line_id,
                   lineId:          item.line_id,
-                  roleCatalogueId: item.role_catalogue_id ? String(item.role_catalogue_id) : null,
+                  roleCatalogueId: item.role_catalogue_id || null,
                   clientRole:      catName + (catGrade ? ' (' + catGrade + ')' : ''),
                   country:         item.country   || '',
                   uom:             item.uom       || '',
