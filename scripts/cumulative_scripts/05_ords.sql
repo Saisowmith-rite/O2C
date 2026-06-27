@@ -4424,6 +4424,7 @@ BEGIN
       transition_end_date    = TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
       eff_end_date           = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
       rc_labor_line_id       = NVL(rec.rc_labor_line_id, dest.rc_labor_line_id),
+      is_active  = 'Y',
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
       estimation_id, line_no, role_id, role_name, grade, description,
@@ -7102,6 +7103,7 @@ BEGIN
       transition_end_date    = TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
       eff_end_date           = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
       rc_labor_line_id       = NVL(rec.rc_labor_line_id, dest.rc_labor_line_id),
+      is_active  = 'Y',
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
       estimation_id, line_no, role_id, role_name, grade, description,
