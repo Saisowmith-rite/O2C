@@ -19,9 +19,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var p = ($page.variables.tsProjectsMap || {})[name];
 
       if (!p) {
-        $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
+        $page.variables.tsRows = [];
         $page.variables.tsTotalDisplay = '';
+        $page.variables.tsLastSynced = '';
         return;
       }
 
@@ -42,7 +43,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_accrual/getTimesheetHeaders',
-          uriParams: { projectId: p.projPk, year: yr, month: mo }
+          uriParams: { projectId: p.projPk, year: yr, month: mo },
+          queryParams: { nocache: Date.now() }
         });
         var items = (response.ok && response.body.items) ? response.body.items : [];
         var rows = items.map(function (r) {
@@ -61,12 +63,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (items.length && items[0].working_days != null) {
           $page.variables.tsWorkingDays = items[0].working_days;
         }
-        $page.variables.tsRows = rows;
-        $page.variables.tsRowsADP.data = rows;
+        // Last synced = most recent updated_on/created_on across the stored rows.
+        var lastIso = '';
+        items.forEach(function (r) { if (r.last_synced_on && r.last_synced_on > lastIso) lastIso = r.last_synced_on; });
+        $page.variables.tsLastSynced = lastIso
+          ? (lastIso.substring(8, 10) + '-' + MON[parseInt(lastIso.substring(5, 7), 10) - 1] + '-' +
+             lastIso.substring(0, 4) + ' ' + lastIso.substring(11, 16))
+          : '';
+        if (rows.length) {
+          // Populate: set the cell-value array first, then the row provider.
+          $page.variables.tsRows = rows;
+          $page.variables.tsRowsADP.data = rows;
+        } else {
+          // Clear: empty the row provider first (its removal render still reads
+          // the valid tsRows), then empty tsRows — avoids the undefined-cell crash.
+          $page.variables.tsRowsADP.data = [];
+          $page.variables.tsRows = [];
+        }
       } catch (err) {
         if (err.name === 'AbortError') return;
-        $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
+        $page.variables.tsRows = [];
+        $page.variables.tsLastSynced = '';
       }
 
       await Actions.callChain(context, { chain: 'tsRecalcChain' });

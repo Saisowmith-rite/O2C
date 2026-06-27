@@ -38,23 +38,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ra_start = p.start;
       $page.variables.ra_end = p.end;
 
-      try {
-        const calls = [
-          Actions.callRest(context, {
-            endpoint: 'oc_accrual/getProjectResources',
-            uriParams: { id: p.projPk }
-          })
-        ];
-        if (p.rcId) {
-          calls.push(Actions.callRest(context, {
-            endpoint: 'oc_ratecard/getLabourLines',
-            uriParams: { id: p.rcId }
-          }));
-        }
-        const [resResponse, labourResponse] = await Promise.all(calls);
+      // Blank the grid immediately; it repopulates only if this project has data.
+      $page.variables.resourcesADP.data = [];
 
-        if (resResponse.ok) {
-          $page.variables.resourcesADP.data = (resResponse.body.items || []).map(function (r) {
+      try {
+        const response = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/getProjectResources',
+          uriParams: { id: p.projPk },
+          queryParams: { nocache: Date.now() }
+        });
+        if (response.ok) {
+          $page.variables.resourcesADP.data = (response.body.items || []).map(function (r) {
             return {
               res_id:      r.resource_number,
               alloc_pk:    r.allocation_id,

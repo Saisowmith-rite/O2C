@@ -1,0 +1,102 @@
+{
+  "description": "Timesheet — Resource Detail. Per-resource timesheet hours with date-range filters (this month, last month, last 3 months, project to date, custom).",
+  "variables": {
+    "projectCode":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "billRate":     { "type": "number", "defaultValue": 0,  "input": "fromCaller" },
+    "currency":     { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "currencySym":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "projStart":    { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "projEnd":      { "type": "string", "defaultValue": "", "input": "fromCaller" },
+
+    "tsdPreset": {
+      "type": "string",
+      "defaultValue": "thisMonth",
+      "onValueChanged": { "chains": [{ "chain": "loadTsDetailChain" }] }
+    },
+    "tsdFrom": { "type": "string", "defaultValue": "" },
+    "tsdTo":   { "type": "string", "defaultValue": "" },
+    "tsdRangeLabel": { "type": "string", "defaultValue": "" },
+    "tsdLoading": { "type": "boolean", "defaultValue": false },
+
+    "tsdTotBill":    { "type": "number", "defaultValue": 0 },
+    "tsdTotNonBill": { "type": "number", "defaultValue": 0 },
+    "tsdTotLeave":   { "type": "number", "defaultValue": 0 },
+    "tsdTotRevenue": { "type": "string", "defaultValue": "" },
+
+    "tsdLines": { "type": "any", "defaultValue": [] },
+    "tsdLinesADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsdLineType", "keyAttributes": "rowKey", "data": [] }
+    },
+
+    "tsdDayLabel": { "type": "string", "defaultValue": "" },
+    "tsdDayTasks": { "type": "any", "defaultValue": [] },
+    "tsdDayTasksADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsdTaskType", "keyAttributes": "rowKey", "data": [] }
+    },
+
+    "tsdPresetOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "lovOptionType",
+        "keyAttributes": "value",
+        "data": [
+          { "value": "thisMonth",     "label": "This Month" },
+          { "value": "lastMonth",     "label": "Last Month" },
+          { "value": "last3",         "label": "Last 3 Months" },
+          { "value": "last6",         "label": "Last 6 Months" },
+          { "value": "thisYear",      "label": "This Year" },
+          { "value": "projectToDate", "label": "Project to Date" },
+          { "value": "custom",        "label": "Custom Range" }
+        ]
+      }
+    }
+  },
+  "types": {
+    "tsdLineType": {
+      "rowKey": "string",
+      "entry_date": "string",
+      "billing_status": "string",
+      "billable_hours": "number",
+      "non_billable_hours": "number",
+      "leave": "number",
+      "tasks": "any"
+    },
+    "tsdTaskType": {
+      "rowKey": "string",
+      "task_name": "string",
+      "kind": "string",
+      "billing_status": "string",
+      "billable_hours": "number",
+      "non_billable_hours": "number",
+      "leave": "number"
+    },
+    "lovOptionType": { "value": "string", "label": "string" }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "loadTsDetailChain" }] },
+    "goBack":  { "chains": [{ "chain": "tsdBackChain" }] },
+    "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] },
+    "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

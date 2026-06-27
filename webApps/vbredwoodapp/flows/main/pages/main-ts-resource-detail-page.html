@@ -1,0 +1,148 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="tsResourceDetailHome"
+  page-title="Resource Timesheet"
+  page-subtitle="Filter and review a resource's timesheet hours"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Timesheet</button>
+      <div style="flex:1;"></div>
+      <oj-button label="Export CSV" chroming="outlined"
+                 on-oj-action="[[$listeners.exportCsv]]"></oj-button>
+    </div>
+
+    <!-- Resource header -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Resource</h2>
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-input-text label-hint="Employee" value="[[ $variables.employeeName ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Client Role" value="[[ $variables.clientRole ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project" value="[[ $variables.projectName ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project Code" value="[[ $variables.projectCode ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Bill Rate/hr" value="[[ ($variables.currencySym || '') + $variables.billRate ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Currency" value="[[ $variables.currency ]]" readonly="true"></oj-input-text>
+      </oj-form-layout>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-select-single label-hint="Date Range" data="[[ $variables.tsdPresetOptionsADP ]]"
+                          value="{{ $variables.tsdPreset }}" item-text="label"></oj-select-single>
+        <oj-input-date label-hint="From" value="{{ $variables.tsdFrom }}"
+                       disabled="[[ $variables.tsdPreset !== 'custom' ]]"></oj-input-date>
+        <oj-input-date label-hint="To" value="{{ $variables.tsdTo }}"
+                       disabled="[[ $variables.tsdPreset !== 'custom' ]]"></oj-input-date>
+      </oj-form-layout>
+      <oj-bind-if test="[[ $variables.tsdPreset === 'custom' ]]">
+        <div style="margin-top:10px;">
+          <oj-button label="Apply" chroming="callToAction" on-oj-action="[[$listeners.applyCustom]]"></oj-button>
+        </div>
+      </oj-bind-if>
+    </div>
+
+    <!-- Summary cards -->
+    <div style="display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;">
+      <div class="page-floating-card" style="flex:1; min-width:160px; padding:16px 18px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billable Hrs</div>
+        <div style="font-size:22px; font-weight:700; color:var(--rw-coal); margin-top:6px;">
+          <oj-bind-text value="[[ $page.functions.fmtHrs($variables.tsdTotBill) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div class="page-floating-card" style="flex:1; min-width:160px; padding:16px 18px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Non-Billable Hrs</div>
+        <div style="font-size:22px; font-weight:700; color:var(--rw-coal); margin-top:6px;">
+          <oj-bind-text value="[[ $page.functions.fmtHrs($variables.tsdTotNonBill) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div class="page-floating-card" style="flex:1; min-width:160px; padding:16px 18px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Leave Hrs</div>
+        <div style="font-size:22px; font-weight:700; color:var(--rw-coal); margin-top:6px;">
+          <oj-bind-text value="[[ $page.functions.fmtHrs($variables.tsdTotLeave) ]]"></oj-bind-text>
+        </div>
+      </div>
+      <div class="page-floating-card" style="flex:1; min-width:160px; padding:16px 18px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue</div>
+        <div style="font-size:22px; font-weight:700; color:var(--rw-coal); margin-top:6px;">
+          <oj-bind-text value="[[ $variables.tsdTotRevenue ]]"></oj-bind-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lines table -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:12px;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Timesheet Hours</h2>
+        <div style="flex:1;"></div>
+        <span style="font-size:12px; color:var(--rw-slate);"
+              :style="[[ $variables.tsdRangeLabel ? '' : 'display:none' ]]"><oj-bind-text value="[[ $variables.tsdRangeLabel ]]"></oj-bind-text></span>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="tsdLinesTable" aria-label="Resource timesheet hours" data="[[ $variables.tsdLinesADP ]]"
+          layout="fixed" style="width:100%; min-width:1080px;"
+          columns='[
+            {"headerText":"Date","field":"entry_date","width":"20%"},
+            {"headerText":"Billing Status","field":"billing_status","width":"20%"},
+            {"headerText":"Billable Hrs","template":"blTmpl","width":"16%","sortable":"disabled"},
+            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"18%","sortable":"disabled"},
+            {"headerText":"Leave Hrs","template":"lvTmpl","width":"14%","sortable":"disabled"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
+          ]'>
+          <template slot="blTmpl" data-oj-as="cell">
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].billable_hours }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
+          </template>
+          <template slot="nbTmpl" data-oj-as="cell">
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].non_billable_hours }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
+          </template>
+          <template slot="lvTmpl" data-oj-as="cell">
+            <oj-input-number value="{{ $variables.tsdLines[cell.index].leave }}" min="0" step="0.5"
+                             style="max-width:100px;"></oj-input-number>
+          </template>
+          <template slot="actionsTmpl" data-oj-as="cell">
+            <oj-button label="View tasks" chroming="borderless" display="icons"
+                       title="View tasks for this day"
+                       on-oj-action="[[ function(){
+                         $page.variables.tsdDayLabel = cell.row.entry_date;
+                         $page.variables.tsdDayTasks = cell.row.tasks || [];
+                         $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
+                         document.getElementById('tsdTasksDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
+            </oj-button>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Per-day task breakdown -->
+  <oj-dialog id="tsdTasksDialog" cancel-behavior="icon"
+             dialog-title="[[ 'Tasks — ' + ($variables.tsdDayLabel || '') ]]"
+             style="width:80vw; max-width:1100px; min-width:760px;">
+    <div slot="body" style="min-height:340px;">
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="tsdTasksTable" aria-label="Tasks for the selected day" data="[[ $variables.tsdDayTasksADP ]]"
+          layout="fixed" style="width:100%;"
+          columns='[
+            {"headerText":"Task","field":"task_name","width":"65%","sortable":"disabled"},
+            {"headerText":"Type","field":"kind","width":"35%","sortable":"disabled"}
+          ]'>
+        </oj-table>
+      </div>
+    </div>
+    <div slot="footer">
+      <oj-button label="Close" chroming="solid"
+                 on-oj-action="[[ function(){ document.getElementById('tsdTasksDialog').close(); } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+
+</oj-sp-smart-search-page>
