@@ -152,10 +152,12 @@
 <oj-dialog drag-affordance="title-bar" id="addGroupDialog" dialog-title="[[ $variables.editingGroupId ? 'Edit Group' : 'Add Group' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
-    <oj-form-layout max-columns="1" label-edge="top">
-      <oj-input-text label-hint="Group Name *" value="{{ $variables.newGroupRecord.group_name }}"
-                     required placeholder="e.g. Tata"></oj-input-text>
-    </oj-form-layout>
+    <oj-validation-group id="groupTracker" valid="{{ $variables.groupTrackerValid }}">
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-text label-hint="Group Name *" value="{{ $variables.newGroupRecord.group_name }}"
+                       required translations.required.message-detail="Group Name is required." placeholder="e.g. Tata"></oj-input-text>
+      </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddGroupDialog]]"></oj-button>
