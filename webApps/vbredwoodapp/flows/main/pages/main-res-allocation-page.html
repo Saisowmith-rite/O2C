@@ -17,17 +17,94 @@
     <!-- Project Header -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
-      <oj-form-layout max-columns="2" label-edge="top">
-        <oj-select-single label-hint="Project Name *" data="[[ $variables.projectNameOptionsADP ]]"
-                          value="{{ $variables.selectedProjectName }}" item-text="label"
-                          placeholder="Select project…"></oj-select-single>
-        <oj-input-text label-hint="Project Code" value="[[ $variables.ra_projId ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Client Name" value="[[ $variables.ra_client ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Opportunity Name" value="[[ $variables.ra_opp ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Opportunity Code" value="[[ $variables.ra_oppId ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Revenue Model" value="[[ $variables.ra_model ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Project Start Date" value="[[ $variables.ra_start ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Project End Date" value="[[ $variables.ra_end ]]" readonly="true"></oj-input-text>
+      <!-- 3-column header, mirroring main-rc-detail / Estimation Details: oj-form-layout
+           (direction=row) lays each oj-label-value pair into one column. Uppercase label goes
+           in slot="label"; the label-edge=none field goes in slot="value".
+           oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
+      <oj-form-layout max-columns="3" direction="row" label-edge="top" class="ra-hdr-form">
+
+        <!-- Project Name -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Project Name <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+            <oj-select-single label-hint="Project Name" label-edge="none" data="[[ $variables.projectNameOptionsADP ]]"
+                              value="{{ $variables.selectedProjectName }}" item-text="label"
+                              placeholder="Select project…"></oj-select-single>
+          </div>
+        </oj-label-value>
+
+        <!-- Project Code -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Project Code
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Project Code" label-edge="none" value="[[ $variables.ra_projId ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- Client Name -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Client Name
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Client Name" label-edge="none" value="[[ $variables.ra_client ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- Opportunity Name -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Opportunity Name
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Opportunity Name" label-edge="none" value="[[ $variables.ra_opp ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- Opportunity Code -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Opportunity Code
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Opportunity Code" label-edge="none" value="[[ $variables.ra_oppId ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- Revenue Model -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Model
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Revenue Model" label-edge="none" value="[[ $variables.ra_model ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- Start Date -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Start Date
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="Start Date" label-edge="none" value="[[ $variables.ra_start ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
+        <!-- End Date -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            End Date
+          </div>
+          <div slot="value">
+            <oj-input-text label-hint="End Date" label-edge="none" value="[[ $variables.ra_end ]]" readonly="true"></oj-input-text>
+          </div>
+        </oj-label-value>
+
       </oj-form-layout>
     </div>
 
