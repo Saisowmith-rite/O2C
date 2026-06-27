@@ -1954,9 +1954,8 @@ BEGIN
              CAST(NULL AS VARCHAR2(10)) AS grade
         FROM oc_rc_labor_line lbl
         JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
-       WHERE e.estimation_id      = :id
-         AND lbl.role_name        IS NOT NULL
-         AND lbl.role_catalogue_id IS NOT NULL
+       WHERE e.estimation_id = :id
+         AND lbl.role_name   IS NOT NULL
        ORDER BY lbl.role_name
     ]');
   COMMIT;
