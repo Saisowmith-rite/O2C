@@ -127,27 +127,15 @@
   <!-- Per-day task breakdown -->
   <oj-dialog id="tsdTasksDialog" cancel-behavior="icon"
              dialog-title="[[ 'Tasks — ' + ($variables.tsdDayLabel || '') ]]"
-             style="min-width:680px; max-width:880px;">
-    <div slot="body">
+             style="width:80vw; max-width:1100px; min-width:760px;">
+    <div slot="body" style="min-height:340px;">
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="tsdTasksTable" aria-label="Tasks for the selected day" data="[[ $variables.tsdDayTasksADP ]]"
-          layout="fixed" style="width:100%; min-width:620px;"
+          layout="fixed" style="width:100%;"
           columns='[
-            {"headerText":"Task","field":"task_name","width":"34%","sortable":"disabled"},
-            {"headerText":"Billing Status","field":"billing_status","width":"22%","sortable":"disabled"},
-            {"headerText":"Billable Hrs","template":"tBlTmpl","width":"15%","sortable":"disabled"},
-            {"headerText":"Non-Billable Hrs","template":"tNbTmpl","width":"17%","sortable":"disabled"},
-            {"headerText":"Leave Hrs","template":"tLvTmpl","width":"12%","sortable":"disabled"}
+            {"headerText":"Task","field":"task_name","width":"65%","sortable":"disabled"},
+            {"headerText":"Type","field":"kind","width":"35%","sortable":"disabled"}
           ]'>
-          <template slot="tBlTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.billable_hours) ]]"></oj-bind-text>
-          </template>
-          <template slot="tNbTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.non_billable_hours) ]]"></oj-bind-text>
-          </template>
-          <template slot="tLvTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.leave) ]]"></oj-bind-text>
-          </template>
         </oj-table>
       </div>
     </div>

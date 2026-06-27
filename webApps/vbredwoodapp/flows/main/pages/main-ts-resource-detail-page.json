@@ -70,6 +70,7 @@
     "tsdTaskType": {
       "rowKey": "string",
       "task_name": "string",
+      "kind": "string",
       "billing_status": "string",
       "billable_hours": "number",
       "non_billable_hours": "number",

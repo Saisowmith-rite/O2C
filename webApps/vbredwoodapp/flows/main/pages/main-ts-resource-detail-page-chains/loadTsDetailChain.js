@@ -145,9 +145,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var g = byDate[d];
             g.bill += b; g.nonbill += n; g.leave += l;
             if (r.billing_status) g.statuses[r.billing_status] = true;
+            var kind = b > 0
+              ? (n > 0 ? 'Billable & Non-Billable' : 'Billable')
+              : (n > 0 ? 'Non-Billable' : (l > 0 ? 'Leave' : '—'));
             g.tasks.push({
               rowKey: d + '|' + g.tasks.length,
               task_name: r.task_name || '—',
+              kind: kind,
               billing_status: r.billing_status || '',
               billable_hours: b,
               non_billable_hours: n,
