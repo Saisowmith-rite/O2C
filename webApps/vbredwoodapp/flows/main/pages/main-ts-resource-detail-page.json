@@ -20,6 +20,7 @@
     "tsdFrom": { "type": "string", "defaultValue": "" },
     "tsdTo":   { "type": "string", "defaultValue": "" },
     "tsdRangeLabel": { "type": "string", "defaultValue": "" },
+    "tsdResBillStatus": { "type": "string", "defaultValue": "" },
     "tsdLoading": { "type": "boolean", "defaultValue": false },
 
     "tsdTotBill":    { "type": "number", "defaultValue": 0 },
@@ -70,7 +71,6 @@
     "tsdTaskType": {
       "rowKey": "string",
       "task_name": "string",
-      "kind": "string",
       "billing_status": "string",
       "billable_hours": "number",
       "non_billable_hours": "number",

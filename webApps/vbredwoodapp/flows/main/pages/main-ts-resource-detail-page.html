@@ -22,6 +22,7 @@
       <oj-form-layout max-columns="3" label-edge="top">
         <oj-input-text label-hint="Employee" value="[[ $variables.employeeName ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Client Role" value="[[ $variables.clientRole ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Billing Status" value="[[ $variables.tsdResBillStatus ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Project" value="[[ $variables.projectName ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Project Code" value="[[ $variables.projectCode ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Bill Rate/hr" value="[[ ($variables.currencySym || '') + $variables.billRate ]]" readonly="true"></oj-input-text>
@@ -134,7 +135,7 @@
           layout="fixed" style="width:100%;"
           columns='[
             {"headerText":"Task","field":"task_name","width":"65%","sortable":"disabled"},
-            {"headerText":"Type","field":"kind","width":"35%","sortable":"disabled"}
+            {"headerText":"Billing Status","field":"billing_status","width":"35%","sortable":"disabled"}
           ]'>
         </oj-table>
       </div>
