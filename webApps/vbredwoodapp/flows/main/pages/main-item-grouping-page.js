@@ -1,9 +1,20 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   class MainItemGroupingPage {
+
+    checkValidationGroup(trackerId) {
+      var tracker = document.getElementById(trackerId || 'tracker');
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      Context.getPageContext().getBusyContext().whenReady().then(function () {
+        tracker.focusOn('@firstInvalidShown');
+      });
+      return false;
+    }
   }
 
   function _deepClone(fc) {

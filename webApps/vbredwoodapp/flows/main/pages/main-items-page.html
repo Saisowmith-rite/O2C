@@ -136,23 +136,25 @@
 <oj-dialog drag-affordance="title-bar" id="addItemDialog" dialog-title="[[ $variables.editingItemId ? 'Edit Item' : 'Add Item' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
+    <oj-validation-group id="itemTracker" valid="{{ $variables.itemTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Item Name *" value="{{ $variables.newItemRecord.item_name }}"
-                     required placeholder="e.g. Cloud Hosting"></oj-input-text>
+                     required translations.required.message-detail="Item Name is required." placeholder="e.g. Cloud Hosting"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newItemRecord.description }}"
                      placeholder="e.g. Monthly cloud hosting service"></oj-input-text>
       <oj-select-single label-hint="Item Grouping *" data="[[ $variables.groupingsLovADP ]]"
                         value="{{ $variables.newItemRecord.item_grouping_id }}"
-                        item-text="grouping_name" required placeholder="Select an item grouping"></oj-select-single>
+                        item-text="grouping_name" required translations.required.message-detail="Item Grouping is required." placeholder="Select an item grouping"></oj-select-single>
       <oj-select-single label-hint="Unit *" data="[[ $variables.unitsLovADP ]]"
                         value="{{ $variables.newItemRecord.unit_id }}"
-                        item-text="unit_name" required placeholder="Select a unit"></oj-select-single>
+                        item-text="unit_name" required translations.required.message-detail="Unit is required." placeholder="Select a unit"></oj-select-single>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newItemRecord.effective_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                      converter-hint="none" user-assistance-density="compact"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddItemDialog]]"></oj-button>
