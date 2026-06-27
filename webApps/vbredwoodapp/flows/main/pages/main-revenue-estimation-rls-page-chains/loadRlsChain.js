@@ -13,10 +13,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var [response, rolesResp, rcRolesResp, ratesResp] = await Promise.all([
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+
+        var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
-          Actions.callRest(context, { endpoint: 'oc_estimation/getRcClientRoles', uriParams: { id: estimationId } }),
+          fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rc-client-roles',
+            { credentials: 'include', headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .catch(function() { return null; }),
           Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
 
@@ -30,7 +35,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
            rate card) so the dropdown only shows roles actually on the rate card.
            Falls back to all corp roles when the RC has no labour lines yet. */
-        var rcRoles = (rcRolesResp && rcRolesResp.ok && (rcRolesResp.body && rcRolesResp.body.items)) || [];
+        var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
         var roleSource = rcRoles.length > 0 ? rcRoles : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
         var roleOpts = roleSource.map(function(r) {
           return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
