@@ -15,11 +15,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var rec = $page.variables.newCalEntry || {};
 
-      if (!rec.client || !rec.location || !rec.date) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Client, Location and Date are required.',
-          type: 'warning', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('calTracker')) {
         return;
       }
 
