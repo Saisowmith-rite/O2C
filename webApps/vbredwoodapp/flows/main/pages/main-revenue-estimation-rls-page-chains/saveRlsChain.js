@@ -24,12 +24,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         nextLineNo = maxNo + 1;
       }
 
+      /* Resolve staffed role_id from masterCorpRolesRaw by role_name + grade.
+         newRls_roleName is the staffed role (from Corp Rate Master roleNameOptions).
+         newRls_clientRole is the client-facing role (may be a name string or numeric id). */
+      var corpRoles     = $page.variables.masterCorpRolesRaw || [];
+      var staffedName   = $page.variables.newRls_roleName || null;
+      var staffedGrade  = $page.variables.newRls_grade    || null;
+      var staffedRole   = staffedName
+        ? (corpRoles.find(function(r) { return r.role_name === staffedName && (!staffedGrade || r.grade === staffedGrade); }) ||
+           corpRoles.find(function(r) { return r.role_name === staffedName; }))
+        : null;
+      var staffedRoleId = (staffedRole && staffedRole.role_id) ? Number(staffedRole.role_id) : null;
+
       /* Build line using camelCase keys — matches backend JSON_TABLE PATH definitions */
       var line = {
         lineId:              isEdit ? (editRow.line_id || null) : null,
         lineNo:              nextLineNo,
-        roleName:            $page.variables.newRls_roleName                      || null,
-        roleId:              Number($page.variables.newRls_clientRole)            || null,
+        roleName:            staffedName,
+        roleId:              staffedRoleId || Number($page.variables.newRls_clientRole) || null,
         clientRoleId:        Number($page.variables.newRls_clientRole)            || null,
         clientRoleName:      $page.variables.newRls_clientRole && isNaN(Number($page.variables.newRls_clientRole))
                                ? ($page.variables.newRls_clientRole || null)
