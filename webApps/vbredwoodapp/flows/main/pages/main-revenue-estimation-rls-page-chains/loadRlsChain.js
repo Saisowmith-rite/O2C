@@ -13,9 +13,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var [response, rolesResp, ratesResp] = await Promise.all([
+        var [response, rolesResp, rcRolesResp, ratesResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRcClientRoles', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
 
@@ -24,12 +25,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var rawRoles = (rolesResp.body && rolesResp.body.items) || [];
           $page.variables.masterCorpRolesRaw = rawRoles;
           rawRoles.forEach(function(r) { roleMap[r.role_id] = r; });
-          var roleOpts = rawRoles.map(function(r) {
-            return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
-          });
-          roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          $page.variables.clientRoleOptions.data = roleOpts;
         }
+
+        /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
+           rate card) so the dropdown only shows roles actually on the rate card.
+           Falls back to all corp roles when the RC has no labour lines yet. */
+        var rcRoles = (rcRolesResp && rcRolesResp.ok && (rcRolesResp.body && rcRolesResp.body.items)) || [];
+        var roleSource = rcRoles.length > 0 ? rcRoles : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
+        var roleOpts = roleSource.map(function(r) {
+          return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
+        });
+        roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.clientRoleOptions.data = roleOpts;
 
         /* Role Name dropdown sourced from the Corporate Rate Master
          * (oc_corp_master/listCorpRates) — distinct role_name values.
