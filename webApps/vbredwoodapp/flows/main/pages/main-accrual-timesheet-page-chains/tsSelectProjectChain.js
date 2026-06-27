@@ -19,8 +19,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var p = ($page.variables.tsProjectsMap || {})[name];
 
       if (!p) {
-        $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
+        $page.variables.tsRows = [];
         $page.variables.tsTotalDisplay = '';
         $page.variables.tsLastSynced = '';
         return;
@@ -39,11 +39,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
       $page.variables.tsToolbarTitle = 'Timesheet — ' + MON[mo - 1] + ' ' + yr + ' · ' + name;
-
-      // Blank the grid immediately; it repopulates only if this project has data.
-      $page.variables.tsRows = [];
-      $page.variables.tsRowsADP.data = [];
-      $page.variables.tsLastSynced = '';
 
       try {
         const response = await Actions.callRest(context, {
@@ -75,12 +70,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           ? (lastIso.substring(8, 10) + '-' + MON[parseInt(lastIso.substring(5, 7), 10) - 1] + '-' +
              lastIso.substring(0, 4) + ' ' + lastIso.substring(11, 16))
           : '';
-        $page.variables.tsRows = rows;
-        $page.variables.tsRowsADP.data = rows;
+        if (rows.length) {
+          // Populate: set the cell-value array first, then the row provider.
+          $page.variables.tsRows = rows;
+          $page.variables.tsRowsADP.data = rows;
+        } else {
+          // Clear: empty the row provider first (its removal render still reads
+          // the valid tsRows), then empty tsRows — avoids the undefined-cell crash.
+          $page.variables.tsRowsADP.data = [];
+          $page.variables.tsRows = [];
+        }
       } catch (err) {
         if (err.name === 'AbortError') return;
-        $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
+        $page.variables.tsRows = [];
         $page.variables.tsLastSynced = '';
       }
 
