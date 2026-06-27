@@ -38,18 +38,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // Pull this employee's daily lines from RitePulse and upsert them.
       var projCode = $page.variables.ts_projId;
       var empId = row.emp_id;
-      var yr = $page.variables.tsYear, mo = $page.variables.tsMonth;
-      var date = yr + '-' + pad(mo) + '-01';
+      // Entire project to date for this employee: project start up to TODAY.
+      var _t = new Date();
+      var fromDate = String($page.variables.ts_start || '').substring(0, 10);
+      var toDate   = _t.getFullYear() + '-' + pad(_t.getMonth() + 1) + '-' + pad(_t.getDate());
       if (projCode && empId) {
         try {
-          var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' +
-                    encodeURIComponent(projCode) + '&date=' + encodeURIComponent(date) +
+          var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
+                    '&from_date=' + encodeURIComponent(fromDate) + '&to_date=' + encodeURIComponent(toDate) +
                     '&employee_id=' + encodeURIComponent(empId);
           var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
           if (resp.ok) {
             var rows = await resp.json();
             var byDate = {};
             (rows || []).forEach(function (r) {
+              if (String(r.employee_id) !== String(empId)) return;
               var d = String(r.date_field).substring(0, 10);
               if (!d) return;
               if (!byDate[d]) byDate[d] = { bill: 0, nonbill: 0, leave: 0, tasks: [] };

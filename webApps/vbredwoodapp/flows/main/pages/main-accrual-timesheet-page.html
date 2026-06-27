@@ -12,7 +12,7 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
-      <oj-button label="Get Timesheet" chroming="callToAction"
+      <oj-button label="Sync Time" chroming="callToAction"
                  on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
       <oj-button label="Generate Timesheets" chroming="outlined"
                  on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
@@ -41,7 +41,8 @@
           <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
         </h2>
         <div style="flex:1;"></div>
-        <span style="font-size:12px; color:var(--rw-slate);">Working Days: <oj-bind-text value="[[ $variables.tsWorkingDays ]]"></oj-bind-text></span>
+        <span style="font-size:12px; color:var(--rw-slate);"
+              :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
@@ -98,45 +99,5 @@
     </div>
 
   </div>
-
-  <!-- Daily timesheet lines dialog -->
-  <oj-dialog drag-affordance="title-bar" id="tsLinesDialog" dialog-title="{{ $variables.tsViewTitle }}" cancel-behavior="icon"
-             style="min-width:760px; max-width:920px;">
-    <div slot="body">
-      <div class="tbl-wrap" style="overflow-x:auto;">
-        <oj-table id="tsLinesTable" aria-label="Daily timesheet lines" data="[[ $variables.tsLinesADP ]]"
-          layout="fixed" style="width:100%; min-width:680px;"
-          columns='[
-            {"headerText":"Date","template":"dateTmpl","width":"22%","sortable":"disabled"},
-            {"headerText":"Billable Hrs","template":"blTmpl","width":"16%","sortable":"disabled"},
-            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"18%","sortable":"disabled"},
-            {"headerText":"Leave (Y/N)","template":"lvTmpl","width":"14%","sortable":"disabled"},
-            {"headerText":"Remarks","template":"rmTmpl","width":"30%","sortable":"disabled"}
-          ]'>
-          <template slot="dateTmpl" data-oj-as="cell">
-            <oj-input-date value="{{ $variables.tsLines[cell.index].entry_date }}" style="max-width:150px;"></oj-input-date>
-          </template>
-          <template slot="blTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsLines[cell.index].billable_hours }}" min="0" step="0.5" style="max-width:100px;"></oj-input-number>
-          </template>
-          <template slot="nbTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsLines[cell.index].non_billable_hours }}" min="0" step="0.5" style="max-width:100px;"></oj-input-number>
-          </template>
-          <template slot="lvTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsLines[cell.index].is_leave }}" style="max-width:70px;"></oj-input-text>
-          </template>
-          <template slot="rmTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsLines[cell.index].remarks }}"></oj-input-text>
-          </template>
-        </oj-table>
-      </div>
-    </div>
-    <div slot="footer">
-      <oj-button label="Add Day" chroming="outlined" on-oj-action="[[$listeners.addTsDay]]"></oj-button>
-      <oj-button label="Save Lines" chroming="solid" on-oj-action="[[$listeners.saveTsLines]]"></oj-button>
-      <oj-button label="Close" chroming="borderless"
-                 on-oj-action="[[ function(){ document.getElementById('tsLinesDialog').close(); } ]]"></oj-button>
-    </div>
-  </oj-dialog>
 
 </oj-sp-smart-search-page>

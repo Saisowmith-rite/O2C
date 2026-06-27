@@ -23,7 +23,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (row && row.adjusted_revenue != null && row.adjusted_revenue !== '') {
             $page.variables.adjustedRevenue = Number(row.adjusted_revenue);
           }
-          $page.variables.discountApplied = (row && (row.apply_uniformly === 'Y' || row.apply_uniformly === true));
+          $page.variables.discountApplied    = !!(row && (row.apply_uniformly === 'Y' || row.apply_uniformly === true));
+          $page.variables.adjustmentSaved    = !!(row && row.adjusted_revenue != null && row.adjusted_revenue !== '');
         }
       } catch (e) {
         /* No saved adjustment yet — non-fatal */

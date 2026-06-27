@@ -53,7 +53,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             oppCode: oppCodeById[p.opportunity_id] || '',
             model:  p.revenue_model,
             start:  p.project_start_date,
-            end:    p.project_end_date
+            end:    p.project_end_date,
+            rcId:   p.rate_card_id
           };
           return { value: p.project_name, label: p.project_name };
         });

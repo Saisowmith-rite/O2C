@@ -601,6 +601,42 @@
           "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ActionResponse" } } } }
         }
       }
+    },
+
+    "/oc/estimations/{id}/rc-client-roles": {
+      "get": {
+        "operationId": "getRcClientRoles",
+        "summary": "Corp roles that have matching labour lines in the estimation's rate card",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered corp roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role_id":   { "type": "integer" },
+                          "role_name": { "type": "string" },
+                          "grade":     { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
 
   },

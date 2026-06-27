@@ -47,6 +47,7 @@
     "ts_end":      { "type": "string", "defaultValue": "" },
     "tsCurrencySym": { "type": "string", "defaultValue": "$" },
     "tsWorkingDays": { "type": "number", "defaultValue": 21 },
+    "tsLastSynced": { "type": "string", "defaultValue": "" },
     "tsToolbarTitle": { "type": "string", "defaultValue": "" },
     "tsTotalDisplay": { "type": "string", "defaultValue": "" },
     "tsRows": { "type": "any", "defaultValue": [] },
@@ -68,7 +69,7 @@
     },
     "tsViewTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "tsViewChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "navTsDetailChain" }] }
     },
     "projectNameOptionsADP": {
       "type": "vb/ArrayDataProvider2",

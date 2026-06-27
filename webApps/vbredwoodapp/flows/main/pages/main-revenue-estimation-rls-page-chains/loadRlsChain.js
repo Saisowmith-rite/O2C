@@ -13,9 +13,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var [response, rolesResp, ratesResp] = await Promise.all([
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+
+        var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
+          fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rc-client-roles',
+            { credentials: 'include', headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .catch(function() { return null; }),
           Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
 
@@ -24,12 +30,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var rawRoles = (rolesResp.body && rolesResp.body.items) || [];
           $page.variables.masterCorpRolesRaw = rawRoles;
           rawRoles.forEach(function(r) { roleMap[r.role_id] = r; });
-          var roleOpts = rawRoles.map(function(r) {
-            return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
-          });
-          roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
-          $page.variables.clientRoleOptions.data = roleOpts;
         }
+
+        /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
+           rate card) so the dropdown only shows roles actually on the rate card.
+           Falls back to all corp roles when the RC has no labour lines yet. */
+        var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
+        var roleSource = rcRoles.length > 0 ? rcRoles : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
+        var roleOpts = roleSource.map(function(r) {
+          return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
+        });
+        roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.clientRoleOptions.data = roleOpts;
 
         /* Role Name dropdown sourced from the Corporate Rate Master
          * (oc_corp_master/listCorpRates) — distinct role_name values.
@@ -78,18 +90,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (staffedRole && !item.grade) {
             item.grade = staffedRole.grade || '';
           }
-          var clientRole = roleMap[item.client_role_id];
-          if (clientRole) {
-            item.client_role_name = clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '');
-          } else {
-            item.client_role_name = '';
+          if (!item.client_role_name) {
+            var clientRole = roleMap[item.client_role_id];
+            item.client_role_name = clientRole
+              ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
+              : '';
           }
-          /* Capacity and Milestone have no agreed per-resource bill rate —
-             revenue comes from RC milestones. Show dash instead of a
-             stale or misleading hourly rate. */
-          if (rlsModel === 'Capacity' || rlsModel === 'Milestone') {
-            item.bill_rate_per_hr = null;
-          }
+          /* bill_rate_per_hr is shown for all models — updated by the
+             RC labour line discount flow and visible here for reference. */
           return item;
         });
 

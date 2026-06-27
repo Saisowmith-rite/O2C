@@ -25,6 +25,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.ra_start = '';
         $page.variables.ra_end = '';
         $page.variables.resourcesADP.data = [];
+        $page.variables.roleOptionsADP.data = [];
         return;
       }
 
@@ -37,10 +38,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ra_start = p.start;
       $page.variables.ra_end = p.end;
 
+      // Blank the grid immediately; it repopulates only if this project has data.
+      $page.variables.resourcesADP.data = [];
+
       try {
         const response = await Actions.callRest(context, {
           endpoint: 'oc_accrual/getProjectResources',
-          uriParams: { id: p.projPk }
+          uriParams: { id: p.projPk },
+          queryParams: { nocache: Date.now() }
         });
         if (response.ok) {
           $page.variables.resourcesADP.data = (response.body.items || []).map(function (r) {
@@ -68,9 +73,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } else {
           $page.variables.resourcesADP.data = [];
         }
+
+        if (labourResponse && labourResponse.ok) {
+          var seen = {};
+          var roleOpts = [];
+          (labourResponse.body.items || []).forEach(function (ll) {
+            var name = ll.role_name || ll.catalogue_role_name || '';
+            if (name && !seen[name]) {
+              seen[name] = true;
+              roleOpts.push({ value: name, label: name });
+            }
+          });
+          $page.variables.roleOptionsADP.data = roleOpts;
+        } else {
+          $page.variables.roleOptionsADP.data = [];
+        }
       } catch (err) {
         if (err.name === 'AbortError') return;
         $page.variables.resourcesADP.data = [];
+        $page.variables.roleOptionsADP.data = [];
       }
     }
   }

@@ -39,23 +39,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
-      var date = yr + '-' + pad(mo) + '-01';
+      // Entire project to date: from project start up to TODAY (not project end,
+      // which may be in the future and have no data yet).
+      var _t = new Date();
+      var fromDate = String($page.variables.ts_start || '').substring(0, 10);
+      var toDate   = _t.getFullYear() + '-' + pad(_t.getMonth() + 1) + '-' + pad(_t.getDate());
 
       try {
-        var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' +
-                  encodeURIComponent(projCode) + '&date=' + encodeURIComponent(date);
+        var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
+                  '&from_date=' + encodeURIComponent(fromDate) + '&to_date=' + encodeURIComponent(toDate);
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        if (resp.status === 404) {
+          // Project isn't in RitePulse — clear the grid so stale rows from a
+          // previously-viewed project don't linger.
+          $page.variables.tsRows = [];
+          $page.variables.tsRowsADP.data = [];
+          $page.variables.tsTotalDisplay = '';
+          $page.variables.tsLastSynced = '';
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Project not found',
+            message: 'Project details not found in your Project Management System.',
+            type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
         if (!resp.ok) throw new Error('RitePulse HTTP ' + resp.status);
         var rows = await resp.json();
         if (!Array.isArray(rows) || rows.length === 0) {
           await Actions.fireNotificationEvent(context, {
-            summary: 'No timesheet', message: 'RitePulse returned no timesheet for this project/month.',
+            summary: 'No timesheet', message: 'RitePulse returned no timesheet for this project.',
             type: 'warning', displayMode: 'transient'
           });
           return;
         }
 
-        // Aggregate the task-day rows into one header per employee.
+        // Aggregate the task-day rows (for the selected month) into one header per employee.
         var emp = {};
         rows.forEach(function (r) {
           var id = r.employee_id;
@@ -90,9 +108,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (x) { fail++; }
         }
 
+        // Stamp the last-sync time shown on the timesheet header.
+        var _n = new Date();
+        var _p = function (v) { return (v < 10 ? '0' : '') + v; };
+        var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        $page.variables.tsLastSynced = _p(_n.getDate()) + '-' + MON[_n.getMonth()] + '-' + _n.getFullYear() +
+                                       ' ' + _p(_n.getHours()) + ':' + _p(_n.getMinutes());
+
         await Actions.callChain(context, { chain: 'tsSelectProjectChain' });
         await Actions.fireNotificationEvent(context, {
-          summary: 'Get Timesheet',
+          summary: 'Sync Time',
           message: 'Imported ' + ok + ' timesheet header(s)' + (fail ? ', ' + fail + ' failed.' : '.') +
                    ' Click View on a row for daily lines.',
           type: fail ? 'warning' : 'confirmation', displayMode: 'transient'
