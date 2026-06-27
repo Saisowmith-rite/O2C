@@ -229,6 +229,7 @@
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.newRls_hasHeadcount = false; $page.variables.newRls_headcountYears = []; } ]]">
     <div slot="body" style="padding:8px 16px; max-height:72vh; overflow-y:auto;">
+      <oj-validation-group id="rlsTracker" valid="{{ $variables.rlsTrackerValid }}">
 
       <!-- Row 1: Role Name | Grade -->
       <oj-form-layout max-columns="2" label-edge="top">
@@ -236,6 +237,7 @@
                           data="[[ $variables.roleNameOptions ]]"
                           value="{{ $variables.newRls_roleName }}"
                           item-text="label" required
+                          translations.required.message-detail="Role Name is required."
                           placeholder="Select role"></oj-select-single>
         <oj-select-single label-hint="Grade"
                           data="[[ $variables.gradeOptions ]]"
@@ -258,11 +260,13 @@
                           data="[[ $variables.resourceTypeOptions ]]"
                           value="{{ $variables.newRls_resourceType }}"
                           item-text="label" required
+                          translations.required.message-detail="Resource Type is required."
                           placeholder="Select type"></oj-select-single>
         <oj-select-single label-hint="Client Interview *"
                           data="[[ $variables.clientInterviewOptions ]]"
                           value="{{ $variables.newRls_clientInterview }}"
                           item-text="label" required
+                          translations.required.message-detail="Client Interview is required."
                           placeholder="Yes / No"></oj-select-single>
       </oj-form-layout>
 
@@ -272,6 +276,7 @@
                           data="[[ $variables.countryOptions ]]"
                           value="{{ $variables.newRls_country }}"
                           item-text="label" required
+                          translations.required.message-detail="Country is required."
                           placeholder="Select country"></oj-select-single>
         <oj-input-text label-hint="City"
                        value="{{ $variables.newRls_city }}"
@@ -284,23 +289,24 @@
                           data="[[ $variables.billingStatusOptions ]]"
                           value="{{ $variables.newRls_billingStatus }}"
                           item-text="label" required
+                          translations.required.message-detail="Billing Status is required."
                           disabled="[[ $variables.newRls_resourceType === 'Contractor' ]]"
                           placeholder="Select status"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 6: Eff. Start | Trans. End | Eff. End (3-column) -->
       <oj-form-layout max-columns="3" label-edge="top">
-        <oj-input-date label-hint="Effective Start Date *"
+        <oj-input-date label-hint="Effective Start Date"
                        value="{{ $variables.newRls_effStart }}"
-                       required placeholder="dd-mm-yyyy"
+                       required translations.required.message-detail="Effective Start Date is required." placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Transition End Date"
                        value="{{ $variables.newRls_transEnd }}"
                        placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-        <oj-input-date label-hint="Effective End Date *"
+        <oj-input-date label-hint="Effective End Date"
                        value="{{ $variables.newRls_effEnd }}"
-                       required placeholder="dd-mm-yyyy"
+                       required translations.required.message-detail="Effective End Date is required." placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
@@ -308,7 +314,7 @@
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-input-text label-hint="Resource Count *"
                        value="{{ $variables.newRls_resCount }}"
-                       required placeholder="1"></oj-input-text>
+                       required translations.required.message-detail="Resource Count is required." placeholder="1"></oj-input-text>
         <oj-select-single label-hint="Client Role"
                           data="[[ $variables.clientRoleOptions ]]"
                           value="{{ $variables.newRls_clientRole }}"
@@ -333,10 +339,10 @@
       <oj-form-layout max-columns="3" label-edge="top">
         <oj-input-text label-hint="Allocation % *"
                        value="{{ $variables.newRls_allocPct }}"
-                       required placeholder="100"></oj-input-text>
+                       required translations.required.message-detail="Allocation % is required." placeholder="100"></oj-input-text>
         <oj-input-text label-hint="Billable Hours / Day *"
                        value="{{ $variables.newRls_billHrsDay }}"
-                       required placeholder="8"></oj-input-text>
+                       required translations.required.message-detail="Billable Hours / Day is required." placeholder="8"></oj-input-text>
         <oj-input-text label-hint="Utilization %"
                        value="{{ $variables.newRls_utilizationPct }}"
                        placeholder="100"></oj-input-text>
@@ -386,13 +392,14 @@
         </oj-bind-if>
       </div>
 
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel"
                  on-oj-action="[[ function(){ $page.variables.addResourceDialogOpen = false; $page.variables.editRlsRow = null; } ]]"></oj-button>
       <oj-button label="Save Resource" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.newRls_roleName || !$page.variables.newRls_effStart || !$page.variables.newRls_effEnd) return;
+                   if (!$page.functions.checkValidationGroup('rlsTracker')) return;
                    $page.variables.addResourceDialogOpen = false;
                    $page.variables.saveRlsTrigger = ($page.variables.saveRlsTrigger || 0) + 1;
                  } ]]"></oj-button>

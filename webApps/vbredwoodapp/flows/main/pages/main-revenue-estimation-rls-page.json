@@ -24,6 +24,7 @@
     "addResourceDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
     "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
     "editRlsRow":            { "type": "any",     "defaultValue": null,  "input": "none" },
+    "rlsTrackerValid":       { "type": "string",  "defaultValue": "",    "input": "none" },
 
     "pendingDeleteRlsId": { "type": "any", "defaultValue": null, "input": "none" },
     "deleteTrigger": {
@@ -173,6 +174,7 @@
       "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
