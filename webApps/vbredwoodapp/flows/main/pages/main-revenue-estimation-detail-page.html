@@ -162,28 +162,26 @@
           <oj-input-text label-hint="Rate Card Currency *" value="{{ $variables.estCurrencyCode }}" readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <!-- RC Number — native form field (label + bordered box matches the other
-             Header Details fields), width-limited, with the View / + Create link
-             beside it. label-edge="top" is set on the input itself so the label
-             renders even though the field is wrapped in a flex div. -->
-        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
+        <!-- RC Number — explicit label above a width-limited field, with the
+             View / + Create link beside it. -->
+        <div style="margin-bottom:4px;">
+          <div style="font-size:13px; font-weight:600; color:#1E293B; margin-bottom:6px;">RC Number</div>
           <div style="display:flex; align-items:center; gap:10px;">
-            <oj-input-text label-hint="RC Number" label-edge="top"
-                           value="[[ $variables.estRateCardNumber || '— not linked' ]]"
+            <oj-input-text value="[[ $variables.estRateCardNumber || '— not linked' ]]"
                            readonly="true"
-                           style="flex:1;">
+                           style="width:360px; max-width:100%;">
             </oj-input-text>
             <oj-bind-if test="[[ $variables.estRateCardLinked ]]">
-              <span style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; margin-top:24px;"
+              <span style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap;"
                     on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
             </oj-bind-if>
             <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
-              <span style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; margin-top:24px;"
+              <span style="font-size:12px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap;"
                     title="Create a Rate Card / Revenue Model Definition to proceed"
                     on-click="[[ function(){ $page.variables.rcCreateNavTrigger = ($page.variables.rcCreateNavTrigger || 0) + 1; } ]]">+ Create</span>
             </oj-bind-if>
           </div>
-        </oj-form-layout>
+        </div>
 
         <!-- Rate-card gate banner — shown until a rate card is linked -->
         <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
