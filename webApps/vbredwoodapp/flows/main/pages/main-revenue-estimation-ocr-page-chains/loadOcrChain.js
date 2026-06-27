@@ -53,6 +53,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.ocrADP.data = items;
 
+        /* Refresh KPI cards from oc_est_pnl_monthly */
+        try {
+          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+          var pnlResp = await fetch(
+            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
+            { credentials: 'include', headers: { 'Accept': 'application/json' } }
+          );
+          if (pnlResp.ok) {
+            var pnlJson = await pnlResp.json();
+            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            if (pnlRows.length > 0) {
+              var grev  = Math.round(pnlRows.reduce(function(s,r) { return s + (Number(r.gross_revenue)||0); }, 0) * 100) / 100;
+              var tcost = Math.round(pnlRows.reduce(function(s,r) { return s + (Number(r.total_cost)   ||0); }, 0) * 100) / 100;
+              var gm    = Math.round(pnlRows.reduce(function(s,r) { return s + (Number(r.gross_margin) ||0); }, 0) * 100) / 100;
+              $page.variables.totalCost      = tcost;
+              $page.variables.grossRevenue   = grev;
+              $page.variables.grossMarginPct = grev !== 0 ? Math.round((gm / grev) * 10000) / 100 : 0;
+            }
+          }
+        } catch(pnlErr) { /* non-fatal */ }
+
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Load Error',
