@@ -14,28 +14,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var grade    = (rec.grade    || '').trim();
       var editId   = $page.variables.editingRoleId;
 
-      if (!roleCode) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Role Code before saving.',
-          type: 'error', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!roleName) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Role Name before saving.',
-          type: 'error', displayMode: 'transient'
-        });
-        return;
-      }
-      if (!grade) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Required Field Missing',
-          message: 'Please enter a Grade before saving.',
-          type: 'error', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('roleTracker')) {
         return;
       }
 

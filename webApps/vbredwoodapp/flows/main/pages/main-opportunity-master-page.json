@@ -32,6 +32,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "oppTrackerValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingDeleteOpportunityId": {
       "type": "any",
       "defaultValue": null,
@@ -178,6 +183,7 @@
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
+      "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-progress-circle":      { "path": "ojs/ojprogresscircle" },
       "oj-table":                { "path": "ojs/ojtable" },
       "oj-dialog":               { "path": "ojs/ojdialog" },
