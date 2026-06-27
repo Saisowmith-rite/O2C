@@ -488,11 +488,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         get_cola(p_estimation_id, rls.country_id, v_yidx, v_contr_cola, v_rate_disc);
         v_cola_pow := POWER(1 + v_rate_disc / 100, GREATEST(0, v_yidx - 1));
 
-        -- Labor Revenue: all non-fixed-price models use bill_rate_per_hr × hours.
-        -- Capacity and Milestone revenue comes entirely from RC milestones
-        -- (fixed_revenue); computing labor_rev here would double-count.
-        IF rls.billing_status = 'Billable'
-           AND v_est.model NOT IN ('Capacity', 'Milestone') THEN
+        -- Labor Revenue: bill_rate_per_hr × hours for ALL models including Capacity/Milestone.
+        -- Milestone fixed_amounts define the billing/accrual schedule only — not P&L revenue.
+        IF rls.billing_status = 'Billable' THEN
           v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
                           * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
           v_billed_hrs := v_billed_hrs +
@@ -551,34 +549,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         END LOOP;
       END IF;
 
-      -- ---- [3] Fixed Revenue (Milestone / Capacity) -------------
+      -- ---- [3] Fixed Revenue (not used for Capacity/Milestone P&L) ------
+      -- Milestone fixed_amounts drive the billing/accrual schedule (oc_rc_milestone)
+      -- but gross revenue for all models is computed from RLS labor rates above.
       v_fixed_rev := 0;
-      IF v_est.model IN ('Milestone','Capacity') AND v_est.rate_card_id IS NOT NULL THEN
-        BEGIN
-          IF v_est.model = 'Milestone' THEN
-            -- Revenue from milestones whose target date falls in this month
-            SELECT NVL(SUM(fixed_amount), 0)
-              INTO v_fixed_rev
-              FROM oc_rc_milestone
-             WHERE rate_card_id  = v_est.rate_card_id
-               AND EXTRACT(YEAR  FROM target_date) = v_year
-               AND EXTRACT(MONTH FROM target_date) = v_month
-               AND accrual_status NOT IN ('Cancelled');
-          ELSE
-            -- Capacity: pro-rate total milestone amount evenly across contract months
-            SELECT ROUND(NVL(SUM(fixed_amount), 0) /
-                         GREATEST(1, MONTHS_BETWEEN(
-                           TRUNC(v_est.end_date, 'MM'),
-                           TRUNC(v_est.start_date,'MM')) + 1), 2)
-              INTO v_fixed_rev
-              FROM oc_rc_milestone
-             WHERE rate_card_id = v_est.rate_card_id
-               AND accrual_status NOT IN ('Cancelled');
-          END IF;
-        EXCEPTION
-          WHEN NO_DATA_FOUND THEN v_fixed_rev := 0;
-        END;
-      END IF;
 
       -- ---- [4] Other Cost / Revenue lines -----------------------
       FOR oc IN (

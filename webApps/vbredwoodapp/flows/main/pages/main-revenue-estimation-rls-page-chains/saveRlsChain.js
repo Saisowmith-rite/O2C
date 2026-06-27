@@ -13,6 +13,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var editRow      = $page.variables.editRlsRow;
       var isEdit       = !!(editRow && editRow.line_id);
 
+      /* Client Role is mandatory — without it there is no billing reference on the line. */
+      if (!$page.variables.newRls_clientRole) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Validation',
+          message: 'Please select a Client Role before saving.',
+          type: 'warning',
+          displayMode: 'transient'
+        });
+        return;
+      }
+
       /* Compute next line_no from current data (workaround: DB handler expects lineNo non-null) */
       var nextLineNo;
       if (isEdit) {
