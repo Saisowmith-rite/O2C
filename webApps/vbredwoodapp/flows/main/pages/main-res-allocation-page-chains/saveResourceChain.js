@@ -22,12 +22,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rec = $page.variables.newResourceRecord || {};
       var editId = $page.variables.editingResId;
 
-      if (!rec.emp_name || !rec.alloc_start || !rec.alloc_end || !rec.client_role) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Employee Name, Allocation Start/End Date and Client Role are required.',
-          type: 'warning', displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('resTracker')) {
         return;
       }
       if (String(rec.alloc_end).substring(0, 10) < String(rec.alloc_start).substring(0, 10)) {

@@ -183,33 +183,43 @@
            dialog-title="[[ $variables.editingResId ? 'Edit Resource' : 'Add Resource' ]]"
            cancel-behavior="icon" style="min-width:680px;">
   <div slot="body">
+    <oj-validation-group id="resTracker" valid="{{ $variables.resTrackerValid }}">
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Employee Name *" data="[[ $variables.employeeOptionsADP ]]"
                         value="{{ $variables.newResourceRecord.emp_name }}" item-text="label"
-                        required placeholder="Select employee…"
+                        required translations.required.message-detail="Employee Name is required." placeholder="Select employee…"
                         on-value-changed="[[ function(e){
                           var m = $page.variables.EMP_MASTER[e.detail.value];
                           if (m) $page.variables.newResourceRecord = Object.assign({}, $page.variables.newResourceRecord, { emp_id: m.emp_id });
                         } ]]"></oj-select-single>
       <oj-input-text label-hint="Employee ID" value="[[ $variables.newResourceRecord.emp_id ]]" readonly="true" placeholder="Auto"></oj-input-text>
-      <oj-input-date label-hint="Allocation Start Date *" value="{{ $variables.newResourceRecord.alloc_start }}" required
+      <oj-input-date label-hint="Allocation Start Date" value="{{ $variables.newResourceRecord.alloc_start }}" required
+                     translations.required.message-detail="Allocation Start Date is required."
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Allocation End Date *" value="{{ $variables.newResourceRecord.alloc_end }}" required
+      <oj-input-date label-hint="Allocation End Date" value="{{ $variables.newResourceRecord.alloc_end }}" required
+                     translations.required.message-detail="Allocation End Date is required."
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       <oj-select-single label-hint="Billing Status *" data="[[ $variables.billingOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.billing }}" item-text="label" required></oj-select-single>
+                        value="{{ $variables.newResourceRecord.billing }}" item-text="label" required
+                        translations.required.message-detail="Billing Status is required."></oj-select-single>
       <oj-select-single label-hint="Resource Type *" data="[[ $variables.resTypeOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.res_type }}" item-text="label" required></oj-select-single>
+                        value="{{ $variables.newResourceRecord.res_type }}" item-text="label" required
+                        translations.required.message-detail="Resource Type is required."></oj-select-single>
       <oj-select-single label-hint="Country *" data="[[ $variables.countryOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.country }}" item-text="label" required></oj-select-single>
+                        value="{{ $variables.newResourceRecord.country }}" item-text="label" required
+                        translations.required.message-detail="Country is required."></oj-select-single>
       <oj-select-single label-hint="Client Role *" data="[[ $variables.roleOptionsADP ]]"
-                        value="{{ $variables.newResourceRecord.client_role }}" item-text="label" required placeholder="Select role…"></oj-select-single>
+                        value="{{ $variables.newResourceRecord.client_role }}" item-text="label" required
+                        translations.required.message-detail="Client Role is required." placeholder="Select role…"></oj-select-single>
       <oj-input-text label-hint="Grade" value="{{ $variables.newResourceRecord.grade }}" placeholder="e.g. L4"></oj-input-text>
       <oj-input-text label-hint="Corp Cost/hr" value="{{ $variables.newResourceRecord.corp_cost }}" placeholder="e.g. $45"></oj-input-text>
       <oj-input-text label-hint="Bill Rate/hr" value="{{ $variables.newResourceRecord.bill_rate }}" placeholder="e.g. $95"></oj-input-text>
-      <oj-input-number label-hint="Billable Hours/Day *" value="{{ $variables.newResourceRecord.hrs_day }}" min="0" max="24" step="1"></oj-input-number>
-      <oj-input-number label-hint="Allocation % *" value="{{ $variables.newResourceRecord.alloc_pct }}" min="0" max="100" step="5"></oj-input-number>
+      <oj-input-number label-hint="Billable Hours/Day *" value="{{ $variables.newResourceRecord.hrs_day }}" min="0" max="24" step="1"
+                       required translations.required.message-detail="Billable Hours/Day is required."></oj-input-number>
+      <oj-input-number label-hint="Allocation % *" value="{{ $variables.newResourceRecord.alloc_pct }}" min="0" max="100" step="5"
+                       required translations.required.message-detail="Allocation % is required."></oj-input-number>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('resourceDialog').close(); } ]]"></oj-button>
