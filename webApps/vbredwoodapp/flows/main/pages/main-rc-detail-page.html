@@ -135,17 +135,18 @@
       <h2 style="margin:0 0 16px 0; font-size:15px; font-weight:600; color:var(--rw-coal);">Header Details</h2>
 
       <oj-validation-group id="tracker" valid="{{ $variables.groupValid }}">
-      <!-- 3-column header: oj-form-layout columnizes each oj-label-value cell;
-           the cell's content (custom label + label-edge=none field + inline note/links)
-           lives in slot="value" so notes/links sit neatly under their own field. -->
-      <oj-form-layout max-columns="3" label-edge="top" class="rc-hdr-form">
+      <!-- 3-column header: oj-form-layout (direction=row) lays each oj-label-value pair into one column.
+           Custom uppercase label goes in slot="label"; the label-edge=none field plus any inline
+           note/links go in slot="value" so notes/links sit directly under their own field.
+           oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
+      <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form">
 
         <!-- Revenue Model -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Revenue Model <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             label-hint="Revenue Model"
             label-edge="none"
@@ -164,10 +165,10 @@
 
         <!-- Client Name -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Client Name <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             data="[[ $variables.customersADP ]]"
             value="{{ $variables.headerRecord.clientId }}"
@@ -197,10 +198,10 @@
 
         <!-- Opportunity Name (select existing or type new — new created on save) -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Opportunity Name <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-bind-if test="[[ !$variables.isNewOpp ]]">
             <oj-select-single
               data="[[ $variables.opportunitiesADP ]]"
@@ -260,10 +261,10 @@
 
         <!-- Rate Card Currency -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Rate Card Currency <span style="color:#C74634;">*</span>
           </div>
+          <div slot="value">
           <oj-select-single
             data="[[ $variables.currenciesADP ]]"
             value="{{ $variables.headerRecord.currencyCode }}"
@@ -282,11 +283,11 @@
 
         <!-- Contract Number -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             Contract Number
             <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">Optional at creation</span>
           </div>
+          <div slot="value">
           <oj-input-text
             value="{{ $variables.headerRecord.contractNumber }}"
             label-hint="Contract Number"
@@ -303,11 +304,11 @@
 
         <!-- Effective Start Date -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             <oj-bind-text value="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
             <span style="color:#C74634;"> *</span>
           </div>
+          <div slot="value">
           <oj-input-date
             label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
             label-edge="none"
@@ -327,11 +328,11 @@
 
         <!-- Effective End Date -->
         <oj-label-value>
-        <div slot="value">
-          <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
             <oj-bind-text value="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"></oj-bind-text>
             <span style="color:#C74634;"> *</span>
           </div>
+          <div slot="value">
           <oj-input-date
             label-hint="[[ 'Effective End Date (' + $application.variables.appDateDisplay + ')' ]]"
             label-edge="none"
@@ -353,12 +354,12 @@
 
       <!-- Labor / T&M, Volume, Capacity, Milestone: UOM (used by Labour Rates rate-per-hour calc) -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="3" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
+        <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
           <oj-label-value>
-          <div slot="value">
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               UOM <span style="color:#C74634;">*</span>
             </div>
+            <div slot="value">
             <oj-select-single
               label-hint="UOM"
               label-edge="none"
@@ -385,12 +386,12 @@
 
       <!-- Capacity / Milestone: Estimated Revenue -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="3" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
+        <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
           <oj-label-value>
-          <div slot="value">
-            <div style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
               Estimated Revenue <span style="color:#C74634;">*</span>
             </div>
+            <div slot="value">
             <oj-input-number
               label-hint="Estimated Revenue"
               label-edge="none"

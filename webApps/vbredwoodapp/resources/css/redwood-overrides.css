@@ -145,19 +145,16 @@ oj-sp-smart-search-page [class*="content-container"] {
   display: none !important;
 }
 
-/* New Rate Card header — 3-column oj-form-layout built from value-only oj-label-value cells.
-   Each cell holds its own custom label + label-edge=none field + inline note/links in slot="value",
-   so the Opportunity links and Contract Number note sit directly under their own field.
-   Collapse any empty label area JET reserves for the (intentionally unused) label slot, and let
-   the value content use the full cell width. :empty guards keep these no-ops if the markup differs. */
-.rc-hdr-form oj-label-value .oj-label-value-label:empty,
-.rc-hdr-form oj-label-value .oj-flex-item:empty {
-  display: none !important;
-}
-.rc-hdr-form oj-label-value {
+/* New Rate Card header — 3-column oj-form-layout of oj-label-value pairs (slot="label" + slot="value").
+   Each pair occupies one column (colspan defaults to 1 with direction="row"); the inline notes/links
+   live inside slot="value" so they sit directly under their own field. Make the value content and its
+   field fill the column for clean, aligned columns. */
+.rc-hdr-form oj-label-value [slot="value"] {
   width: 100%;
 }
-.rc-hdr-form oj-label-value [slot="value"],
-.rc-hdr-form oj-label-value .oj-label-value-value {
+.rc-hdr-form oj-label-value [slot="value"] oj-select-single,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-text,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-date,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-number {
   width: 100%;
 }
