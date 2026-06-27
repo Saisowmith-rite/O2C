@@ -84,52 +84,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.rlsADP.data = items;
 
-        /* KPI totals: fetch from oc_est_pnl_monthly (source of truth).
-         * Fall back to RLS line estimates only when the pnl table is empty. */
-        var kpiSet = false;
-        try {
-          var pnlFetch = await fetch(
-            'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/pnl',
-            { credentials: 'include', headers: { 'Accept': 'application/json' } }
-          );
-          if (pnlFetch.ok) {
-            var pnlJson = await pnlFetch.json();
-            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
-            if (pnlRows.length > 0) {
-              var sumGRev = pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0);
-              var sumTCost = pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0);
-              var sumGM   = pnlRows.reduce(function(s, r) { return s + (Number(r.gross_margin)  || 0); }, 0);
-              $page.variables.totalCost      = Math.round(sumTCost * 100) / 100;
-              $page.variables.grossRevenue   = Math.round(sumGRev  * 100) / 100;
-              $page.variables.grossMarginPct = sumGRev !== 0 ? Math.round((sumGM / sumGRev) * 10000) / 100 : 0;
-              kpiSet = true;
-            }
-          }
-        } catch (pnlErr) {
-          console.warn('[loadRlsChain] pnl fetch failed:', pnlErr && pnlErr.message);
-        }
-
-        /* RLS fallback — only when pnl table has no rows yet */
-        if (!kpiSet) {
-          var totalCost = 0, totalRevenue = 0;
-          items.forEach(function(item) {
-            var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
-            var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
-            var months = (start && end)
-              ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()))
-              : 1;
-            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
-            var allocFactor = (item.allocation_pct  || 100) / 100;
-            var utilFactor  = (item.utilization_pct || 100) / 100;
-            var count       = item.resource_count || 1;
-            totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
-            totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
-          });
-          var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
-          $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
-          $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
-          $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
-        }
+        /* KPI totals computed directly from loaded RLS lines so they update
+           immediately on every add/edit/delete without waiting for compute_pnl.
+           Financial Summary uses oc_est_pnl_monthly as the authoritative source. */
+        var totalCost = 0, totalRevenue = 0;
+        items.forEach(function(item) {
+          var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
+          var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+          var months = (start && end)
+            ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()))
+            : 1;
+          var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+          var allocFactor = (item.allocation_pct  || 100) / 100;
+          var utilFactor  = (item.utilization_pct || 100) / 100;
+          var count       = item.resource_count || 1;
+          totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
+          totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
+        });
+        var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
+        $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
+        $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
+        $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
 
         /* Build monthly summary from loaded items (computed on frontend) */
         var monthNames = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
