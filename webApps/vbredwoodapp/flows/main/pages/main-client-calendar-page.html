@@ -79,18 +79,23 @@
 <!-- Add Calendar Entry -->
 <oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
   <div slot="body">
+    <oj-validation-group id="calTracker" valid="{{ $variables.calTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newCalEntry.client }}" item-text="label" required></oj-select-single>
       <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.location }}" item-text="label" required></oj-select-single>
-      <oj-input-date label-hint="Date *" value="{{ $variables.newCalEntry.date }}" required
+                        value="{{ $variables.newCalEntry.location }}" item-text="label" required
+                        translations.required.message-detail="Location is required."></oj-select-single>
+      <oj-input-date label-hint="Date" value="{{ $variables.newCalEntry.date }}" required
+                     translations.required.message-detail="Date is required."
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       <oj-select-single label-hint="Workday? *" data="[[ $variables.workdayOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.workday }}" item-text="label" required></oj-select-single>
+                        value="{{ $variables.newCalEntry.workday }}" item-text="label" required
+                        translations.required.message-detail="Workday? is required."></oj-select-single>
       <oj-input-text label-hint="Description" value="{{ $variables.newCalEntry.description }}"
                      placeholder="e.g. Independence Day"></oj-input-text>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('calEntryDialog').close(); } ]]"></oj-button>
