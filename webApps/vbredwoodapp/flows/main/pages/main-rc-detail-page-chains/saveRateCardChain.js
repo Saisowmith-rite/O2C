@@ -183,11 +183,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         /* Save labour lines for all models (Volume, Capacity, Milestone; T&M handled inline).
-           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest. */
+           Uses a sync-upsert: sends all current lines; ORDS deletes orphans and upserts the rest.
+           Guard: only sync when labourRatesLoaded=true (set after a successful GET or after the
+           user explicitly adds/edits a line). Without this, a failed GET labour-lines fetch would
+           leave labourRatesData=[] and the sync would delete every line in the DB. */
         try {
           var labourLines = $page.variables.labourRatesData || [];
           var rcUom       = ($page.variables.headerRecord && $page.variables.headerRecord.uom) || null;
-          if (savedRcId) {
+          if (savedRcId && $page.variables.labourRatesLoaded) {
             var labourPayload = {
               user:  actor,
               lines: labourLines.map(function(lr) {
