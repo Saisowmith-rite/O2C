@@ -119,8 +119,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var durMonths = src.durationMonths || src.duration_months || null;
         if (!durMonths && sd && ed) {
           var d1 = new Date(sd), d2 = new Date(ed);
-          durMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
-          if (durMonths < 0) durMonths = 0;
+          durMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()) + 1;
+          if (durMonths < 1) durMonths = 1;
         }
 
         // ── FLAT PRIMITIVE VARIABLES (set FIRST — direct KO observables, always
