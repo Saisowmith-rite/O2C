@@ -1,0 +1,161 @@
+/* Copyright (c) 2026, Oracle and/or its affiliates */
+
+define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
+  'use strict';
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function pretty(s) {
+    if (!s) return '';
+    var p = String(s).substring(0, 10).split('-');
+    return p.length === 3 ? (p[2] + '-' + MON[parseInt(p[1], 10) - 1] + '-' + p[0]) : s;
+  }
+
+  /**
+   * Loads a single resource's timesheet hours from RitePulse for the selected
+   * date range and renders the task-level rows + summary totals.
+   *
+   *   RitePulse: GET /api/revenue/multiple?filter=timesheet_date_filter
+   *                   &project_code=<code>&from_date=<f>&to_date=<t>&employee_id=<id>
+   *
+   * Display-only — no DB writes (the main Timesheet page owns Sync Time / persistence).
+   * CORS caveat applies (see docs/ritepulse_resource_sync_mapping.md).
+   */
+  class loadTsDetailChain extends ActionChain {
+
+    async run(context) {
+      const { $page } = context;
+      var RP_BASE = 'https://ritepulse-dev.rite.digital/api/revenue/multiple';
+
+      var projCode = $page.variables.projectCode;
+      var empId    = $page.variables.employeeId;
+      var sym      = $page.variables.currencySym || '';
+      var rate     = num($page.variables.billRate);
+
+      // ----- Resolve the date range from the preset -----
+      var preset = $page.variables.tsdPreset || 'thisMonth';
+      var now = new Date();
+      var fromD, toD;
+
+      if (preset === 'thisMonth') {
+        fromD = new Date(now.getFullYear(), now.getMonth(), 1);
+        toD = now;
+      } else if (preset === 'lastMonth') {
+        fromD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        toD = new Date(now.getFullYear(), now.getMonth(), 0);
+      } else if (preset === 'last3') {
+        fromD = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+        toD = now;
+      } else if (preset === 'projectToDate') {
+        var ps = String($page.variables.projStart || '').substring(0, 10);
+        fromD = ps ? new Date(ps + 'T00:00:00') : new Date(now.getFullYear(), 0, 1);
+        toD = now;
+      } else { // custom
+        var cf = String($page.variables.tsdFrom || '').substring(0, 10);
+        var ct = String($page.variables.tsdTo || '').substring(0, 10);
+        if (!cf || !ct) {
+          // Wait for the user to pick both dates and hit Apply.
+          $page.variables.tsdRangeLabel = 'Pick a From and To date, then Apply.';
+          return;
+        }
+        fromD = new Date(cf + 'T00:00:00');
+        toD = new Date(ct + 'T00:00:00');
+      }
+
+      var fromIso = iso(fromD);
+      var toIso = iso(toD);
+      $page.variables.tsdFrom = fromIso;
+      $page.variables.tsdTo = toIso;
+      $page.variables.tsdRangeLabel = pretty(fromIso) + ' – ' + pretty(toIso);
+
+      if (!projCode || !empId) {
+        $page.variables.tsdLines = [];
+        $page.variables.tsdLinesADP.data = [];
+        $page.variables.tsdTotBill = 0;
+        $page.variables.tsdTotNonBill = 0;
+        $page.variables.tsdTotLeave = 0;
+        $page.variables.tsdTotRevenue = sym + '0';
+        return;
+      }
+
+      $page.variables.tsdLoading = true;
+      try {
+        var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
+                  '&from_date=' + encodeURIComponent(fromIso) + '&to_date=' + encodeURIComponent(toIso) +
+                  '&employee_id=' + encodeURIComponent(empId);
+        var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+
+        if (resp.status === 404) {
+          $page.variables.tsdLines = [];
+          $page.variables.tsdLinesADP.data = [];
+          $page.variables.tsdTotBill = 0;
+          $page.variables.tsdTotNonBill = 0;
+          $page.variables.tsdTotLeave = 0;
+          $page.variables.tsdTotRevenue = sym + '0';
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Project not found',
+            message: 'Project details not found in your Project Management System.',
+            type: 'warning', displayMode: 'transient'
+          });
+          return;
+        }
+        if (!resp.ok) throw new Error('RitePulse HTTP ' + resp.status);
+
+        var data = await resp.json();
+        var rows = Array.isArray(data) ? data : [];
+
+        var totB = 0, totN = 0, totL = 0, totRev = 0;
+        var out = rows
+          .filter(function (r) { return String(r.employee_id) === String(empId); })
+          .map(function (r, i) {
+            var b = num(r.billable_hours), n = num(r.non_billable_hours), l = num(r.leave);
+            var rRate = r.bill_rate_per_hr != null ? num(r.bill_rate_per_hr) : rate;
+            totB += b; totN += n; totL += l; totRev += b * rRate;
+            var d = String(r.date_field || '').substring(0, 10);
+            return {
+              rowKey: d + '|' + (r.task_name || '') + '|' + i,
+              entry_date: pretty(d),
+              task_name: r.task_name || '—',
+              billing_status: r.billing_status || '',
+              billable_hours: b,
+              non_billable_hours: n,
+              leave: l
+            };
+          });
+
+        // Sort by date ascending (rows carry the prettified date; sort on raw key).
+        out.sort(function (a, b) { return a.rowKey < b.rowKey ? -1 : (a.rowKey > b.rowKey ? 1 : 0); });
+
+        $page.variables.tsdLines = out;
+        $page.variables.tsdLinesADP.data = out;
+        $page.variables.tsdTotBill = totB;
+        $page.variables.tsdTotNonBill = totN;
+        $page.variables.tsdTotLeave = totL;
+        $page.variables.tsdTotRevenue = sym + (Math.round(totRev)).toLocaleString('en-US');
+
+        if (out.length === 0) {
+          $page.variables.tsdRangeLabel = pretty(fromIso) + ' – ' + pretty(toIso) + ' · no hours';
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        $page.variables.tsdLines = [];
+        $page.variables.tsdLinesADP.data = [];
+        $page.variables.tsdTotBill = 0;
+        $page.variables.tsdTotNonBill = 0;
+        $page.variables.tsdTotLeave = 0;
+        $page.variables.tsdTotRevenue = sym + '0';
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Timesheet load failed',
+          message: err.message || 'Could not fetch timesheet from RitePulse.',
+          type: 'error', displayMode: 'transient'
+        });
+      } finally {
+        $page.variables.tsdLoading = false;
+      }
+    }
+  }
+
+  return loadTsDetailChain;
+});
