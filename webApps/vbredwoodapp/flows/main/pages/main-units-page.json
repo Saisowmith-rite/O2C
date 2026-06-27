@@ -74,6 +74,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "unitTrackerValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingEditUnitId": {
       "type": "any",
       "defaultValue": null,
@@ -307,6 +312,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"

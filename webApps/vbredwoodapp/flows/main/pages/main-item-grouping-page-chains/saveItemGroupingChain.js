@@ -13,13 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var effectiveDate = ($page.variables.newGroupingRecord.effective_date || '').substring(0, 10) || null;
       let errMsg;
 
-      if (!groupingName || !groupingName.trim()) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Grouping Name is required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('groupingTracker')) {
         return;
       }
 

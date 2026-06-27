@@ -100,6 +100,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "itemTrackerValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingEditItemId": {
       "type": "any",
       "defaultValue": null,
@@ -370,6 +375,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"

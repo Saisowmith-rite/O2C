@@ -140,9 +140,10 @@
 <oj-dialog drag-affordance="title-bar" id="addUnitDialog" dialog-title="[[ $variables.editingUnitId ? 'Edit Unit' : 'Add Unit' ]]"
            cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
+    <oj-validation-group id="unitTracker" valid="{{ $variables.unitTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Unit Name *" value="{{ $variables.newUnitRecord.unit_name }}"
-                     required placeholder="e.g. Hours"></oj-input-text>
+                     required translations.required.message-detail="Unit Name is required." placeholder="e.g. Hours"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newUnitRecord.description }}"
                      placeholder="e.g. Billable hours of service"></oj-input-text>
       <oj-input-date label-hint="[[ 'Effective Date (' + $application.variables.appDateDisplay + ')' ]]"
@@ -151,6 +152,7 @@
                      converter-hint="none" user-assistance-density="compact"
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddUnitDialog]]"></oj-button>
