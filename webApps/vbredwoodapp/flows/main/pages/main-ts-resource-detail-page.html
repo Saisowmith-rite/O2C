@@ -96,15 +96,15 @@
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <template slot="blTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsdLines[cell.index].billable_hours }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].billable_hours }}"
                            style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
                            style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsdLines[cell.index].leave }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].leave }}"
                            style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">

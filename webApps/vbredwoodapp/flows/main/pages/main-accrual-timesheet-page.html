@@ -62,17 +62,17 @@
             <oj-bind-text value="[[ $variables.tsCurrencySym + cell.row.rate_num ]]"></oj-bind-text>
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsRows[cell.index].leave }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].leave }}"
                            style="max-width:100px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsRows[cell.index].billable }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].billable }}"
                            style="max-width:100px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
-            <oj-input-text value="{{ $variables.tsRows[cell.index].nonbill }}"
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].nonbill }}"
                            style="max-width:100px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
