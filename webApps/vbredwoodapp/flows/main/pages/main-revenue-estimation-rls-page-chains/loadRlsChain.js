@@ -90,11 +90,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (staffedRole && !item.grade) {
             item.grade = staffedRole.grade || '';
           }
-          var clientRole = roleMap[item.client_role_id];
-          if (clientRole) {
-            item.client_role_name = clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '');
-          } else {
-            item.client_role_name = '';
+          if (!item.client_role_name) {
+            var clientRole = roleMap[item.client_role_id];
+            item.client_role_name = clientRole
+              ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
+              : '';
           }
           /* bill_rate_per_hr is shown for all models — updated by the
              RC labour line discount flow and visible here for reference. */
