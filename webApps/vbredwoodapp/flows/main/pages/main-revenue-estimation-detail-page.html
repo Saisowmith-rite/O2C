@@ -247,8 +247,8 @@
           </div>
         </oj-bind-if>
 
-        <!-- Adjust Revenue — only for Fixed Capacity & Milestone revenue models -->
-        <oj-bind-if test="[[ $variables.estRevenueModel === 'Fixed Capacity' || $variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Milestone' ]]">
+        <!-- Adjust Revenue — for Capacity, Milestone, and Volume revenue models -->
+        <oj-bind-if test="[[ $variables.estRevenueModel === 'Fixed Capacity' || $variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Milestone' || $variables.estRevenueModel === 'Volume' ]]">
           <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
                on-click="[[ function(){ $page.variables.adjNavTrigger = ($page.variables.adjNavTrigger || 0) + 1; } ]]">
             <div>

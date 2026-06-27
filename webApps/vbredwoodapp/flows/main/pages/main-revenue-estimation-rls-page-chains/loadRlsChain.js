@@ -73,6 +73,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
         var rlsModel = $page.variables.revenueModel || '';
+        var rlsCurrency = $page.variables.currencyCode || '';
+        var today = new Date().toISOString().slice(0, 10);
         var liveRates = $page.variables.corpRateMasterRaw || [];
         items = items.map(function(item) {
           var staffedRole = roleMap[item.role_id];
@@ -87,20 +89,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
               : (item.client_role_id ? String(item.client_role_id) : '');
           }
-          /* Live corp rate: override stored value with current Corp Rate Master rate
-             so the display matches what compute_pnl uses. Contractors use
-             contractor_cost_per_hr instead and are left unchanged. */
+          /* Live corp rate: override stored values with current Corp Rate Master rates
+             so the display and KPI match what compute_pnl uses. Captures both
+             cost_per_hr (display column) and cost_per_month (KPI calculation).
+             Contractors use contractor_cost_per_hr instead and are left unchanged. */
           if (item.resource_type !== 'Contractor') {
+            /* Match Corp Rate Master using the same criteria as compute_pnl:
+               role_id + country_id + currency_code + Active status + effective date.
+               Prevents picking the wrong row when a role has multiple currency
+               entries or overlapping date ranges. */
             var liveMatch = null;
             for (var lri = 0; lri < liveRates.length; lri++) {
               var lr = liveRates[lri];
-              if (lr.role_name === item.role_name && lr.country_id == item.country_id) {
-                if (!item.grade || lr.grade === item.grade) { liveMatch = lr; break; }
-                if (!liveMatch) liveMatch = lr;
-              }
+              if (lr.role_id != item.role_id)       continue;
+              if (lr.country_id != item.country_id)  continue;
+              if (rlsCurrency && lr.currency_code !== rlsCurrency) continue;
+              var lrStart = lr.effective_start_date || '0000-01-01';
+              var lrEnd   = lr.effective_end_date   || '9999-12-31';
+              if (today >= lrStart && today <= lrEnd) { liveMatch = lr; break; }
             }
-            if (liveMatch && liveMatch.cost_per_hr != null) {
-              item.corp_rate_per_hr = Math.round(liveMatch.cost_per_hr * 100) / 100;
+            if (liveMatch) {
+              if (liveMatch.cost_per_hr    != null) item.corp_rate_per_hr    = Math.round(liveMatch.cost_per_hr    * 100) / 100;
+              if (liveMatch.cost_per_month != null) item.live_cost_per_month = Math.round(liveMatch.cost_per_month * 100) / 100;
             }
           }
           /* Round rate columns to 2 dp for display in the grid */
