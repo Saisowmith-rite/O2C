@@ -152,15 +152,21 @@
       <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Header Details</div>
 
-        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Client Name *" value="{{ $variables.estClientName }}" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Opportunity Name *" value="{{ $variables.estOpportunityName }}" readonly="true"></oj-input-text>
-        </oj-form-layout>
+        <!-- 3-column header, mirroring main-rc-detail: oj-form-layout (direction=row) lays each
+             oj-label-value pair into one column. Uppercase label goes in slot="label"; the
+             label-edge=none field plus any inline note/link goes in slot="value".
+             oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
+        <oj-form-layout max-columns="3" direction="row" label-edge="top" class="est-hdr-form">
 
-        <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Revenue Model" value="{{ $variables.estRevenueModel }}" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Rate Card Currency *" value="{{ $variables.estCurrencyCode }}" readonly="true"></oj-input-text>
-        </oj-form-layout>
+          <!-- Client Name -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Client Name <span style="color:#C74634;">*</span>
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Client Name" label-edge="none" value="{{ $variables.estClientName }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
 
         <!-- RC Number — same markup as the Revenue Model field (direct oj-form-layout
              child) so the bordered input box renders identically. The View / + Create
@@ -195,11 +201,97 @@
           <oj-input-text label-hint="Project Number" value="{{ $variables.estProjectNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
         </oj-form-layout>
 
-        <oj-form-layout max-columns="4" label-edge="top">
-          <oj-input-text label-hint="Project Start Date *" value="{{ $variables.estStartDate }}" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Project End Date *" value="{{ $variables.estEndDate }}" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Transition End Date" value="{{ $variables.estTransitionEndDate }}" readonly="true"></oj-input-text>
-          <oj-input-text label-hint="Duration (Months)" value="{{ $variables.estDurationMonths }}" readonly="true"></oj-input-text>
+          <!-- Rate Card Currency -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Rate Card Currency <span style="color:#C74634;">*</span>
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Rate Card Currency" label-edge="none" value="{{ $variables.estCurrencyCode }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Revenue Model Definition (Rate Card) -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Revenue Model Definition (Rate Card)
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Revenue Model Definition (Rate Card)"
+                             label-edge="none"
+                             value="[[ $variables.estRateCardNumber || '— not linked' ]]"
+                             readonly="true">
+              </oj-input-text>
+              <oj-bind-if test="[[ $variables.estRateCardNumber ]]">
+                <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
+                      on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ !$variables.estRateCardNumber && ($variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Labor / T&M') ]]">
+                <span style="font-size:11px; color:#DC2626; white-space:nowrap; display:inline-block; margin-top:4px;" title="Link a Rate Card to enable revenue calculation">Required for revenue</span>
+              </oj-bind-if>
+            </div>
+          </oj-label-value>
+
+          <!-- Contract Number -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Contract Number
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Contract Number" label-edge="none" value="{{ $variables.estContractNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Project Number -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Project Number
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Project Number" label-edge="none" value="{{ $variables.estProjectNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Project Start Date -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Project Start Date <span style="color:#C74634;">*</span>
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Project Start Date" label-edge="none" value="{{ $variables.estStartDate }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Project End Date -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Project End Date <span style="color:#C74634;">*</span>
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Project End Date" label-edge="none" value="{{ $variables.estEndDate }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Transition End Date -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Transition End Date
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Transition End Date" label-edge="none" value="{{ $variables.estTransitionEndDate }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
+
+          <!-- Duration (Months) -->
+          <oj-label-value>
+            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+              Duration (Months)
+            </div>
+            <div slot="value">
+              <oj-input-text label-hint="Duration (Months)" label-edge="none" value="{{ $variables.estDurationMonths }}" readonly="true"></oj-input-text>
+            </div>
+          </oj-label-value>
+
         </oj-form-layout>
       </div>
 
