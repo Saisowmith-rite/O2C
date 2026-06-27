@@ -10,13 +10,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var rec = $page.variables.newCFRecord;
 
-      if (!rec.currency_from || !rec.currency_to) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Currency From and Currency To are required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('cfTracker')) {
         return;
       }
 

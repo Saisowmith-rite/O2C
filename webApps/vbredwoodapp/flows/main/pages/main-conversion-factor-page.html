@@ -137,27 +137,30 @@
 <oj-dialog drag-affordance="title-bar" id="addCFDialog" dialog-title="[[ $variables.editingCFId ? 'Edit Conversion Factor' : 'Add Conversion Factor' ]]"
            cancel-behavior="icon" style="min-width:450px;">
   <div slot="body">
+    <oj-validation-group id="cfTracker" valid="{{ $variables.cfTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-select-single label-hint="Currency From *"
                         data="[[ $variables.currencyFromOptionsADP ]]"
                         item-text="label"
                         value="{{ $variables.newCFRecord.currency_from }}"
-                        required placeholder="Select currency"></oj-select-single>
+                        required translations.required.message-detail="Currency From is required." placeholder="Select currency"></oj-select-single>
       <oj-select-single label-hint="Currency To *"
                         data="[[ $variables.currencyToOptionsADP ]]"
                         item-text="label"
                         value="{{ $variables.newCFRecord.currency_to }}"
-                        required placeholder="Select currency"></oj-select-single>
-      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
+                        required translations.required.message-detail="Currency To is required." placeholder="Select currency"></oj-select-single>
+      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
                      value="{{ $variables.newCFRecord.effective_start_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
-                     converter-hint="none" user-assistance-density="compact" required="true"
+                     converter-hint="none" user-assistance-density="reflow" required="true"
+                     translations.required.message-detail="Effective Start Date is required."
                      placeholder="[[ $application.variables.appDateDisplay ]]"></oj-input-date>
       <oj-input-number label-hint="Multiplier Rate *" value="{{ $variables.newCFRecord.multiplier_rate }}"
-                       required placeholder="e.g. 83.5" step="0.0001"></oj-input-number>
+                       required translations.required.message-detail="Multiplier Rate is required." placeholder="e.g. 83.5" step="0.0001"></oj-input-number>
       <oj-input-number label-hint="Divisor" value="{{ $variables.newCFRecord.divisor }}"
                        placeholder="e.g. 1" step="0.0001"></oj-input-number>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddCFDialog]]"></oj-button>
