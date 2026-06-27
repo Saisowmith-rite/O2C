@@ -11625,37 +11625,58 @@ BEGIN
     RETURN;
   END IF;
 
-  -- bill rate + client role from the project's ESTIMATION (RLS line), matched by
-  -- the resource's client role. Falls back to the RitePulse bill rate /
-  -- allocation role when the estimation has no matching line.
+  -- Bill rate from the rate card (labor line, then estimation), matched by the
+  -- resource's client role + country; rate card linked via project client +
+  -- opportunity (best version). Falls back to the RitePulse rate. [migrations/43]
   BEGIN
-    SELECT rate_card_id INTO v_rc_id FROM oc_project WHERE project_id = v_proj;
+    SELECT rate_card_id INTO v_rc_id FROM (
+      SELECT rc.rate_card_id
+        FROM oc_resource_allocation ra
+        JOIN oc_project p   ON p.project_id = ra.project_id
+        JOIN oc_rate_card rc ON rc.client_id = p.customer_id
+                            AND rc.opportunity_id = p.opportunity_id
+       WHERE ra.allocation_id = v_alloc
+       ORDER BY CASE WHEN rc.status='Approved' THEN 0 ELSE 1 END, rc.version_no DESC
+    ) WHERE ROWNUM = 1;
   EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_id := NULL; END;
+
+  v_rls_bill := NULL;
   IF v_rc_id IS NOT NULL THEN
     BEGIN
-      SELECT estimation_id INTO v_est_id FROM (
-        SELECT estimation_id FROM oc_estimation
-         WHERE rate_card_id = v_rc_id
-         ORDER BY CASE WHEN status = 'Approved' THEN 0 ELSE 1 END,
-                  CASE WHEN is_latest = 'Y' THEN 0 ELSE 1 END,
-                  estimation_id DESC
+      SELECT bill_rate_per_hour INTO v_rls_bill FROM (
+        SELECT ll.bill_rate_per_hour
+          FROM oc_rc_labor_line ll
+          JOIN oc_country ct ON ct.country_name = ll.country
+          JOIN oc_resource_allocation ra ON ra.allocation_id = v_alloc
+         WHERE ll.rate_card_id = v_rc_id
+           AND ct.country_id = ra.country_id
+           AND ( ll.role_catalogue_id = ra.client_role_id
+              OR UPPER(ll.role_name) = UPPER(ra.client_role_name) )
+           AND ll.bill_rate_per_hour IS NOT NULL
+         ORDER BY ll.effective_start_date DESC NULLS LAST, ll.line_no DESC
       ) WHERE ROWNUM = 1;
-    EXCEPTION WHEN NO_DATA_FOUND THEN v_est_id := NULL; END;
-  END IF;
-  IF v_est_id IS NOT NULL THEN
-    BEGIN
-      SELECT erls.bill_rate_per_hr, crm.role_name
-        INTO v_rls_bill, v_rls_role
-        FROM oc_est_rls_line erls
-        LEFT JOIN oc_corp_role_master crm ON crm.role_id = erls.client_role_id
-       WHERE erls.estimation_id = v_est_id
-         AND ( UPPER(crm.role_name)  = UPPER(v_role)
-            OR UPPER(erls.role_name) = UPPER(v_role) )
-         AND ROWNUM = 1;
-    EXCEPTION WHEN NO_DATA_FOUND THEN NULL; END;
+    EXCEPTION WHEN NO_DATA_FOUND THEN v_rls_bill := NULL; END;
+
+    IF v_rls_bill IS NULL THEN
+      BEGIN
+        SELECT bill_rate_per_hr INTO v_rls_bill FROM (
+          SELECT rls.bill_rate_per_hr
+            FROM oc_estimation e
+            JOIN oc_est_rls_line rls ON rls.estimation_id = e.estimation_id
+            JOIN oc_resource_allocation ra ON ra.allocation_id = v_alloc
+           WHERE e.rate_card_id = v_rc_id
+             AND rls.country_id = ra.country_id
+             AND ( rls.client_role_id = ra.client_role_id
+                OR UPPER(rls.role_name) = UPPER(ra.client_role_name) )
+             AND rls.bill_rate_per_hr IS NOT NULL
+           ORDER BY CASE WHEN e.status='Approved' THEN 0 ELSE 1 END,
+                    CASE WHEN e.is_latest='Y' THEN 0 ELSE 1 END,
+                    e.estimation_id DESC
+        ) WHERE ROWNUM = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN v_rls_bill := NULL; END;
+    END IF;
   END IF;
   v_rate := NVL(v_rls_bill, v_rate);
-  v_role := NVL(v_rls_role, v_role);
 
   UPDATE oc_timesheet_header
      SET employee_name      = v_emp_nm,
@@ -11773,6 +11794,131 @@ BEGIN
         FROM oc_timesheet_header
        WHERE project_id = :projectId AND period_year = :year AND period_month = :month
        ORDER BY employee_name
+    ]');
+  COMMIT;
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/38_country_location_map.sql  [ORDS only]
+-- (appended 2026-06-27 — session sync)
+-- GET  oc/lov/country-locations              (list + resolved type)
+-- PUT  oc/masters/country-locations/:country_id  (upsert mapping)
+-- GET  timesheet/:projectId/:year/:month re-defined to add LOCATION_TYPE
+--   (last-wins: must follow the LAST_SYNCED_ON definition above).
+-- ============================================================
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.lov', p_pattern => 'country-locations');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov', p_pattern => 'country-locations',
+    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT country_id, country_name, country_code, continent, location_type
+        FROM v_oc_country_location
+       ORDER BY UPPER(country_name)
+    ]');
+  COMMIT;
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'country-locations/:country_id');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'country-locations/:country_id', p_method => 'PUT',
+    p_source_type => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source => q'[
+DECLARE
+  l_body     CLOB         := :body_text;
+  l_type     VARCHAR2(20) := JSON_VALUE(l_body,'$.locationType');
+  l_status   VARCHAR2(20) := NVL(JSON_VALUE(l_body,'$.status'),'Active');
+  l_by       VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.updatedBy'),'VBCS_USER');
+BEGIN
+  IF l_type NOT IN ('Onsite','Offshore') THEN
+    :status_code := 400;
+    HTP.P('{"error":"locationType must be Onsite or Offshore"}');
+    RETURN;
+  END IF;
+  MERGE INTO oc_country_location_map m
+  USING (SELECT :country_id AS country_id FROM dual) s
+  ON (m.country_id = s.country_id)
+  WHEN MATCHED THEN
+    UPDATE SET m.location_type = l_type, m.status = l_status,
+               m.updated_by = l_by
+  WHEN NOT MATCHED THEN
+    INSERT (country_id, location_type, status, created_by)
+    VALUES (s.country_id, l_type, l_status, l_by);
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"countryId":' || :country_id || ',"locationType":"' || l_type || '"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;]');
+  COMMIT;
+END;
+/
+
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet/:projectId/:year/:month', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT ts_header_id, project_id, allocation_id, employee_id, employee_name,
+             billing_status, period_year, period_month, working_days, cap_type, cap_hours,
+             leave_hours, billable_hours, non_billable_hours, total_hours, client_role,
+             bill_rate_per_hr, revenue, status, location_type,
+             TO_CHAR(NVL(updated_on, created_on), 'YYYY-MM-DD"T"HH24:MI:SS') AS last_synced_on
+        FROM oc_timesheet_header
+       WHERE project_id = :projectId AND period_year = :year AND period_month = :month
+       ORDER BY employee_name
+    ]');
+  COMMIT;
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/41_timesheet_get_live_cap.sql
+-- (appended 2026-06-27 — session sync)
+-- GET timesheet re-defined to resolve cap_hours LIVE from the rate card's
+-- onsite/offshore caps (NVL: stored cap wins). Fresh install uses oc_rc_info;
+-- the migration auto-detects OC_RC_ADDITIONAL_INFO vs OC_RC_INFO. Last-wins:
+-- must follow the location_type version above.
+-- ============================================================
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet/:projectId/:year/:month', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT h.ts_header_id, h.project_id, h.allocation_id, h.employee_id, h.employee_name,
+             h.billing_status, h.period_year, h.period_month, h.working_days, h.cap_type,
+             NVL(h.cap_hours,
+                 CASE NVL(h.location_type, NVL(m.location_type,'Onsite'))
+                   WHEN 'Offshore' THEN ci.capped_hours_offshore
+                   ELSE ci.capped_hours_onsite
+                 END) AS cap_hours,
+             h.leave_hours, h.billable_hours, h.non_billable_hours, h.total_hours, h.client_role,
+             h.bill_rate_per_hr, h.revenue, h.status,
+             NVL(h.location_type, NVL(m.location_type,'Onsite')) AS location_type,
+             TO_CHAR(NVL(h.updated_on, h.created_on), 'YYYY-MM-DD"T"HH24:MI:SS') AS last_synced_on
+        FROM oc_timesheet_header h
+        LEFT JOIN oc_resource_allocation ra ON ra.allocation_id = h.allocation_id
+        LEFT JOIN oc_country_location_map m  ON m.country_id = ra.country_id AND m.status = 'Active'
+        LEFT JOIN oc_project p               ON p.project_id = h.project_id
+        LEFT JOIN (
+          SELECT client_id, opportunity_id, rate_card_id,
+                 ROW_NUMBER() OVER (PARTITION BY client_id, opportunity_id
+                   ORDER BY CASE WHEN status='Approved' THEN 0 ELSE 1 END, version_no DESC) rn
+            FROM oc_rate_card
+        ) rc ON rc.client_id = p.customer_id
+            AND rc.opportunity_id = p.opportunity_id
+            AND rc.rn = 1
+        LEFT JOIN oc_rc_info ci              ON ci.rate_card_id = rc.rate_card_id
+       WHERE h.project_id = :projectId AND h.period_year = :year AND h.period_month = :month
+       ORDER BY h.employee_name
     ]');
   COMMIT;
 END;
