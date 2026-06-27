@@ -105,6 +105,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "groupTrackerValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingDeleteGroupId": {
       "type": "any",
       "defaultValue": null,
@@ -218,6 +223,7 @@
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-progress-circle": { "path": "ojs/ojprogresscircle" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },

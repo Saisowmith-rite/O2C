@@ -8,15 +8,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      var groupName = $page.variables.newGroupRecord.group_name;
-
-      if (!groupName || !groupName.trim()) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation', message: 'Group Name is required.',
-          type: 'warning', displayMode: 'transient'
-        });
+      // Inline required validation via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('groupTracker')) {
         return;
       }
+
+      var groupName = $page.variables.newGroupRecord.group_name || '';
 
       try {
         var editId = $page.variables.editingGroupId;
