@@ -199,6 +199,7 @@
       "type": "object",
       "defaultValue": { "iso": "", "dateLabel": "", "workday": "Yes", "description": "" }
     },
+    "calTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
     "pendingToggleDate": { "type": "string", "defaultValue": "", "input": "none" },
     "ccToggleTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
@@ -226,6 +227,7 @@
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
