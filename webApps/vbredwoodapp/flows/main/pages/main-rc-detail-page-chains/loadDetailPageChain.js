@@ -114,26 +114,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var currentRole  = context.$application && context.$application.variables && context.$application.variables.currentRole;
           $page.variables.canEdit = (rc.createdBy === currentEmail) || currentRole === 'Admin';
 
-          try {
-            var roleResp = await Actions.callRest(context, {
-              endpoint: 'oc_ratecard/listRoleCatalogue',
-              queryParams: Object.assign({ status: 'Active' }, rc.clientId ? { client_id: rc.clientId } : {})
-            });
-            if (roleResp.ok) {
-              var roleItems = (roleResp.body && roleResp.body.items) || [];
-              var roleOpts = [];
-              roleItems.forEach(function(r) {
-                if (!r.role_id && !r.role_catalogue_id) return;
-                var rid = String(Number(r.role_id || r.role_catalogue_id));
-                var nm = r.role_name || '';
-                var grade = r.band_grade || '';
-                roleOpts.push({ value: rid, label: nm + (grade ? ' (' + grade + ')' : '') });
-              });
-              roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
-              $page.variables.labourRoleOptionsADP.data = roleOpts;
-            }
-          } catch (e) { /* non-fatal */ }
-
           var isTM         = (rc.revenueModel === 'Labor / T&M');
           var isMilestone  = (rc.revenueModel === 'Capacity' || rc.revenueModel === 'Milestone');
           var lines = rc.lines || [];
