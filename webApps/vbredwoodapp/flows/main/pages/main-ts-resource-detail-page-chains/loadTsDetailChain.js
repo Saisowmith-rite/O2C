@@ -113,8 +113,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.tsdLoading = true;
       try {
-        var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
-                  '&from_date=' + encodeURIComponent(fromIso) + '&to_date=' + encodeURIComponent(toIso) +
+        // time_sheet_temperary returns per-task rows (task_name, billing_status,
+        // resource_billable_status); the date range is applied client-side since
+        // this filter returns every date for the project.
+        var url = RP_BASE + '?filter=time_sheet_temperary&project_code=' + encodeURIComponent(projCode) +
                   '&employee_id=' + encodeURIComponent(empId);
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
 
@@ -144,7 +146,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var resBill = '';
         var byDate = {};
         rows
-          .filter(function (r) { return String(r.employee_id) === String(empId); })
+          .filter(function (r) {
+            if (String(r.employee_id) !== String(empId)) return false;
+            var d = String(r.date_field || '').substring(0, 10);
+            return d >= fromIso && d <= toIso;
+          })
           .forEach(function (r) {
             var b = num(r.billable_hours), n = num(r.non_billable_hours), l = num(r.leave);
             var rRate = r.bill_rate_per_hr != null ? num(r.bill_rate_per_hr) : rate;
