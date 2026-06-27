@@ -143,19 +143,20 @@
            dialog-title="[[ $variables.editingRoleId ? 'Edit Corporate Role' : 'Add Corporate Role' ]]"
            cancel-behavior="icon" style="min-width:480px;">
   <div slot="body">
+    <oj-validation-group id="roleTracker" valid="{{ $variables.roleTrackerValid }}">
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-input-text label-hint="Role Code *"
                      value="{{ $variables.newRoleRecord.role_code }}"
                      :disabled="[[ !!$variables.editingRoleId ]]"
-                     required placeholder="e.g. R001" maxlength="20"></oj-input-text>
+                     required translations.required.message-detail="Role Code is required." placeholder="e.g. R001" maxlength="20"></oj-input-text>
       <oj-input-text label-hint="Grade *"
                      value="{{ $variables.newRoleRecord.grade }}"
-                     required placeholder="e.g. G3" maxlength="50"></oj-input-text>
+                     required translations.required.message-detail="Grade is required." placeholder="e.g. G3" maxlength="50"></oj-input-text>
     </oj-form-layout>
     <oj-form-layout max-columns="1" label-edge="top" style="margin-top:4px;">
       <oj-input-text label-hint="Role Name *"
                      value="{{ $variables.newRoleRecord.role_name }}"
-                     required placeholder="e.g. Java Developer" maxlength="200"></oj-input-text>
+                     required translations.required.message-detail="Role Name is required." placeholder="e.g. Java Developer" maxlength="200"></oj-input-text>
       <oj-select-single label-hint="Skill Complexity"
                         data="[[ $variables.skillComplexityOptionsADP ]]"
                         value="{{ $variables.newRoleRecord.skill_complexity }}"
@@ -167,6 +168,7 @@
                     placeholder="e.g. Core Java, Spring Boot, Microservices"
                     maxlength="500"></oj-text-area>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddRoleDialog]]"></oj-button>

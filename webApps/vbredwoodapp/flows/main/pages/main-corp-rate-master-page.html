@@ -176,12 +176,14 @@
            cancel-behavior="icon" style="min-width:540px;">
   <div slot="body">
 
+    <oj-validation-group id="rateTracker" valid="{{ $variables.rateTrackerValid }}">
     <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Role *"
                         data="[[ $variables.corpRolesLovADP ]]"
                         value="{{ $variables.newRateRecord.role_id }}"
                         item-text="label"
                         required
+                        translations.required.message-detail="Role is required."
                         on-value-changed="[[$listeners.onRoleChanged]]"
                         placeholder="Select role…"></oj-select-single>
       <oj-input-text label-hint="Grade"
@@ -196,16 +198,18 @@
                         value="{{ $variables.newRateRecord.country_id }}"
                         item-text="label"
                         required
+                        translations.required.message-detail="Country is required."
                         placeholder="Select country…"></oj-select-single>
       <oj-input-text label-hint="Currency Code *"
                      value="{{ $variables.newRateRecord.currency_code }}"
-                     required placeholder="e.g. INR" maxlength="10"></oj-input-text>
+                     required translations.required.message-detail="Currency Code is required." placeholder="e.g. INR" maxlength="10"></oj-input-text>
     </oj-form-layout>
 
     <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
       <oj-input-number label-hint="Cost Rate / Month *"
                        value="{{ $variables.newRateRecord.cost_per_month }}"
                        required min="0"
+                       translations.required.message-detail="Cost Rate / Month is required."
                        on-value-changed="[[$listeners.onCostMonthChanged]]"
                        placeholder="e.g. 120000"></oj-input-number>
       <oj-input-number label-hint="Cost Rate / hr (auto)"
@@ -227,14 +231,15 @@
     </oj-form-layout>
 
     <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
-      <oj-input-date label-hint="Effective Start Date *"
+      <oj-input-date label-hint="Effective Start Date"
                      value="{{ $variables.newRateRecord.effective_start_date }}"
-                     required placeholder="YYYY-MM-DD"></oj-input-date>
+                     required translations.required.message-detail="Effective Start Date is required." placeholder="YYYY-MM-DD"></oj-input-date>
       <oj-input-date label-hint="Effective End Date"
                      value="{{ $variables.newRateRecord.effective_end_date }}"
                      placeholder="YYYY-MM-DD (optional)"></oj-input-date>
     </oj-form-layout>
 
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddRateDialog]]"></oj-button>
