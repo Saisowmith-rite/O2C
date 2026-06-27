@@ -87,12 +87,12 @@
         <oj-table id="tsdLinesTable" aria-label="Resource timesheet hours" data="[[ $variables.tsdLinesADP ]]"
           layout="fixed" style="width:100%; min-width:1080px;"
           columns='[
-            {"headerText":"Date","field":"entry_date","width":"14%"},
-            {"headerText":"Task","field":"task_name","width":"30%"},
-            {"headerText":"Billing Status","field":"billing_status","width":"15%"},
-            {"headerText":"Billable Hrs","template":"blTmpl","width":"14%","sortable":"disabled"},
-            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"15%","sortable":"disabled"},
-            {"headerText":"Leave Hrs","template":"lvTmpl","width":"12%","sortable":"disabled"}
+            {"headerText":"Date","field":"entry_date","width":"20%"},
+            {"headerText":"Billing Status","field":"billing_status","width":"20%"},
+            {"headerText":"Billable Hrs","template":"blTmpl","width":"16%","sortable":"disabled"},
+            {"headerText":"Non-Billable Hrs","template":"nbTmpl","width":"18%","sortable":"disabled"},
+            {"headerText":"Leave Hrs","template":"lvTmpl","width":"14%","sortable":"disabled"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <template slot="blTmpl" data-oj-as="cell">
             <oj-input-number value="{{ $variables.tsdLines[cell.index].billable_hours }}" min="0" step="0.5"
@@ -106,10 +106,55 @@
             <oj-input-number value="{{ $variables.tsdLines[cell.index].leave }}" min="0" step="0.5"
                              style="max-width:100px;"></oj-input-number>
           </template>
+          <template slot="actionsTmpl" data-oj-as="cell">
+            <oj-button label="View tasks" chroming="borderless" display="icons"
+                       title="View tasks for this day"
+                       on-oj-action="[[ function(){
+                         $page.variables.tsdDayLabel = cell.row.entry_date;
+                         $page.variables.tsdDayTasks = cell.row.tasks || [];
+                         $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
+                         document.getElementById('tsdTasksDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
+            </oj-button>
+          </template>
         </oj-table>
       </div>
     </div>
 
   </div>
+
+  <!-- Per-day task breakdown -->
+  <oj-dialog id="tsdTasksDialog" cancel-behavior="icon"
+             dialog-title="[[ 'Tasks — ' + ($variables.tsdDayLabel || '') ]]"
+             style="min-width:680px; max-width:880px;">
+    <div slot="body">
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="tsdTasksTable" aria-label="Tasks for the selected day" data="[[ $variables.tsdDayTasksADP ]]"
+          layout="fixed" style="width:100%; min-width:620px;"
+          columns='[
+            {"headerText":"Task","field":"task_name","width":"34%","sortable":"disabled"},
+            {"headerText":"Billing Status","field":"billing_status","width":"22%","sortable":"disabled"},
+            {"headerText":"Billable Hrs","template":"tBlTmpl","width":"15%","sortable":"disabled"},
+            {"headerText":"Non-Billable Hrs","template":"tNbTmpl","width":"17%","sortable":"disabled"},
+            {"headerText":"Leave Hrs","template":"tLvTmpl","width":"12%","sortable":"disabled"}
+          ]'>
+          <template slot="tBlTmpl" data-oj-as="cell">
+            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.billable_hours) ]]"></oj-bind-text>
+          </template>
+          <template slot="tNbTmpl" data-oj-as="cell">
+            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.non_billable_hours) ]]"></oj-bind-text>
+          </template>
+          <template slot="tLvTmpl" data-oj-as="cell">
+            <oj-bind-text value="[[ $page.functions.fmtHrs(cell.row.leave) ]]"></oj-bind-text>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+    <div slot="footer">
+      <oj-button label="Close" chroming="solid"
+                 on-oj-action="[[ function(){ document.getElementById('tsdTasksDialog').close(); } ]]"></oj-button>
+    </div>
+  </oj-dialog>
 
 </oj-sp-smart-search-page>

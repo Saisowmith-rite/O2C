@@ -129,27 +129,45 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var data = await resp.json();
         var rows = Array.isArray(data) ? data : [];
 
+        // Aggregate the task-level RitePulse rows into one row per day, keeping
+        // the individual tasks for that day in a `tasks` array (shown via the
+        // Details icon in the Actions column).
         var totB = 0, totN = 0, totL = 0, totRev = 0;
-        var out = rows
+        var byDate = {};
+        rows
           .filter(function (r) { return String(r.employee_id) === String(empId); })
-          .map(function (r, i) {
+          .forEach(function (r) {
             var b = num(r.billable_hours), n = num(r.non_billable_hours), l = num(r.leave);
             var rRate = r.bill_rate_per_hr != null ? num(r.bill_rate_per_hr) : rate;
             totB += b; totN += n; totL += l; totRev += b * rRate;
             var d = String(r.date_field || '').substring(0, 10);
-            return {
-              rowKey: d + '|' + (r.task_name || '') + '|' + i,
-              entry_date: pretty(d),
+            if (!byDate[d]) byDate[d] = { bill: 0, nonbill: 0, leave: 0, statuses: {}, tasks: [] };
+            var g = byDate[d];
+            g.bill += b; g.nonbill += n; g.leave += l;
+            if (r.billing_status) g.statuses[r.billing_status] = true;
+            g.tasks.push({
+              rowKey: d + '|' + g.tasks.length,
               task_name: r.task_name || '—',
               billing_status: r.billing_status || '',
               billable_hours: b,
               non_billable_hours: n,
               leave: l
-            };
+            });
           });
 
-        // Sort by date ascending (rows carry the prettified date; sort on raw key).
-        out.sort(function (a, b) { return a.rowKey < b.rowKey ? -1 : (a.rowKey > b.rowKey ? 1 : 0); });
+        var out = Object.keys(byDate).sort().map(function (d) {
+          var g = byDate[d];
+          var st = Object.keys(g.statuses);
+          return {
+            rowKey: d,
+            entry_date: pretty(d),
+            billing_status: st.length === 1 ? st[0] : (st.length > 1 ? 'mixed' : ''),
+            billable_hours: g.bill,
+            non_billable_hours: g.nonbill,
+            leave: g.leave,
+            tasks: g.tasks
+          };
+        });
 
         $page.variables.tsdLines = out;
         $page.variables.tsdLinesADP.data = out;

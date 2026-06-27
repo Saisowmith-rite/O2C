@@ -33,6 +33,13 @@
       "defaultValue": { "itemType": "tsdLineType", "keyAttributes": "rowKey", "data": [] }
     },
 
+    "tsdDayLabel": { "type": "string", "defaultValue": "" },
+    "tsdDayTasks": { "type": "any", "defaultValue": [] },
+    "tsdDayTasksADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsdTaskType", "keyAttributes": "rowKey", "data": [] }
+    },
+
     "tsdPresetOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -54,6 +61,14 @@
     "tsdLineType": {
       "rowKey": "string",
       "entry_date": "string",
+      "billing_status": "string",
+      "billable_hours": "number",
+      "non_billable_hours": "number",
+      "leave": "number",
+      "tasks": "any"
+    },
+    "tsdTaskType": {
+      "rowKey": "string",
       "task_name": "string",
       "billing_status": "string",
       "billable_hours": "number",
@@ -77,6 +92,7 @@
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }

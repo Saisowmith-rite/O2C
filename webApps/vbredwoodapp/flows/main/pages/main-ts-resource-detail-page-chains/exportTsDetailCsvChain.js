@@ -31,11 +31,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      var header = ['Date', 'Task', 'Billing Status', 'Billable Hrs', 'Non-Billable Hrs', 'Leave Hrs'];
+      var header = ['Date', 'Billing Status', 'Billable Hrs', 'Non-Billable Hrs', 'Leave Hrs'];
       var lines = [header.map(q).join(',')];
       rows.forEach(function (r) {
         lines.push([
-          q(r.entry_date), q(r.task_name), q(r.billing_status),
+          q(r.entry_date), q(r.billing_status),
           q(hrs(r.billable_hours)), q(hrs(r.non_billable_hours)), q(hrs(r.leave))
         ].join(','));
       });
