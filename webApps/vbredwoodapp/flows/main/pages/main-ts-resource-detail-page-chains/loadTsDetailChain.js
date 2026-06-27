@@ -48,6 +48,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       } else if (preset === 'last3') {
         fromD = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
         toD = now;
+      } else if (preset === 'last6') {
+        fromD = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+        toD = now;
+      } else if (preset === 'thisYear') {
+        fromD = new Date(now.getFullYear(), 0, 1);
+        toD = now;
       } else if (preset === 'projectToDate') {
         var ps = String($page.variables.projStart || '').substring(0, 10);
         fromD = ps ? new Date(ps + 'T00:00:00') : new Date(now.getFullYear(), 0, 1);
@@ -62,6 +68,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
         fromD = new Date(cf + 'T00:00:00');
         toD = new Date(ct + 'T00:00:00');
+      }
+
+      // Clamp every range to the project's own start/end — never show dates
+      // before the project started or after it ended.
+      var psStr = String($page.variables.projStart || '').substring(0, 10);
+      var peStr = String($page.variables.projEnd || '').substring(0, 10);
+      if (psStr) { var psD = new Date(psStr + 'T00:00:00'); if (fromD < psD) fromD = psD; }
+      if (peStr) { var peD = new Date(peStr + 'T00:00:00'); if (toD > peD) toD = peD; }
+      if (fromD > toD) {
+        $page.variables.tsdLinesADP.data = [];
+        $page.variables.tsdLines = [];
+        $page.variables.tsdTotBill = 0;
+        $page.variables.tsdTotNonBill = 0;
+        $page.variables.tsdTotLeave = 0;
+        $page.variables.tsdTotRevenue = (sym || '') + '0';
+        $page.variables.tsdRangeLabel = 'Selected range is outside the project dates.';
+        return;
       }
 
       var fromIso = iso(fromD);

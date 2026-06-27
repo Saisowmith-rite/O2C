@@ -42,6 +42,8 @@
           { "value": "thisMonth",     "label": "This Month" },
           { "value": "lastMonth",     "label": "Last Month" },
           { "value": "last3",         "label": "Last 3 Months" },
+          { "value": "last6",         "label": "Last 6 Months" },
+          { "value": "thisYear",      "label": "This Year" },
           { "value": "projectToDate", "label": "Project to Date" },
           { "value": "custom",        "label": "Custom Range" }
         ]
@@ -63,7 +65,8 @@
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadTsDetailChain" }] },
     "goBack":  { "chains": [{ "chain": "tsdBackChain" }] },
-    "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] }
+    "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] },
+    "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] }
   },
   "imports": {
     "components": {

@@ -12,6 +12,8 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Timesheet</button>
       <div style="flex:1;"></div>
+      <oj-button label="Export CSV" chroming="outlined"
+                 on-oj-action="[[$listeners.exportCsv]]"></oj-button>
     </div>
 
     <!-- Resource header -->
