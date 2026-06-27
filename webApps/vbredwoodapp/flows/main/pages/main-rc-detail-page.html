@@ -349,64 +349,61 @@
         </div>
         </oj-label-value>
 
+        <!-- UOM (Labor / T&M, Volume, Capacity, Milestone) — shares the Effective End Date row.
+             Inside the validation group but NOT required-gated (manual * only, no `required`) so
+             Save-as-Draft stays lenient, exactly as when it lived outside the group. -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            UOM <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-select-single
+            label-hint="UOM"
+            label-edge="none"
+            data="[[ $variables.uomValuesADP ]]"
+            value="{{ $variables.headerRecord.uom }}"
+            item-text="label"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+            placeholder="Select UOM"
+            on-value-changed="[[ function(event){
+              $page.variables.isDirty = true;
+              var newUom = event && event.detail && event.detail.value;
+              if (newUom && ($page.variables.linesArray || []).length > 0) {
+                $page.variables.uomChangeWarning = true;
+                $page.variables.uomWarnPendingSubmit = false;
+                document.getElementById('uomChangeWarningDialog').open();
+              }
+            } ]]">
+          </oj-select-single>
+        </div>
+        </oj-label-value>
+        </oj-bind-if>
+
+        <!-- Estimated Revenue (Capacity / Milestone) — shares the Effective End Date row; manual * only,
+             not group-gated. Submit still enforces it via the milestone sum check in firstSubmitValidationError. -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Estimated Revenue <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-input-number
+            label-hint="Estimated Revenue"
+            label-edge="none"
+            value="{{ $variables.headerRecord.estimatedRevenue }}"
+            readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-input-number>
+        </div>
+        </oj-label-value>
+        </oj-bind-if>
+
       </oj-form-layout>
       </oj-validation-group>
-
-      <!-- Labor / T&M, Volume, Capacity, Milestone: UOM (used by Labour Rates rate-per-hour calc) -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' || $variables.headerRecord.revenueModel === 'Volume' || $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
-          <oj-label-value>
-            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              UOM <span style="color:#C74634;">*</span>
-            </div>
-            <div slot="value">
-            <oj-select-single
-              label-hint="UOM"
-              label-edge="none"
-              data="[[ $variables.uomValuesADP ]]"
-              value="{{ $variables.headerRecord.uom }}"
-              item-text="label"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="Select UOM"
-              on-value-changed="[[ function(event){
-                $page.variables.isDirty = true;
-                var newUom = event && event.detail && event.detail.value;
-                if (newUom && ($page.variables.linesArray || []).length > 0) {
-                  $page.variables.uomChangeWarning = true;
-                  $page.variables.uomWarnPendingSubmit = false;
-                  document.getElementById('uomChangeWarningDialog').open();
-                }
-              } ]]">
-            </oj-select-single>
-          </div>
-          </oj-label-value>
-        </oj-form-layout>
-      </oj-bind-if>
-
-      <!-- Capacity / Milestone: Estimated Revenue -->
-      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
-        <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form" style="margin-top:16px;">
-          <oj-label-value>
-            <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-              Estimated Revenue <span style="color:#C74634;">*</span>
-            </div>
-            <div slot="value">
-            <oj-input-number
-              label-hint="Estimated Revenue"
-              label-edge="none"
-              value="{{ $variables.headerRecord.estimatedRevenue }}"
-              required
-              readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
-              placeholder="0.00"
-              step="0.01"
-              min="0"
-              on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-            </oj-input-number>
-          </div>
-          </oj-label-value>
-        </oj-form-layout>
-      </oj-bind-if>
 
 
     </div>
