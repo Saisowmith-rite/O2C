@@ -60,6 +60,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             employeeName:      r.employee_name,
             employeeId:        r.employee_id,
             roleName:          r.role_name,
+            clientRole:        r.client_role,
             grade:             r.grade,
             skill:             r.skill,
             country:           r.country,

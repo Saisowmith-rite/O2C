@@ -11202,6 +11202,7 @@ DECLARE
   v_hrs_day     NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.billableHrsPerDay'));
   v_alloc_pct   NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.allocationPct'));
   v_corp_api    NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.corpCostApi'));
+  v_client_role_in VARCHAR2(200) := JSON_VALUE(v_body, '$.clientRole');
   v_by          VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.createdBy'), 'RITEPULSE');
 
   v_billing     VARCHAR2(20);
@@ -11210,10 +11211,11 @@ DECLARE
   v_corp_role   NUMBER;
   v_corp_cost   NUMBER;
   v_rc_id       NUMBER;
-  v_uom_rate    NUMBER;
-  v_uom         VARCHAR2(30);
-  v_bh          NUMBER;
   v_bill_rate   NUMBER;
+  v_est_id          NUMBER;
+  v_rls_client_role VARCHAR2(200);
+  v_client_role     VARCHAR2(200);
+  v_match           VARCHAR2(200);
   v_id          NUMBER;
 BEGIN
   -- Normalize enums to the table's allowed casing
@@ -11241,58 +11243,44 @@ BEGIN
        AND UPPER(grade)     = UPPER(v_grade) AND ROWNUM = 1;
   EXCEPTION WHEN NO_DATA_FOUND THEN v_corp_role := NULL; END;
 
-  -- corp cost/hr from corp rate master (fallback to API value)
-  BEGIN
-    SELECT cost_per_hr INTO v_corp_cost
-      FROM oc_corp_rate_master
-     WHERE role_id       = v_corp_role
-       AND country_id    = v_country_id
-       AND currency_code = v_currency
-       AND status        = 'Active'
-       AND SYSDATE BETWEEN effective_start_date AND NVL(effective_end_date, SYSDATE)
-       AND ROWNUM = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN v_corp_cost := v_corp_api; END;
-  IF v_corp_cost IS NULL THEN v_corp_cost := v_corp_api; END IF;
+  -- bill rate, corp cost and client role come from the project's ESTIMATION
+  -- (RLS line), matched by client role. Option A: the latest/Approved estimation
+  -- on the project's rate card. RitePulse supplies only the actuals (hours).
+  -- Match key = RitePulse client_role when present, else its role_name.
+  v_match := NVL(v_client_role_in, v_role_name);
 
-  -- bill rate/hr from the project's rate card (uom_bill_rate / billable hours)
   BEGIN
     SELECT rate_card_id INTO v_rc_id FROM oc_project WHERE project_id = v_proj;
   EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_id := NULL; END;
 
-  IF v_rc_id IS NOT NULL AND v_country_nm IS NOT NULL THEN
+  IF v_rc_id IS NOT NULL THEN
     BEGIN
-      SELECT uom_bill_rate, uom INTO v_uom_rate, v_uom
-        FROM oc_rc_labor_line
-       WHERE rate_card_id     = v_rc_id
-         AND UPPER(role_name) = UPPER(v_role_name)
-         AND UPPER(country)   = UPPER(v_country_nm)
-         AND ROWNUM = 1;
-    EXCEPTION WHEN NO_DATA_FOUND THEN v_uom_rate := NULL; END;
-
-    IF NVL(v_uom_rate,0) > 0 THEN
-      -- rate-card-specific override first
-      BEGIN
-        SELECT billable_hours INTO v_bh
-          FROM oc_rc_uom_billable
-         WHERE rate_card_id   = v_rc_id
-           AND LOWER(country) = LOWER(v_country_nm) AND ROWNUM = 1;
-      EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
-      -- global fallback (most recent active)
-      IF v_bh IS NULL THEN
-        BEGIN
-          SELECT billable_hours INTO v_bh
-            FROM oc_billable_hours
-           WHERE LOWER(country) = LOWER(v_country_nm)
-             AND LOWER(uom)     = LOWER(v_uom)
-             AND status         = 'Active'
-             AND effective_from = (SELECT MAX(effective_from) FROM oc_billable_hours
-                                    WHERE LOWER(country)=LOWER(v_country_nm)
-                                      AND LOWER(uom)=LOWER(v_uom) AND status='Active');
-        EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
-      END IF;
-      IF NVL(v_bh,0) > 0 THEN v_bill_rate := ROUND(v_uom_rate / v_bh, 4); END IF;
-    END IF;
+      SELECT estimation_id INTO v_est_id FROM (
+        SELECT estimation_id FROM oc_estimation
+         WHERE rate_card_id = v_rc_id
+         ORDER BY CASE WHEN status = 'Approved' THEN 0 ELSE 1 END,
+                  CASE WHEN is_latest = 'Y' THEN 0 ELSE 1 END,
+                  estimation_id DESC
+      ) WHERE ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN v_est_id := NULL; END;
   END IF;
+
+  IF v_est_id IS NOT NULL THEN
+    BEGIN
+      SELECT erls.bill_rate_per_hr, erls.corp_rate_per_hr, crm.role_name
+        INTO v_bill_rate, v_corp_cost, v_rls_client_role
+        FROM oc_est_rls_line erls
+        LEFT JOIN oc_corp_role_master crm ON crm.role_id = erls.client_role_id
+       WHERE erls.estimation_id = v_est_id
+         AND ( UPPER(crm.role_name)   = UPPER(v_match)
+            OR UPPER(erls.role_name)  = UPPER(v_match) )
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN NULL; END;
+  END IF;
+
+  -- Fallbacks when the estimation has no matching RLS line.
+  IF v_corp_cost IS NULL THEN v_corp_cost := v_corp_api; END IF;
+  v_client_role := NVL(v_rls_client_role, v_match);
 
   -- Upsert on the natural key (project_id, employee_id, allocation_start) so
   -- re-running "Get Resources" refreshes existing rows instead of failing on
@@ -11306,7 +11294,7 @@ BEGIN
          billing_status       = v_billing,
          resource_type        = v_restype,
          country_id           = v_country_id,
-         client_role_name     = v_role_name,
+         client_role_name     = v_client_role,
          grade                = v_grade,
          skill                = v_skill,
          corp_cost_per_hr     = v_corp_cost,
@@ -11329,7 +11317,7 @@ BEGIN
     VALUES
       (v_proj, v_emp_name, v_emp_id, v_role_name, v_corp_role, v_role_name,
        TO_DATE(v_start,'YYYY-MM-DD'), TO_DATE(v_end,'YYYY-MM-DD'), v_billing, v_restype, v_country_id,
-       NULL, v_role_name, v_grade, v_skill, v_corp_cost, v_bill_rate,
+       NULL, v_client_role, v_grade, v_skill, v_corp_cost, v_bill_rate,
        v_currency, NVL(v_hrs_day,8), NVL(v_alloc_pct,100), 'Active', v_by)
     RETURNING allocation_id INTO v_id;
     :status_code := 201;
@@ -11604,6 +11592,12 @@ DECLARE
   v_by     VARCHAR2(100) := NVL(JSON_VALUE(v_body,'$.createdBy'),'RITEPULSE');
   v_billing VARCHAR2(20);
   v_alloc  NUMBER;
+  v_role   VARCHAR2(120);
+  v_hpd    NUMBER;
+  v_rc_id    NUMBER;
+  v_est_id   NUMBER;
+  v_rls_bill NUMBER;
+  v_rls_role VARCHAR2(200);
   v_id     NUMBER;
 BEGIN
   v_billing := CASE LOWER(v_braw)
@@ -11612,9 +11606,14 @@ BEGIN
                  WHEN 'non-billable' THEN 'Non-Billable'
                  ELSE 'Billable' END;
 
+  -- Resolve the resource allocation (for allocation_id) and pull the client role
+  -- + billable hours/day from it — RitePulse's timesheet feed has neither.
   BEGIN
-    SELECT allocation_id INTO v_alloc FROM (
-      SELECT allocation_id FROM oc_resource_allocation
+    SELECT allocation_id, client_role_name, billable_hrs_per_day
+      INTO v_alloc, v_role, v_hpd
+    FROM (
+      SELECT allocation_id, client_role_name, billable_hrs_per_day
+        FROM oc_resource_allocation
        WHERE project_id = v_proj AND employee_id = v_emp_id
        ORDER BY allocation_id DESC
     ) WHERE ROWNUM = 1;
@@ -11626,10 +11625,43 @@ BEGIN
     RETURN;
   END IF;
 
+  -- bill rate + client role from the project's ESTIMATION (RLS line), matched by
+  -- the resource's client role. Falls back to the RitePulse bill rate /
+  -- allocation role when the estimation has no matching line.
+  BEGIN
+    SELECT rate_card_id INTO v_rc_id FROM oc_project WHERE project_id = v_proj;
+  EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_id := NULL; END;
+  IF v_rc_id IS NOT NULL THEN
+    BEGIN
+      SELECT estimation_id INTO v_est_id FROM (
+        SELECT estimation_id FROM oc_estimation
+         WHERE rate_card_id = v_rc_id
+         ORDER BY CASE WHEN status = 'Approved' THEN 0 ELSE 1 END,
+                  CASE WHEN is_latest = 'Y' THEN 0 ELSE 1 END,
+                  estimation_id DESC
+      ) WHERE ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN v_est_id := NULL; END;
+  END IF;
+  IF v_est_id IS NOT NULL THEN
+    BEGIN
+      SELECT erls.bill_rate_per_hr, crm.role_name
+        INTO v_rls_bill, v_rls_role
+        FROM oc_est_rls_line erls
+        LEFT JOIN oc_corp_role_master crm ON crm.role_id = erls.client_role_id
+       WHERE erls.estimation_id = v_est_id
+         AND ( UPPER(crm.role_name)  = UPPER(v_role)
+            OR UPPER(erls.role_name) = UPPER(v_role) )
+         AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN NULL; END;
+  END IF;
+  v_rate := NVL(v_rls_bill, v_rate);
+  v_role := NVL(v_rls_role, v_role);
+
   UPDATE oc_timesheet_header
      SET employee_name      = v_emp_nm,
          billing_status     = v_billing,
          bill_rate_per_hr   = v_rate,
+         client_role        = v_role,
          billable_hours     = NVL(v_bhrs,0),
          non_billable_hours = NVL(v_nbhrs,0),
          leave_hours        = NVL(v_lv,0),
@@ -11642,11 +11674,11 @@ BEGIN
     INSERT INTO oc_timesheet_header
       (project_id, allocation_id, employee_id, employee_name, billing_status,
        period_year, period_month, leave_hours, billable_hours, non_billable_hours,
-       bill_rate_per_hr, status, created_by)
+       bill_rate_per_hr, client_role, status, created_by)
     VALUES
       (v_proj, v_alloc, v_emp_id, v_emp_nm, v_billing,
        v_yr, v_mo, NVL(v_lv,0), NVL(v_bhrs,0), NVL(v_nbhrs,0),
-       v_rate, 'Draft', v_by)
+       v_rate, v_role, 'Draft', v_by)
     RETURNING ts_header_id INTO v_id;
     :status_code := 201;
   ELSE
