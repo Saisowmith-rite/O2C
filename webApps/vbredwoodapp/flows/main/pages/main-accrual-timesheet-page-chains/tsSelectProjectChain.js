@@ -22,6 +22,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
         $page.variables.tsTotalDisplay = '';
+        $page.variables.tsLastSynced = '';
         return;
       }
 
@@ -61,12 +62,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (items.length && items[0].working_days != null) {
           $page.variables.tsWorkingDays = items[0].working_days;
         }
+        // Last synced = most recent updated_on/created_on across the stored rows.
+        var lastIso = '';
+        items.forEach(function (r) { if (r.last_synced_on && r.last_synced_on > lastIso) lastIso = r.last_synced_on; });
+        $page.variables.tsLastSynced = lastIso
+          ? (lastIso.substring(8, 10) + '-' + MON[parseInt(lastIso.substring(5, 7), 10) - 1] + '-' +
+             lastIso.substring(0, 4) + ' ' + lastIso.substring(11, 16))
+          : '';
         $page.variables.tsRows = rows;
         $page.variables.tsRowsADP.data = rows;
       } catch (err) {
         if (err.name === 'AbortError') return;
         $page.variables.tsRows = [];
         $page.variables.tsRowsADP.data = [];
+        $page.variables.tsLastSynced = '';
       }
 
       await Actions.callChain(context, { chain: 'tsRecalcChain' });

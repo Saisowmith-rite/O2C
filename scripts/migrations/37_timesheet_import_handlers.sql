@@ -201,6 +201,28 @@ END;]');
 END;
 /
 
+-- ── GET timesheet/:projectId/:year/:month  (re-defined to add last_synced_on) ──
+-- Adds LAST_SYNCED_ON = the most recent touch (updated_on, else created_on) so
+-- the Timesheet header can show when the data was last synced from RitePulse.
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet/:projectId/:year/:month', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT ts_header_id, project_id, allocation_id, employee_id, employee_name,
+             billing_status, period_year, period_month, working_days, cap_type, cap_hours,
+             leave_hours, billable_hours, non_billable_hours, total_hours, client_role,
+             bill_rate_per_hr, revenue, status,
+             TO_CHAR(NVL(updated_on, created_on), 'YYYY-MM-DD"T"HH24:MI:SS') AS last_synced_on
+        FROM oc_timesheet_header
+       WHERE project_id = :projectId AND period_year = :year AND period_month = :month
+       ORDER BY employee_name
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET timesheet/:projectId/:year/:month re-defined (with last_synced_on).');
+END;
+/
+
 PROMPT
 PROMPT ============================================================
 PROMPT 37_timesheet_import_handlers.sql complete.
