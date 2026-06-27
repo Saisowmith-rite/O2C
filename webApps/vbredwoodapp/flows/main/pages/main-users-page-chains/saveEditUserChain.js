@@ -26,13 +26,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         roleValue = roleValue.id || roleValue.value || roleValue.label || String(roleValue);
       }
 
-      if (!rec.full_name) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Full Name is required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('editTracker')) {
         return;
       }
 

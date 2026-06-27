@@ -157,15 +157,20 @@
     <p style="color:var(--rw-slate); font-size:13px; margin:0 0 16px 0;">
       Enter the user's details below. They will receive an invite token to set their own password.
     </p>
+    <oj-validation-group id="inviteTracker" valid="{{ $variables.inviteTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
-                     placeholder="e.g. John Smith" required></oj-input-text>
+                     placeholder="e.g. John Smith" required
+                     translations.required.message-detail="Full Name is required."></oj-input-text>
       <oj-input-text label-hint="Email *" value="{{ $variables.inviteRecord.email }}"
-                     placeholder="john@company.com" required></oj-input-text>
-      <oj-select-single label-hint="Role" data="[[ $variables.rolesADP ]]"
+                     placeholder="john@company.com" required
+                     translations.required.message-detail="Email is required."></oj-input-text>
+      <oj-select-single label-hint="Role *" data="[[ $variables.rolesADP ]]"
                         value="{{ $variables.inviteRecord.role }}"
-                        item-text="label" required></oj-select-single>
+                        item-text="label" required
+                        translations.required.message-detail="Role is required."></oj-select-single>
     </oj-form-layout>
+    </oj-validation-group>
     <oj-bind-if test="[[ $variables.lastInviteToken ]]">
       <div style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:4px; padding:16px; margin-top:12px;">
         <strong style="color:#065f46; font-size:14px;">&#x2709; Invite sent to <oj-bind-text value="[[ $variables.lastInviteEmail ]]"></oj-bind-text></strong>
@@ -227,13 +232,17 @@
 <!-- EDIT USER DIALOG -->
 <oj-dialog drag-affordance="title-bar" id="editUserDialog" dialog-title="Edit User" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body">
+    <oj-validation-group id="editTracker" valid="{{ $variables.editTrackerValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"
-                     placeholder="Enter full name" required></oj-input-text>
+                     placeholder="Enter full name" required
+                     translations.required.message-detail="Full Name is required."></oj-input-text>
       <oj-input-text label="Email" value="{{ $variables.editRecord.email }}" readonly="true"></oj-input-text>
       <oj-select-single label="Role" data="[[ $variables.rolesADP ]]"
-                        value="{{ $variables.editRecord.role }}" item-text="label" required></oj-select-single>
+                        value="{{ $variables.editRecord.role }}" item-text="label" required
+                        translations.required.message-detail="Role is required."></oj-select-single>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" on-oj-action="[[$listeners.closeEditDialog]]"></oj-button>
