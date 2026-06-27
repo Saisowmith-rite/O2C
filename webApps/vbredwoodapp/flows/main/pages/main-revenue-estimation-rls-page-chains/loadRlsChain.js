@@ -73,6 +73,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
         var rlsModel = $page.variables.revenueModel || '';
+        var liveRates = $page.variables.corpRateMasterRaw || [];
         items = items.map(function(item) {
           var staffedRole = roleMap[item.role_id];
           if (staffedRole && !item.grade) {
@@ -85,6 +86,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             item.client_role_name = clientRole
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
               : (item.client_role_id ? String(item.client_role_id) : '');
+          }
+          /* Live corp rate: override stored value with current Corp Rate Master rate
+             so the display matches what compute_pnl uses. Contractors use
+             contractor_cost_per_hr instead and are left unchanged. */
+          if (item.resource_type !== 'Contractor') {
+            var liveMatch = null;
+            for (var lri = 0; lri < liveRates.length; lri++) {
+              var lr = liveRates[lri];
+              if (lr.role_name === item.role_name && lr.country_id == item.country_id) {
+                if (!item.grade || lr.grade === item.grade) { liveMatch = lr; break; }
+                if (!liveMatch) liveMatch = lr;
+              }
+            }
+            if (liveMatch && liveMatch.cost_per_hr != null) {
+              item.corp_rate_per_hr = Math.round(liveMatch.cost_per_hr * 100) / 100;
+            }
           }
           /* Round rate columns to 2 dp for display in the grid */
           if (item.corp_rate_per_hr        != null) item.corp_rate_per_hr        = Math.round(item.corp_rate_per_hr        * 100) / 100;

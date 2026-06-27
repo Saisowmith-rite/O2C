@@ -13,7 +13,8 @@
 --   copy_estimation   — new Draft copy; locks source; returns new id
 --
 -- P&L formula chain:
---   LABOR_REV + VOL_REV + FIXED_REV + OTHER_REV = GROSS_REVENUE
+--   ALL models: LABOR_REV + OTHER_REV = GROSS_REVENUE
+--   Volume:     VOL_REV is a capacity/billing metric only — not included in GROSS_REVENUE
 --   GROSS_REVENUE - DISCOUNT                     = NET_REVENUE
 --   NET_REVENUE - TOTAL_DIRECT_COST              = DIRECT_GM
 --   DIRECT_GM - GI%costs                         = GROSS_MARGIN
@@ -488,8 +489,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         get_cola(p_estimation_id, rls.country_id, v_yidx, v_contr_cola, v_rate_disc);
         v_cola_pow := POWER(1 + v_rate_disc / 100, GREATEST(0, v_yidx - 1));
 
-        -- Labor Revenue: bill_rate_per_hr × hours for ALL models including Capacity/Milestone.
-        -- Milestone fixed_amounts define the billing/accrual schedule only — not P&L revenue.
+        -- Labor Revenue: bill_rate_per_hr × hours for ALL models.
+        -- This is the P&L gross revenue driver across all model types.
         IF rls.billing_status = 'Billable' THEN
           v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
                           * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
@@ -577,7 +578,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       END LOOP;
 
       -- ---- [5] Revenue & Discount -------------------------------
-      v_gross_rev   := ROUND(v_labor_rev + v_vol_rev + v_fixed_rev + v_other_rev, 2);
+      -- VOL_REV is a capacity/billing metric stored separately; it does not
+      -- contribute to the P&L gross revenue for any model.
+      v_gross_rev   := ROUND(v_labor_rev + v_fixed_rev + v_other_rev, 2);
       v_discount    := ROUND(v_gross_rev * NVL(v_adj_disc_pct, 0) / 100, 2);
       v_net_rev     := v_gross_rev - v_discount;
 
