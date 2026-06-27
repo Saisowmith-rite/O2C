@@ -69,6 +69,16 @@
               <span slot="startIcon" class="oj-ux-ico-information"></span>
             </oj-button>
           </template>
+          <template slot="viewTmpl" data-oj-as="cell">
+            <oj-button label="View details" chroming="borderless" display="icons"
+                       title="View all details"
+                       on-oj-action="[[ function(){
+                         $page.variables.viewResource = cell.row;
+                         document.getElementById('viewResourceDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
+            </oj-button>
+          </template>
         </oj-table>
       </div>
     </div>

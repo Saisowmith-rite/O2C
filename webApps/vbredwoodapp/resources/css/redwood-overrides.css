@@ -144,3 +144,17 @@ oj-sp-smart-search-page [class*="content-container"] {
 .fs-section-hidden {
   display: none !important;
 }
+
+/* New Rate Card header — 3-column oj-form-layout of oj-label-value pairs (slot="label" + slot="value").
+   Each pair occupies one column (colspan defaults to 1 with direction="row"); the inline notes/links
+   live inside slot="value" so they sit directly under their own field. Make the value content and its
+   field fill the column for clean, aligned columns. */
+.rc-hdr-form oj-label-value [slot="value"] {
+  width: 100%;
+}
+.rc-hdr-form oj-label-value [slot="value"] oj-select-single,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-text,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-date,
+.rc-hdr-form oj-label-value [slot="value"] oj-input-number {
+  width: 100%;
+}
