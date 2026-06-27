@@ -38,26 +38,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var rateCards = rateCardsResp.ok ? (rateCardsResp.body.items || []) : [];
         $page.variables.rateCardsRaw = rateCards;
 
-        // New Estimation dialog — the Client dropdown is sourced from RATE CARDS (the
-        // same source as Opportunity and Revenue Model). This way every client shown
-        // has at least one rate card -> at least one opportunity and model, so the
-        // top-down cascade (Client -> Opportunity -> Revenue Model) never dead-ends.
-        var seenRcClient = {};
-        var rcClients = [];
-        rateCards.forEach(function(rc) {
-          var name = rc.client_name;
-          if (!name || seenRcClient[name]) { return; }
-          seenRcClient[name] = true;
-          rcClients.push({ value: name, label: name });
-        });
-        rcClients.sort(function(a, b) { return a.label.localeCompare(b.label); });
-        $page.variables.clientOptionsForNew.data = rcClients;
-
-        // Master customers are still loaded — used to resolve a client_name to its
-        // customer_id for the project-number lookup (onClientSelectedChain).
+        // Master customers — the authoritative client list. Loaded first so the
+        // New Estimation Client dropdown can be built from EVERY active customer
+        // (not just those that happen to have a rate card). masterCustomersRaw is
+        // also used to resolve a client_name to its customer_id (project-number
+        // lookup in onClientSelectedChain, opportunity creation in
+        // createEstimationChain).
         if (clientsResp.ok) {
           $page.variables.masterCustomersRaw = clientsResp.body.items || [];
         }
+
+        // New Estimation dialog — the Client dropdown is sourced from the MASTER
+        // customer list so every active client is selectable, regardless of whether
+        // a rate card exists yet. (Opportunity, Revenue Model and the rate-card
+        // auto-fill still derive from rateCardsRaw downstream.)
+        var seenClient = {};
+        var clientOpts = [];
+        ($page.variables.masterCustomersRaw || []).forEach(function(c) {
+          var name = c.customer_name;
+          if (!name || seenClient[name]) { return; }
+          seenClient[name] = true;
+          clientOpts.push({ value: name, label: name });
+        });
+        clientOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.clientOptionsForNew.data = clientOpts;
 
         if (oppsResp.ok) {
           // Master opportunity list — used by the Edit dialog and to resolve a

@@ -169,15 +169,25 @@
                            readonly="true"
                            style="flex:1;">
             </oj-input-text>
-            <oj-bind-if test="[[ $variables.estRateCardNumber ]]">
+            <oj-bind-if test="[[ $variables.estRateCardLinked ]]">
               <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; margin-top:20px;"
                     on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
             </oj-bind-if>
-            <oj-bind-if test="[[ !$variables.estRateCardNumber && ($variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Labor / T&M') ]]">
-              <span style="font-size:11px; color:#DC2626; white-space:nowrap; margin-top:20px;" title="Link a Rate Card to enable revenue calculation">Required for revenue</span>
+            <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
+              <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; margin-top:20px;"
+                    title="Create a Rate Card / Revenue Model Definition to proceed"
+                    on-click="[[ function(){ $page.variables.rcCreateNavTrigger = ($page.variables.rcCreateNavTrigger || 0) + 1; } ]]">+ Create</span>
             </oj-bind-if>
           </div>
         </oj-form-layout>
+
+        <!-- Rate-card gate banner — shown until a rate card is linked -->
+        <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
+          <div style="display:flex; align-items:center; gap:8px; background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; padding:10px 14px; margin-top:4px;">
+            <span class="oj-ux-ico-warning" style="color:#DC2626; font-size:16px;"></span>
+            <span style="font-size:13px; color:#991B1B;">Rate Card needs to be created to proceed further. Use <strong>+ Create</strong> above (or the Revenue Model Definition) to create and link a Rate Card — the sections below stay locked until it is linked.</span>
+          </div>
+        </oj-bind-if>
 
         <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
           <oj-input-text label-hint="Contract Number" value="{{ $variables.estContractNumber }}" readonly="true" placeholder="Optional"></oj-input-text>
@@ -193,7 +203,10 @@
       </div>
 
       <!-- SECTION NAVIGATION — each card navigates to its own page.
-           A 5th "Volume Revenue Estimation" card appears only for the Volume model. -->
+           A 5th "Volume Revenue Estimation" card appears only for the Volume model.
+           The whole grid is gated: until a rate card is linked it is dimmed and
+           pointer-events are disabled so none of the section cards can be opened. -->
+      <div :style="[[ $variables.estRateCardLinked ? '' : 'opacity:0.45; pointer-events:none; filter:grayscale(0.4);' ]]">
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:24px;">
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
@@ -287,6 +300,7 @@
         </div>
 
       </div>
+      </div><!-- /rate-card gate wrapper -->
 
   </div>
 
