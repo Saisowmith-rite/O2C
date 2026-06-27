@@ -206,7 +206,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 };
               })
             };
-            await fetch(
+            var labourSyncResp = await fetch(
               'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/labor-lines/sync',
               {
                 method: 'POST', credentials: 'include',
@@ -214,6 +214,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 body: JSON.stringify(labourPayload)
               }
             );
+            if (!labourSyncResp.ok) {
+              var labourErrBody;
+              try { labourErrBody = await labourSyncResp.json(); } catch(e) { labourErrBody = null; }
+              console.error('[saveRateCardChain] Labour sync FAILED', labourSyncResp.status,
+                labourErrBody, 'payload:', JSON.stringify(labourPayload));
+            }
           }
         } catch (labourErr) {
           console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
