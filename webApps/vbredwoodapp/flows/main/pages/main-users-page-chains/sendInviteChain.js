@@ -9,23 +9,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var rec = $page.variables.inviteRecord;
 
-      if (!rec.full_name || !rec.email) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Full Name and Email are required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (!rec.role) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Please select a role.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('inviteTracker')) {
         return;
       }
 
