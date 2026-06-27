@@ -72,6 +72,11 @@
       "type": "any",
       "defaultValue": null
     },
+    "currencyTrackerValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingEditCurrencyId": {
       "type": "any",
       "defaultValue": null,
@@ -275,6 +280,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
