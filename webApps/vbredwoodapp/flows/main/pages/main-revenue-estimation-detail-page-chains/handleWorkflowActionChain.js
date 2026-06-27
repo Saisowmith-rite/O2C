@@ -7,6 +7,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page, $application } = context;
+      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
       const action       = $page.variables.workflowAction;
       const estimationId = $page.variables.estimationId;
       if (!action || !estimationId) return;
@@ -46,6 +47,43 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (mismatchErr) {
             console.warn('[handleWorkflowActionChain] RC mismatch check non-fatal:', mismatchErr && mismatchErr.message);
           }
+        }
+      }
+
+      // ── Adjusted revenue target gate (submit only) ────────────────────────
+      // If the user saved an adjusted revenue target, gross revenue must equal
+      // it before submission. Blocks when the user chose "manual" but hasn't
+      // yet adjusted bill rates to reach the target.
+      if (action === 'submit') {
+        try {
+          var adjResp = await Actions.callRest(context, {
+            endpoint:  'oc_estimation/getAdjustRevenue',
+            uriParams: { id: estimationId }
+          });
+          if (adjResp && adjResp.ok && adjResp.body) {
+            var adjBody = adjResp.body || {};
+            if (typeof adjBody === 'string') { try { adjBody = JSON.parse(adjBody); } catch (e) { adjBody = {}; } }
+            var adjRow = (Array.isArray(adjBody.items) && adjBody.items.length) ? adjBody.items[0] : adjBody;
+            if (adjRow && adjRow.adjusted_revenue != null) {
+              var adjRev   = Number(adjRow.adjusted_revenue);
+              var grossRev = Number($page.variables.estGrossRevenue || 0);
+              if (Math.abs(adjRev - grossRev) > 0.01) {
+                var fmtAdj = function(n) {
+                  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
+                await Actions.fireNotificationEvent(context, {
+                  summary: 'Revenue Adjustment Incomplete',
+                  message: 'Adjusted revenue target (' + fmtAdj(adjRev) + ') does not match current gross revenue (' +
+                           fmtAdj(grossRev) + '). Apply the uniform discount or adjust bill rates manually to ' +
+                           'match the target before submitting.',
+                  type: 'error', displayMode: 'transient'
+                });
+                return;
+              }
+            }
+          }
+        } catch (adjErr) {
+          console.warn('[handleWorkflowActionChain] adjusted revenue check non-fatal:', adjErr && adjErr.message);
         }
       }
 
