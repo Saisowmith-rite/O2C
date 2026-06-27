@@ -66,6 +66,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                     $page.variables.labourRatesData     = draftLabourArr;
                     $page.variables.labourLinesADP.data = draftLabourArr;
                     $page.variables.labourIdCounter     = draftMaxId + 1;
+                    $page.variables.labourRatesLoaded   = true;
                   }
                 } catch (e) { /* non-fatal */ }
               }
@@ -225,6 +226,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.labourRatesData     = labourArr;
               $page.variables.labourLinesADP.data = labourArr;
               $page.variables.labourIdCounter     = maxId + 1;
+              $page.variables.labourRatesLoaded   = true;
             }
           } catch (labErr) {
             console.warn('Could not load labour lines:', labErr.message);

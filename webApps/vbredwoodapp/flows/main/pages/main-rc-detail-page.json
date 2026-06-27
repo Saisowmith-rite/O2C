@@ -609,6 +609,11 @@
       "defaultValue": 1,
       "input": "none"
     },
+    "labourRatesLoaded": {
+      "type": "boolean",
+      "defaultValue": false,
+      "input": "none"
+    },
     "editingLabourId": {
       "type": "any",
       "defaultValue": null,
