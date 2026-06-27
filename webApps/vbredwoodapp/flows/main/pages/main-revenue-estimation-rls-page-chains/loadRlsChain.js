@@ -92,9 +92,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
           var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
           var months = (start && end)
-            ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()))
+            ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1)
             : 1;
-          var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+          var hrsPerMonth = (item.billable_hrs_per_day || 8) * 21;
           var allocFactor = (item.allocation_pct  || 100) / 100;
           var utilFactor  = (item.utilization_pct || 100) / 100;
           var count       = item.resource_count || 1;
