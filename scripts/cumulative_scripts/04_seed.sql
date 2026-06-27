@@ -445,3 +445,25 @@ PROMPT >> migrations/29_seed_item_unit_links.sql complete.
 --       (decision: base P&L package — no recompute / backfill needed for a
 --        fresh install)
 --==============================================================
+
+-- ============================================================
+-- SOURCE: migrations/38_country_location_map.sql  [seed DML only]
+-- (appended 2026-06-27 — session sync)
+-- Flag the Offshore countries here by country_code. Everything else
+-- resolves to Onsite automatically via V_OC_COUNTRY_LOCATION.
+-- ============================================================
+MERGE INTO oc_country_location_map m
+USING (
+  SELECT ct.country_id, 'Offshore' AS location_type
+    FROM oc_country ct
+   WHERE ct.country_code IN ('IND')
+) s
+ON (m.country_id = s.country_id)
+WHEN MATCHED THEN
+  UPDATE SET m.location_type = s.location_type,
+             m.status        = 'Active',
+             m.updated_by    = 'SEED'
+WHEN NOT MATCHED THEN
+  INSERT (country_id, location_type, status, created_by)
+  VALUES (s.country_id, s.location_type, 'Active', 'SEED');
+COMMIT;

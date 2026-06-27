@@ -255,3 +255,21 @@ PROMPT
 PROMPT ============================================================
 PROMPT accrual/06_accrual_views complete.
 PROMPT ============================================================
+
+-- ============================================================
+-- SOURCE: migrations/38_country_location_map.sql  [view only]
+-- (appended 2026-06-27 — session sync)
+-- Resolves EVERY active country to a location_type (default 'Onsite').
+-- ============================================================
+CREATE OR REPLACE VIEW v_oc_country_location AS
+SELECT ct.country_id,
+       ct.country_name,
+       ct.country_code,
+       ct.continent,
+       NVL(m.location_type, 'Onsite') AS location_type
+  FROM oc_country ct
+  LEFT JOIN oc_country_location_map m
+    ON m.country_id = ct.country_id
+   AND m.status = 'Active'
+ WHERE ct.status = 'Active';
+/

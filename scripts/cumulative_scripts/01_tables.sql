@@ -454,7 +454,7 @@ BEGIN
       CONSTRAINT fk_oc_rca_hdr FOREIGN KEY (rate_card_id)
         REFERENCES oc_rate_card(rate_card_id) ON DELETE CASCADE,
       CONSTRAINT chk_oc_rca_action CHECK (action IN
-        ('Submit','ApproveL1','ApproveL2','Reject','Cancel','Copy'))
+        ('Submit','ApproveL1','ApproveL2','Reject','Cancel','Copy','Edit'))
     )
   ]';
 EXCEPTION WHEN OTHERS THEN
@@ -4324,5 +4324,115 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLCODE = -955 THEN
     DBMS_OUTPUT.PUT_LINE('  uq_opp_code already exists — skipped.');
   ELSE RAISE; END IF;
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/38_country_location_map.sql  [DDL only]
+-- (appended 2026-06-27 — session sync)
+-- OC_COUNTRY_LOCATION_MAP + audit trigger; OC_TIMESHEET_HEADER.LOCATION_TYPE
+-- column + derivation trigger. View -> 03_views, seed -> 04_seed, ORDS ->
+-- 05_ords. Backfill UPDATE omitted (no-op on a fresh DB).
+-- ============================================================
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_country_location_map (
+      MAP_ID         NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      COUNTRY_ID     NUMBER        NOT NULL,
+      LOCATION_TYPE  VARCHAR2(20)  NOT NULL,
+      STATUS         VARCHAR2(20)  DEFAULT 'Active' NOT NULL,
+      CREATED_BY     VARCHAR2(100) NOT NULL,
+      CREATED_ON     TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+      UPDATED_BY     VARCHAR2(100),
+      UPDATED_ON     TIMESTAMP,
+      CONSTRAINT uk_oc_clm_country UNIQUE (country_id),
+      CONSTRAINT chk_oc_clm_type   CHECK (location_type IN ('Onsite','Offshore')),
+      CONSTRAINT chk_oc_clm_status CHECK (status IN ('Active','Inactive')),
+      CONSTRAINT fk_oc_clm_country FOREIGN KEY (country_id)
+        REFERENCES oc_country(country_id)
+    )]';
+  DBMS_OUTPUT.PUT_LINE('OC_COUNTRY_LOCATION_MAP created.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE IN (-955, -2264, -2261) THEN
+    DBMS_OUTPUT.PUT_LINE('OC_COUNTRY_LOCATION_MAP already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_oc_clm_audit
+BEFORE INSERT OR UPDATE ON oc_country_location_map
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    :NEW.created_on := NVL(:NEW.created_on, SYSTIMESTAMP);
+  ELSE
+    :NEW.updated_on := SYSTIMESTAMP;
+    :NEW.created_on := :OLD.created_on;
+    :NEW.created_by := :OLD.created_by;
+  END IF;
+END;
+/
+
+BEGIN
+  EXECUTE IMMEDIATE
+    'ALTER TABLE oc_timesheet_header ADD (location_type VARCHAR2(20))';
+  DBMS_OUTPUT.PUT_LINE('Added oc_timesheet_header.location_type.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN
+    DBMS_OUTPUT.PUT_LINE('oc_timesheet_header.location_type already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
+/
+
+-- Derive location_type AND the rate card's matching cap on insert, from the
+-- allocation's country -> location map -> project's rate card. Both set only
+-- when not supplied (explicit payload wins). [migrations/38 + 39]
+CREATE OR REPLACE TRIGGER trg_oc_tsh_location
+BEFORE INSERT ON oc_timesheet_header
+FOR EACH ROW
+DECLARE
+  v_loc  VARCHAR2(20);
+  v_on   NUMBER;
+  v_off  NUMBER;
+BEGIN
+  BEGIN
+    SELECT NVL(m.location_type, 'Onsite'),
+           ci.capped_hours_onsite,
+           ci.capped_hours_offshore
+      INTO v_loc, v_on, v_off
+      FROM oc_resource_allocation ra
+      LEFT JOIN oc_country_location_map m
+        ON m.country_id = ra.country_id
+       AND m.status = 'Active'
+      LEFT JOIN oc_project p ON p.project_id = ra.project_id
+      -- Rate card is linked by client + opportunity (best version), not a
+      -- direct project.rate_card_id. [migrations/42]
+      LEFT JOIN (
+        SELECT client_id, opportunity_id, rate_card_id,
+               ROW_NUMBER() OVER (PARTITION BY client_id, opportunity_id
+                 ORDER BY CASE WHEN status='Approved' THEN 0 ELSE 1 END, version_no DESC) rn
+          FROM oc_rate_card
+      ) rc ON rc.client_id = p.customer_id
+          AND rc.opportunity_id = p.opportunity_id
+          AND rc.rn = 1
+      LEFT JOIN oc_rc_info ci ON ci.rate_card_id = rc.rate_card_id
+     WHERE ra.allocation_id = :NEW.allocation_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    v_loc := 'Onsite'; v_on := NULL; v_off := NULL;
+  END;
+
+  IF :NEW.location_type IS NULL THEN
+    :NEW.location_type := v_loc;
+  END IF;
+
+  IF :NEW.cap_hours IS NULL THEN
+    :NEW.cap_hours := CASE :NEW.location_type
+                        WHEN 'Offshore' THEN v_off
+                        ELSE v_on
+                      END;
+    IF :NEW.cap_hours IS NOT NULL AND :NEW.cap_type IS NULL THEN
+      :NEW.cap_type := :NEW.location_type;
+    END IF;
+  END IF;
 END;
 /
