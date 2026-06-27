@@ -173,6 +173,11 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           }
         }
 
+        // Rate-card gate: an estimation may proceed (section cards enabled) only once
+        // its client+opportunity is tagged to a rate card. estRateCardId is set above
+        // either from the estimation FK or by the auto-link block just run.
+        $page.variables.estRateCardLinked = !!$page.variables.estRateCardId;
+
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';
         $page.variables.estOpportunityName   = src.opportunityName   || src.opportunity_name   || '';

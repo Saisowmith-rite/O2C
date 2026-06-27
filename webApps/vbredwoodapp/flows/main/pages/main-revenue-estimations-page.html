@@ -384,14 +384,55 @@
                           required
                           translations.required.message-detail="Client Name is required."
                           placeholder="Select client"></oj-select-single>
-        <oj-select-single label-hint="Opportunity *"
-                          data="[[ $variables.opportunityOptionsForNewFiltered ]]"
-                          value="{{ $variables.newEst_opportunity }}"
-                          item-text="opportunity_name"
-                          required
-                          disabled="[[ !$variables.newEst_client ]]"
-                          translations.required.message-detail="Opportunity is required."
-                          placeholder="[[ $variables.newEst_client ? 'Select opportunity' : 'Select client first' ]]"></oj-select-single>
+        <div>
+          <!-- Select existing opportunity -->
+          <oj-bind-if test="[[ $variables.newEst_oppMode !== 'create' ]]">
+            <oj-select-single label-hint="Opportunity *"
+                              data="[[ $variables.opportunityOptionsForNewFiltered ]]"
+                              value="{{ $variables.newEst_opportunity }}"
+                              item-text="opportunity_name"
+                              required
+                              disabled="[[ !$variables.newEst_client ]]"
+                              translations.required.message-detail="Opportunity is required."
+                              placeholder="[[ $variables.newEst_client ? 'Select opportunity' : 'Select client first' ]]"></oj-select-single>
+          </oj-bind-if>
+          <!-- Create a new opportunity (typed) -->
+          <oj-bind-if test="[[ $variables.newEst_oppMode === 'create' ]]">
+            <oj-input-text label-hint="Opportunity *"
+                           value="{{ $variables.newEst_opportunity }}"
+                           required
+                           disabled="[[ !$variables.newEst_client ]]"
+                           translations.required.message-detail="Opportunity is required."
+                           placeholder="Enter new opportunity name"></oj-input-text>
+          </oj-bind-if>
+          <!-- Create / select toggle (only once a client is chosen) -->
+          <oj-bind-if test="[[ $variables.newEst_client ]]">
+            <div style="margin-top:4px;">
+              <oj-bind-if test="[[ $variables.newEst_oppMode !== 'create' ]]">
+                <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
+                      on-click="[[ function(){
+                        $page.variables.newEst_oppMode       = 'create';
+                        $page.variables.newEst_opportunity   = '';
+                        $page.variables.newEst_opportunityId = null;
+                        $page.variables.newEst_rateCardId    = null;
+                        $page.variables.newEst_model         = null;
+                        $page.variables.newEst_hasRateCard   = false;
+                      } ]]">+ Create new opportunity</span>
+              </oj-bind-if>
+              <oj-bind-if test="[[ $variables.newEst_oppMode === 'create' ]]">
+                <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline;"
+                      on-click="[[ function(){
+                        $page.variables.newEst_oppMode       = 'select';
+                        $page.variables.newEst_opportunity   = '';
+                        $page.variables.newEst_opportunityId = null;
+                        $page.variables.newEst_rateCardId    = null;
+                        $page.variables.newEst_model         = null;
+                        $page.variables.newEst_hasRateCard   = false;
+                      } ]]">Select existing opportunity</span>
+              </oj-bind-if>
+            </div>
+          </oj-bind-if>
+        </div>
       </oj-form-layout>
 
       <!-- Row 2: Revenue Model | Rate Card Currency  (model filtered by client + opportunity) -->
@@ -409,6 +450,7 @@
                           value="{{ $variables.newEst_currency }}"
                           item-text="label"
                           required
+                          readonly="[[ $variables.newEst_hasRateCard ]]"
                           translations.required.message-detail="Rate Card Currency is required."
                           placeholder="Select currency"></oj-select-single>
       </oj-form-layout>
@@ -417,6 +459,7 @@
       <oj-form-layout max-columns="2" label-edge="top" style="margin-bottom:4px;">
         <oj-input-text label-hint="Contract Number"
                        value="{{ $variables.newEst_contractNumber }}"
+                       readonly="[[ $variables.newEst_hasRateCard ]]"
                        placeholder="Optional"></oj-input-text>
         <oj-input-text label-hint="Project Number"
                        value="{{ $variables.newEst_projectNumber }}"
@@ -430,6 +473,7 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       readonly="[[ $variables.newEst_hasRateCard ]]"
                        min="[[ $page.functions.getMinStartDate() ]]"
                        translations.required.message-detail="Project Start Date is required."
                        help.instruction="Backdating is allowed only up to 3 months."
@@ -439,6 +483,7 @@
                        converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                        converter-hint="none"
                        required
+                       readonly="[[ $variables.newEst_hasRateCard ]]"
                        min="[[ $page.functions.getMinEndDate($variables.newEst_startDate) ]]"
                        max="[[ $page.functions.getMaxEndDate($variables.newEst_startDate) ]]"
                        translations.required.message-detail="Project End Date is required."
