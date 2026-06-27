@@ -121,6 +121,11 @@
         "data": []
       }
     },
+    "allOpportunitiesRaw": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
+    },
     "isNewOpp": {
       "type": "boolean",
       "defaultValue": false,

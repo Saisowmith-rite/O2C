@@ -174,9 +174,15 @@
             readonly="[[ $page.functions.hdrLocked($variables.isEditMode, $variables.headerRecord.status) ]]"
             placeholder="Select a client"
             on-oj-value-action="[[ function(event) {
+              var cid = (event.detail && event.detail.value != null) ? event.detail.value : $page.variables.headerRecord.clientId;
               if (event.detail && event.detail.itemContext) {
                 $page.variables.headerRecord.clientName = event.detail.itemContext.data.customer_name || '';
               }
+              /* Show only this client's opportunities and clear any stale selection. */
+              var allOpps = $page.variables.allOpportunitiesRaw || [];
+              $page.variables.opportunitiesADP.data = allOpps.filter(function(o){ return Number(o.client_id) === Number(cid); });
+              $page.variables.headerRecord.opportunityId = null;
+              $page.variables.headerRecord.opportunityName = '';
               $page.variables.isDirty = true;
             } ]]">
           </oj-select-single>
