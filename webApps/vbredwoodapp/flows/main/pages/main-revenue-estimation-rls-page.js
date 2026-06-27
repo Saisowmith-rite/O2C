@@ -1,12 +1,22 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
+define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context) => {
   'use strict';
 
   /* Right-aligned value/header styling — reuse the shared P&L table helpers */
   const VAL = { sortable: 'disabled', resizable: 'disabled', headerClassName: 'pnl-val-hdr', className: 'pnl-val-cell' };
 
   class MainRevenueEstimationRlsPage {
+
+    /* Validate all editable fields inside an oj-validation-group; show inline messages if invalid. */
+    checkValidationGroup(trackerId) {
+      const tracker = document.getElementById(trackerId);
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      tracker.focusOn('@firstInvalidShown');
+      return false;
+    }
 
     /* Months to display for the selected year filter ('all' = every band, flattened) */
     _hcMonths(years, filter) {
