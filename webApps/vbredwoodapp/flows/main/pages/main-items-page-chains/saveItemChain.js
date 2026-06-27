@@ -14,33 +14,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var unitId        = $page.variables.newItemRecord.unit_id;
       var effectiveDate = ($page.variables.newItemRecord.effective_date || '').substring(0, 10) || null;
 
-      if (!itemName || !itemName.trim()) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Item Name is required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (groupingId === null || groupingId === undefined || groupingId === '') {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Item Grouping is required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
-        return;
-      }
-
-      if (unitId === null || unitId === undefined || unitId === '') {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Unit is required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('itemTracker')) {
         return;
       }
 
