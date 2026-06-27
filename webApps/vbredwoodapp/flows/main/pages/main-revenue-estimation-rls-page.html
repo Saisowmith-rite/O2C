@@ -122,7 +122,7 @@
               {"headerText": "Client Interview",   "field": "client_interview",      "width": "120px", "sortable": "disabled"},
               {"headerText": "Country",            "field": "country_name",          "width": "100px"},
               {"headerText": "City",               "field": "city",                  "width": "100px"},
-              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "130px", "sortable": "disabled"}
+              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
             ]'
             style="width:100%; min-height:200px; max-height:380px;">
 
@@ -173,7 +173,7 @@
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Resource"
                            on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.line_id; $page.variables.deleteConfirmOpen = true; } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-delete"></span>
+                  <span slot="startIcon" class="oj-ux-ico-trash"></span>
                 </oj-button>
               </div>
             </template>
