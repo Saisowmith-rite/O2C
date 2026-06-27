@@ -12,6 +12,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if ($page.variables.volumeActiveTab !== 'labourRates') return;
 
+      // Already loaded — don't refetch on every tab switch
+      var existing = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+      if (existing.length > 0) return;
+
       var clientId = ($page.variables.headerRecord && $page.variables.headerRecord.clientId) || null;
 
       try {
