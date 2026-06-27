@@ -59,6 +59,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // loadDetailPageChain) so the create form opens with this estimation's header.
       try {
         sessionStorage.removeItem('rcUomBillableDraft');
+        // Persist the "Back to Estimation" context so the button survives refreshes
+        // and sub-page round trips on the rate-card page (loadDetailPageChain reads
+        // this; the rate-cards list / new-card / return chains clear it).
+        sessionStorage.setItem('rcReturnEstimation', JSON.stringify({
+          id:     $page.variables.estimationId,
+          number: $page.variables.estEstimationNumber || ''
+        }));
         var draft = {
           rateCardId: null,
           headerRecord: {
