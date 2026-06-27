@@ -1,11 +1,24 @@
 /* Copyright (c) 2025, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
   var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
   class MainCustomerListPage {
+
+    // Validate an oj-validation-group by id; on invalid, reveal inline messages and
+    // focus the first invalid field. Returns true when valid.
+    checkValidationGroup(trackerId) {
+      var tracker = document.getElementById(trackerId || 'tracker');
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      Context.getPageContext().getBusyContext().whenReady().then(function () {
+        tracker.focusOn('@firstInvalidShown');
+      });
+      return false;
+    }
 
     async deleteCustomer(customerId) {
       var resp = await fetch(BASE_URL + '/oc_customers/' + customerId, {
