@@ -22,12 +22,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var effectiveDate    = ($page.variables.newCustomerRecord.effective_date    || '').substring(0, 10) || null;
       var effectiveEndDate = ($page.variables.newCustomerRecord.effective_end_date || '').substring(0, 10) || null;
 
-      if (!groupId || !customerName || !customerName.trim() || !customerCode) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Group, Customer Name, and Customer Code are required.',
-          type: 'warning', displayMode: 'transient'
-        });
+      // Inline required validation via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('customerTracker')) {
         return;
       }
 
