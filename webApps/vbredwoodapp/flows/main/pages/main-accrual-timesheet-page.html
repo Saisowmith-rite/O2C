@@ -46,34 +46,34 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
-          layout="fixed" style="width:100%; min-width:1080px;"
+          layout="fixed" style="width:100%; min-width:1180px;"
           columns='[
-            {"headerText":"Employee","field":"emp","width":"14%"},
+            {"headerText":"Employee","field":"emp","width":"15%"},
             {"headerText":"Client Role","field":"role","width":"13%"},
-            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"9%","sortable":"disabled"},
-            {"headerText":"Cap Hrs","field":"cap","width":"8%"},
+            {"headerText":"Cap Hrs","field":"cap","width":"8%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Leave","template":"leaveTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Billable Hrs","template":"billTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"12%","sortable":"disabled"},
-            {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"10%","sortable":"disabled"}
+            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"10%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
           ]'>
           <template slot="rateTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $variables.tsCurrencySym + cell.row.rate_num ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, cell.row.rate_num) ]]"></oj-bind-text>
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].leave }}"
-                           style="max-width:100px;"
+                           style="max-width:120px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].billable }}"
-                           style="max-width:100px;"
+                           style="max-width:120px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].nonbill }}"
-                           style="max-width:100px;"
+                           style="max-width:120px;"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="revTmpl" data-oj-as="cell">
