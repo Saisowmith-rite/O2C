@@ -217,8 +217,8 @@
     "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
     "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] },
     "saveSetDay": { "chains": [{ "chain": "saveSetDayChain" }] },
-    "prevMonth": { "chains": [{ "parameters": { "month": "May 2026" }, "chain": "ccMonthNavChain" }] },
-    "nextMonth": { "chains": [{ "parameters": { "month": "Jul 2026" }, "chain": "ccMonthNavChain" }] }
+    "prevMonth": { "chains": [{ "parameters": { "dir": -1 }, "chain": "ccMonthNavChain" }] },
+    "nextMonth": { "chains": [{ "parameters": { "dir": 1 }, "chain": "ccMonthNavChain" }] }
   },
   "imports": {
     "components": {

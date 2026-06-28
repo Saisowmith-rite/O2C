@@ -33,8 +33,8 @@
           <oj-bind-text value="[[ $variables.calendarTitle ]]"></oj-bind-text>
         </h2>
         <div style="flex:1;"></div>
-        <oj-button label="&#9664; May" chroming="outlined" on-oj-action="[[$listeners.prevMonth]]"></oj-button>
-        <oj-button label="Jul &#9654;" chroming="outlined" on-oj-action="[[$listeners.nextMonth]]"></oj-button>
+        <oj-button label="&#9664; Previous" chroming="outlined" on-oj-action="[[$listeners.prevMonth]]"></oj-button>
+        <oj-button label="Next &#9654;" chroming="outlined" on-oj-action="[[$listeners.nextMonth]]"></oj-button>
       </div>
       <div class="tbl-wrap">
         <oj-table id="calendarTable" aria-label="Client Calendar" data="[[ $variables.calendarADP ]]"
