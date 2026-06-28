@@ -49,14 +49,26 @@ define([], () => {
       });
     }
 
-    /* Rows for the month-wise detail table for one line (+ a Total row). */
-    buildDetailRows(line, monthFilter) {
+    /* Rows for the month-wise detail table for one line (+ a Total row).
+       estId is passed so the function can consult session storage as primary
+       source — the VBCS proxy does not always reflect mutations made in the
+       list-view uniform input before this is called. */
+    buildDetailRows(line, monthFilter, estId) {
+      var self = this;
+      var sessLine = {};
+      if (estId != null) {
+        try {
+          var sd = window.sessionStorage.getItem('volEst_' + estId);
+          if (sd) { var all = JSON.parse(sd); sessLine = all[line.line_id] || {}; }
+        } catch (e) {}
+      }
       var rows = [];
       var totVol = 0, totRev = 0;
       (line.months || []).forEach(function (mk, i) {
         var m = (line.monthly && line.monthly[mk]) || { v: null, r: null };
-        var ev = (m.v == null) ? null : Number(m.v);
-        var er = m.r != null ? m.r : null;
+        var se = sessLine[mk];
+        var ev = (se && se.v != null) ? Number(se.v) : (m.v == null ? null : Number(m.v));
+        var er = m.r != null ? m.r : (ev != null ? self.computeVolRevJS(ev, line) : null);
         totVol += (ev || 0);
         totRev += (er != null ? er : 0);
         if (monthFilter && mk !== monthFilter) return;
@@ -90,6 +102,35 @@ define([], () => {
         });
         window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
       } catch (e) { /* sessionStorage unavailable — non-fatal */ }
+    }
+
+    /* Write a uniform volume for one line directly to session — bypasses VBCS proxy read-back.
+       Called from the list-view evTmpl handler to guarantee the value reaches the save chain
+       even when the VBCS proxy does not immediately reflect nested-object mutations. */
+    saveUniformToSession(estId, lineId, months, v) {
+      try {
+        var map = {};
+        try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
+        map[lineId] = map[lineId] || {};
+        months.forEach(function(mk) {
+          if (v != null) map[lineId][mk] = { v: v, m: false };
+          else delete map[lineId][mk];
+        });
+        window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    /* Write a single month's volume directly to session — bypasses VBCS proxy read-back.
+       Called from the detail-view dEvTmpl handler. */
+    saveMonthToSession(estId, lineId, monthKey, v) {
+      try {
+        var map = {};
+        try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
+        if (!map[lineId]) map[lineId] = {};
+        if (v != null) map[lineId][monthKey] = { v: v, m: true };
+        else delete map[lineId][monthKey];
+        window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
+      } catch (e) {}
     }
 
     // ── Revenue Calculation Engine ─────────────────────────────────────────────
