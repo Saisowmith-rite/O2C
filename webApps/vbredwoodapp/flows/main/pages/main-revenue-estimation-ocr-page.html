@@ -11,7 +11,7 @@
 
     <span title="Back to Estimation"
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
-          on-click="[[ function(){ $page.variables.backTrigger = ($page.variables.backTrigger||0)+1; } ]]">&#8592;</span>
+          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
 
     <div style="flex:1;"></div>
 
@@ -21,14 +21,6 @@
       </span>
     </oj-bind-if>
 
-    <oj-bind-if test="[[ $variables.versionNo ]]">
-      <span style="display:inline-block; background:rgba(255,255,255,0.25); color:#fff; font-size:11px; font-weight:700; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.5);">
-        <oj-bind-text value="[[ $variables.versionNo ]]"></oj-bind-text>
-      </span>
-    </oj-bind-if>
-    <oj-bind-if test="[[ $variables.versionNo && $variables.estIsLatest ]]">
-      <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
-    </oj-bind-if>
     <oj-bind-if test="[[ $variables.estimationStatus ]]">
       <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
         <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
@@ -62,54 +54,9 @@
       </div>
     </div>
 
-    <!-- HEADER DETAILS (collapsible) -->
-    <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 24px; cursor:pointer; user-select:none;"
-           on-click="[[ function(){ $page.variables.headerExpanded = !$page.variables.headerExpanded; } ]]">
-        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Header Details</div>
-        <span style="font-size:12px; color:#94A3B8;">
-          <oj-bind-if test="[[ $variables.headerExpanded ]]">&#9650;</oj-bind-if>
-          <oj-bind-if test="[[ !$variables.headerExpanded ]]">&#9660;</oj-bind-if>
-        </span>
-      </div>
-      <oj-bind-if test="[[ $variables.headerExpanded ]]">
-        <div style="padding:0 24px 20px; border-top:1px solid #F1F5F9;">
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Client Name"      value="[[ $variables.clientName ]]"      readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Opportunity Name" value="[[ $variables.opportunityName ]]" readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Revenue Model"    value="[[ $variables.revenueModel ]]"    readonly="true"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Rate Card Currency"                   value="[[ $variables.currencyCode ]]"                     readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Revenue Model Definition (Rate Card)" value="[[ $variables.rateCardNumber || '— not linked' ]]" readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Contract Number"                      value="[[ $variables.contractNumber ]]"                   readonly="true" placeholder="—"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Project Number"     value="[[ $variables.projectNumber ]]" readonly="true" placeholder="—"></oj-input-text>
-            <oj-input-text label-hint="Project Start Date" value="[[ $variables.startDate ]]"     readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Project End Date"   value="[[ $variables.endDate ]]"       readonly="true"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-top:4px;">
-            <oj-input-text label-hint="Transition End Date" value="[[ $variables.transEndDate ]]"   readonly="true" placeholder="—"></oj-input-text>
-            <oj-input-text label-hint="Duration (Months)"   value="[[ $variables.durationMonths ]]" readonly="true"></oj-input-text>
-            <div></div>
-          </oj-form-layout>
-        </div>
-      </oj-bind-if>
-    </div>
-
-    <!-- Locked-version banner: shown when viewing a superseded (non-latest) version -->
-    <oj-bind-if test="[[ !$variables.estIsLatest ]]">
-      <div style="margin-top:16px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:6px;">
-        <span class="oj-ux-ico-lock-locked" style="color:#B45309;"></span>
-        <span style="font-size:13px; color:#854D0E;">This is a <strong>superseded version</strong> — locked. Open the latest version to make changes.</span>
-      </div>
-    </oj-bind-if>
-
     <!-- Toolbar -->
     <div style="display:flex; align-items:center; padding-top:24px; padding-bottom:16px;">
       <oj-button label="Add Line" chroming="callToAction"
-                 :style.display="[[ $variables.estIsLatest ? '' : 'none' ]]"
                  on-oj-action="[[ function(){
                    var flatMonths = $page.variables.newOcr_flatMonths || [];
                    var amounts = {};
@@ -166,7 +113,6 @@
             <template slot="ocrActionsTemplate" data-oj-as="cell">
               <div style="display:flex; gap:4px; align-items:center;">
                 <oj-button display="icons" chroming="borderless" label="Edit" title="Edit Line"
-                           :style.display="[[ $variables.estIsLatest ? '' : 'none' ]]"
                            on-oj-action="[[ function(){
                              var row = cell.row;
                              var flatMonths = $page.variables.newOcr_flatMonths || [];
@@ -187,7 +133,6 @@
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Line"
-                           :style.display="[[ $variables.estIsLatest ? '' : 'none' ]]"
                            on-oj-action="[[ function(){
                              $page.variables.pendingDeleteOcrId = cell.row.ocr_id;
                              $page.variables.deleteConfirmOpen  = true;
@@ -210,15 +155,15 @@
 <!-- Add / Edit Dialog -->
 <oj-bind-if test="[[ $variables.addLineDialogOpen ]]">
   <oj-dialog drag-affordance="title-bar" id="addOcrDialog" initial-visibility="show"
-             style="min-width:680px; max-width:720px;"
+             style="min-width:580px; max-width:700px;"
              cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; } ]]">
+             on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; $page.variables.editOcrId = null; } ]]">
     <div slot="header">
       <h4 style="margin:0;">
         <oj-bind-text value="[[ $variables.editOcrId ? 'Edit Other Cost / Revenue Line' : 'Add Other Cost / Revenue Line' ]]"></oj-bind-text>
       </h4>
     </div>
-    <div slot="body" style="padding:8px 16px; min-width:640px;">
+    <div slot="body" style="padding:8px 16px; min-width:540px;">
       <oj-validation-group id="ocrTracker" valid="{{ $variables.ocrTrackerValid }}">
 
       <!-- Row 1: Category | Cost/Revenue Type -->
@@ -313,7 +258,6 @@
       <oj-button label="Save Line" chroming="callToAction"
                  on-oj-action="[[ function(){
                    if (!$page.functions.checkValidationGroup('ocrTracker')) return;
-                   $page.variables.savingOcrId = $page.variables.editOcrId || null;
                    $page.variables.addLineDialogOpen = false;
                    $page.variables.saveOcrTrigger = ($page.variables.saveOcrTrigger || 0) + 1;
                  } ]]"></oj-button>

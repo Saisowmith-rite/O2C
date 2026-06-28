@@ -4,9 +4,6 @@
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
-    "estIsLatest":      { "type": "boolean", "input": "fromCaller", "defaultValue": true },
-    "versionNo":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
-    "backTrigger":      { "type": "number", "defaultValue": 0, "input": "none", "onValueChanged": { "chains": [{ "chain": "navigateBackChain" }] } },
     "clientName":       { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "opportunityName":  { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
@@ -19,12 +16,13 @@
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
-    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
-    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
 
     "isFetching":     { "type": "boolean", "defaultValue": false },
     "isSaving":       { "type": "boolean", "defaultValue": false },
+    "saveVolTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "saveVolumesChain" }] }
+    },
     "reloadTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "loadVolumeChain" }] }
@@ -61,46 +59,6 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [{ "chain": "loadVolumeChain" }]
-    },
-    "backAction": {
-      "chains": [{ "chain": "goBackChain" }]
-    },
-    "toggleHeaderDetails": {
-      "chains": [{ "chain": "toggleHeaderDetailsChain" }]
-    },
-    "saveVolumesAction": {
-      "chains": [{ "chain": "saveVolumesChain" }]
-    },
-    "volItemClicked": {
-      "chains": [{
-        "parameters": { "lineIdx": "{{ $current.row.line_idx }}" },
-        "chain": "openLineDetailChain"
-      }]
-    },
-    "uniformVolumeChanged": {
-      "chains": [{
-        "parameters": {
-          "value":       "{{ $event.detail.value }}",
-          "updatedFrom": "{{ $event.detail.updatedFrom }}",
-          "lineIdx":     "{{ $current.row.line_idx }}"
-        },
-        "chain": "uniformVolumeChangedChain"
-      }]
-    },
-    "monthFilterChanged": {
-      "chains": [{
-        "parameters": { "value": "{{ $event.detail.value }}" },
-        "chain": "monthFilterChangedChain"
-      }]
-    },
-    "monthVolumeChanged": {
-      "chains": [{
-        "parameters": {
-          "value":    "{{ $event.detail.value }}",
-          "monthKey": "{{ $current.row.rowKey }}"
-        },
-        "chain": "monthVolumeChangedChain"
-      }]
     }
   },
 

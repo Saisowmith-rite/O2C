@@ -8,14 +8,6 @@
     "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
-    "revenueModel":    { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "clientName":      { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "opportunityName": { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "contractNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "projectNumber":   { "type": "string",  "input": "fromCaller", "defaultValue": "" },
-    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
-    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
 
     "isFetching": { "type": "boolean", "defaultValue": false },
 
@@ -45,7 +37,7 @@
     },
     "rlsTableADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "any", "keyAttributes": "rowKey", "data": [] }
+      "defaultValue": { "itemType": "any", "keyAttributes": "role_name", "data": [] }
     },
     "ocrTableADP": {
       "type": "vb/ArrayDataProvider2",

@@ -11,9 +11,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       await Actions.navigateToPage(context, {
         page: 'main-rc-detail',
         params: {
-          rateCardId:             $page.variables.rateCardId,
-          returnEstimationId:     $page.variables.returnEstimationId || null,
-          returnEstimationNumber: $page.variables.returnEstimationNumber || ''
+          rateCardId: $page.variables.rateCardId
         }
       });
     }

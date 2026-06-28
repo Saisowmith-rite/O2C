@@ -42,14 +42,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      // Navigate explicitly to the estimation. history.go(-1) is unreliable here:
-      // after visiting RC sub-pages (e.g. UOM Billable Hours → Save & Return) the
-      // previous history entry is the sub-page, not the estimation, so going back one
-      // step would land on the wrong page. An explicit navigate always lands correctly.
-      await Actions.navigateToPage(context, {
-        page: 'main-revenue-estimation-detail',
-        params: { estimationId: estId }
-      });
+      // Use history.go(-1) instead of navigateToPage so RC detail is NOT pushed onto
+      // the browser history stack. This way the browser back button from estimation
+      // detail goes to estimations list, not back to RC detail.
+      if (window.history.length > 1) {
+        window.history.go(-1);
+      } else {
+        await Actions.navigateToPage(context, {
+          page: 'main-revenue-estimation-detail',
+          params: { estimationId: estId }
+        });
+      }
     }
   }
 

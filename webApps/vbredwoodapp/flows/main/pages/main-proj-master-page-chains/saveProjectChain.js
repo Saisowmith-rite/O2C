@@ -39,39 +39,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      // Order ID is generated once per opportunity (CUSTOMER_CODE + DDMMYYYY + NNN,
-      // sequence reset per customer per day) and tagged to the opportunity. Generate
-      // it on first project save if the opportunity doesn't already carry one.
-      var orderId = rec.order_id || '';
-      if (!orderId && opportunityId != null) {
-        try {
-          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
-          var ordResp = await fetch(ORDS_BASE + '/oc/masters/opportunities/' + opportunityId + '/order-id', {
-            method: 'POST', credentials: 'include',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: '{}'
-          });
-          if (ordResp.ok) {
-            var ordJson = await ordResp.json();
-            if (ordJson && ordJson.order_id) {
-              orderId = ordJson.order_id;
-              // Reflect it locally so the dialog/maps show it without a full reload.
-              $page.variables.newProjectRecord = Object.assign({}, rec, { order_id: orderId });
-              if ($page.variables.projOppOrderMap) {
-                $page.variables.projOppOrderMap[rec.opportunity] = orderId;
-              }
-            }
-          }
-        } catch (e) { /* non-fatal — project still saves, Order ID can be backfilled */ }
-      }
-
       var body = {
         projectName: rec.project_name,
         customerId: customerId,
         opportunityId: opportunityId != null ? opportunityId : null,
-        orderId: orderId || null,
+        orderId: rec.order_id || null,
         contractId: rec.contract_id,
-        revenueModel: rec.revenue_model || 'Labor / T&M',
+        revenueModel: rec.revenue_model || 'T&M',
         currencyCode: rec.currency || null,
         projectStartDate: String(rec.start_date).substring(0, 10),
         projectEndDate: String(rec.end_date).substring(0, 10)

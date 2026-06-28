@@ -19,14 +19,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (resp && (resp.ok || resp.status === 304)) {
           var body = resp.body || {};
           if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-          // Always start the Adjust Revenue form clean: empty editable input and
-          // no status banners. The saved target is not pre-filled, so the form
-          // stays cleared after a Save (Adjusted Revenue / Margin % / Discount %
-          // show their placeholder / "—", and neither the green "applied
-          // uniformly" nor the amber "target saved" line lingers on reload).
-          $page.variables.adjustedRevenue = null;
-          $page.variables.discountApplied = false;
-          $page.variables.adjustmentSaved = false;
+          var row = (Array.isArray(body.items) && body.items.length) ? body.items[0] : body;
+          if (row && row.adjusted_revenue != null && row.adjusted_revenue !== '') {
+            $page.variables.adjustedRevenue = Number(row.adjusted_revenue);
+          }
+          $page.variables.discountApplied    = !!(row && (row.apply_uniformly === 'Y' || row.apply_uniformly === true));
+          $page.variables.adjustmentSaved    = !!(row && row.adjusted_revenue != null && row.adjusted_revenue !== '');
         }
       } catch (e) {
         /* No saved adjustment yet — non-fatal */

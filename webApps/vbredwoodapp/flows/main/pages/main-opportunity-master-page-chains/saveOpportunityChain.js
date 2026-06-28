@@ -13,9 +13,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var clientId = rec.client_id;
       var status   = rec.status || 'Open';
       var editId   = $page.variables.editingOpportunityId;
-      var d10 = function (v) { return v ? String(v).substring(0, 10) : null; };
-      var startDate = d10(rec.opportunity_start_date);
-      var endDate   = d10(rec.opportunity_end_date);
 
       // Required fields — inline via the dialog's oj-validation-group.
       if (!$page.functions.checkValidationGroup('oppTracker')) {
@@ -50,8 +47,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               opportunityName: oppName,
               clientId:        clientId,
               status:          status,
-              opportunityStartDate: startDate,
-              opportunityEndDate:   endDate,
               updatedBy:       actor
             }
           });
@@ -65,8 +60,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               opportunityName: oppName,
               clientId:        clientId,
               status:          status,
-              opportunityStartDate: startDate,
-              opportunityEndDate:   endDate,
               createdBy:       actor
             }
           });
@@ -75,7 +68,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        $page.variables.newOppRecord = { opportunity_name: '', client_id: null, status: 'Open', opportunity_start_date: '', opportunity_end_date: '' };
+        $page.variables.newOppRecord = { opportunity_name: '', client_id: null, status: 'Open' };
         $page.variables.editingOpportunityId = null;
         document.getElementById('addOpportunityDialog').close();
 

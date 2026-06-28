@@ -124,8 +124,6 @@
     "estProjectNumber":     { "type": "string",  "defaultValue": "", "input": "none" },
     "estStartDate":         { "type": "string",  "defaultValue": "", "input": "none" },
     "estEndDate":           { "type": "string",  "defaultValue": "", "input": "none" },
-    "estOppStartDate":      { "type": "string",  "defaultValue": "", "input": "none" },
-    "estOppEndDate":        { "type": "string",  "defaultValue": "", "input": "none" },
     "estTransitionEndDate": { "type": "string",  "defaultValue": "", "input": "none" },
     "estDurationMonths":    { "type": "number",  "defaultValue": 0,  "input": "none" },
     "estStatus":            { "type": "string",  "defaultValue": "", "input": "none" },
@@ -140,40 +138,7 @@
     "confirmDialogAction":  { "type": "string",  "defaultValue": "",    "input": "none" },
     "rejectDialogOpen":           { "type": "boolean", "defaultValue": false, "input": "none" },
     "editDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
-    "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" },
-    "estVersions":                { "type": "any[]",   "defaultValue": [],    "input": "none" },
-    "versionHistoryTrigger": {
-      "type": "number",
-      "defaultValue": 0,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [{ "chain": "loadVersionHistoryChain" }]
-      }
-    },
-    "openVersionId":              { "type": "number",  "defaultValue": 0,     "input": "none" },
-    "openVersionTrigger": {
-      "type": "number",
-      "defaultValue": 0,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [{ "chain": "openVersionChain" }]
-      }
-    },
-    "estIsLatest":                { "type": "boolean", "defaultValue": true, "input": "none" },
-    "copyDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
-    "copyNewModel":               { "type": "string",  "defaultValue": "",   "input": "none" },
-    "copyModelsADP": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "any", "keyAttributes": "value",
-        "data": [
-          { "value": "Volume",       "label": "Volume" },
-          { "value": "Labor / T&M",  "label": "Labor / T&M" },
-          { "value": "Capacity",     "label": "Capacity" },
-          { "value": "Milestone",    "label": "Milestone" }
-        ]
-      }
-    }
+    "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" }
   },
   "types": {
     "estimationDetailType": {
@@ -215,8 +180,6 @@
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-text-area":            { "path": "ojs/ojinputtextarea" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
-      "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
-      "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-label-value":          { "path": "ojs/ojlabelvalue" },
@@ -225,7 +188,6 @@
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
-      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
   }

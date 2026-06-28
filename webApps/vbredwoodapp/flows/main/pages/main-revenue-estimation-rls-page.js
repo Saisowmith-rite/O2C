@@ -133,26 +133,13 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       return band ? (band.months || []) : [];
     }
 
-    /* Month objects for the selected year filter — SAME references as
-       newRls_headcountYears, so editing $current.data.value writes straight back. */
-    getHcMonthsArray(years, filter) {
-      return this._hcMonths(years, filter);
-    }
-
-    /* Average headcount across the selected months (2 dp) for the Avg cell. */
-    hcAvg(years, filter) {
-      const months = this._hcMonths(years, filter);
-      const sum = months.reduce((s, m) => s + (parseFloat(m.value) || 0), 0);
-      return (months.length ? sum / months.length : 0).toFixed(2);
-    }
-
     /* oj-table columns: frozen Metric label, one column per month, frozen Avg */
     getRlsHcColumns(years, filter) {
       const months = this._hcMonths(years, filter);
       const cols = [
         { headerText: 'Metric', field: 'metric', width: 110, sortable: 'disabled', resizable: 'disabled', frozenEdge: 'start' },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.monthId, width: 96, ...VAL, template: 'hcCellTmpl' }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.monthId, width: 88, ...VAL }));
       cols.push({ headerText: 'Avg', field: '_avg', width: 80, ...VAL, frozenEdge: 'end' });
       return cols;
     }
@@ -163,7 +150,7 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       const sum = months.reduce((s, m) => s + (parseFloat(m.value) || 0), 0);
       const avg = months.length ? sum / months.length : 0;
       const row = { _id: 'hc', metric: 'Headcount', _avg: avg.toFixed(2) };
-      months.forEach(m => { row[m.monthId] = parseInt(m.value, 10) || 0; });
+      months.forEach(m => { row[m.monthId] = m.value; });
       return new ArrayDataProvider([row], { keyAttributes: '_id' });
     }
 
@@ -183,16 +170,6 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       if (!filter || filter === 'all') return grandTotal || '—';
       const band = (Array.isArray(years) ? years : []).filter(b => b.groupId === filter)[0];
       return band ? band.revenue : (grandTotal || '—');
-    }
-
-    /* Monthly Headcount & Cost / Revenue Summary — narrow the month columns down
-       to a single year (each column carries a numeric `year`, set in loadRlsChain.js).
-       The Role column (no `year`) always stays; 'all'/empty keeps every column. */
-    filterMonthlySummaryColumns(allColumns, yearFilter) {
-      const cols = Array.isArray(allColumns) ? allColumns : [];
-      if (!yearFilter || yearFilter === 'all') return cols;
-      const year = Number(yearFilter);
-      return cols.filter(c => c.year == null || c.year === year);
     }
   }
 

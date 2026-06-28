@@ -58,27 +58,14 @@ define(['vb/action/actionChain'], (ActionChain) => {
       // Resolve the canonical opportunity_id from the master LOV (opportunity_name is
       // globally unique). createEstimation sends opportunity_id when available and
       // falls back to opportunity_name otherwise. A typed (new) opportunity has none.
-      //
-      // The selected opportunity is also the authoritative source for the Project
-      // Start / End dates (previously taken from the rate card in
-      // autofillFromModelChain). Default them here so the dates follow the
-      // opportunity regardless of which revenue model / rate card is picked. An
-      // opportunity with no captured dates leaves them blank. Changing the
-      // opportunity also resets the (start-date-dependent) Transition End Date.
-      var toDate = function(v) { return v ? String(v).substring(0, 10) : ''; };
       if (opp && oppMode !== 'create') {
         var masterOpps = ($page.variables.opportunityOptionsForNew
                           && $page.variables.opportunityOptionsForNew.data) || [];
         var match = masterOpps.find(function(o) { return o.opportunity_name === opp; });
         $page.variables.newEst_opportunityId = match ? match.opportunity_id : null;
-        $page.variables.newEst_startDate     = match ? toDate(match.opportunity_start_date) : '';
-        $page.variables.newEst_endDate       = match ? toDate(match.opportunity_end_date)   : '';
       } else {
         $page.variables.newEst_opportunityId = null;
-        $page.variables.newEst_startDate     = '';
-        $page.variables.newEst_endDate       = '';
       }
-      $page.variables.newEst_transitionEndDate = '';
 
       // Drop a model selection that is no longer valid. In rate-card mode that means
       // a model not on any rate card; with the full list every model stays valid.

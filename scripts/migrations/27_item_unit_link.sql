@@ -57,8 +57,9 @@ PROMPT ============================================================
 
 PROMPT -- POST /oc/masters/catalogue-items
 BEGIN
-  -- Idempotent redefine: DEFINE_TEMPLATE/DEFINE_HANDLER replace in place
-  -- (ORDS exposes no per-template/handler delete).
+  -- Idempotent redefine: ORDS has no DELETE_HANDLER, and DEFINE_HANDLER raises a
+  -- bare "null" error if this handler already exists (e.g. from core 03_ords_masters).
+  BEGIN ORDS.DELETE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items'); EXCEPTION WHEN OTHERS THEN NULL; END;
   ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items');
   ORDS.DEFINE_HANDLER(
     p_module_name=>'oc.masters', p_pattern=>'catalogue-items', p_method=>'POST',
@@ -85,8 +86,9 @@ END;
 
 PROMPT -- PUT /oc/masters/catalogue-items/:item_id
 BEGIN
-  -- Idempotent redefine: DEFINE_TEMPLATE/DEFINE_HANDLER replace in place
-  -- (ORDS exposes no per-template/handler delete).
+  -- Idempotent redefine: ORDS has no DELETE_HANDLER, and DEFINE_HANDLER raises a
+  -- bare "null" error if this handler already exists (e.g. from core 03_ords_masters).
+  BEGIN ORDS.DELETE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id'); EXCEPTION WHEN OTHERS THEN NULL; END;
   ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id');
   ORDS.DEFINE_HANDLER(
     p_module_name=>'oc.masters', p_pattern=>'catalogue-items/:item_id', p_method=>'PUT',

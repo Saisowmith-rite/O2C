@@ -264,18 +264,6 @@
   .oj-table-body-row:hover .oj-table-data-cell { background: #faf9f6 !important; }
   .oj-table-container { border: none !important; border-radius: 0 !important; }
 
-  /* ── Responsive tables: columns compress to fit the content width ──
-     Fixed layout makes the % column widths scale with the container (e.g.
-     when the nav drawer opens the panel narrows), instead of overflowing
-     and clipping the last columns. Long labels/values truncate with … */
-  .oj-table-element { table-layout: fixed !important; width: 100% !important; }
-  .oj-table-column-header-cell,
-  .oj-table-data-cell {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-  .oj-table-data-cell { white-space: nowrap; }
-
   /* ── Floating card ── */
   .page-floating-card { background:#fff; border:1px solid var(--rw-border); border-radius:4px;
                         margin-top:14px; box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow:hidden; }
@@ -1135,6 +1123,31 @@
                  on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
               Conversion Factor
             </div>
+            <div class="rw-nav-group" id="navGroupCatalogue">
+              <div class="rw-nav-sub-item"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
+                   on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
+                Catalogue
+                <span class="rw-nav-arrow"></span>
+              </div>
+              <div class="rw-nav-sub-group">
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
+                  Items
+                </div>
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
+                  Units
+                </div>
+                <div class="rw-nav-sub2-item"
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
+                  Item Grouping
+                </div>
+              </div>
+            </div>
             <div class="rw-nav-sub-item"
                  :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
@@ -1185,38 +1198,13 @@
 
       <div class="rw-nav-group" id="navGroupBilling">
         <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' || ($application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue') ? 'active' : '' ]]"
+             :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
           <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
           Revenue Definitions
           <span class="rw-nav-arrow"></span>
         </div>
         <div class="rw-nav-sub-group">
-          <div class="rw-nav-group" id="navGroupCatalogue">
-            <div class="rw-nav-sub-item"
-                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
-                 on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
-              Catalogue
-              <span class="rw-nav-arrow"></span>
-            </div>
-            <div class="rw-nav-sub-group">
-              <div class="rw-nav-sub2-item"
-                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
-                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
-                Item Grouping
-              </div>
-              <div class="rw-nav-sub2-item"
-                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
-                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
-                Units
-              </div>
-              <div class="rw-nav-sub2-item"
-                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
-                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
-                Items
-              </div>
-            </div>
-          </div>
           <div class="rw-nav-sub-item"
                :class="[[ $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
                on-click="[[$listeners.navRateCards]]">
@@ -1232,12 +1220,17 @@
         Project Estimations
       </div>
 
+      <div class="rw-nav-item"
+           :class="[[ $application.variables.activeNav === 'main-revenue-calculations' ? 'active' : '' ]]"
+           on-click="[[$listeners.navRevenueCalculations]]">
+        <span class="oj-ux-ico-calculator" style="font-size:14px;"></span>
+        Revenue Calculations
+      </div>
+
       <div class="rw-nav-group" id="navGroupAccrual">
         <div class="rw-nav-item"
              :class="[[ ($application.variables.activeNav === 'main-res-allocation'
-                        || $application.variables.activeNav === 'main-resalloc-list'
                         || $application.variables.activeNav === 'main-accrual-timesheet'
-                        || $application.variables.activeNav === 'main-timesheet-list'
                         || $application.variables.activeNav === 'main-accrual-list') ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupAccrual').classList.toggle('expanded'); } ]]">
           <span class="oj-ux-ico-calendar" style="font-size:14px;"></span>
@@ -1246,12 +1239,12 @@
         </div>
         <div class="rw-nav-sub-group">
           <div class="rw-nav-sub-item"
-               :class="[[ ($application.variables.activeNav === 'main-res-allocation' || $application.variables.activeNav === 'main-resalloc-list') ? 'active' : '' ]]"
+               :class="[[ $application.variables.activeNav === 'main-res-allocation' ? 'active' : '' ]]"
                on-click="[[$listeners.navResAllocation]]">
             Resource Allocation
           </div>
           <div class="rw-nav-sub-item"
-               :class="[[ ($application.variables.activeNav === 'main-accrual-timesheet' || $application.variables.activeNav === 'main-timesheet-list') ? 'active' : '' ]]"
+               :class="[[ $application.variables.activeNav === 'main-accrual-timesheet' ? 'active' : '' ]]"
                on-click="[[$listeners.navTimesheet]]">
             Timesheet
           </div>
@@ -1259,11 +1252,6 @@
                :class="[[ $application.variables.activeNav === 'main-accrual-list' ? 'active' : '' ]]"
                on-click="[[$listeners.navAccrualList]]">
             Accrual Confirmation
-          </div>
-          <div class="rw-nav-sub-item"
-               :class="[[ $application.variables.activeNav === 'main-estimation-lite-list' ? 'active' : '' ]]"
-               on-click="[[$listeners.navEstimationLite]]">
-            Estimation Lite
           </div>
         </div>
       </div>
@@ -1273,7 +1261,7 @@
              :class="[[ $application.variables.activeNav === 'main-users' ? 'active' : '' ]]"
              on-click="[[$listeners.navUsers]]">
           <span class="oj-ux-ico-contact-group" style="font-size:14px;"></span>
-          User Management
+          Users
         </div>
       </oj-bind-if>
 

@@ -12,16 +12,6 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Timesheet</button>
       <div style="flex:1;"></div>
-      <!-- T&M only: Sync Time while editable, Generate PDF once submitted. -->
-      <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && !$variables.submitted ]]">
-        <oj-button label="Sync Time" chroming="callToAction"
-                   on-oj-action="[[$listeners.syncTime]]"></oj-button>
-      </oj-bind-if>
-      <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && $variables.submitted ]]">
-        <oj-button label="Generate PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]">
-          <span slot="startIcon" class="oj-ux-ico-file-pdf"></span>
-        </oj-button>
-      </oj-bind-if>
       <oj-button label="Export CSV" chroming="outlined"
                  on-oj-action="[[$listeners.exportCsv]]"></oj-button>
     </div>
@@ -29,49 +19,18 @@
     <!-- Resource header -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Resource</h2>
-      <oj-form-layout max-columns="4" direction="row" label-edge="top">
-        <oj-label-value>
-          <span slot="label" class="form-label">Employee</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.employeeName ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Client Role</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.clientRole ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Bill Rate/hr</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ ($variables.currencySym || '') + $variables.billRate ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Project Name</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectName ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Project Code</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectCode ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Currency</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.currency ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
-          <span slot="label" class="form-label">Billing Status</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdResBillStatus ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <!-- Period (the whole month carried from the monthly timesheet page).
-             Shown here in the Resource header; the Date-Range filter stays wired
-             up but hidden (tsdShowFilter=false). -->
-        <oj-bind-if test="[[ !$variables.tsdShowFilter ]]">
-          <oj-label-value>
-            <span slot="label" class="form-label">Month</span>
-            <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdRangeLabel ]]"></oj-bind-text></span>
-          </oj-label-value>
-        </oj-bind-if>
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-input-text label-hint="Employee" value="[[ $variables.employeeName ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Client Role" value="[[ $variables.clientRole ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Billing Status" value="[[ $variables.tsdResBillStatus ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project" value="[[ $variables.projectName ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project Code" value="[[ $variables.projectCode ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Bill Rate/hr" value="[[ ($variables.currencySym || '') + $variables.billRate ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Currency" value="[[ $variables.currency ]]" readonly="true"></oj-input-text>
       </oj-form-layout>
     </div>
 
-    <!-- Filter bar (hidden for now) -->
-    <oj-bind-if test="[[ $variables.tsdShowFilter ]]">
+    <!-- Filter bar -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
       <oj-form-layout max-columns="3" label-edge="top">
@@ -88,7 +47,6 @@
         </div>
       </oj-bind-if>
     </div>
-    </oj-bind-if>
 
     <!-- Summary cards -->
     <div style="display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;">
@@ -137,60 +95,34 @@
             {"headerText":"Leave Hrs","template":"lvTmpl","width":"14%","sortable":"disabled"},
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
-          <!-- Day-level hours are editable only for T&M (BRD: T&M adjusts by line & date),
-               while the timesheet is Draft or Rejected ($variables.editable). Submitted
-               and Approved are read-only; Capacity / Milestone / Volume are always
-               read-only here. -->
           <template slot="blTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].billable_hours }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].leave }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
-            <!-- Task-level detail is hidden for now (tsdShowTasks=false); the button,
-                 dialog and load logic remain so it can be re-enabled by flipping the flag. -->
-            <oj-bind-if test="[[ $variables.tsdShowTasks ]]">
-              <oj-button label="View tasks" chroming="borderless" display="icons"
-                         title="View tasks for this day"
-                         on-oj-action="[[ function(){
-                           $page.variables.tsdDayLabel = cell.row.entry_date;
-                           $page.variables.tsdDayTasks = cell.row.tasks || [];
-                           $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
-                           document.getElementById('tsdTasksDialog').open();
-                         } ]]">
-                <span slot="startIcon" class="oj-ux-ico-information"></span>
-              </oj-button>
-            </oj-bind-if>
+            <oj-button label="View tasks" chroming="borderless" display="icons"
+                       title="View tasks for this day"
+                       on-oj-action="[[ function(){
+                         $page.variables.tsdDayLabel = cell.row.entry_date;
+                         $page.variables.tsdDayTasks = cell.row.tasks || [];
+                         $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
+                         document.getElementById('tsdTasksDialog').open();
+                       } ]]">
+              <span slot="startIcon" class="oj-ux-ico-information"></span>
+            </oj-button>
           </template>
         </oj-table>
       </div>
-      <div style="padding:12px 20px; display:flex; align-items:center; justify-content:flex-end; gap:8px; border-top:1px solid var(--rw-border);">
-        <oj-bind-if test="[[ $variables.revenueModel !== 'T&M' ]]">
-          <span style="font-size:12px; color:var(--rw-slate); margin-right:auto;">
-            <span class="oj-ux-ico-information" style="font-size:13px; margin-right:6px;"></span>
-            Read-only — day-level adjustments apply to T&amp;M projects only.
-          </span>
-        </oj-bind-if>
-        <!-- T&M, editable (not submitted, or reopened): Save + Submit. -->
-        <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && !$variables.submitted ]]">
-          <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
-          <oj-button label="Submit Timesheet" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
-        </oj-bind-if>
-        <!-- T&M, submitted: locked. Editable again only after the approver rejects it. -->
-        <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && $variables.submitted ]]">
-          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Submitted — locked</span>
-          <span style="font-size:12px; color:var(--rw-slate);">
-            <span class="oj-ux-ico-lock-locked" style="font-size:13px; margin-right:6px;"></span>
-            No changes allowed once confirmed. Editable only if rejected by the approver.
-          </span>
-        </oj-bind-if>
+      <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--rw-border);">
+        <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
       </div>
     </div>
 

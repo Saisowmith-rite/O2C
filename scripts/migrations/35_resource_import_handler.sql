@@ -77,22 +77,15 @@ BEGIN
                  WHEN 'non-billable' THEN 'Non-Billable'
                  ELSE INITCAP(v_billing_raw) END;
   v_restype := CASE LOWER(v_restype_raw)
-                 WHEN 'employee'   THEN 'Employee'
-                 WHEN 'intern'     THEN 'Employee'
+                 WHEN 'employee' THEN 'Employee'
                  WHEN 'contractor' THEN 'Contractor'
-                 WHEN 'consultant' THEN 'Contractor'
-                 ELSE 'Employee' END;
+                 ELSE INITCAP(v_restype_raw) END;
 
-  -- country name -> id (fallback to country_code match)
+  -- country name -> id
   BEGIN
     SELECT country_id INTO v_country_id
       FROM oc_country WHERE UPPER(country_name) = UPPER(v_country_nm) AND ROWNUM = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN
-    BEGIN
-      SELECT country_id INTO v_country_id
-        FROM oc_country WHERE UPPER(country_code) = UPPER(v_country_nm) AND ROWNUM = 1;
-    EXCEPTION WHEN NO_DATA_FOUND THEN v_country_id := NULL; END;
-  END;
+  EXCEPTION WHEN NO_DATA_FOUND THEN v_country_id := NULL; END;
 
   -- corp role (by name + grade)
   BEGIN
@@ -129,7 +122,7 @@ BEGIN
       SELECT erls.bill_rate_per_hr, erls.corp_rate_per_hr, crm.role_name
         INTO v_bill_rate, v_corp_cost, v_rls_client_role
         FROM oc_est_rls_line erls
-        LEFT JOIN oc_role_catalogue crm ON crm.role_id = erls.client_role_id
+        LEFT JOIN oc_corp_role_master crm ON crm.role_id = erls.client_role_id
        WHERE erls.estimation_id = v_est_id
          AND ( UPPER(crm.role_name)   = UPPER(v_match)
             OR UPPER(erls.role_name)  = UPPER(v_match) )

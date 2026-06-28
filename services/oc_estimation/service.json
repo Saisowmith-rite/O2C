@@ -8,7 +8,7 @@
   "servers": [
     {
       "url": "vb-catalog://backends/oc_estimation",
-      "description": "ORDS o2c_dev schema (resolved via VBCS catalog)"
+      "description": "ORDS o2c_uat schema (resolved via VBCS catalog)"
     }
   ],
   "paths": {
@@ -242,7 +242,6 @@
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
         ],
-        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "user": { "type": "string" }, "newModel": { "type": "string" } } } } } },
         "responses": {
           "200": {
             "description": "New estimation IDs",
@@ -882,11 +881,10 @@
           "months": { "type": "array", "items": {
             "type": "object",
             "properties": {
-              "periodYear":  { "type": "integer" },
-              "periodMonth": { "type": "integer" },
-              "monthIndex":  { "type": "integer" },
-              "headcount":   { "type": "number" },
-              "isOverride":  { "type": "string" }
+              "period_year":  { "type": "integer" },
+              "period_month": { "type": "integer" },
+              "headcount":    { "type": "number" },
+              "is_override":  { "type": "string" }
             }
           }},
           "user": { "type": "string" }
@@ -963,8 +961,7 @@
               "item_name":          { "type": "string" },
               "unit_id":            { "type": "integer" },
               "unit_name":          { "type": "string" },
-              "rate_card_line_id":  { "type": "integer" },
-              "monthly_estimated_volume": { "type": "number" }
+              "rate_card_line_id":  { "type": "integer" }
             }
           }}
         }

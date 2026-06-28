@@ -10,7 +10,7 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
         "itemType": "accrualRowType",
-        "keyAttributes": "project_pk",
+        "keyAttributes": "project_id",
         "data": []
       }
     },
@@ -18,7 +18,7 @@
     "KEYWORD_FILTER_ATTRIBUTES": {
       "type": "any",
       "input": "none",
-      "defaultValue": ["project_number", "project_name", "client", "opportunity", "contract"]
+      "defaultValue": ["project_id", "project_name", "client", "opportunity", "contract"]
     },
     "accrualsDPV": {
       "type": "ojs/ojlistdataproviderview",
@@ -51,6 +51,10 @@
               "label": "Revenue Model",
               "options": { "optionsData": "[[ $page.variables.modelFilterOptADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
             },
+            "StatusFilter": {
+              "label": "Status",
+              "options": { "optionsData": "[[ $page.variables.statusFilterOptADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
+            },
             "CurrencyFilter": {
               "label": "Currency",
               "options": { "optionsData": "[[ $page.variables.currencyFilterOptADP ]]", "optionsKeys": { "label": "label", "value": "value" } }
@@ -76,7 +80,6 @@
       "defaultValue": { "itemType": "lovOptionType", "keyAttributes": "value", "data": [] }
     },
     "pendingOpenProject": { "type": "string", "defaultValue": "", "input": "none" },
-    "pendingOpenProjectPk": { "type": "number", "defaultValue": null, "input": "none" },
     "openDetailTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "openAccrualDetailChain" }] }
@@ -84,9 +87,9 @@
   },
   "types": {
     "accrualRowType": {
-      "project_pk": "number", "project_number": "string", "project_name": "string",
-      "client": "string", "opportunity": "string", "contract": "string",
-      "currency": "string", "model": "string"
+      "project_id": "string", "project_name": "string", "client": "string",
+      "opportunity": "string", "contract": "string", "currency": "string",
+      "model": "string", "status": "string", "accrual_id": "number"
     },
     "lovOptionType": { "value": "string", "label": "string" },
     "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" }

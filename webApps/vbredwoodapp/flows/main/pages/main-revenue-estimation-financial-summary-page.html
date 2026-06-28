@@ -66,42 +66,6 @@
 
     </div>
 
-    <!-- HEADER DETAILS (collapsible) -->
-    <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 24px; cursor:pointer; user-select:none;"
-           on-click="[[ function(){ $page.variables.headerExpanded = !$page.variables.headerExpanded; } ]]">
-        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Header Details</div>
-        <span style="font-size:12px; color:#94A3B8;">
-          <oj-bind-if test="[[ $variables.headerExpanded ]]">&#9650;</oj-bind-if>
-          <oj-bind-if test="[[ !$variables.headerExpanded ]]">&#9660;</oj-bind-if>
-        </span>
-      </div>
-      <oj-bind-if test="[[ $variables.headerExpanded ]]">
-        <div style="padding:0 24px 20px; border-top:1px solid #F1F5F9;">
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Client Name"      value="[[ $variables.clientName ]]"      readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Opportunity Name" value="[[ $variables.opportunityName ]]" readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Revenue Model"    value="[[ $variables.revenueModel ]]"    readonly="true"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Rate Card Currency"                   value="[[ $variables.currencyCode ]]"                     readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Revenue Model Definition (Rate Card)" value="[[ $variables.rateCardNumber || '— not linked' ]]" readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Contract Number"                      value="[[ $variables.contractNumber ]]"                   readonly="true" placeholder="—"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-            <oj-input-text label-hint="Project Number"     value="[[ $variables.projectNumber ]]" readonly="true" placeholder="—"></oj-input-text>
-            <oj-input-text label-hint="Project Start Date" value="[[ $variables.startDate ]]"     readonly="true"></oj-input-text>
-            <oj-input-text label-hint="Project End Date"   value="[[ $variables.endDate ]]"       readonly="true"></oj-input-text>
-          </oj-form-layout>
-          <oj-form-layout max-columns="3" label-edge="top" style="margin-top:4px;">
-            <oj-input-text label-hint="Transition End Date" value="[[ $variables.transEndDate ]]"   readonly="true" placeholder="—"></oj-input-text>
-            <oj-input-text label-hint="Duration (Months)"   value="[[ $variables.durationMonths ]]" readonly="true"></oj-input-text>
-            <div></div>
-          </oj-form-layout>
-        </div>
-      </oj-bind-if>
-    </div>
-
     <!-- Tab row + Currency toggle -->
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
 
@@ -112,7 +76,7 @@
         <oj-option value="calendarYear">Calendar Year</oj-option>
       </oj-buttonset-one>
 
-      <!-- Right controls: All Years dropdown (MoM only) + local currency/USD toggle -->
+      <!-- Right controls: All Years dropdown (MoM only) + INR/USD toggle -->
       <div style="display:flex; align-items:center; gap:8px;">
 
         <oj-bind-if test="[[ $variables.activeTab === 'monthOnMonth' ]]">
@@ -125,25 +89,10 @@
           </oj-select-single>
         </oj-bind-if>
 
-        <!-- Only offer a currency toggle when the rate card's local currency differs
-             from USD. A USD rate card has nothing to convert, so show USD only.
-             Two oj-buttons (not an oj-buttonset-one with a dynamically-valued
-             oj-option) — oj-buttonset-one snapshots its options at init, so an
-             option whose value/label is a late-bound expression renders empty. -->
-        <oj-bind-if test="[[ $variables.currencyCode !== 'USD' ]]">
-          <div style="display:inline-flex; gap:0;">
-            <oj-button
-              chroming="[[ $variables.activeCurrency === 'USD' ? 'outlined' : 'solid' ]]"
-              on-oj-action="[[ function(){ $page.variables.activeCurrency = $page.variables.currencyCode; } ]]">
-              <oj-bind-text value="[[ $variables.currencyCode ]]"></oj-bind-text>
-            </oj-button>
-            <oj-button
-              chroming="[[ $variables.activeCurrency === 'USD' ? 'solid' : 'outlined' ]]"
-              on-oj-action="[[ function(){ $page.variables.activeCurrency = 'USD'; } ]]">
-              USD
-            </oj-button>
-          </div>
-        </oj-bind-if>
+        <oj-buttonset-one value="{{ $variables.activeCurrency }}" chroming="outlined">
+          <oj-option value="INR">INR</oj-option>
+          <oj-option value="USD">USD</oj-option>
+        </oj-buttonset-one>
 
       </div>
 
@@ -153,58 +102,79 @@
          YEAR ON YEAR TAB
     ============================================================ -->
     <oj-bind-if test="[[ $variables.activeTab === 'yearOnYear' ]]">
-      <div>
+      <div :class="[[ $page.functions.hasTransition($variables.pnlVersion) ? '' : 'yoy-no-trans' ]]">
 
-        <!-- P&L Summary – YoY (one column per contract year: Year 1, Year 2, Year 3, …) -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:20px;overflow:hidden;">
-          <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">P&amp;L Summary</span>
+        <!-- P&L Summary – YoY -->
+        <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
+          <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+            <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#374151;">P&amp;L Summary</span>
           </div>
           <div style="overflow-x:auto;">
-            <oj-table
-              id="yoyPnlTable"
-              data="[[ $page.functions.getYoyPnlDP($variables.pnlVersion, $variables.activeCurrency, $variables.revenueModel) ]]"
-              columns="[[ $page.functions.getYoyPnlColumns($variables.pnlVersion) ]]"
-              :row-class-name="[[ $page.functions.pnlRowClass ]]"
-              horizontal-grid-visible="enabled"
-              vertical-grid-visible="disabled"
-              selection-mode='{"row": "none", "column": "none"}'
-              class="oj-sm-width-full">
-              <template slot="pnlMetricTpl" data-oj-as="cell">
-                <span :class="[[ (cell.row._bold ? 'pnl-bold' : '') + (cell.row._indent ? ' pnl-indent' : '') ]]">
-                  <oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text>
-                </span>
-              </template>
-              <template slot="pnlValueTpl" data-oj-as="cell">
-                <span :class="[[ cell.row._bold ? 'pnl-bold' : '' ]]">
-                  <oj-bind-text value="[[ cell.data ]]"></oj-bind-text>
-                </span>
-              </template>
-            </oj-table>
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead>
+                <tr style="background:#F8F7F6; border-bottom:2px solid #E5E3E0;">
+                  <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; min-width:220px;">Metric</th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Total</th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 0 (Transition)<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Jan 26 – Mar 26)</span></th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 1<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Apr 26 – Dec 26)</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #F1F5F9;" :class="[[ $variables.revenueModel === 'Volume' ? 'pnl-row-volume-hidden' : '' ]]"><td style="padding:9px 16px; color:#374151;">Head Count</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('headCount','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('headCount','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('headCount','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Net Revenue</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('netRevenue','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('netRevenue','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('netRevenue','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;" :class="[[ $variables.revenueModel === 'Volume' ? 'pnl-row-volume-hidden' : '' ]]"><td style="padding:9px 16px; color:#374151;">Labor Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('laborRevenue','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('laborRevenue','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('laborRevenue','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Volume Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('volumeRevenue','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('volumeRevenue','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('volumeRevenue','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Revenue</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossRevenue','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossRevenue','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossRevenue','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Discount</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('discount','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('discount','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('discount','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Direct Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalDirectCosts','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalDirectCosts','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalDirectCosts','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Resource Costs</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('resourceCosts','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('resourceCosts','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('resourceCosts','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Other Direct Costs-Labor</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectLabor','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectLabor','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectLabor','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Other Direct Costs-Non Labor</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectNonLabor','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectNonLabor','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('otherDirectNonLabor','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Other Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalOtherCosts','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalOtherCosts','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalOtherCosts','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Travel</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('travel','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('travel','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('travel','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Contingency</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('contingency','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('contingency','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('contingency','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Commission</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('commission','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('commission','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('commission','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px 9px 28px; color:#374151;">Innovation Fund</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('innovationFund','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('innovationFund','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('innovationFund','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Direct Gross Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMargin','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMargin','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMargin','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Direct Gross Margin%</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMarginPct','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMarginPct','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('directGrossMarginPct','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Management Overheads</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('mgmtOverheads','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('mgmtOverheads','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('mgmtOverheads','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Gross Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMargin','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMargin','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMargin','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Margin%</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMarginPct','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMarginPct','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('grossMarginPct','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">SG&amp;A Costs</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('sgaCosts','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('sgaCosts','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('sgaCosts','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Total Costs</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalCosts','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalCosts','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('totalCosts','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:2px solid #E5E3E0; background:#FAFAFA;"><td style="padding:9px 16px; font-weight:700; color:#1E293B;">Operating Margin</td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMargin','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMargin','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; font-weight:700; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMargin','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr><td style="padding:9px 16px; color:#374151;">Operating Margin%</td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMarginPct','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMarginPct','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.yoy('operatingMarginPct','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Resource Information Summary – YoY (all revenue models) -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
-          <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
-            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
+        <!-- Resource Information Summary – YoY (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); overflow:hidden;">
+          <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+            <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#374151;">Resource Information Summary</span>
           </div>
           <div style="overflow-x:auto;">
-            <oj-table
-              id="yoyRsTable"
-              data="[[ $page.functions.getYoyRsDP($variables.pnlVersion, $variables.activeCurrency) ]]"
-              columns="[[ $page.functions.getYoyRsColumns($variables.pnlVersion) ]]"
-              horizontal-grid-visible="enabled"
-              vertical-grid-visible="disabled"
-              selection-mode='{"row": "none", "column": "none"}'
-              class="oj-sm-width-full">
-              <template slot="rsMetricTpl" data-oj-as="cell">
-                <span><oj-bind-text value="[[ cell.row.metric ]]"></oj-bind-text></span>
-              </template>
-              <template slot="rsValueTpl" data-oj-as="cell">
-                <span><oj-bind-text value="[[ cell.data ]]"></oj-bind-text></span>
-              </template>
-            </oj-table>
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <thead>
+                <tr style="background:#F8F7F6; border-bottom:2px solid #E5E3E0;">
+                  <th style="padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; min-width:220px;">Metric</th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Total</th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 0 (Transition)<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Jan 26 – Mar 26)</span></th>
+                  <th style="padding:10px 16px; text-align:right; font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Year 1<br/><span style="font-size:10px; font-weight:400; text-transform:none;">(Apr 26 – Dec 26)</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Billed Hours</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('billedHours','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('billedHours','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('billedHours','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Working Hours</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('workingHours','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('workingHours','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('workingHours','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Gross Bill Rate / Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('grossBillRate','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('grossBillRate','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('grossBillRate','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Net Bill Rate / Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('netBillRate','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('netBillRate','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('netBillRate','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Total Direct Cost / Working Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostWH','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostWH','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostWH','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Total Direct Cost / Billable Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostBH','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostBH','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('totalDirectCostBH','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr style="border-bottom:1px solid #F1F5F9;"><td style="padding:9px 16px; color:#374151;">Labor Cost / Working Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostWH','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostWH','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostWH','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+                <tr><td style="padding:9px 16px; color:#374151;">Labor Cost / Billable Hour</td><td style="padding:9px 16px; text-align:right; font-weight:600; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostBH','total',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostBH','y0',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td><td style="padding:9px 16px; text-align:right; color:#1E293B;"><oj-bind-text value="[[ $page.functions.rsYoy('laborCostBH','y1',$variables.activeCurrency,$variables.pnlVersion) ]]"></oj-bind-text></td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -246,8 +216,8 @@
           </div>
         </div>
 
-        <!-- Resource Information Summary – MoM (all revenue models) -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
+        <!-- Resource Information Summary – MoM (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>
@@ -308,8 +278,8 @@
           </div>
         </div>
 
-        <!-- Resource Information Summary – CY (all revenue models) -->
-        <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
+        <!-- Resource Information Summary – CY (Volume revenue model only) -->
+        <div :class="[[ $variables.revenueModel === 'Volume' ? '' : 'fs-section-hidden' ]]" style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow:hidden;">
           <div style="padding:14px 20px;border-bottom:1px solid #F1F5F9;">
             <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#374151;">Resource Information Summary</span>
           </div>

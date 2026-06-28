@@ -290,24 +290,8 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_body   CLOB := :body_text;
-  l_latest oc_estimation.is_latest%TYPE;
-  l_status oc_estimation.status%TYPE;
+  l_body CLOB := :body_text;
 BEGIN
-  -- Guard: superseded versions are locked; approved/rejected/cancelled are not editable.
-  SELECT is_latest, status INTO l_latest, l_status
-    FROM oc_estimation WHERE estimation_id = :id;
-  IF l_latest = 'N' THEN
-    :status_code := 409;
-    HTP.P('{"error":"This is a superseded version — locked. Edit the latest version instead."}');
-    RETURN;
-  END IF;
-  IF l_status NOT IN ('Draft','PendingL1','PendingL2') THEN
-    :status_code := 409;
-    HTP.P('{"error":"Estimation is ' || l_status || ' — cannot modify."}');
-    RETURN;
-  END IF;
-
   UPDATE oc_estimation
      SET estimation_name    = NVL(JSON_VALUE(l_body,'$.estimationName'),  estimation_name),
          opportunity_name   = NVL(JSON_VALUE(l_body,'$.opportunityName'), opportunity_name),
@@ -326,12 +310,9 @@ BEGIN
   IF SQL%ROWCOUNT = 0 THEN
     :status_code := 404; HTP.P('{"error":"Estimation not found"}');
   ELSE COMMIT; HTP.P('{"status":"updated"}'); END IF;
-EXCEPTION
-  WHEN NO_DATA_FOUND THEN
-    :status_code := 404; HTP.P('{"error":"Estimation not found"}');
-  WHEN OTHERS THEN
-    ROLLBACK; :status_code := 400;
-    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
     ~');
   COMMIT;
@@ -352,7 +333,6 @@ BEGIN
 DECLARE
   l_user VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   pkg_oc_estimation.save_estimation(:id, NVL(l_user,'system'));
   HTP.P('{"status":"saved","estimationId":' || :id || '}');
 EXCEPTION WHEN OTHERS THEN
@@ -487,14 +467,10 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  -- Bind :body_text to a local CLOB once; referencing the stream bind more than
-  -- once in the same statement raises ORA-17270 (duplicate stream parameter).
-  l_body   CLOB          := :body_text;
-  l_user   VARCHAR2(100) := JSON_VALUE(l_body,'$.user');
-  l_model  VARCHAR2(30)  := JSON_VALUE(l_body,'$.newModel');
+  l_user   VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
   l_new_id NUMBER;
 BEGIN
-  l_new_id := pkg_oc_estimation.copy_estimation(:id, NVL(l_user,'system'), l_model);
+  l_new_id := pkg_oc_estimation.copy_estimation(:id, NVL(l_user,'system'));
   :status_code := 201;
   HTP.P('{"newEstimationId":' || l_new_id || ',"status":"Draft"}');
 EXCEPTION WHEN OTHERS THEN
@@ -522,37 +498,6 @@ BEGIN
         FROM oc_estimation_history
        WHERE estimation_id = :id
        ORDER BY history_id DESC
-    ]');
-  COMMIT;
-END;
-/
-
-
--- ================================================================
--- VERSIONS  GET /oc/estimations/:id/versions
---   All version rows that share this estimation's number (the full
---   version chain V0.001, V0.002, …). Feeds the Version History dialog.
---   Ordered oldest → newest by row id (creation order).
--- ================================================================
-BEGIN
-  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/versions');
-  ORDS.DEFINE_HANDLER(
-    p_module_name => 'oc.estimation', p_pattern => ':id/versions', p_method => 'GET',
-    p_source_type => ORDS.source_type_collection_feed,
-    p_source => q'[
-      SELECT e.estimation_id,
-             e.estimation_number,
-             e.version_no,
-             e.is_latest,
-             e.status,
-             e.created_by,
-             TO_CHAR(e.created_on,   'YYYY-MM-DD HH24:MI') AS created_on,
-             e.l2_approved_by,
-             TO_CHAR(e.l2_approved_on,'YYYY-MM-DD HH24:MI') AS l2_approved_on
-        FROM oc_estimation e
-       WHERE e.estimation_number = (
-               SELECT estimation_number FROM oc_estimation WHERE estimation_id = :id)
-       ORDER BY e.estimation_id
     ]');
   COMMIT;
 END;
@@ -602,18 +547,7 @@ BEGIN
              r.country_id, oc.country_name, r.city,
              r.resource_count,
              r.allocation_pct, r.billable_hrs_per_day, r.utilization_pct,
-             COALESCE(
-               ll.bill_rate_per_hour,
-               (SELECT lbl.bill_rate_per_hour
-                  FROM oc_rc_labor_line lbl
-                 WHERE lbl.rate_card_id       = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
-                   AND UPPER(lbl.role_name)   = (SELECT UPPER(crm.role_name) FROM oc_corp_role_master crm WHERE crm.role_id = r.client_role_id AND ROWNUM = 1)
-                   AND UPPER(lbl.country)     = UPPER(oc.country_name)
-                   AND lbl.bill_rate_per_hour > 0
-                   AND ROWNUM = 1),
-               r.bill_rate_per_hr
-             ) AS bill_rate_per_hr,
-             r.corp_rate_per_hr,
+             r.bill_rate_per_hr, r.corp_rate_per_hr,
              r.cost_rate_per_hr, r.contractor_cost_per_hr,
              TO_CHAR(r.eff_start_date,      'YYYY-MM-DD') AS eff_start_date,
              TO_CHAR(r.transition_end_date, 'YYYY-MM-DD') AS transition_end_date,
@@ -781,7 +715,6 @@ BEGIN
     p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_rls_line SET is_active='N', updated_on=SYSTIMESTAMP
    WHERE line_id=:line_id AND estimation_id=:id;
   IF SQL%ROWCOUNT=0 THEN :status_code:=404; HTP.P('{"error":"RLS line not found"}');
@@ -836,7 +769,6 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -880,8 +812,14 @@ END;
 --            total_amount, monthly_amounts:{label:amount,...}}]
 -- ================================================================
 BEGIN
-  -- DEFINE_TEMPLATE/DEFINE_HANDLER are idempotent: re-running updates the
-  -- existing template and handler in place (ORDS exposes no per-template delete).
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers)
+  -- so the DEFINE_TEMPLATE/DEFINE_HANDLER below can recreate it idempotently.
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
+  COMMIT;
+EXCEPTION WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.estimation',
@@ -949,7 +887,13 @@ END;
 --        vendorName, description, months:[{label:"MMM YY",amount}], user}
 -- ================================================================
 BEGIN
-  -- DEFINE_TEMPLATE/DEFINE_HANDLER are idempotent (ORDS has no per-template delete).
+  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers).
+  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs/upsert');
+  COMMIT;
+EXCEPTION WHEN OTHERS THEN NULL;
+END;
+/
+BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
     p_pattern => ':id/other-costs/upsert');
   ORDS.DEFINE_HANDLER(
@@ -975,7 +919,6 @@ DECLARE
   l_year     NUMBER;
   l_month    NUMBER;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   -- Resolve cost_type_id by name; auto-create entry if not seeded
   BEGIN
     SELECT cost_type_id INTO l_type_id FROM oc_est_cost_type
@@ -1061,7 +1004,6 @@ BEGIN
     p_source => q'~
 DECLARE l_rows NUMBER;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_other_cost
      SET is_active = 'N', updated_on = SYSTIMESTAMP
    WHERE cost_id = :cost_id AND estimation_id = :id;
@@ -1119,7 +1061,6 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1164,7 +1105,6 @@ BEGIN
              v.item_id, ci.item_name,
              v.unit_id, cu.unit_name,
              v.rate_card_line_id,
-             v.monthly_estimated_volume,
              rcl.rate_type, rcl.baseline_volume, rcl.rate AS flat_rate,
              rcl.fixed_amount, rcl.deadband_applicable, rcl.deadband_type,
              v.is_active
@@ -1198,16 +1138,13 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
-        line_no           NUMBER PATH '$.lineNo',
-        item_id           NUMBER PATH '$.itemId',
-        unit_id           NUMBER PATH '$.unitId',
-        rate_card_line_id NUMBER PATH '$.rateCardLineId',
-        monthly_est_vol   NUMBER PATH '$.monthlyEstimatedVolume',
-        has_mev           VARCHAR2(5) EXISTS PATH '$.monthlyEstimatedVolume'
+        line_no          NUMBER PATH '$.lineNo',
+        item_id          NUMBER PATH '$.itemId',
+        unit_id          NUMBER PATH '$.unitId',
+        rate_card_line_id NUMBER PATH '$.rateCardLineId'
       )) jt
   ) LOOP
     MERGE INTO oc_est_vol_line dest
@@ -1217,18 +1154,11 @@ BEGIN
       item_id           = NVL(rec.item_id,           dest.item_id),
       unit_id           = NVL(rec.unit_id,           dest.unit_id),
       rate_card_line_id = NVL(rec.rate_card_line_id, dest.rate_card_line_id),
-      -- written only when the key is present: explicit null clears the value,
-      -- payloads that omit monthlyEstimatedVolume leave the stored value untouched
-      monthly_estimated_volume = CASE WHEN rec.has_mev = 'true'
-                                      THEN rec.monthly_est_vol
-                                      ELSE dest.monthly_estimated_volume END,
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
-      estimation_id, line_no, item_id, unit_id, rate_card_line_id,
-      monthly_estimated_volume, created_by
+      estimation_id, line_no, item_id, unit_id, rate_card_line_id, created_by
     ) VALUES (
-      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id,
-      rec.monthly_est_vol, l_user
+      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id, l_user
     );
     l_cnt := l_cnt + 1;
   END LOOP;
@@ -1284,7 +1214,6 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1358,7 +1287,6 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.rows[*]' COLUMNS (
@@ -1721,7 +1649,6 @@ BEGIN
              vm.line_id,
              vl.line_no,
              vl.rate_card_line_id,
-             vl.monthly_estimated_volume,
              vm.period_year,
              vm.period_month,
              vm.month_index,
@@ -2024,10 +1951,7 @@ BEGIN
       SELECT DISTINCT
              lbl.role_catalogue_id AS role_id,
              lbl.role_name         AS role_name,
-             lbl.band_grade        AS grade,
-             lbl.country           AS country,
-             TO_CHAR(lbl.effective_start_date, 'YYYY-MM-DD') AS effective_start_date,
-             TO_CHAR(lbl.effective_end_date,   'YYYY-MM-DD') AS effective_end_date
+             CAST(NULL AS VARCHAR2(10)) AS grade
         FROM oc_rc_labor_line lbl
         JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
        WHERE e.estimation_id = :id

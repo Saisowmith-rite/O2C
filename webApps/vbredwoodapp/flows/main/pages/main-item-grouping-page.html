@@ -138,10 +138,10 @@
 
 <!-- Item Grouping Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addGroupingDialog" dialog-title="[[ $variables.editingGroupingId ? 'Edit Item Grouping' : 'Add Item Grouping' ]]"
-           cancel-behavior="icon" style="min-width:600px;">
+           cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-validation-group id="groupingTracker" valid="{{ $variables.groupingTrackerValid }}">
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+    <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Grouping Name *" value="{{ $variables.newGroupingRecord.grouping_name }}"
                      required translations.required.message-detail="Grouping Name is required." placeholder="e.g. AMS"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newGroupingRecord.description }}"
