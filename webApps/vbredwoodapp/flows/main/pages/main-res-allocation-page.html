@@ -12,7 +12,6 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
-      <oj-button label="+ Add Resource" chroming="solid" on-oj-action="[[$listeners.openAddResource]]"></oj-button>
     </div>
 
     <!-- Project Header -->
@@ -27,8 +26,8 @@
         <oj-input-text label-hint="Opportunity Name" value="[[ $variables.ra_opp ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Opportunity Code" value="[[ $variables.ra_oppId ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Revenue Model" value="[[ $variables.ra_model ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Start Date" value="[[ $variables.ra_start ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="End Date" value="[[ $variables.ra_end ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project Start Date" value="[[ $variables.ra_start ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Project End Date" value="[[ $variables.ra_end ]]" readonly="true"></oj-input-text>
       </oj-form-layout>
     </div>
 
@@ -58,16 +57,6 @@
                   :style="[[ cell.row.billing === 'Billable' ? 'background:#E0F2FE;color:#0369A1;' : 'background:#F0FDF4;color:#166534;' ]]">
               <oj-bind-text value="[[ cell.row.billing ]]"></oj-bind-text>
             </span>
-          </template>
-          <template slot="viewTmpl" data-oj-as="cell">
-            <oj-button label="View details" chroming="borderless" display="icons"
-                       title="View all details"
-                       on-oj-action="[[ function(){
-                         $page.variables.viewResource = cell.row;
-                         document.getElementById('viewResourceDialog').open();
-                       } ]]">
-              <span slot="startIcon" class="oj-ux-ico-information"></span>
-            </oj-button>
           </template>
           <template slot="viewTmpl" data-oj-as="cell">
             <oj-button label="View details" chroming="borderless" display="icons"
