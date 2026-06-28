@@ -230,46 +230,121 @@ define([], () => {
 
     /**
      * Compute estimated revenue for a volume on a loaded volLine config.
-     * Dispatches to the correct pkg_oc_calc case based on rateType + deadbandType.
-     * Called live from on-value-changed handlers for instant feedback.
+     * Self-contained: uses local closures only — no this._xxx calls so it is
+     * safe in VBCS inline-handler context where `this` may not be the class instance.
      */
     computeVolRevJS(vol, line) {
       if (vol == null || vol === '' || Number(vol) <= 0) return 0;
       var v  = Number(vol);
-      var rt = line.rateType || 'Flat';
-      var mA = line.mbgApplicable || 'No';
+      var rt = line.rateType          || 'Flat';
+      var mA = line.mbgApplicable     || 'No';
       var mV = line.mbg;
       var db = line.deadbandApplicable || 'No';
-      var dt = line.deadbandType || null;
+      var dt = line.deadbandType       || null;
 
-      if (rt === 'Flat') {
-        if (db !== 'Yes' || !dt) {
-          return this._flat(v, line.rate, mA, mV);
-        } else if (dt === 'Flat') {
-          return this._flatFlatDb(v, line.rate, line.baseline, line.upPct, line.dnPct,
-                                  line.arcRate, line.rrcRate,
-                                  line.revenueCalcFrom || 'Entered Volume', mA, mV);
-        } else {
-          return this._flatTierDb(v, line.rate, line.baseline, line.upPct, line.dnPct,
-                                  line.tiers || [], dt === 'Tier Range Based',
-                                  line.revenueCalcFrom || 'Deadband', mA, mV);
-        }
-      } else if (rt === 'Slab Incremental') {
-        return this._slabIncr(v, line.slabs || [], mA, mV);
-      } else if (rt === 'Slab Bulk') {
-        return this._slabBulk(v, line.slabs || [], mA, mV);
-      } else if (rt === 'Fixed Amount') {
-        if (db !== 'Yes' || !dt) {
-          return this._fixedNoDb(v, line.fixedAmount, mA, mV);
-        } else if (dt === 'Flat') {
-          return this._fixedFlatDb(v, line.fixedAmount, line.baseline, line.upPct, line.dnPct,
-                                   line.arcRate, line.rrcRate, mA, mV);
-        } else {
-          return this._fixedTierDb(v, line.fixedAmount, line.baseline, line.upPct, line.dnPct,
-                                   line.tiers || [], dt === 'Tier Range Based',
-                                   line.revenueCalcFrom || 'Deadband', mA, mV);
-        }
+      function mbg(r) { return (mA === 'Yes' && mV != null && r < mV) ? mV : r; }
+      function r2(x)  { return Math.round(x * 100) / 100; }
+
+      /* ── Flat, no deadband ── */
+      if (rt === 'Flat' && (db !== 'Yes' || !dt)) {
+        return mbg(r2(v * (line.rate || 0)));
       }
+
+      /* ── Flat + Flat deadband ── */
+      if (rt === 'Flat' && dt === 'Flat') {
+        var rcf  = line.revenueCalcFrom || 'Entered Volume';
+        var vUp  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
+        var vLo  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
+        var base = r2((rcf === 'Baseline Volume' ? (line.baseline || 0) : v) * (line.rate || 0));
+        var adj  = v > vUp ?  r2((v - vUp) * (line.arcRate || 0))
+                 : v < vLo ? -r2((vLo - v) * (line.rrcRate || 0)) : 0;
+        return mbg(r2(base + adj));
+      }
+
+      /* ── Flat + Tier deadband (Tier Based / Tier Range Based) ── */
+      if (rt === 'Flat' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
+        var rcf2  = line.revenueCalcFrom || 'Deadband';
+        var vUp2  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
+        var vLo2  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
+        var base2 = r2(v * (line.rate || 0));
+        if (v >= vLo2 && v <= vUp2) return mbg(base2);
+        var isArc2 = v > vUp2;
+        var ref2   = isArc2 ? (rcf2 === 'Baseline' ? (line.baseline || 0) : vUp2)
+                            : (rcf2 === 'Baseline' ? (line.baseline || 0) : vLo2);
+        var off2   = isArc2 ? v - ref2 : ref2 - v;
+        var adj2   = 0;
+        var range2 = dt === 'Tier Range Based';
+        (line.tiers || []).forEach(function (t) {
+          if ((isArc2 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
+          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off2 : t.to;
+          if (off2 < fr) return;
+          var u = Math.min(off2, to) - fr + 1;
+          if (u <= 0) return;
+          var tr = range2 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
+          adj2 += isArc2 ? tr : -tr;
+        });
+        return mbg(r2(base2 + adj2));
+      }
+
+      /* ── Slab Incremental ── */
+      if (rt === 'Slab Incremental') {
+        var tot = 0;
+        (line.slabs || []).forEach(function (s) {
+          if (v < s.from) return;
+          var to3 = s.to == null ? v : s.to;
+          var u3  = Math.min(v, to3) - s.from + 1;
+          if (u3 > 0) tot += r2(u3 * (s.rate || 0));
+        });
+        return mbg(tot);
+      }
+
+      /* ── Slab Bulk ── */
+      if (rt === 'Slab Bulk') {
+        var rate4 = 0;
+        (line.slabs || []).some(function (s) {
+          if (v >= s.from && (s.to == null || v <= s.to)) { rate4 = s.rate || 0; return true; }
+        });
+        return mbg(r2(v * rate4));
+      }
+
+      /* ── Fixed Amount, no deadband ── */
+      if (rt === 'Fixed Amount' && (db !== 'Yes' || !dt)) {
+        return mbg(r2(line.fixedAmount || 0));
+      }
+
+      /* ── Fixed Amount + Flat deadband ── */
+      if (rt === 'Fixed Amount' && dt === 'Flat') {
+        var vUp5 = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
+        var vLo5 = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
+        var adj5 = v > vUp5 ?  r2((v - vUp5) * (line.arcRate || 0))
+                 : v < vLo5 ? -r2((vLo5 - v) * (line.rrcRate || 0)) : 0;
+        return mbg(r2((line.fixedAmount || 0) + adj5));
+      }
+
+      /* ── Fixed Amount + Tier deadband ── */
+      if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
+        var rcf6  = line.revenueCalcFrom || 'Deadband';
+        var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
+        var vLo6  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
+        if (v >= vLo6 && v <= vUp6) return mbg(r2(line.fixedAmount || 0));
+        var isArc6 = v > vUp6;
+        var ref6   = isArc6 ? (rcf6 === 'Baseline' ? (line.baseline || 0) : vUp6)
+                             : (rcf6 === 'Baseline' ? (line.baseline || 0) : vLo6);
+        var off6   = isArc6 ? v - ref6 : ref6 - v;
+        var adj6   = 0;
+        var range6 = dt === 'Tier Range Based';
+        (line.tiers || []).forEach(function (t) {
+          if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
+          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off6 : t.to;
+          if (off6 < fr) return;
+          var u = Math.min(off6, to) - fr + 1;
+          if (u <= 0) return;
+          var tr = range6 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
+          adj6 += isArc6 ? tr : -tr;
+        });
+        return mbg(r2((line.fixedAmount || 0) + adj6));
+      }
+
       return 0;
     }
   }
