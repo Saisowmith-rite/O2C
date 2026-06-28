@@ -70,13 +70,13 @@
       <oj-bind-if test="[[ $variables.ad_modelKey === 'tm' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Revenue = Billable Hours × Bill Rate/hr. Non-billable hours are excluded.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="tmTable" aria-label="T&amp;M Accrual" data="[[ $variables.tmRowsADP ]]" layout="fixed" style="width:100%; min-width:1520px;"
+          <oj-table id="tmTable" aria-label="T&amp;M Accrual" data="[[ $variables.tmRowsADP ]]" layout="fixed" style="width:100%; min-width:1650px;"
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"130px"},
               {"headerText":"Employee Name","field":"emp","width":"210px"},
-              {"headerText":"Cap Type","field":"cap_type","width":"100px"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"90px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
+              {"headerText":"Cap Type","field":"cap_type","width":"140px"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"130px"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"160px"},
               {"headerText":"Billable Hrs","field":"billable","width":"110px"},
               {"headerText":"Non-Billable Hrs","field":"nonbill","width":"130px"},
               {"headerText":"Client Role","field":"role","width":"140px"},
