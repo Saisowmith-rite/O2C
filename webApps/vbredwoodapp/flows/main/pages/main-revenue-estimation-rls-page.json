@@ -15,6 +15,54 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
     },
+
+    "filterCriterion": { "type": "any", "defaultValue": null },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/rlsSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": {
+        "$search": {
+          "filters": {
+            "BillingStatusFilter": {
+              "label": "Billing Status",
+              "options": {
+                "optionsData": "[[ $page.variables.billingStatusOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ResourceTypeFilter": {
+              "label": "Resource Type",
+              "options": {
+                "optionsData": "[[ $page.variables.resourceTypeOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any",
+      "defaultValue": ["role_name", "grade", "description", "resource_type", "billing_status", "client_role_name", "country_name", "city"],
+      "input": "none"
+    },
+    "rlsDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.rlsADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
     "monthlySummaryADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "any", "keyAttributes": "row_label", "data": [] }
@@ -160,6 +208,11 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] }
     }
   },
+  "types": {
+    "ojs/ojlistdataproviderview": {
+      "constructorType": "vb/InstanceFactory"
+    }
+  },
   "eventListeners": {
     "vbEnter": {
       "chains": [{ "chain": "loadRlsChain" }]
@@ -180,7 +233,8 @@
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
-      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search":      { "path": "oj-sp/smart-search/loader" }
     }
   }
 }

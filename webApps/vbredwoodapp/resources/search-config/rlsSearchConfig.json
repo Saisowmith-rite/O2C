@@ -1,0 +1,25 @@
+{
+  "description": "Resource Loading Sheet smart search configuration",
+  "filters": {
+    "BillingStatusFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Billing Status",
+      "options": {
+        "field": "billing_status",
+        "optionsData": "[[ $search.filters.BillingStatusFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.BillingStatusFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    },
+    "ResourceTypeFilter": {
+      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
+      "label": "Resource Type",
+      "options": {
+        "field": "resource_type",
+        "optionsData": "[[ $search.filters.ResourceTypeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ResourceTypeFilter.options.optionsKeys ]]"
+      },
+      "data": {}
+    }
+  }
+}
