@@ -13,6 +13,25 @@
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
           on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
 
+    <!-- Smart Search — keyword search + Billing Status / Resource Type filters over the resource table -->
+    <oj-sp-smart-search
+      id="rlsSmartSearch"
+      ask-disabled="true"
+      filter-criterion="{{ $variables.filterCriterion }}"
+      search-context="[[ $variables.searchContext ]]"
+      search-config="[[ $variables.searchConfiguration.provider ]]"
+      style="flex:1; min-width:240px; max-width:560px;">
+    </oj-sp-smart-search>
+
+    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
+      <button
+        style="white-space:nowrap; flex-shrink:0; color:#fff; background:transparent; border:1px solid rgba(255,255,255,0.6); border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px; font-size:13px;"
+        on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
+        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
+        Clear Filters
+      </button>
+    </oj-bind-if>
+
     <div style="flex:1;"></div>
 
     <!-- Estimation # chip -->
@@ -100,7 +119,7 @@
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
         <div style="overflow-x:auto;">
           <oj-table id="rlsMainTable" aria-label="Resource Loading"
-            data="[[ $variables.rlsADP ]]"
+            data="[[ $variables.rlsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 25}'
             columns='[
