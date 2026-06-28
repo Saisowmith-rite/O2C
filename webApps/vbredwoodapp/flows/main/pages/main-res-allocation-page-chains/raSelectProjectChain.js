@@ -42,13 +42,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.resourcesADP.data = [];
 
       try {
-        const response = await Actions.callRest(context, {
-          endpoint: 'oc_accrual/getProjectResources',
-          uriParams: { id: p.projPk },
-          queryParams: { nocache: Date.now() }
-        });
-        if (response.ok) {
-          $page.variables.resourcesADP.data = (response.body.items || []).map(function (r) {
+        const calls = [
+          Actions.callRest(context, {
+            endpoint: 'oc_accrual/getProjectResources',
+            uriParams: { id: p.projPk },
+            queryParams: { nocache: Date.now() }
+          })
+        ];
+        if (p.rcId) {
+          calls.push(Actions.callRest(context, {
+            endpoint: 'oc_ratecard/getLabourLines',
+            uriParams: { id: p.rcId }
+          }));
+        }
+        const [resResponse, labourResponse] = await Promise.all(calls);
+
+        if (resResponse.ok) {
+          $page.variables.resourcesADP.data = (resResponse.body.items || []).map(function (r) {
             return {
               res_id:      r.resource_number,
               alloc_pk:    r.allocation_id,
