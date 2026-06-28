@@ -138,48 +138,71 @@
 
       <!-- ── Milestone tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'milestone' ]]">
-        <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Milestone model: revenue is computed as P×Q from milestones achieved.</div>
-        <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
-            columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"7%"},
-              {"headerText":"Employee Name","field":"emp","width":"14%"},
-              {"headerText":"Cap Type","field":"cap_type","width":"8%"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"9%"},
-              {"headerText":"Billable Hrs","field":"billable","width":"9%"},
-              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"12%"},
-              {"headerText":"Client Role","field":"role","width":"13%"},
-              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"9%"},
-              {"headerText":"P×Q Revenue","template":"pqTmpl","width":"12%","sortable":"disabled"}
-            ]'>
-            <template slot="pqTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.pq_rev ]]"></oj-bind-text></strong></template>
-          </oj-table>
-        </div>
-        <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billing Milestones</div>
-        <div class="tbl-wrap" style="margin:0 20px;">
-          <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
-            columns='[
-              {"headerText":"Milestone Name","field":"name","width":"35%"},
-              {"headerText":"Due Date","field":"due","width":"20%"},
-              {"headerText":"Amount","field":"amount","width":"20%"},
-              {"headerText":"Billed?","template":"billedTmpl","width":"25%","sortable":"disabled"}
-            ]'>
-            <template slot="billedTmpl" data-oj-as="cell">
-              <span class="chip" :style="[[ cell.row.billed === 'Yes' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
-                <oj-bind-text value="[[ cell.row.billed ]]"></oj-bind-text>
-              </span>
-            </template>
-          </oj-table>
-        </div>
-        <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
-          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Balance to Go</div>
-          <div class="grid-3">
-            <div><div class="form-label">Total Effort (inception)</div><div style="font-size:13px;">2,640 hrs</div></div>
-            <div><div class="form-label">Effort to Go</div><div style="font-size:13px;">1,408 hrs</div></div>
-            <div><label class="form-label">PM Confirmation</label><oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"></oj-input-text></div>
+
+        <!-- Sub-navigation: Timesheet / Milestones / Balance to Go -->
+        <oj-tab-bar selection="{{ $variables.ad_msTab }}" display="all" edge="top"
+                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
+          <ul>
+            <li id="timesheet"><a href="#">Timesheet</a></li>
+            <li id="milestones"><a href="#">Milestones</a></li>
+            <li id="btg"><a href="#">Balance to Go</a></li>
+          </ul>
+        </oj-tab-bar>
+
+        <!-- Tab: Timesheet (per-resource P×Q) -->
+        <oj-bind-if test="[[ $variables.ad_msTab === 'timesheet' ]]">
+          <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Milestone model: revenue is computed as P×Q from milestones achieved.</div>
+          <div class="tbl-wrap" style="overflow-x:auto;">
+            <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
+              columns='[
+                {"headerText":"Emp ID","field":"emp_id","width":"7%"},
+                {"headerText":"Employee Name","field":"emp","width":"14%"},
+                {"headerText":"Cap Type","field":"cap_type","width":"8%"},
+                {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
+                {"headerText":"Total TS Hrs","field":"total_ts","width":"9%"},
+                {"headerText":"Billable Hrs","field":"billable","width":"9%"},
+                {"headerText":"Non-Billable Hrs","field":"nonbill","width":"12%"},
+                {"headerText":"Client Role","field":"role","width":"13%"},
+                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"9%"},
+                {"headerText":"P×Q Revenue","template":"pqTmpl","width":"12%","sortable":"disabled"}
+              ]'>
+              <template slot="pqTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.pq_rev ]]"></oj-bind-text></strong></template>
+            </oj-table>
           </div>
-        </div>
+        </oj-bind-if>
+
+        <!-- Tab: Milestones (billing milestones) -->
+        <oj-bind-if test="[[ $variables.ad_msTab === 'milestones' ]]">
+          <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billing Milestones</div>
+          <div class="tbl-wrap" style="margin:0 20px;">
+            <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
+              columns='[
+                {"headerText":"Milestone Name","field":"name","width":"35%"},
+                {"headerText":"Due Date","field":"due","width":"20%"},
+                {"headerText":"Amount","field":"amount","width":"20%"},
+                {"headerText":"Billed?","template":"billedTmpl","width":"25%","sortable":"disabled"}
+              ]'>
+              <template slot="billedTmpl" data-oj-as="cell">
+                <span class="chip" :style="[[ cell.row.billed === 'Yes' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
+                  <oj-bind-text value="[[ cell.row.billed ]]"></oj-bind-text>
+                </span>
+              </template>
+            </oj-table>
+          </div>
+        </oj-bind-if>
+
+        <!-- Tab: Balance to Go -->
+        <oj-bind-if test="[[ $variables.ad_msTab === 'btg' ]]">
+          <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
+            <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Balance to Go</div>
+            <div class="grid-3">
+              <div><div class="form-label">Total Effort (inception)</div><div style="font-size:13px;">2,640 hrs</div></div>
+              <div><div class="form-label">Effort to Go</div><div style="font-size:13px;">1,408 hrs</div></div>
+              <div><label class="form-label">PM Confirmation</label><oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"></oj-input-text></div>
+            </div>
+          </div>
+        </oj-bind-if>
+
       </oj-bind-if>
 
       <!-- ── Volume tab ── -->
