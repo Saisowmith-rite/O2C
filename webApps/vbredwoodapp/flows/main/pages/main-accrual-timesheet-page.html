@@ -9,8 +9,18 @@
   <div style="padding:20px 24px 36px;">
 
     <!-- Toolbar -->
-    <div class="rw-page-toolbar" style="padding-top:32px;">
+    <div class="rw-page-toolbar" style="padding-top:32px; align-items:flex-end; gap:12px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="min-width:130px;">
+        <oj-select-single label-hint="Month" label-edge="top" data="[[ $variables.monthOptionsADP ]]"
+                          value="{{ $variables.tsMonth }}" item-text="label"
+                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+      </div>
+      <div style="max-width:110px;">
+        <oj-input-number label-hint="Year" label-edge="top" value="{{ $variables.tsYear }}"
+                         min="2020" max="2035" step="1"
+                         on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-input-number>
+      </div>
       <div style="flex:1;"></div>
       <oj-button label="Sync Time" chroming="callToAction"
                  on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
@@ -63,17 +73,17 @@
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].leave }}"
-                           style="max-width:120px;"
+                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].billable }}"
-                           style="max-width:120px;"
+                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].nonbill }}"
-                           style="max-width:120px;"
+                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="revTmpl" data-oj-as="cell">
@@ -92,9 +102,16 @@
         <span style="font-size:13px; color:var(--rw-slate);">Total Revenue</span>
         <strong style="font-size:15px; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.tsTotalDisplay ]]"></oj-bind-text></strong>
       </div>
-      <div style="padding:0 20px 16px; display:flex; justify-content:flex-end; gap:8px;">
-        <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
-        <oj-button label="Submit" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+      <div style="padding:0 20px 16px; display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' && !$variables.tsEditMode ]]">
+          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Submitted</span>
+          <oj-button label="Edit Timesheet" chroming="solid"
+                     on-oj-action="[[ function(){ $page.variables.tsEditMode = true; } ]]"></oj-button>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsEditMode ]]">
+          <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
+          <oj-button label="Submit" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+        </oj-bind-if>
       </div>
     </div>
 

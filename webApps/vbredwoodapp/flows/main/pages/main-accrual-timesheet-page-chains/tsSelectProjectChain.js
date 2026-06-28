@@ -23,6 +23,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.tsRows = [];
         $page.variables.tsTotalDisplay = '';
         $page.variables.tsLastSynced = '';
+        $page.variables.tsPeriodStatus = '';
+        $page.variables.tsEditMode = true;
         return;
       }
 
@@ -47,6 +49,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           queryParams: { nocache: Date.now() }
         });
         var items = (response.ok && response.body.items) ? response.body.items : [];
+        // Period is "locked" once every row for the month is Submitted. The grid
+        // shows read-only until the user clicks Edit Timesheet (tsEditMode).
+        var submittedCount = items.filter(function (r) { return r.status === 'Submitted'; }).length;
+        var periodSubmitted = items.length > 0 && submittedCount === items.length;
+        $page.variables.tsPeriodStatus = periodSubmitted ? 'Submitted' : (items.length ? 'Draft' : '');
+        $page.variables.tsEditMode = !periodSubmitted;
         var rows = items.map(function (r) {
           return {
             ts_header_id: r.ts_header_id,
