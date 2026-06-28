@@ -1,7 +1,10 @@
 {
   "description": "Accrual Detail — Revenue Accrual. Model-specific revenue confirmation (front-end seed data).",
   "variables": {
-    "projectName": { "type": "string", "defaultValue": "O2C Implementation Phase 1", "input": "fromCaller" },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "accrualId": { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "ad_accrualNumber": { "type": "string", "defaultValue": "" },
+    "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -94,7 +97,9 @@
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "versionRowType", "keyAttributes": "version_id", "data": [] }
     },
-    "ad_hasVersions": { "type": "boolean", "defaultValue": false }
+    "ad_hasVersions": { "type": "boolean", "defaultValue": false },
+    "ad_lines": { "type": "any", "defaultValue": [], "input": "none" },
+    "ad_versions": { "type": "any", "defaultValue": [], "input": "none" }
   },
   "types": {
     "tmRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "country": "string", "rate_disp": "string", "calc_rev": "string" },
@@ -107,7 +112,7 @@
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "adLoadChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
+    "goBack": { "chains": [{ "chain": "adBackChain" }] },
     "viewTimesheet": { "chains": [{ "chain": "viewTimesheetChain" }] },
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
     "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] },
@@ -122,6 +127,7 @@
       "oj-radioset": { "path": "ojs/ojradioset" },
       "oj-option": { "path": "ojs/ojoption" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }

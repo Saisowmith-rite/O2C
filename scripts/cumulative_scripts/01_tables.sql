@@ -4056,6 +4056,7 @@ BEGIN
     CREATE TABLE oc_accrual_header (
       ACCRUAL_ID              NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       PROJECT_ID              NUMBER             NOT NULL,
+      ACCRUAL_NUMBER          VARCHAR2(60 CHAR),
       RATE_CARD_ID            NUMBER,
       CUSTOMER_NAME           VARCHAR2(200 CHAR),
       CONTRACT_NUMBER         VARCHAR2(50 CHAR),

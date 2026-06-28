@@ -1,0 +1,73 @@
+{
+  "description": "Accrual Confirmation — per-project accruals. Project header + Create Accrual + that project's accruals.",
+  "variables": {
+    "projectId":   { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+
+    "ap_projPk":   { "type": "number", "defaultValue": null },
+    "ap_projNum":  { "type": "string", "defaultValue": "" },
+    "ap_projName": { "type": "string", "defaultValue": "" },
+    "ap_client":   { "type": "string", "defaultValue": "" },
+    "ap_opp":      { "type": "string", "defaultValue": "" },
+    "ap_model":    { "type": "string", "defaultValue": "" },
+    "ap_currency": { "type": "string", "defaultValue": "" },
+    "ap_contract": { "type": "string", "defaultValue": "" },
+    "ap_start":    { "type": "string", "defaultValue": "" },
+    "ap_end":      { "type": "string", "defaultValue": "" },
+
+    "accrualsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "accrualRowType", "keyAttributes": "accrual_id", "data": [] }
+    },
+
+    "caYear":  { "type": "number", "defaultValue": 2026 },
+    "caMonth": { "type": "number", "defaultValue": 6 },
+    "monthOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "monthOptType", "keyAttributes": "value",
+        "data": [
+          { "value": 1, "label": "January" }, { "value": 2, "label": "February" },
+          { "value": 3, "label": "March" }, { "value": 4, "label": "April" },
+          { "value": 5, "label": "May" }, { "value": 6, "label": "June" },
+          { "value": 7, "label": "July" }, { "value": 8, "label": "August" },
+          { "value": 9, "label": "September" }, { "value": 10, "label": "October" },
+          { "value": 11, "label": "November" }, { "value": 12, "label": "December" }
+        ]
+      }
+    },
+
+    "ap_pendingAccrualId": { "type": "number", "defaultValue": null, "input": "none" },
+    "openAccrualTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "openAccrualChain" }] }
+    }
+  },
+  "types": {
+    "accrualRowType": {
+      "accrual_id": "number", "accrual_number": "string", "period_label": "string",
+      "period_year": "number", "period_month": "number", "revenue_model": "string",
+      "currency": "string", "status": "string", "revenue_disp": "string", "resources": "number"
+    },
+    "monthOptType": { "value": "number", "label": "string" }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "loadProjectAccrualsChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
+    "createAccrual": { "chains": [{ "chain": "createAccrualChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-number": { "path": "ojs/ojinputnumber" },
+      "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

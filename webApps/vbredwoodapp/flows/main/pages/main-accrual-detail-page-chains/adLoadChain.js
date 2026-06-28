@@ -24,6 +24,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page } = context;
+      const accrualId = $page.variables.accrualId;
       const name = $page.variables.projectName;
 
       function money(sym, n) {
@@ -31,19 +32,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return sym + Number(n).toLocaleString('en-US');
       }
 
-      // 1. Resolve the accrual for this project from the list.
+      // 1. Resolve the accrual by id (preferred) or fall back to project name.
       let header = null;
       try {
-        const listRes = await Actions.callRest(context, { endpoint: 'oc_accrual/getAccruals' });
-        if (listRes.ok) {
-          header = (listRes.body.items || []).find(function (r) { return r.project_name === name; });
+        if (accrualId != null) {
+          const oneRes = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/getAccrualById',
+            uriParams: { id: accrualId }
+          });
+          if (oneRes.ok) header = (oneRes.body.items || [])[0];
+        } else {
+          const listRes = await Actions.callRest(context, { endpoint: 'oc_accrual/getAccruals' });
+          if (listRes.ok) {
+            header = (listRes.body.items || []).find(function (r) { return r.project_name === name; });
+          }
         }
       } catch (e) { /* handled below */ }
 
       if (!header) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Not found',
-          message: 'No accrual found for ' + (name || 'project'),
+          message: 'No accrual found' + (name ? ' for ' + name : '') + '.',
           type: 'warning', displayMode: 'transient'
         });
         return;
@@ -53,7 +62,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const mm = ('0' + header.period_month).slice(-2);
 
       $page.variables.ad_accrualId = header.accrual_id;
-      $page.variables.ad_projName = name;
+      $page.variables.ad_accrualNumber = header.accrual_number || '';
+      $page.variables.ad_projPk = header.project_id;
+      $page.variables.ad_projName = header.project_name || name || '';
       $page.variables.ad_projNum = header.project_number;
       $page.variables.ad_contract = header.contract_number || '';
       $page.variables.ad_opp = header.opportunity_name || '';
@@ -67,7 +78,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ad_modelKey = modelKeyOf(header.revenue_model);
       $page.variables.ad_calcRev = money(sym, header.total_calc_revenue);
       $page.variables.ad_milestoneRev = money(sym, header.total_milestone_revenue);
-      $page.variables.ad_pageTitle = 'Accrual Detail — ' + name;
+      $page.variables.ad_pageTitle = 'Accrual Detail — ' +
+        (header.accrual_number ? header.accrual_number + ' · ' : '') + ($page.variables.ad_projName);
 
       // 2. Per-resource lines -> all four model grids.
       let lines = [];
@@ -81,7 +93,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.ad_resources = lines.length;
 
-      $page.variables.tmRowsADP.data = lines.map(function (r) {
+      const tmRows = lines.map(function (r) {
         return {
           emp_id: r.employee_id, emp: r.employee_name, cap_type: r.cap_type, cap_hrs: r.cap_hours,
           total_ts: r.total_ts_hours, billable: r.billable_hours, nonbill: r.non_billable_hours,
@@ -89,6 +101,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           rate_disp: money(sym, r.bill_rate_per_hr), calc_rev: money(sym, r.calculated_revenue)
         };
       });
+      $page.variables.tmRowsADP.data = tmRows;
+      // Plain array kept for the structured PDF export (adExportPdfChain).
+      $page.variables.ad_lines = tmRows;
 
       const capRows = lines.map(function (r) {
         return {
@@ -165,13 +180,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             };
           });
           $page.variables.accrualVersionsADP.data = vers;
+          $page.variables.ad_versions = vers;
           $page.variables.ad_hasVersions = vers.length > 0;
         } else {
           $page.variables.accrualVersionsADP.data = [];
+          $page.variables.ad_versions = [];
           $page.variables.ad_hasVersions = false;
         }
       } catch (e) {
         $page.variables.accrualVersionsADP.data = [];
+        $page.variables.ad_versions = [];
         $page.variables.ad_hasVersions = false;
       }
 
