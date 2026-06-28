@@ -21,9 +21,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       await Actions.navigateToPage(context, {
         page: 'main-rc-additional-info',
         params: {
-          rateCardId:     $page.variables.rateCardId || '',
-          rateCardNumber: $page.variables.headerRecord.rateCardNumber || '',
-          uom:            $page.variables.headerRecord.uom || ''
+          rateCardId:             $page.variables.rateCardId || '',
+          rateCardNumber:         $page.variables.headerRecord.rateCardNumber || '',
+          uom:                    $page.variables.headerRecord.uom || '',
+          returnEstimationId:     $page.variables.returnEstimationId || null,
+          returnEstimationNumber: $page.variables.returnEstimationNumber || ''
         }
       });
     }
