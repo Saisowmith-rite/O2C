@@ -131,10 +131,10 @@
 <!-- Add / Edit Project -->
 <oj-dialog drag-affordance="title-bar" id="projectDialog"
            dialog-title="[[ $variables.editingProjectId ? 'Edit Project' : 'New Project' ]]"
-           cancel-behavior="icon" style="min-width:640px;">
+           cancel-behavior="icon" style="min-width:720px; max-width:95vw;">
   <div slot="body">
     <oj-validation-group id="projTracker" valid="{{ $variables.projTrackerValid }}">
-    <oj-form-layout max-columns="2" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" colspan-wrap="wrap">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.client }}" item-text="label"
                         required translations.required.message-detail="Client Name is required." placeholder="Select client…"
@@ -157,35 +157,22 @@
                      placeholder="Auto from opportunity" readonly="true"></oj-input-text>
       <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
-                        required placeholder="Select model…"></oj-select-single>
-      <oj-input-text label-hint="Project Name *" value="{{ $variables.newProjectRecord.project_name }}"
-                     required placeholder="Enter project name"></oj-input-text>
-      <oj-input-date label-hint="Project Start Date *" value="{{ $variables.newProjectRecord.start_date }}"
-                     required placeholder="dd-mm-yyyy"
-                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Project End Date" value="{{ $variables.newProjectRecord.end_date }}"
-                     required translations.required.message-detail="Project End Date is required." placeholder="dd-mm-yyyy"
-                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
-                     placeholder="Auto on save" readonly="true"></oj-input-text>
-      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
-                     required translations.required.message-detail="Contract ID is required." placeholder="e.g. CTR-2026-004"></oj-input-text>
+                        required translations.required.message-detail="Revenue Model is required." placeholder="Select model…"></oj-select-single>
       <oj-input-text label-hint="Project Name *" value="{{ $variables.newProjectRecord.project_name }}"
                      required translations.required.message-detail="Project Name is required." placeholder="Enter project name"></oj-input-text>
       <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
                      placeholder="Auto on save" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
+                     required translations.required.message-detail="Contract ID is required." placeholder="e.g. CTR-2026-004"></oj-input-text>
       <oj-select-single label-hint="Functional Currency *" data="[[ $variables.currencyOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.currency }}" item-text="label"
                         required translations.required.message-detail="Functional Currency is required." placeholder="Select currency…"></oj-select-single>
-      <oj-input-date label-hint="Project Start Date" value="{{ $variables.newProjectRecord.start_date }}"
+      <oj-input-date label-hint="Project Start Date *" value="{{ $variables.newProjectRecord.start_date }}"
                      required translations.required.message-detail="Project Start Date is required." placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Project End Date" value="{{ $variables.newProjectRecord.end_date }}"
+      <oj-input-date label-hint="Project End Date *" value="{{ $variables.newProjectRecord.end_date }}"
                      required translations.required.message-detail="Project End Date is required." placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
-                        value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
-                        required translations.required.message-detail="Revenue Model is required." placeholder="Select model…"></oj-select-single>
     </oj-form-layout>
     </oj-validation-group>
   </div>
