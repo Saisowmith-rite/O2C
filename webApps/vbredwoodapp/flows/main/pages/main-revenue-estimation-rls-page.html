@@ -363,6 +363,8 @@
         <oj-input-date label-hint="Effective End Date"
                        value="{{ $variables.newRls_effEnd }}"
                        required translations.required.message-detail="Effective End Date is required." placeholder="dd-mm-yyyy"
+                       max="[[ $variables.projectEndDate || null ]]"
+                       help.instruction="Cannot be after the Project End Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
