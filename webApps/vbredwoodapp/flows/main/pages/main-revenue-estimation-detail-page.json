@@ -104,6 +104,15 @@
         "chains": [{ "chain": "navigateToCbdChain" }]
       }
     },
+    "rcCreateNavTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "navigateToCreateRcChain" }]
+      }
+    },
+    "estRateCardLinked":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "estRateCardId":        { "type": "number",  "defaultValue": null, "input": "none" },
     "estRateCardNumber":    { "type": "string",  "defaultValue": "", "input": "none" },
     "estEstimationNumber": { "type": "string",  "defaultValue": "", "input": "none" },

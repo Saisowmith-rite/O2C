@@ -10,6 +10,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.isFetching = true;
 
+      // Restore the "Back to Estimation" context when this rate card was opened from
+      // an estimation's "+ Create". Kept in sessionStorage (not just a fromCaller
+      // param) so the button survives page refreshes and sub-page round trips
+      // (Role Catalogue, UOM Billable, etc.). Cleared when opening a rate card from
+      // the list, creating a brand-new one, or returning to the estimation.
+      if (!$page.variables.returnEstimationId) {
+        try {
+          var retStr = sessionStorage.getItem('rcReturnEstimation');
+          if (retStr) {
+            var ret = JSON.parse(retStr);
+            if (ret && ret.id) {
+              $page.variables.returnEstimationId     = ret.id;
+              $page.variables.returnEstimationNumber = ret.number || '';
+            }
+          }
+        } catch (e) { /* no-op */ }
+      }
+
       try {
         await Actions.callChain(context, { chain: 'fetchLookupsChain' });
 

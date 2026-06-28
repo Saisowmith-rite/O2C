@@ -32,13 +32,21 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
       var rateCards = $page.variables.rateCardsRaw || [];
       // Prefer an Approved rate card; otherwise keep the first match (the list
-      // arrives newest-first).
+      // arrives newest-first). A typed (new) opportunity never matches.
       var rc = null;
-      rateCards.forEach(function(c) {
-        if (c.client_name !== client || c.opportunity_name !== opp || c.revenue_model !== model) { return; }
-        if (!rc || (c.status === 'Approved' && rc.status !== 'Approved')) { rc = c; }
-      });
-      if (!rc) { return; }
+      if ($page.variables.newEst_oppMode !== 'create') {
+        rateCards.forEach(function(c) {
+          if (c.client_name !== client || c.opportunity_name !== opp || c.revenue_model !== model) { return; }
+          if (!rc || (c.status === 'Approved' && rc.status !== 'Approved')) { rc = c; }
+        });
+      }
+      if (!rc) {
+        // No rate card backs this client+opportunity+model — the user fills currency,
+        // contract and dates manually. Drop any stale rate-card FK so the estimation
+        // is created unlinked (the detail page then prompts to create a rate card).
+        $page.variables.newEst_rateCardId = null;
+        return;
+      }
 
       var toDate = function(v) { return v ? String(v).substring(0, 10) : ''; };
 
