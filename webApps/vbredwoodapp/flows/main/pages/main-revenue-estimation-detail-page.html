@@ -209,12 +209,15 @@
                              value="[[ $variables.estRateCardNumber || '— not linked' ]]"
                              readonly="true">
               </oj-input-text>
-              <oj-bind-if test="[[ $variables.estRateCardNumber ]]">
+              <!-- Linked → View the rate card; not linked → + Create one (gates the section cards). -->
+              <oj-bind-if test="[[ $variables.estRateCardLinked ]]">
                 <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
                       on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
               </oj-bind-if>
-              <oj-bind-if test="[[ !$variables.estRateCardNumber && ($variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Labor / T&M') ]]">
-                <span style="font-size:11px; color:#DC2626; white-space:nowrap; display:inline-block; margin-top:4px;" title="Link a Rate Card to enable revenue calculation">Required for revenue</span>
+              <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
+                <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
+                      title="Create a Rate Card / Revenue Model Definition to proceed"
+                      on-click="[[ function(){ $page.variables.rcCreateNavTrigger = ($page.variables.rcCreateNavTrigger || 0) + 1; } ]]">+ Create</span>
               </oj-bind-if>
             </div>
           </oj-label-value>
