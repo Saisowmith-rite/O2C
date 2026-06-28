@@ -1,6 +1,7 @@
 {
   "description": "Role Catalogue page for Labor / T&M rate cards",
   "variables": {
+    "roleCatTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
     "rateCardId": {
       "type": "any",
       "defaultValue": null,
@@ -253,6 +254,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"

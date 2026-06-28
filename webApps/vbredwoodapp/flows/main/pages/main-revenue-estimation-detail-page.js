@@ -1,9 +1,19 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define([], () => {
+define(['ojs/ojcontext'], (Context) => {
   'use strict';
 
   class MainRevenueEstimationDetailPage {
+
+    /* Validate all editable fields inside an oj-validation-group; show inline messages if invalid. */
+    checkValidationGroup(trackerId) {
+      const tracker = document.getElementById(trackerId);
+      if (!tracker) return true;
+      if (tracker.valid === 'valid') return true;
+      tracker.showMessages();
+      tracker.focusOn('@firstInvalidShown');
+      return false;
+    }
 
     formatCurrency(amount, currencyCode) {
       if (amount == null || amount === '') return '—';

@@ -433,18 +433,20 @@
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
+      <oj-validation-group id="detRejectTracker" valid="{{ $variables.detRejectTrackerValid }}">
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-text-area label-hint="Rejection Comments (required)"
                       value="{{ $variables.rejectComments }}"
                       placeholder="Explain why this estimation is being rejected..."
-                      rows="4" required></oj-text-area>
+                      rows="4" required translations.required.message-detail="Rejection Comments are required."></oj-text-area>
       </oj-form-layout>
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Reject Estimation" chroming="outlined"
                  on-oj-action="[[ function(){
-                   if (!$page.variables.rejectComments) return;
+                   if (!$page.functions.checkValidationGroup('detRejectTracker')) return;
                    $page.variables.rejectDialogOpen = false;
                    $page.variables.workflowAction   = 'reject';
                    $page.variables.workflowTrigger  = ($page.variables.workflowTrigger||0)+1;

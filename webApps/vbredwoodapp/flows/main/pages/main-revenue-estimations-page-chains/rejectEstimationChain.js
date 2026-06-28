@@ -11,13 +11,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.rejectTargetId;
       var comments     = $page.variables.rejectComments;
 
-      if (!estimationId || !comments) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Rejection comments are required.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      if (!estimationId) return;
+
+      // Required field — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('estRejectTracker')) {
         return;
       }
 

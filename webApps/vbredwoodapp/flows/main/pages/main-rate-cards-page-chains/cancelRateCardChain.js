@@ -11,13 +11,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!rateCardId) return;
 
       var comments = ($page.variables.cancelComments || '').trim();
-      if (!comments) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Please provide a cancellation reason.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required field — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('rcCancelTracker')) {
         $page.variables.cancelConfirmDialogOpen = true;
         return;
       }

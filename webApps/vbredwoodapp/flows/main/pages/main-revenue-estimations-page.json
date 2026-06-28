@@ -245,6 +245,8 @@
     "rejectComments":           { "type": "string",  "defaultValue": "" },
     "rejectSuccessMsg":         { "type": "string",  "defaultValue": "",    "input": "none" },
     "cancelComments":           { "type": "string",  "defaultValue": "",    "input": "none" },
+    "estRejectTrackerValid":    { "type": "string",  "defaultValue": "",    "input": "none" },
+    "estCancelTrackerValid":    { "type": "string",  "defaultValue": "",    "input": "none" },
     "cancelSuccessMsg":         { "type": "string",  "defaultValue": "",    "input": "none" },
     "rejectDialogOpen":         { "type": "boolean", "defaultValue": false, "input": "none" },
     "rejectSuccessDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
