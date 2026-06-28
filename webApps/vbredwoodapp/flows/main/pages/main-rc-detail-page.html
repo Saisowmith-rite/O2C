@@ -621,16 +621,14 @@
         <!-- Add / Edit Labour Rate dialog -->
         <oj-dialog drag-affordance="title-bar" id="labourRateDialog"
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
-                   cancel-behavior="icon" style="min-width:1100px;">
+                   cancel-behavior="icon" style="min-width:760px;">
           <div slot="body">
             <oj-validation-group id="labourTracker" valid="{{ $variables.labourGroupValid }}">
-            <!-- 3-column dialog body, mirroring the page header pattern. oj-form-layout decides its
-                 column count as min(max-columns, floor(width / column-min-width)); at the old 900px
-                 dialog width each column fell under the default threshold and it collapsed to 2.
-                 Lowering --oj-form-layout-column-min-width to 16rem, plus the wider 1100px dialog,
-                 keeps all 3 columns. Each field is an oj-label-value: uppercase label in slot="label",
-                 label-edge=none field in slot="value" so every row aligns identically. -->
-            <oj-form-layout max-columns="3" direction="row" label-edge="top" class="labour-dlg-form"
+            <!-- 2-column dialog body. oj-form-layout decides its column count as
+                 min(max-columns, floor(width / column-min-width)); the 760px dialog plus a 16rem
+                 column-min-width keeps exactly 2 columns. Each field is an oj-label-value: uppercase
+                 label in slot="label", label-edge=none field in slot="value" so every row aligns. -->
+            <oj-form-layout max-columns="2" direction="row" label-edge="top" class="labour-dlg-form"
                             style="--oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
 
               <!-- Client Role -->
