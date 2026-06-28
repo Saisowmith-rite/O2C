@@ -16,6 +16,13 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
     },
 
+    "roleNameFilterADP":        { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "gradeFilterADP":           { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "clientRoleFilterADP":      { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "clientInterviewFilterADP": { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "countryFilterADP":         { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "cityFilterADP":            { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+
     "filterCriterion": { "type": "any", "defaultValue": null },
     "searchConfiguration": {
       "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
@@ -28,10 +35,17 @@
       "defaultValue": {
         "$search": {
           "filters": {
-            "BillingStatusFilter": {
-              "label": "Billing Status",
+            "RoleNameFilter": {
+              "label": "Role Name",
               "options": {
-                "optionsData": "[[ $page.variables.billingStatusOptions ]]",
+                "optionsData": "[[ $page.variables.roleNameFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "GradeFilter": {
+              "label": "Grade",
+              "options": {
+                "optionsData": "[[ $page.variables.gradeFilterADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
             },
@@ -39,6 +53,41 @@
               "label": "Resource Type",
               "options": {
                 "optionsData": "[[ $page.variables.resourceTypeOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "BillingStatusFilter": {
+              "label": "Billing Status",
+              "options": {
+                "optionsData": "[[ $page.variables.billingStatusOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ClientRoleFilter": {
+              "label": "Client Role",
+              "options": {
+                "optionsData": "[[ $page.variables.clientRoleFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ClientInterviewFilter": {
+              "label": "Client Interview",
+              "options": {
+                "optionsData": "[[ $page.variables.clientInterviewFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CountryFilter": {
+              "label": "Country",
+              "options": {
+                "optionsData": "[[ $page.variables.countryFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CityFilter": {
+              "label": "City",
+              "options": {
+                "optionsData": "[[ $page.variables.cityFilterADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
             }
