@@ -141,6 +141,21 @@
       "defaultValue": "",
       "input": "none"
     },
+    "labourGroupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "labourGroupValidCM": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
+    "rejectGroupValid": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "currenciesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
