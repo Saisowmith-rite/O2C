@@ -64,23 +64,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         // ── Step 3: Save monthly volumes for each line ───────────────────────
+        // Read session storage — saveVolToSession writes here from the handler;
+        // this bypasses any VBCS reactive-proxy snapshot issue where $page.variables
+        // may not reflect mutations made to nested objects.
+        var sessionData = {};
+        try {
+          var rawSess = window.sessionStorage.getItem('volEst_' + estimationId);
+          if (rawSess) sessionData = JSON.parse(rawSess);
+        } catch (e) {}
+
         var errors = [];
         for (var i = 0; i < volLines.length; i++) {
           var vl     = volLines[i];
           var dbId   = rcLineToDbLine[vl.line_id];
           if (!dbId) { errors.push('No DB line_id for ' + vl.item_name); continue; }
 
-          // Build months payload — only include months with an entered volume
+          var sessLine = sessionData[vl.line_id] || {};
+
+          // Build months payload
           var monthsPayload = [];
           months.forEach(function(m, idx) {
-            var entry = vl.monthly[m.key] || {};
-            // Send all months (null volume is valid — clears the entry)
+            var entry    = vl.monthly[m.key] || {};
+            var sessEntry = sessLine[m.key];
+            // Session storage is the most recent explicit user input; in-memory is fallback.
+            var vol = (sessEntry && sessEntry.v != null) ? sessEntry.v
+                    : (entry.v != null ? entry.v : null);
             var parts = m.key.split('-');
             monthsPayload.push({
               periodYear:  parseInt(parts[0], 10),
               periodMonth: parseInt(parts[1], 10),
               monthIndex:  idx + 1,
-              estVolume:   (entry.v != null) ? Number(entry.v) : null
+              estVolume:   (vol != null) ? Number(vol) : null,
+              estRevenue:  (entry.r != null) ? Number(entry.r) : null
             });
           });
 
