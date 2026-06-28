@@ -1132,9 +1132,9 @@
               </div>
               <div class="rw-nav-sub-group">
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
-                  Items
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
+                  Item Grouping
                 </div>
                 <div class="rw-nav-sub2-item"
                      :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
@@ -1142,9 +1142,9 @@
                   Units
                 </div>
                 <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
-                  Item Grouping
+                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
+                  Items
                 </div>
               </div>
             </div>

@@ -150,8 +150,11 @@
                         required translations.required.message-detail="Opportunity Name is required." placeholder="Select opportunity…"
                         on-value-changed="[[ function(ev){
                           var code = ($page.variables.projOppCodeMap || {})[ev.detail.value] || '';
+                          var model = ($page.variables.projOppModelMap || {})[ev.detail.value] || '';
+                          var patch = { opportunity_id: code };
+                          if (model) patch.revenue_model = model;
                           $page.variables.newProjectRecord =
-                            Object.assign({}, $page.variables.newProjectRecord, { opportunity_id: code });
+                            Object.assign({}, $page.variables.newProjectRecord, patch);
                         } ]]"></oj-select-single>
       <oj-input-text label-hint="Opportunity Code" value="{{ $variables.newProjectRecord.opportunity_id }}"
                      placeholder="Auto from opportunity" readonly="true"></oj-input-text>
