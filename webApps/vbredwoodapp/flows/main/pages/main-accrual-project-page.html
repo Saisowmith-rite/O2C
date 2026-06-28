@@ -82,7 +82,8 @@
       </div>
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-input-date label-hint="Accrual Period (pick any date in the month)"
-                       value="{{ $variables.caDate }}"></oj-input-date>
+                       value="{{ $variables.caDate }}"
+                       date-picker='{"changeMonth":"select","changeYear":"select","yearRange":"c-10:c+10"}'></oj-input-date>
       </oj-form-layout>
     </div>
     <div slot="footer">
