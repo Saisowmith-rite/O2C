@@ -39,7 +39,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.tsProjectsMap = map;
         $page.variables.projectNameOptionsADP.data = opts;
 
-        // Do NOT auto-select a project — the user picks one. Selecting it
+        // If opened from Accrual Detail ("View Timesheet"), preselect the period
+        // and project so that month's timesheet loads automatically. Set the
+        // period BEFORE the project name so tsSelectProjectChain reads the right
+        // year/month when its onValueChanged fires.
+        if ($page.variables.year != null) { $page.variables.tsYear = $page.variables.year; }
+        if ($page.variables.month != null) { $page.variables.tsMonth = $page.variables.month; }
+
+        var preselect = $page.variables.projectName;
+        if (preselect && map[preselect]) {
+          $page.variables.selectedProjectName = preselect;
+        }
+        // Otherwise do NOT auto-select — the user picks one. Selecting it
         // (selectedProjectName onValueChanged) triggers tsSelectProjectChain.
       } catch (err) {
         if (err.name === 'AbortError') return;

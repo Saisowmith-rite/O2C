@@ -19,6 +19,8 @@
     "ad_currency":     { "type": "string", "defaultValue": "" },
     "ad_status":       { "type": "string", "defaultValue": "" },
     "ad_month":        { "type": "string", "defaultValue": "2026-06" },
+    "ad_periodYear":   { "type": "number", "defaultValue": null, "input": "none" },
+    "ad_periodMonth":  { "type": "number", "defaultValue": null, "input": "none" },
     "ad_model":        { "type": "string", "defaultValue": "" },
     "ad_modelKey":     { "type": "string", "defaultValue": "tm" },
     "ad_calcRev":      { "type": "string", "defaultValue": "" },
@@ -100,7 +102,7 @@
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "adLoadChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
-    "viewTimesheet": { "chains": [{ "parameters": { "page": "main-accrual-timesheet", "nav": "main-accrual-timesheet" }, "chain": "accrualNavChain" }] },
+    "viewTimesheet": { "chains": [{ "chain": "viewTimesheetChain" }] },
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
     "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] }
   },

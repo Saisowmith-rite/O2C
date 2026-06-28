@@ -29,6 +29,9 @@
         }
       }
     },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "year":  { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "month": { "type": "number", "defaultValue": null, "input": "fromCaller" },
     "selectedProjectName": {
       "type": "string",
       "defaultValue": "",
@@ -37,6 +40,26 @@
     "tsProjectsMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "tsYear":  { "type": "number", "defaultValue": 2026 },
     "tsMonth": { "type": "number", "defaultValue": 6 },
+    "tsEditMode": { "type": "boolean", "defaultValue": true, "input": "none" },
+    "tsPeriodStatus": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsReloadTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
+    },
+    "monthOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "monthOptType", "keyAttributes": "value",
+        "data": [
+          { "value": 1, "label": "January" }, { "value": 2, "label": "February" },
+          { "value": 3, "label": "March" }, { "value": 4, "label": "April" },
+          { "value": 5, "label": "May" }, { "value": 6, "label": "June" },
+          { "value": 7, "label": "July" }, { "value": 8, "label": "August" },
+          { "value": 9, "label": "September" }, { "value": 10, "label": "October" },
+          { "value": 11, "label": "November" }, { "value": 12, "label": "December" }
+        ]
+      }
+    },
     "ts_projPk":   { "type": "number", "defaultValue": null },
     "ts_projId":   { "type": "string", "defaultValue": "" },
     "ts_client":   { "type": "string", "defaultValue": "" },
@@ -87,7 +110,8 @@
       "billable_hours": "number", "non_billable_hours": "number",
       "is_leave": "string", "remarks": "string"
     },
-    "lovOptionType": { "value": "string", "label": "string" }
+    "lovOptionType": { "value": "string", "label": "string" },
+    "monthOptType": { "value": "number", "label": "string" }
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },
@@ -109,6 +133,7 @@
       "oj-form-layout": { "path": "ojs/ojformlayout" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
