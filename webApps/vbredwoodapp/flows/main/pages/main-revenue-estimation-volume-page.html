@@ -157,7 +157,8 @@
                     var fk = line.months[0];
                     var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
                     if (cur === v) return;
-                    line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: (line.monthly[mk] || {}).r, m: false }; });
+                    var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
+                    line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
                     $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
                   } ]]">
@@ -263,10 +264,11 @@
                     var cur = (line.monthly[mk] || {}).v;
                     if (cur === v) return;
                     var fk = line.months[0];
+                    var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
                     if (mk === fk) {
-                      line.months.forEach(function(k){ var e2 = line.monthly[k] || (line.monthly[k] = {v:null,m:false}); if (!e2.m) e2.v = v; });
+                      line.months.forEach(function(k){ var e2 = line.monthly[k] || (line.monthly[k] = {v:null,m:false}); if (!e2.m) { e2.v = v; e2.r = rev; } });
                     } else {
-                      var e2 = line.monthly[mk] || (line.monthly[mk] = {v:null,m:false}); e2.v = v; e2.m = true;
+                      var e2 = line.monthly[mk] || (line.monthly[mk] = {v:null,m:false}); e2.v = v; e2.r = rev; e2.m = true;
                     }
                     $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
                     $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter);
