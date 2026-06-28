@@ -51,16 +51,6 @@
       },
       "data": {}
     },
-    "ClientInterviewFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Client Interview",
-      "options": {
-        "field": "client_interview",
-        "optionsData": "[[ $search.filters.ClientInterviewFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.ClientInterviewFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
     "CountryFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Country",

@@ -119,7 +119,6 @@
                    $page.variables.newRls_grade = '';
                    $page.variables.newRls_description = '';
                    $page.variables.newRls_resourceType = null;
-                   $page.variables.newRls_clientInterview = 'Yes';
                    $page.variables.newRls_country = null;
                    $page.variables.newRls_city = '';
                    $page.variables.newRls_billingStatus = 'Billable';
@@ -159,21 +158,21 @@
             columns='[
               {"headerText": "Role Name",          "field": "role_name",             "width": "160px"},
               {"headerText": "Grade",              "field": "grade",                 "width": "80px"},
-              {"headerText": "Description",        "field": "description",           "width": "130px"},
               {"headerText": "Resource Type",      "field": "resource_type",         "width": "120px"},
               {"headerText": "Billing Status",     "template": "rlsBillingTemplate", "width": "120px", "sortable": "disabled"},
-              {"headerText": "Res. Count",         "field": "resource_count",        "width": "85px"},
+              {"headerText": "Corp Cost/hr",       "field": "corp_rate_per_hr",      "width": "115px"},
+              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "115px"},
               {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "100px"},
-              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "100px"},
               {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "100px"},
-              {"headerText": "Corp Cost/hr",  "field": "corp_rate_per_hr", "width": "115px"},
-              {"headerText": "Bill Rate/hr", "field": "bill_rate_per_hr","width": "115px"},
+              {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
+              {"headerText": "Res. Count",         "field": "resource_count",        "width": "85px"},
+              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "100px"},
               {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "80px"},
               {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
               {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
-              {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
               {"headerText": "Country",            "field": "country_name",          "width": "100px"},
               {"headerText": "City",               "field": "city",                  "width": "100px"},
+              {"headerText": "Description",        "field": "description",           "width": "130px"},
               {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
             ]'
             style="width:100%; min-height:200px; max-height:380px;">
@@ -199,7 +198,6 @@
                              $page.variables.newRls_grade           = r.grade || '';
                              $page.variables.newRls_description     = r.description || '';
                              $page.variables.newRls_resourceType    = r.resource_type || null;
-                             $page.variables.newRls_clientInterview = r.client_interview === 'Y' ? 'Yes' : r.client_interview === 'N' ? 'No' : 'Yes';
                              $page.variables.newRls_country         = r.country_id || null;
                              $page.variables.newRls_city            = r.city || '';
                              $page.variables.newRls_billingStatus   = r.billing_status || 'Billable';
@@ -306,7 +304,7 @@
                       placeholder="Brief role description / responsibilities"></oj-text-area>
       </oj-form-layout>
 
-      <!-- Row 3: Resource Type -->
+      <!-- Row 3: Resource Type | Billing Status — Billing Status locked to Billable for Contractor type -->
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single label-hint="Resource Type *"
                           data="[[ $variables.resourceTypeOptions ]]"
@@ -314,12 +312,13 @@
                           item-text="label" required
                           translations.required.message-detail="Resource Type is required."
                           placeholder="Select type"></oj-select-single>
-        <oj-select-single label-hint="Client Interview *"
-                          data="[[ $variables.clientInterviewOptions ]]"
-                          value="{{ $variables.newRls_clientInterview }}"
+        <oj-select-single label-hint="Billing Status *"
+                          data="[[ $variables.billingStatusOptions ]]"
+                          value="{{ $variables.newRls_billingStatus }}"
                           item-text="label" required
-                          translations.required.message-detail="Client Interview is required."
-                          placeholder="Yes / No"></oj-select-single>
+                          translations.required.message-detail="Billing Status is required."
+                          disabled="[[ $variables.newRls_resourceType === 'Contractor' ]]"
+                          placeholder="Select status"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 4: Country | City -->
@@ -333,17 +332,6 @@
         <oj-input-text label-hint="City"
                        value="{{ $variables.newRls_city }}"
                        placeholder="e.g. Hyderabad"></oj-input-text>
-      </oj-form-layout>
-
-      <!-- Row 5: Billing Status (full-width) — locked to Billable for Contractor type -->
-      <oj-form-layout max-columns="1" label-edge="top">
-        <oj-select-single label-hint="Billing Status *"
-                          data="[[ $variables.billingStatusOptions ]]"
-                          value="{{ $variables.newRls_billingStatus }}"
-                          item-text="label" required
-                          translations.required.message-detail="Billing Status is required."
-                          disabled="[[ $variables.newRls_resourceType === 'Contractor' ]]"
-                          placeholder="Select status"></oj-select-single>
       </oj-form-layout>
 
       <!-- Row 6: Eff. Start | Trans. End | Eff. End (3-column) -->

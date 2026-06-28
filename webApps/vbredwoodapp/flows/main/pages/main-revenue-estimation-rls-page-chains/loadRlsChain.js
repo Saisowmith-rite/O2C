@@ -34,13 +34,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
            rate card) so the dropdown only shows roles actually on the rate card.
-           Falls back to all corp roles when the RC has no labour lines yet. */
+           Falls back to all corp roles when the RC has no labour lines yet.
+           The raw rows (incl. country + effective dates per labour line) are kept in
+           rcClientRolesRaw so buildClientRoleOptionsChain can re-filter the dropdown by
+           the selected Country and effective date window. */
         var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
         var roleSource = rcRoles.length > 0
           ? rcRoles
           : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
-        var roleOpts = roleSource.map(function(r) {
-          return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
+        $page.variables.rcClientRolesRaw = roleSource;
+
+        /* Base (unfiltered) option list — deduped by role id + label. */
+        var seenRole = {}, roleOpts = [];
+        roleSource.forEach(function(r) {
+          var label = r.role_name + (r.grade ? ' (' + r.grade + ')' : '');
+          var key   = r.role_id + '|' + label;
+          if (!seenRole[key]) { seenRole[key] = true; roleOpts.push({ value: r.role_id, label: label }); }
         });
         roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
         $page.variables.clientRoleOptions.data = roleOpts;
@@ -141,19 +150,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.clientRoleFilterADP.data = distinct('client_role_name');
           $page.variables.countryFilterADP.data    = distinct('country_name');
           $page.variables.cityFilterADP.data       = distinct('city');
-
-          /* Client Interview is stored as Y/N — keep the value but show friendly labels. */
-          var ciSeen = {}, ci = [];
-          items.forEach(function(it) {
-            var v = it.client_interview;
-            if (v == null || v === '') { return; }
-            v = String(v);
-            if (!ciSeen[v]) {
-              ciSeen[v] = true;
-              ci.push({ value: v, label: v === 'Y' ? 'Yes' : v === 'N' ? 'No' : v });
-            }
-          });
-          $page.variables.clientInterviewFilterADP.data = ci;
         })();
 
         /* KPI totals computed directly from loaded RLS lines so they update
