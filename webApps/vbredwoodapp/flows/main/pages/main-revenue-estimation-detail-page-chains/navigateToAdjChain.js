@@ -31,7 +31,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           grossMarginPct:   grossMarginPct || 0,
           currencyCode:     currencyCode   || 'INR',
           revenueModel:     revenueModel,
-          rateCardId:       rateCardId
+          rateCardId:       rateCardId,
+          clientName:      $page.variables.estClientName        || '',
+          opportunityName: $page.variables.estOpportunityName   || '',
+          rateCardNumber:  $page.variables.estRateCardNumber    || '',
+          contractNumber:  $page.variables.estContractNumber    || '',
+          projectNumber:   $page.variables.estProjectNumber     || '',
+          startDate:       $page.variables.estStartDate         || '',
+          endDate:         $page.variables.estEndDate           || '',
+          transEndDate:    $page.variables.estTransitionEndDate || '',
+          durationMonths:  $page.variables.estDurationMonths    || 0
         }
       });
     }

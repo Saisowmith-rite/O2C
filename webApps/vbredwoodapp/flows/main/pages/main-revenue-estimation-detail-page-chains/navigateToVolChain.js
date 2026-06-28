@@ -35,7 +35,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost:        totalCost      || 0,
           grossRevenue:     grossRevenue   || 0,
           grossMarginPct:   grossMarginPct || 0,
-          currencyCode:     currencyCode   || 'INR'
+          currencyCode:     currencyCode   || 'INR',
+          rateCardNumber:  $page.variables.estRateCardNumber  || '',
+          durationMonths:  $page.variables.estDurationMonths  || 0
         }
       });
     }

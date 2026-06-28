@@ -16,6 +16,9 @@
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
+    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
 
     "isFetching":     { "type": "boolean", "defaultValue": false },
     "isSaving":       { "type": "boolean", "defaultValue": false },

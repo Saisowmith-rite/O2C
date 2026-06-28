@@ -66,6 +66,42 @@
 
     </div>
 
+    <!-- HEADER DETAILS (collapsible) -->
+    <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 24px; cursor:pointer; user-select:none;"
+           on-click="[[ function(){ $page.variables.headerExpanded = !$page.variables.headerExpanded; } ]]">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Header Details</div>
+        <span style="font-size:12px; color:#94A3B8;">
+          <oj-bind-if test="[[ $variables.headerExpanded ]]">&#9650;</oj-bind-if>
+          <oj-bind-if test="[[ !$variables.headerExpanded ]]">&#9660;</oj-bind-if>
+        </span>
+      </div>
+      <oj-bind-if test="[[ $variables.headerExpanded ]]">
+        <div style="padding:0 24px 20px; border-top:1px solid #F1F5F9;">
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+            <oj-input-text label-hint="Client Name"      value="[[ $variables.clientName ]]"      readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Opportunity Name" value="[[ $variables.opportunityName ]]" readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Revenue Model"    value="[[ $variables.revenueModel ]]"    readonly="true"></oj-input-text>
+          </oj-form-layout>
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+            <oj-input-text label-hint="Rate Card Currency"                   value="[[ $variables.currencyCode ]]"                     readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Revenue Model Definition (Rate Card)" value="[[ $variables.rateCardNumber || '— not linked' ]]" readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Contract Number"                      value="[[ $variables.contractNumber ]]"                   readonly="true" placeholder="—"></oj-input-text>
+          </oj-form-layout>
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+            <oj-input-text label-hint="Project Number"     value="[[ $variables.projectNumber ]]" readonly="true" placeholder="—"></oj-input-text>
+            <oj-input-text label-hint="Project Start Date" value="[[ $variables.startDate ]]"     readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Project End Date"   value="[[ $variables.endDate ]]"       readonly="true"></oj-input-text>
+          </oj-form-layout>
+          <oj-form-layout max-columns="3" label-edge="top" style="margin-top:4px;">
+            <oj-input-text label-hint="Transition End Date" value="[[ $variables.transEndDate ]]"   readonly="true" placeholder="—"></oj-input-text>
+            <oj-input-text label-hint="Duration (Months)"   value="[[ $variables.durationMonths ]]" readonly="true"></oj-input-text>
+            <div></div>
+          </oj-form-layout>
+        </div>
+      </oj-bind-if>
+    </div>
+
     <!-- Tab row + Currency toggle -->
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
 

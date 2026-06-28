@@ -12,6 +12,13 @@
     "projectStartDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "projectTransitionEndDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "projectEndDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "clientName":      { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "opportunityName": { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "contractNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "projectNumber":   { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
+    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "rlsADP": {

@@ -48,7 +48,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           revenueModel:     revenueModel,
           projectStartDate: projectStartDate,
           projectTransitionEndDate: projectTransitionEndDate,
-          projectEndDate: projectEndDate
+          projectEndDate: projectEndDate,
+          clientName:      $page.variables.estClientName      || '',
+          opportunityName: $page.variables.estOpportunityName || '',
+          rateCardNumber:  $page.variables.estRateCardNumber  || '',
+          contractNumber:  $page.variables.estContractNumber  || '',
+          projectNumber:   $page.variables.estProjectNumber   || '',
+          durationMonths:  $page.variables.estDurationMonths  || 0
         }
       });
     }
