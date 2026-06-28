@@ -36,12 +36,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
            rate card) so the dropdown only shows roles actually on the rate card.
            Falls back to all corp roles when the RC has no labour lines yet. */
         var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
-        var roleSource = rcRoles.length > 0 ? rcRoles : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
+        var roleSource = rcRoles.length > 0
+          ? rcRoles
+          : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
         var roleOpts = roleSource.map(function(r) {
           return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
         });
         roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
         $page.variables.clientRoleOptions.data = roleOpts;
+
+        /* Map from role_catalogue_id → RC role info, used to display
+           client_role_name using the RC label (not the corp master label). */
+        var rcRoleMap = {};
+        rcRoles.forEach(function(r) { rcRoleMap[r.role_id] = r; });
 
         /* Role Name dropdown sourced from the Corporate Rate Master
          * (oc_corp_master/listCorpRates) — distinct role_name values.
@@ -64,91 +71,78 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var body   = response.body || {};
         var items  = Array.isArray(body.items) ? body.items : (Array.isArray(body) ? body : []);
 
-        /* Auto-seed RLS from rate card for T&M estimations when no lines exist yet */
-        if (items.length === 0 && $page.variables.revenueModel === 'Labor / T&M') {
-          try {
-            var seedResp = await fetch(
-              'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/rls/seed-from-rc',
-              { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' }
-            );
-            if (seedResp.ok) {
-              var reloadResp = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
-              if (reloadResp.ok) {
-                var reloadBody = reloadResp.body || {};
-                items = Array.isArray(reloadBody.items) ? reloadBody.items : (Array.isArray(reloadBody) ? reloadBody : []);
-              }
-            }
-          } catch (seedErr) {
-            console.warn('[loadRlsChain] T&M auto-seed failed:', seedErr && seedErr.message);
-          }
-        }
-
         /* Enrich with grade (from staffed role) and client_role_name (from client role id) */
         var rlsModel = $page.variables.revenueModel || '';
+        var rlsCurrency = $page.variables.currencyCode || '';
+        var today = new Date().toISOString().slice(0, 10);
+        var liveRates = $page.variables.corpRateMasterRaw || [];
         items = items.map(function(item) {
           var staffedRole = roleMap[item.role_id];
           if (staffedRole && !item.grade) {
             item.grade = staffedRole.grade || '';
           }
           if (!item.client_role_name) {
-            var clientRole = roleMap[item.client_role_id];
+            /* Prefer RC role label (exact name from the rate card) over corp master */
+            var rcRole     = rcRoleMap[item.client_role_id];
+            var clientRole = rcRole || roleMap[item.client_role_id];
             item.client_role_name = clientRole
               ? clientRole.role_name + (clientRole.grade ? ' (' + clientRole.grade + ')' : '')
-              : '';
+              : (item.client_role_id ? String(item.client_role_id) : '');
           }
-          /* bill_rate_per_hr is shown for all models — updated by the
-             RC labour line discount flow and visible here for reference. */
+          /* Live corp rate: override stored values with current Corp Rate Master rates
+             so the display and KPI match what compute_pnl uses. Captures both
+             cost_per_hr (display column) and cost_per_month (KPI calculation).
+             Contractors use contractor_cost_per_hr instead and are left unchanged. */
+          if (item.resource_type !== 'Contractor') {
+            /* Match Corp Rate Master using the same criteria as compute_pnl:
+               role_id + country_id + currency_code + Active status + effective date.
+               Prevents picking the wrong row when a role has multiple currency
+               entries or overlapping date ranges. */
+            var liveMatch = null;
+            for (var lri = 0; lri < liveRates.length; lri++) {
+              var lr = liveRates[lri];
+              if (lr.role_id != item.role_id)       continue;
+              if (lr.country_id != item.country_id)  continue;
+              if (rlsCurrency && lr.currency_code !== rlsCurrency) continue;
+              var lrStart = lr.effective_start_date || '0000-01-01';
+              var lrEnd   = lr.effective_end_date   || '9999-12-31';
+              if (today >= lrStart && today <= lrEnd) { liveMatch = lr; break; }
+            }
+            if (liveMatch) {
+              if (liveMatch.cost_per_hr    != null) item.corp_rate_per_hr    = Math.round(liveMatch.cost_per_hr    * 100) / 100;
+              if (liveMatch.cost_per_month != null) item.live_cost_per_month = Math.round(liveMatch.cost_per_month * 100) / 100;
+            }
+          }
+          /* Round rate columns to 2 dp for display in the grid */
+          if (item.corp_rate_per_hr        != null) item.corp_rate_per_hr        = Math.round(item.corp_rate_per_hr        * 100) / 100;
+          if (item.bill_rate_per_hr        != null) item.bill_rate_per_hr        = Math.round(item.bill_rate_per_hr        * 100) / 100;
+          if (item.contractor_cost_per_hr  != null) item.contractor_cost_per_hr  = Math.round(item.contractor_cost_per_hr  * 100) / 100;
           return item;
         });
 
         $page.variables.rlsADP.data = items;
 
-        /* KPI totals: fetch from oc_est_pnl_monthly (source of truth).
-         * Fall back to RLS line estimates only when the pnl table is empty. */
-        var kpiSet = false;
-        try {
-          var pnlFetch = await fetch(
-            'https://ords-sit.rite.digital/ords/o2c_uat/oc/estimations/' + estimationId + '/pnl',
-            { credentials: 'include', headers: { 'Accept': 'application/json' } }
-          );
-          if (pnlFetch.ok) {
-            var pnlJson = await pnlFetch.json();
-            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
-            if (pnlRows.length > 0) {
-              var sumGRev = pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0);
-              var sumTCost = pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0);
-              var sumGM   = pnlRows.reduce(function(s, r) { return s + (Number(r.gross_margin)  || 0); }, 0);
-              $page.variables.totalCost      = Math.round(sumTCost * 100) / 100;
-              $page.variables.grossRevenue   = Math.round(sumGRev  * 100) / 100;
-              $page.variables.grossMarginPct = sumGRev !== 0 ? Math.round((sumGM / sumGRev) * 10000) / 100 : 0;
-              kpiSet = true;
-            }
-          }
-        } catch (pnlErr) {
-          console.warn('[loadRlsChain] pnl fetch failed:', pnlErr && pnlErr.message);
-        }
-
-        /* RLS fallback — only when pnl table has no rows yet */
-        if (!kpiSet) {
-          var totalCost = 0, totalRevenue = 0;
-          items.forEach(function(item) {
-            var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
-            var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
-            var months = (start && end)
-              ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()))
-              : 1;
-            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
-            var allocFactor = (item.allocation_pct  || 100) / 100;
-            var utilFactor  = (item.utilization_pct || 100) / 100;
-            var count       = item.resource_count || 1;
-            totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
-            totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
-          });
-          var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
-          $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
-          $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
-          $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
-        }
+        /* KPI totals computed directly from loaded RLS lines so they update
+           immediately on every add/edit/delete without waiting for compute_pnl.
+           Financial Summary uses oc_est_pnl_monthly as the authoritative source. */
+        var totalCost = 0, totalRevenue = 0;
+        items.forEach(function(item) {
+          var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
+          var end    = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
+          var months = (start && end)
+            ? Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1)
+            : 1;
+          var hrsPerMonth = (item.billable_hrs_per_day || 8) * 21;
+          var allocFactor = (item.allocation_pct  || 100) / 100;
+          var utilFactor  = (item.utilization_pct || 100) / 100;
+          var count       = item.resource_count || 1;
+          totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
+          totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
+        });
+        var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
+        $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
+        $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
+        $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
 
         /* Build monthly summary from loaded items (computed on frontend) */
         var monthNames = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -176,22 +170,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        var monthly = items.map(function(item) {
-          var row = { row_label: item.role_name || ('Line ' + item.line_no) };
+        var monthlyMap = {};
+        items.forEach(function(item) {
+          var label  = item.role_name || ('Line ' + item.line_no);
           var iStart = item.eff_start_date ? new Date(item.eff_start_date) : null;
           var iEnd   = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
           var rc     = item.resource_count  || 1;
           var alloc  = (item.allocation_pct || 100) / 100;
+          if (!monthlyMap[label]) { monthlyMap[label] = { row_label: label }; }
+          var row = monthlyMap[label];
           monthCols.forEach(function(m) {
-            if (!iStart || !iEnd) { row[m.field] = ''; return; }
+            if (!iStart || !iEnd) { return; }
             var mS = new Date(m.year, m.month - 1, 1);
             var mE = new Date(m.year, m.month, 0);
-            if (iEnd < mS || iStart > mE) { row[m.field] = ''; return; }
+            if (iEnd < mS || iStart > mE) { return; }
             var oS   = iStart > mS ? iStart : mS;
             var oE   = iEnd   < mE ? iEnd   : mE;
             var days = Math.round((oE - oS) / 86400000) + 1;
             var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
-            row[m.field] = hc > 0 ? String(hc) : '';
+            row[m.field] = Math.round(((Number(row[m.field]) || 0) + hc) * 100) / 100;
+          });
+        });
+        var monthly = Object.keys(monthlyMap).map(function(k) {
+          var row = monthlyMap[k];
+          monthCols.forEach(function(m) {
+            row[m.field] = row[m.field] > 0 ? String(row[m.field]) : '';
           });
           return row;
         });

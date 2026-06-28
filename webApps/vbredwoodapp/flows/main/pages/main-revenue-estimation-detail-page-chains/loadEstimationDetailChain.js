@@ -98,9 +98,9 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
             var s = item.eff_start_date ? new Date(item.eff_start_date) : null;
             var e = item.eff_end_date   ? new Date(item.eff_end_date)   : null;
             var months = (s && e)
-              ? Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()))
+              ? Math.max(1, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + 1)
               : 1;
-            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 22;
+            var hrsPerMonth = (item.billable_hrs_per_day || 8) * 21;
             var allocFactor = (item.allocation_pct  || 100) / 100;
             var utilFactor  = (item.utilization_pct || 100) / 100;
             var count       = item.resource_count || 1;
@@ -118,8 +118,13 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var ed = src.endDate   || src.end_date   || '';
         var durMonths = src.durationMonths || src.duration_months || null;
         if (!durMonths && sd && ed) {
-          var d1 = new Date(sd), d2 = new Date(ed);
-          durMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+          // Inclusive month count — must match the New Estimation dialog's
+          // calculateDurationChain (e.g. 01-Apr → 31-Jul = 4 months, not 3).
+          var sp = String(sd).substring(0, 10).split('-');
+          var ep = String(ed).substring(0, 10).split('-');
+          var sy = parseInt(sp[0], 10), sm = parseInt(sp[1], 10);
+          var ey = parseInt(ep[0], 10), em = parseInt(ep[1], 10);
+          durMonths = (ey - sy) * 12 + (em - sm) + 1;
           if (durMonths < 0) durMonths = 0;
         }
 
@@ -172,6 +177,11 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
             console.warn('[detailChain] auto-link lookup non-fatal:', autoLinkErr && autoLinkErr.message);
           }
         }
+
+        // Rate-card gate: an estimation may proceed (section cards enabled) only once
+        // its client+opportunity is tagged to a rate card. estRateCardId is set above
+        // either from the estimation FK or by the auto-link block just run.
+        $page.variables.estRateCardLinked = !!$page.variables.estRateCardId;
 
         $page.variables.estEstimationNumber = src.estimationNumber  || src.estimation_number  || '';
         $page.variables.estClientName        = src.clientName        || src.client_name        || '';

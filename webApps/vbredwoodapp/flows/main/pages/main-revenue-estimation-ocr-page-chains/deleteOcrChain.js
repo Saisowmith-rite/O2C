@@ -3,6 +3,8 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+
   class deleteOcrChain extends ActionChain {
 
     async run(context) {
@@ -32,6 +34,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation',
           displayMode: 'transient'
         });
+
+        /* Recompute P&L so the KPI cards reflect the change */
+        try {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ actor: 'VBCS' })
+          });
+        } catch(e) { /* non-fatal */ }
 
         await Actions.callChain(context, { chain: 'loadOcrChain' });
 

@@ -11,6 +11,7 @@
     "currencySym":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projStart":    { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projEnd":      { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "employeeHeaderId": { "type": "number", "defaultValue": null, "input": "fromCaller" },
 
     "tsdPreset": {
       "type": "string",
@@ -20,6 +21,7 @@
     "tsdFrom": { "type": "string", "defaultValue": "" },
     "tsdTo":   { "type": "string", "defaultValue": "" },
     "tsdRangeLabel": { "type": "string", "defaultValue": "" },
+    "tsdResBillStatus": { "type": "string", "defaultValue": "" },
     "tsdLoading": { "type": "boolean", "defaultValue": false },
 
     "tsdTotBill":    { "type": "number", "defaultValue": 0 },
@@ -70,7 +72,6 @@
     "tsdTaskType": {
       "rowKey": "string",
       "task_name": "string",
-      "kind": "string",
       "billing_status": "string",
       "billable_hours": "number",
       "non_billable_hours": "number",
@@ -82,7 +83,8 @@
     "vbEnter": { "chains": [{ "chain": "loadTsDetailChain" }] },
     "goBack":  { "chains": [{ "chain": "tsdBackChain" }] },
     "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] },
-    "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] }
+    "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] },
+    "saveTimesheet": { "chains": [{ "chain": "saveTsDetailChain" }] }
   },
   "imports": {
     "components": {

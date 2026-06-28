@@ -12,6 +12,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     var p = String(s).substring(0, 10).split('-');
     return p.length === 3 ? (p[2] + '-' + MON[parseInt(p[1], 10) - 1] + '-' + p[0]) : s;
   }
+  function fmtBill(s) {
+    if (!s) return '';
+    var t = String(s).toLowerCase().replace(/[\s-]/g, '_');
+    if (t === 'billable') return 'Billable';
+    if (t === 'non_billable') return 'Non-Billable';
+    return s;
+  }
 
   /**
    * Loads a single resource's timesheet hours from RitePulse for the selected
@@ -33,6 +40,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var empId    = $page.variables.employeeId;
       var sym      = $page.variables.currencySym || '';
       var rate     = num($page.variables.billRate);
+      $page.variables.tsdResBillStatus = '';
 
       // ----- Resolve the date range from the preset -----
       var preset = $page.variables.tsdPreset || 'thisMonth';
@@ -105,8 +113,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.tsdLoading = true;
       try {
-        var url = RP_BASE + '?filter=timesheet_date_filter&project_code=' + encodeURIComponent(projCode) +
-                  '&from_date=' + encodeURIComponent(fromIso) + '&to_date=' + encodeURIComponent(toIso) +
+        // time_sheet_temperary returns per-task rows (task_name, billing_status,
+        // resource_billable_status); the date range is applied client-side since
+        // this filter returns every date for the project.
+        var url = RP_BASE + '?filter=time_sheet_temperary&project_code=' + encodeURIComponent(projCode) +
                   '&employee_id=' + encodeURIComponent(empId);
         var resp = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
 
@@ -133,26 +143,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // the individual tasks for that day in a `tasks` array (shown via the
         // Details icon in the Actions column).
         var totB = 0, totN = 0, totL = 0, totRev = 0;
+        var resBill = '';
         var byDate = {};
         rows
-          .filter(function (r) { return String(r.employee_id) === String(empId); })
+          .filter(function (r) {
+            if (String(r.employee_id) !== String(empId)) return false;
+            var d = String(r.date_field || '').substring(0, 10);
+            return d >= fromIso && d <= toIso;
+          })
           .forEach(function (r) {
             var b = num(r.billable_hours), n = num(r.non_billable_hours), l = num(r.leave);
             var rRate = r.bill_rate_per_hr != null ? num(r.bill_rate_per_hr) : rate;
             totB += b; totN += n; totL += l; totRev += b * rRate;
+            // Resource (header-level) billable status — constant per employee.
+            if (!resBill && r.resource_billable_status) resBill = r.resource_billable_status;
             var d = String(r.date_field || '').substring(0, 10);
             if (!byDate[d]) byDate[d] = { bill: 0, nonbill: 0, leave: 0, statuses: {}, tasks: [] };
             var g = byDate[d];
             g.bill += b; g.nonbill += n; g.leave += l;
             if (r.billing_status) g.statuses[r.billing_status] = true;
-            var kind = b > 0
-              ? (n > 0 ? 'Billable & Non-Billable' : 'Billable')
-              : (n > 0 ? 'Non-Billable' : (l > 0 ? 'Leave' : '—'));
             g.tasks.push({
               rowKey: d + '|' + g.tasks.length,
               task_name: r.task_name || '—',
-              kind: kind,
-              billing_status: r.billing_status || '',
+              // Per-task line billing status (billable / non_billable).
+              billing_status: fmtBill(r.billing_status) || '—',
               billable_hours: b,
               non_billable_hours: n,
               leave: l
@@ -165,13 +179,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return {
             rowKey: d,
             entry_date: pretty(d),
-            billing_status: st.length === 1 ? st[0] : (st.length > 1 ? 'mixed' : ''),
+            billing_status: st.length === 1 ? fmtBill(st[0]) : (st.length > 1 ? 'Mixed' : ''),
             billable_hours: g.bill,
             non_billable_hours: g.nonbill,
             leave: g.leave,
             tasks: g.tasks
           };
         });
+
+        $page.variables.tsdResBillStatus = fmtBill(resBill);
 
         $page.variables.tsdLines = out;
         $page.variables.tsdLinesADP.data = out;

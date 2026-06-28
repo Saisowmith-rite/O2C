@@ -137,10 +137,9 @@
               {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
               {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
               {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
-              {"headerText": "Client Interview",   "field": "client_interview",      "width": "120px", "sortable": "disabled"},
               {"headerText": "Country",            "field": "country_name",          "width": "100px"},
               {"headerText": "City",               "field": "city",                  "width": "100px"},
-              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "105px", "sortable": "disabled"}
+              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
             ]'
             style="width:100%; min-height:200px; max-height:380px;">
 
@@ -174,9 +173,9 @@
                              $page.variables.newRls_effEnd          = r.eff_end_date || '';
                              $page.variables.newRls_resCount        = String(r.resource_count || 1);
                              $page.variables.newRls_clientRole      = r.role_id || null;
-                             $page.variables.newRls_corpRate        = r.corp_rate_per_hr != null ? String(r.corp_rate_per_hr) : '';
-                             $page.variables.newRls_billRate        = r.bill_rate_per_hr != null ? String(r.bill_rate_per_hr) : '';
-                             $page.variables.newRls_contractorCost  = r.contractor_cost_per_hr != null ? String(r.contractor_cost_per_hr) : '';
+                             $page.variables.newRls_corpRate        = r.corp_rate_per_hr != null ? String(Math.round(r.corp_rate_per_hr * 100) / 100) : '';
+                             $page.variables.newRls_billRate        = r.bill_rate_per_hr != null ? String(Math.round(r.bill_rate_per_hr * 100) / 100) : '';
+                             $page.variables.newRls_contractorCost  = r.contractor_cost_per_hr != null ? String(Math.round(r.contractor_cost_per_hr * 100) / 100) : '';
                              $page.variables.newRls_allocPct        = String(r.allocation_pct || 100);
                              $page.variables.newRls_billHrsDay      = String(r.billable_hrs_per_day || 8);
                              $page.variables.newRls_utilizationPct  = String(r.utilization_pct || 100);
@@ -191,7 +190,7 @@
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Resource"
                            on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.line_id; $page.variables.deleteConfirmOpen = true; } ]]">
-                  <span slot="startIcon" class="oj-ux-ico-delete"></span>
+                  <span slot="startIcon" class="oj-ux-ico-trash"></span>
                 </oj-button>
               </div>
             </template>
@@ -272,7 +271,7 @@
                       placeholder="Brief role description / responsibilities"></oj-text-area>
       </oj-form-layout>
 
-      <!-- Row 3: Resource Type | Client Interview -->
+      <!-- Row 3: Resource Type -->
       <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single label-hint="Resource Type *"
                           data="[[ $variables.resourceTypeOptions ]]"

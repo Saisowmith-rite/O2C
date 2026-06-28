@@ -166,9 +166,8 @@
       "defaultValue": {
         "itemType": "any", "keyAttributes": "value",
         "data": [
-          { "value": "Employee",      "label": "Employee" },
-          { "value": "Contractor",    "label": "Contractor" },
-          { "value": "Subcontractor", "label": "Subcontractor" }
+          { "value": "Employee",   "label": "Employee" },
+          { "value": "Contractor", "label": "Contractor" }
         ]
       }
     },

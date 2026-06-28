@@ -22,6 +22,7 @@
       <oj-form-layout max-columns="3" label-edge="top">
         <oj-input-text label-hint="Employee" value="[[ $variables.employeeName ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Client Role" value="[[ $variables.clientRole ]]" readonly="true"></oj-input-text>
+        <oj-input-text label-hint="Billing Status" value="[[ $variables.tsdResBillStatus ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Project" value="[[ $variables.projectName ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Project Code" value="[[ $variables.projectCode ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Bill Rate/hr" value="[[ ($variables.currencySym || '') + $variables.billRate ]]" readonly="true"></oj-input-text>
@@ -95,16 +96,16 @@
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <template slot="blTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].billable_hours }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].billable_hours }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].non_billable_hours }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
-            <oj-input-number value="{{ $variables.tsdLines[cell.index].leave }}" min="0" step="0.5"
-                             style="max-width:100px;"></oj-input-number>
+            <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].leave }}"
+                           style="max-width:100px;"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
             <oj-button label="View tasks" chroming="borderless" display="icons"
@@ -120,6 +121,9 @@
           </template>
         </oj-table>
       </div>
+      <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--rw-border);">
+        <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
+      </div>
     </div>
 
   </div>
@@ -134,7 +138,7 @@
           layout="fixed" style="width:100%;"
           columns='[
             {"headerText":"Task","field":"task_name","width":"65%","sortable":"disabled"},
-            {"headerText":"Type","field":"kind","width":"35%","sortable":"disabled"}
+            {"headerText":"Billing Status","field":"billing_status","width":"35%","sortable":"disabled"}
           ]'>
         </oj-table>
       </div>

@@ -90,6 +90,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Reset all new-estimation form fields */
         $page.variables.newEst_client            = '';
+        $page.variables.newEst_oppMode           = 'select';
+        $page.variables.newEst_hasRateCard       = false;
         $page.variables.newEst_opportunity       = '';
         $page.variables.newEst_opportunityId     = null;
         $page.variables.newEst_rateCardId        = null;

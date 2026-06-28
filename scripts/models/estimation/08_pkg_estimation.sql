@@ -13,7 +13,8 @@
 --   copy_estimation   — new Draft copy; locks source; returns new id
 --
 -- P&L formula chain:
---   LABOR_REV + VOL_REV + FIXED_REV + OTHER_REV = GROSS_REVENUE
+--   ALL models: LABOR_REV + OTHER_REV = GROSS_REVENUE
+--   Volume:     VOL_REV is a capacity/billing metric only — not included in GROSS_REVENUE
 --   GROSS_REVENUE - DISCOUNT                     = NET_REVENUE
 --   NET_REVENUE - TOTAL_DIRECT_COST              = DIRECT_GM
 --   DIRECT_GM - GI%costs                         = GROSS_MARGIN
@@ -354,7 +355,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     v_eff_rate      NUMBER;
     v_eff_cost      NUMBER;
     v_cola_pow      NUMBER;  -- (1+cola%)^max(0,year_idx-1)
-    v_uom_bill_rate NUMBER;  -- monthly flat amount from rate card (Option B: T&M billing)
 
     -- HC proration for partial months
     v_days_in_month NUMBER;
@@ -489,40 +489,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         get_cola(p_estimation_id, rls.country_id, v_yidx, v_contr_cola, v_rate_disc);
         v_cola_pow := POWER(1 + v_rate_disc / 100, GREATEST(0, v_yidx - 1));
 
-        -- Labor Revenue: T&M and non-fixed-price models only.
-        -- Capacity and Milestone revenue comes entirely from RC milestones
-        -- (fixed_revenue); computing labor_rev here would double-count.
-        IF rls.billing_status = 'Billable'
-           AND v_est.model NOT IN ('Capacity', 'Milestone') THEN
-          IF v_est.model = 'Labor / T&M' AND rls.rc_labor_line_id IS NOT NULL THEN
-            -- Option B: use uom_bill_rate (monthly flat amount) directly from rate card.
-            -- Revenue = HC × uom_bill_rate × util%  (no hours multiplication needed).
-            BEGIN
-              SELECT NVL(uom_bill_rate, 0)
-                INTO v_uom_bill_rate
-                FROM oc_rc_labor_line
-               WHERE line_id = rls.rc_labor_line_id;
-            EXCEPTION
-              WHEN NO_DATA_FOUND THEN v_uom_bill_rate := 0;
-            END;
-            v_billed_hrs := v_billed_hrs +
-                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
-            v_labor_rev  := v_labor_rev +
-                            ROUND(v_hc * v_uom_bill_rate
-                                  * NVL(rls.utilization_pct, 100) / 100, 2);
-          ELSE
-            -- Non-T&M (Volume Billing etc.): use stored bill_rate_per_hr × hours.
-            v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
-                            * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
-            v_billed_hrs := v_billed_hrs +
-                            v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                                 * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
-            v_labor_rev  := v_labor_rev +
-                            ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
-                                  * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
-                                  * v_eff_rate, 2);
-          END IF;
+        -- Labor Revenue: bill_rate_per_hr × hours for ALL models.
+        -- This is the P&L gross revenue driver across all model types.
+        IF rls.billing_status = 'Billable' THEN
+          v_eff_rate   := NVL(rls.bill_rate_per_hr, 0)
+                          * POWER(1 - v_rate_disc / 100, GREATEST(0, v_yidx - 1));
+          v_billed_hrs := v_billed_hrs +
+                          v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                               * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100;
+          v_labor_rev  := v_labor_rev +
+                          ROUND(v_hc * NVL(rls.billable_hrs_per_day, C_STD_HRS)
+                                * C_STD_DAYS * NVL(rls.utilization_pct, 100) / 100
+                                * v_eff_rate, 2);
         END IF;
 
         -- Working hours (all lines)
@@ -572,34 +550,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         END LOOP;
       END IF;
 
-      -- ---- [3] Fixed Revenue (Milestone / Capacity) -------------
+      -- ---- [3] Fixed Revenue (not used for Capacity/Milestone P&L) ------
+      -- Milestone fixed_amounts drive the billing/accrual schedule (oc_rc_milestone)
+      -- but gross revenue for all models is computed from RLS labor rates above.
       v_fixed_rev := 0;
-      IF v_est.model IN ('Milestone','Capacity') AND v_est.rate_card_id IS NOT NULL THEN
-        BEGIN
-          IF v_est.model = 'Milestone' THEN
-            -- Revenue from milestones whose target date falls in this month
-            SELECT NVL(SUM(fixed_amount), 0)
-              INTO v_fixed_rev
-              FROM oc_rc_milestone
-             WHERE rate_card_id  = v_est.rate_card_id
-               AND EXTRACT(YEAR  FROM target_date) = v_year
-               AND EXTRACT(MONTH FROM target_date) = v_month
-               AND accrual_status NOT IN ('Cancelled');
-          ELSE
-            -- Capacity: pro-rate total milestone amount evenly across contract months
-            SELECT ROUND(NVL(SUM(fixed_amount), 0) /
-                         GREATEST(1, MONTHS_BETWEEN(
-                           TRUNC(v_est.end_date, 'MM'),
-                           TRUNC(v_est.start_date,'MM')) + 1), 2)
-              INTO v_fixed_rev
-              FROM oc_rc_milestone
-             WHERE rate_card_id = v_est.rate_card_id
-               AND accrual_status NOT IN ('Cancelled');
-          END IF;
-        EXCEPTION
-          WHEN NO_DATA_FOUND THEN v_fixed_rev := 0;
-        END;
-      END IF;
 
       -- ---- [4] Other Cost / Revenue lines -----------------------
       FOR oc IN (
@@ -624,7 +578,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       END LOOP;
 
       -- ---- [5] Revenue & Discount -------------------------------
-      v_gross_rev   := ROUND(v_labor_rev + v_vol_rev + v_fixed_rev + v_other_rev, 2);
+      -- VOL_REV is a capacity/billing metric stored separately; it does not
+      -- contribute to the P&L gross revenue for any model.
+      v_gross_rev   := ROUND(v_labor_rev + v_fixed_rev + v_other_rev, 2);
       v_discount    := ROUND(v_gross_rev * NVL(v_adj_disc_pct, 0) / 100, 2);
       v_net_rev     := v_gross_rev - v_discount;
 
@@ -722,14 +678,47 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     p_estimation_id IN NUMBER,
     p_user          IN VARCHAR2
   ) IS
-    v_status oc_estimation.status%TYPE;
+    v_status    oc_estimation.status%TYPE;
+    v_model     oc_estimation.model%TYPE;
+    v_adj_rev   NUMBER;
+    v_gross_rev NUMBER;
   BEGIN
-    SELECT status INTO v_status FROM oc_estimation WHERE estimation_id = p_estimation_id;
+    SELECT status, model INTO v_status, v_model
+      FROM oc_estimation WHERE estimation_id = p_estimation_id;
+
     IF v_status != 'Draft' THEN
       RAISE_APPLICATION_ERROR(-20102, 'Cannot submit: estimation is ' || v_status || ', not Draft.');
     END IF;
 
     compute_pnl(p_estimation_id, p_user);
+
+    -- Volume submission gate: if adjusted revenue was set, gross revenue must match.
+    IF v_model = 'Volume' THEN
+      BEGIN
+        SELECT adjusted_revenue
+          INTO v_adj_rev
+          FROM oc_est_adjust_revenue
+         WHERE estimation_id = p_estimation_id;
+      EXCEPTION WHEN NO_DATA_FOUND THEN
+        v_adj_rev := NULL;
+      END;
+
+      IF v_adj_rev IS NOT NULL THEN
+        SELECT NVL(SUM(gross_revenue), 0)
+          INTO v_gross_rev
+          FROM oc_est_pnl_monthly
+         WHERE estimation_id = p_estimation_id;
+
+        IF ABS(v_gross_rev - v_adj_rev) > 0.01 THEN
+          RAISE_APPLICATION_ERROR(-20110,
+            'Volume revenue mismatch: gross revenue (' ||
+            ROUND(v_gross_rev, 2) ||
+            ') does not equal adjusted revenue (' ||
+            ROUND(v_adj_rev, 2) ||
+            '). Apply discount uniformly or adjust rates manually until they match before submitting.');
+        END IF;
+      END IF;
+    END IF;
 
     UPDATE oc_estimation
        SET status       = 'PendingL1',
@@ -803,6 +792,39 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
                     '}';
       INSERT INTO oc_estimation_history (estimation_id, version_no, snapshot_json, created_by)
       VALUES (p_estimation_id, v_new_ver, v_snapshot, p_user);
+
+      -- Auto-approve the linked RC when it is still in Draft (created by
+      -- the apply-discount flow to hold discounted rates for this estimation).
+      DECLARE
+        v_rc_id     NUMBER;
+        v_rc_status VARCHAR2(20);
+      BEGIN
+        SELECT rate_card_id INTO v_rc_id
+          FROM oc_estimation
+         WHERE estimation_id = p_estimation_id;
+
+        IF v_rc_id IS NOT NULL THEN
+          SELECT status INTO v_rc_status
+            FROM oc_rate_card
+           WHERE rate_card_id = v_rc_id;
+
+          IF v_rc_status = 'Draft' THEN
+            UPDATE oc_rate_card
+               SET status         = 'Approved',
+                   l2_approved_by = p_user,
+                   l2_approved_on = SYSTIMESTAMP,
+                   updated_by     = p_user,
+                   updated_on     = SYSTIMESTAMP
+             WHERE rate_card_id   = v_rc_id;
+
+            INSERT INTO oc_rate_card_approval (
+              rate_card_id, action, prev_status, new_status, performed_by, comments)
+            VALUES (v_rc_id, 'AutoApproved', 'Draft', 'Approved', p_user,
+                    'Auto-approved with estimation ' || v_est.estimation_number);
+          END IF;
+        END IF;
+      EXCEPTION WHEN NO_DATA_FOUND THEN NULL; -- estimation has no RC — skip
+      END;
 
     ELSE
       RAISE_APPLICATION_ERROR(-20105, 'Invalid approval level: ' || p_level || '. Must be 1 or 2.');

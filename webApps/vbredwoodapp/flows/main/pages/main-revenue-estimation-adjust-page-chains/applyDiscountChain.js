@@ -8,12 +8,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class applyDiscountChain extends ActionChain {
 
     /* "Yes — Apply Uniformly" path.
-       Calls POST :id/apply-discount which atomically:
-         1. Reduces RC labour line rates (uom_bill_rate, bill_rate_per_hour)
-         2. Reduces RLS bill_rate_per_hr for all active lines
-         3. For Capacity/Milestone: reduces RC milestone fixed_amount + updates estimated_revenue
-         4. Sets discount_pct=0 in oc_est_adjust_revenue (discount is baked into rates)
-         5. Calls pkg_estimation.compute_pnl to recompute gross revenue
+       Calls POST :id/apply-discount (v2) which atomically:
+         Volume model:
+           1. RC versioning — clones RC if status is PendingL1/L2/Approved;
+              re-links estimation + est vol lines to new Draft RC
+           2. Reduces RC vol line rates (rate, fixed_amount, arc/rrc_unit_rate,
+              slab_rate, tier_unit_rate/tier_amount)
+         All models:
+           3. Reduces RC labour line rates (uom_bill_rate, bill_rate_per_hour)
+           4. Reduces RLS bill_rate_per_hr for all active lines
+         Capacity / Milestone:
+           5. Reduces RC milestone fixed_amount + updates estimated_revenue
+         All:
+           6. Sets discount_pct=0 in oc_est_adjust_revenue (discount baked into rates)
+           7. Calls pkg_estimation.save_estimation to recompute PNL
+       Response: { status, rlsRows, labourLineRows, milestoneRows,
+                   volLineRows, newRcId, newRcVersion }
        RLS and RC page will show updated rates on next load. */
     async run(context) {
       const { $page, $application } = context;
@@ -46,6 +56,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((errJson && errJson.error) || 'HTTP ' + resp.status);
         }
 
+        var result = await resp.json();
+
         $page.variables.discountApplied = true;
         $page.variables.adjustmentSaved = true;
 
@@ -56,12 +68,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           ? Math.round(((arNum - ($page.variables.totalCost || 0)) / arNum) * 10000) / 100
           : 0;
 
-        var msg = discountPct.toFixed(2) + '% discount applied. RC labour rates, RLS bill rates';
         var model = $page.variables.revenueModel || '';
-        if (model === 'Capacity' || model === 'Milestone') {
-          msg += ', and milestone amounts';
+        var msg = discountPct.toFixed(2) + '% discount applied. ';
+
+        if (model === 'Volume') {
+          msg += 'Volume RC line rates, RC labour rates, RLS bill rates updated.';
+          if (result && result.newRcId) {
+            msg += ' New RC version v' + result.newRcVersion + ' created (RC #' + result.newRcId + ').' +
+                   (result.newRcVersion > 1 ? ' Previous version marked Superseded.' : '');
+            // Keep rateCardId in sync so the "Go to Rate Card" link opens the new version
+            $page.variables.rateCardId = result.newRcId;
+          }
+        } else if (model === 'Capacity' || model === 'Milestone') {
+          msg += 'RC labour rates, RLS bill rates, and milestone amounts updated.';
+        } else {
+          msg += 'RC labour rates and RLS bill rates updated.';
         }
-        msg += ' updated. PNL recomputed.';
+        msg += ' PNL recomputed.';
 
         await Actions.fireNotificationEvent(context, {
           summary: 'Discount Applied',

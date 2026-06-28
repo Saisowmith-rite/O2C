@@ -15,6 +15,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estId = $page.variables.returnEstimationId;
       if (estId == null || estId === '') return;
 
+      // Returning to the estimation — the marker has done its job.
+      try { sessionStorage.removeItem('rcReturnEstimation'); } catch (e) { /* no-op */ }
+
       var rcId = $page.variables.rateCardId;
       if (rcId) {
         try {
@@ -39,10 +42,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      await Actions.navigateToPage(context, {
-        page: 'main-revenue-estimation-detail',
-        params: { estimationId: estId }
-      });
+      // Use history.go(-1) instead of navigateToPage so RC detail is NOT pushed onto
+      // the browser history stack. This way the browser back button from estimation
+      // detail goes to estimations list, not back to RC detail.
+      if (window.history.length > 1) {
+        window.history.go(-1);
+      } else {
+        await Actions.navigateToPage(context, {
+          page: 'main-revenue-estimation-detail',
+          params: { estimationId: estId }
+        });
+      }
     }
   }
 

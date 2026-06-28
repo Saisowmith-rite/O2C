@@ -297,6 +297,8 @@
     },
     "newEst_opportunityId":       { "type": "any",     "defaultValue": null },
     "newEst_rateCardId":          { "type": "any",     "defaultValue": null },
+    "newEst_oppMode":             { "type": "string",  "defaultValue": "select", "input": "none" },
+    "newEst_hasRateCard":         { "type": "boolean", "defaultValue": false, "input": "none" },
     "newEst_model": {
       "type": "any",
       "defaultValue": null,

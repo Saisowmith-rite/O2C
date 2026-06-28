@@ -80,7 +80,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (!id) return;
           if (!emp[id]) {
             emp[id] = { employeeId: id, employeeName: r.employee_name,
-                        billRate: num(r.bill_rate_per_hr), billing: r.billing_status,
+                        billRate: num(r.bill_rate_per_hr),
+                        // Header-level billing status = the resource's own billable
+                        // status, NOT the per-task line status.
+                        billing: r.resource_billable_status || r.billing_status,
                         bill: 0, nonbill: 0, leave: 0 };
           }
           emp[id].bill    += num(r.billable_hours);
@@ -88,6 +91,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           emp[id].leave   += num(r.leave);
           if (r.bill_rate_per_hr) emp[id].billRate = num(r.bill_rate_per_hr);
           if (r.employee_name)    emp[id].employeeName = r.employee_name;
+          if (r.resource_billable_status) emp[id].billing = r.resource_billable_status;
         });
 
         var ids = Object.keys(emp), ok = 0, fail = 0;

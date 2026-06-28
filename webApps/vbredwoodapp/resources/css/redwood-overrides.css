@@ -158,3 +158,18 @@ oj-sp-smart-search-page [class*="content-container"] {
 .rc-hdr-form oj-label-value [slot="value"] oj-input-number {
   width: 100%;
 }
+
+/* Editable hour cells in the Timesheet / Resource Timesheet grids — show a
+   clear box border so they read as editable text fields. */
+.ts-edit-box .oj-text-field-container {
+  border: 1px solid var(--rw-border, #cfd6dd) !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+}
+.ts-edit-box .oj-text-field-input {
+  background: #fff !important;
+}
+.ts-edit-box.oj-focus .oj-text-field-container,
+.ts-edit-box .oj-text-field-container:hover {
+  border-color: var(--rw-red, #9a3324) !important;
+}

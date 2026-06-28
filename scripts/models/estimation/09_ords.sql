@@ -665,6 +665,7 @@ BEGIN
       transition_end_date    = TO_DATE(rec.transition_end_date,'YYYY-MM-DD'),
       eff_end_date           = TO_DATE(rec.eff_end_date,'YYYY-MM-DD'),
       rc_labor_line_id       = NVL(rec.rc_labor_line_id, dest.rc_labor_line_id),
+      is_active  = 'Y',
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
       estimation_id, line_no, role_id, role_name, grade, description,
@@ -1933,6 +1934,229 @@ END;
 /
 
 
+-- ================================================================
+-- RC CLIENT ROLES  GET /oc/estimations/:id/rc-client-roles
+-- Returns distinct role_name values from the labour lines of the
+-- estimation's linked rate card. Used to filter the RLS Client Role
+-- dropdown to only roles configured on the rate card.
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
+    p_pattern => ':id/rc-client-roles');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/rc-client-roles', p_method => 'GET',
+    p_source_type   => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT DISTINCT
+             lbl.role_catalogue_id AS role_id,
+             lbl.role_name         AS role_name,
+             CAST(NULL AS VARCHAR2(10)) AS grade
+        FROM oc_rc_labor_line lbl
+        JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
+       WHERE e.estimation_id = :id
+         AND lbl.role_name   IS NOT NULL
+       ORDER BY lbl.role_name
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- RC BILL RATE LOOKUP  GET /oc/estimations/:id/rc-bill-rate
+-- Returns bill_rate_per_hr directly from the RC labour line
+-- matching role_catalogue_id + country_id.
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
+    p_pattern => ':id/rc-bill-rate');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/rc-bill-rate', p_method => 'GET',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => '',
+    p_source => q'~
+DECLARE
+  l_est_id       NUMBER := :id;
+  l_corp_role_id NUMBER;
+  l_country_id   NUMBER;
+  l_rc_id        NUMBER;
+  l_country_nm   VARCHAR2(50);
+  l_bill_rate    NUMBER;
+BEGIN
+  BEGIN l_corp_role_id := TO_NUMBER(NVL(:role_catalogue_id, :corp_role_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
+  BEGIN l_country_id   := TO_NUMBER(:country_id);                            EXCEPTION WHEN OTHERS THEN l_country_id   := NULL; END;
+
+  IF l_corp_role_id IS NULL OR l_country_id IS NULL THEN
+    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
+  END IF;
+
+  BEGIN
+    SELECT rate_card_id INTO l_rc_id
+      FROM oc_estimation WHERE estimation_id = l_est_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
+  END;
+
+  IF l_rc_id IS NULL THEN
+    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
+  END IF;
+
+  BEGIN
+    SELECT country_name INTO l_country_nm
+      FROM oc_country WHERE country_id = l_country_id;
+  EXCEPTION WHEN NO_DATA_FOUND THEN l_country_nm := NULL; END;
+
+  IF l_country_nm IS NULL THEN
+    HTP.P('{"bill_rate_per_hour":null}'); RETURN;
+  END IF;
+
+  BEGIN
+    SELECT bill_rate_per_hour INTO l_bill_rate
+      FROM oc_rc_labor_line
+     WHERE rate_card_id      = l_rc_id
+       AND role_catalogue_id = l_corp_role_id
+       AND UPPER(country)    = UPPER(l_country_nm)
+       AND ROWNUM            = 1;
+  EXCEPTION WHEN NO_DATA_FOUND THEN l_bill_rate := NULL; END;
+
+  HTP.P('{"bill_rate_per_hour":' || NVL(TO_CHAR(l_bill_rate), 'null') || '}');
+EXCEPTION WHEN OTHERS THEN
+  HTP.P('{"bill_rate_per_hour":null,"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- APPLY UNIFORM DISCOUNT  POST /oc/estimations/:id/apply-discount
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(
+    p_module_name => 'oc.estimation',
+    p_pattern     => ':id/apply-discount');
+
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/apply-discount',
+    p_method        => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source        => q'~
+DECLARE
+  l_body         CLOB          := :body_text;
+  l_user         VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
+  l_disc_pct     NUMBER        := NVL(TO_NUMBER(JSON_VALUE(l_body,'$.discountPct')),0);
+  l_adj_rev      NUMBER        := TO_NUMBER(JSON_VALUE(l_body,'$.adjustedRevenue'));
+  l_factor       NUMBER;
+  l_rc_id        NUMBER;
+  l_model        VARCHAR2(50);
+  l_mil_total    NUMBER := 0;
+  l_rls_rows     NUMBER := 0;
+  l_lab_rows     NUMBER := 0;
+  l_mil_rows     NUMBER := 0;
+BEGIN
+  IF l_disc_pct < 0 OR l_disc_pct >= 100 THEN
+    :status_code := 400;
+    HTP.P('{"error":"discountPct must be between 0 and 99.999"}');
+    RETURN;
+  END IF;
+
+  l_factor := 1 - (l_disc_pct / 100);
+
+  SELECT rate_card_id, model
+    INTO l_rc_id, l_model
+    FROM oc_estimation
+   WHERE estimation_id = :id;
+
+  IF l_rc_id IS NOT NULL THEN
+    UPDATE oc_rc_labor_line
+    SET    uom_bill_rate      = ROUND(uom_bill_rate * l_factor, 4),
+           bill_rate_per_hour = CASE
+                                  WHEN NVL(bill_rate_per_hour, 0) > 0
+                                  THEN ROUND(bill_rate_per_hour * l_factor, 4)
+                                  ELSE bill_rate_per_hour
+                                END,
+           updated_by         = l_user,
+           updated_on         = SYSTIMESTAMP
+    WHERE  rate_card_id       = l_rc_id
+      AND  uom_bill_rate      > 0;
+    l_lab_rows := SQL%ROWCOUNT;
+  END IF;
+
+  UPDATE oc_est_rls_line
+  SET    bill_rate_per_hr = CASE
+                              WHEN NVL(bill_rate_per_hr, 0) > 0
+                              THEN ROUND(bill_rate_per_hr * l_factor, 4)
+                              ELSE bill_rate_per_hr
+                            END,
+         updated_by       = l_user,
+         updated_on       = SYSTIMESTAMP
+  WHERE  estimation_id    = :id
+    AND  is_active        = 'Y'
+    AND  NVL(bill_rate_per_hr, 0) > 0;
+  l_rls_rows := SQL%ROWCOUNT;
+
+  IF l_rc_id IS NOT NULL AND l_model IN ('Capacity','Milestone') THEN
+    UPDATE oc_rc_milestone
+    SET    fixed_amount   = ROUND(fixed_amount * l_factor, 2),
+           updated_by     = l_user,
+           updated_on     = SYSTIMESTAMP
+    WHERE  rate_card_id   = l_rc_id
+      AND  accrual_status NOT IN ('Cancelled')
+      AND  fixed_amount   > 0;
+    l_mil_rows := SQL%ROWCOUNT;
+
+    SELECT NVL(SUM(fixed_amount), 0)
+      INTO l_mil_total
+      FROM oc_rc_milestone
+     WHERE rate_card_id   = l_rc_id
+       AND accrual_status NOT IN ('Cancelled');
+
+    UPDATE oc_rate_card
+    SET    estimated_revenue = l_mil_total,
+           updated_by        = l_user,
+           updated_on        = SYSTIMESTAMP
+    WHERE  rate_card_id      = l_rc_id;
+  END IF;
+
+  MERGE INTO oc_est_adjust_revenue dest
+  USING (SELECT :id AS estimation_id FROM DUAL) src
+  ON (dest.estimation_id = src.estimation_id)
+  WHEN MATCHED THEN UPDATE SET
+    adjusted_revenue = l_adj_rev,
+    discount_pct     = 0,
+    apply_uniformly  = 'Y',
+    updated_by       = l_user,
+    updated_on       = SYSTIMESTAMP
+  WHEN NOT MATCHED THEN INSERT (
+    estimation_id, adjusted_revenue, discount_pct, apply_uniformly, updated_by, updated_on
+  ) VALUES (
+    :id, l_adj_rev, 0, 'Y', l_user, SYSTIMESTAMP
+  );
+
+  pkg_oc_estimation.save_estimation(p_estimation_id => :id, p_user => l_user);
+
+  COMMIT;
+  HTP.P('{"status":"applied"' ||
+        ',"rlsRows":'        || l_rls_rows  ||
+        ',"labourLineRows":' || l_lab_rows  ||
+        ',"milestoneRows":'  || l_mil_rows  ||
+        ',"newRevenue":'     || CASE WHEN l_mil_total > 0 THEN l_mil_total ELSE l_adj_rev END ||
+        '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+
 PROMPT >> models/estimation/09_ords.sql complete.
 PROMPT >> Module: oc.estimation  Base: /oc/estimations/
 PROMPT >> Lifecycle: list, :id, create, :id/update, :id/save, :id/submit
@@ -1941,3 +2165,4 @@ PROMPT >> Data:      :id/pnl, :id/pnl-by-year, :id/rls/*, :id/other-costs/*,
 PROMPT >>            :id/vol-lines/*, :id/general-inputs, :id/country-cola
 PROMPT >>            :id/adjust-revenue, corp-roles, corp-rates
 PROMPT >> T&M:       :id/tm-lines, :id/rls/seed-from-rc
+PROMPT >> Features:  :id/rc-client-roles, :id/rc-bill-rate, :id/apply-discount

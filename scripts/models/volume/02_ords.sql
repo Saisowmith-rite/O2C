@@ -604,8 +604,8 @@ BEGIN
 
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
-  -- Labor and milestone lines have no FK references from estimations — safe to delete/re-insert
-  DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+  -- Milestone lines have no FK references from estimations — safe to delete/re-insert.
+  -- Labor lines DO have FK references (FK_OC_ERLS_LABOR_LINE) — handled with UPSERT below.
   DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
   IF l_new_model = 'Volume' THEN
@@ -781,16 +781,43 @@ BEGIN
           END IF;
         END IF;
       END IF;
-      INSERT INTO oc_rc_labor_line (
-        rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-        country, uom, uom_bill_rate, bill_rate_per_hour,
-        effective_start_date, effective_end_date, created_by, created_on)
-      VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-              ln.country, ln.uom, ln.uom_bill_rate, l_bph,
-              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
-              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
-              l_user, SYSTIMESTAMP);
+      -- UPSERT: update existing line (preserves line_id so FK from RLS stays valid);
+      -- insert only when line_no is new on this rate card.
+      UPDATE oc_rc_labor_line
+         SET role_catalogue_id    = ln.role_catalogue_id,
+             role_name            = ln.role_name,
+             band_grade           = ln.band_grade,
+             country              = ln.country,
+             uom                  = ln.uom,
+             uom_bill_rate        = ln.uom_bill_rate,
+             bill_rate_per_hour   = l_bph,
+             effective_start_date = CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+             effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+             updated_by           = l_user,
+             updated_on           = SYSTIMESTAMP
+       WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
+
+      IF SQL%ROWCOUNT = 0 THEN
+        INSERT INTO oc_rc_labor_line (
+          rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+          country, uom, uom_bill_rate, bill_rate_per_hour,
+          effective_start_date, effective_end_date, created_by, created_on)
+        VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+                ln.country, ln.uom, ln.uom_bill_rate, l_bph,
+                CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+                CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                l_user, SYSTIMESTAMP);
+      END IF;
+
+      l_processed_lines.EXTEND;
+      l_processed_lines(l_processed_lines.LAST) := ln.line_no;
     END LOOP;
+
+    -- Drop labor lines removed from the payload only when no RLS line references them.
+    DELETE FROM oc_rc_labor_line ll
+     WHERE ll.rate_card_id = l_rc_id
+       AND ll.line_no NOT IN (SELECT COLUMN_VALUE FROM TABLE(l_processed_lines))
+       AND NOT EXISTS (SELECT 1 FROM oc_est_rls_line rls WHERE rls.rc_labor_line_id = ll.line_id);
 
   ELSIF l_new_model = 'Capacity' THEN
     FOR ln IN (
