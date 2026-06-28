@@ -9,15 +9,21 @@
   <div style="padding:20px 24px 36px;">
 
     <!-- Toolbar -->
-    <div class="rw-page-toolbar" style="padding-top:32px;">
+    <div class="rw-page-toolbar no-print" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <span class="chip"
             :style="[[ $variables.ad_status === 'Confirmed' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
         <oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text>
       </span>
       <div style="flex:1;"></div>
-      <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
-      <oj-button label="Confirm Revenue" chroming="solid" on-oj-action="[[$listeners.confirmRevenue]]"></oj-button>
+      <oj-button label="Export as PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]"></oj-button>
+      <oj-bind-if test="[[ $variables.ad_status === 'Confirmed' ]]">
+        <oj-button label="Reconfirm" chroming="solid" on-oj-action="[[$listeners.reconfirmRevenue]]"></oj-button>
+      </oj-bind-if>
+      <oj-bind-if test="[[ $variables.ad_status !== 'Confirmed' ]]">
+        <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
+        <oj-button label="Confirm Revenue" chroming="solid" on-oj-action="[[$listeners.confirmRevenue]]"></oj-button>
+      </oj-bind-if>
     </div>
 
     <!-- Summary cards -->
@@ -212,6 +218,29 @@
       </oj-bind-if>
 
     </div>
+
+    <!-- Version History -->
+    <oj-bind-if test="[[ $variables.ad_hasVersions ]]">
+      <div class="page-floating-card" style="margin-top:14px;">
+        <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+          <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Version History</h2>
+        </div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table id="versionTable" aria-label="Version History" data="[[ $variables.accrualVersionsADP ]]"
+            layout="fixed" style="width:100%; min-width:760px;"
+            columns='[
+              {"headerText":"Version","field":"version_no","width":"10%"},
+              {"headerText":"Action","field":"action","width":"16%"},
+              {"headerText":"Status","field":"status","width":"20%"},
+              {"headerText":"Calculated Revenue","field":"revenue_disp","width":"18%"},
+              {"headerText":"Resources","field":"resources","width":"12%"},
+              {"headerText":"By","field":"action_by","width":"12%"},
+              {"headerText":"When","field":"action_on_disp","width":"12%"}
+            ]'>
+          </oj-table>
+        </div>
+      </div>
+    </oj-bind-if>
 
   </div>
 

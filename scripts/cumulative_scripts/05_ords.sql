@@ -12110,3 +12110,110 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('POST accruals/generate defined (accrual from submitted timesheets).');
 END;
 /
+
+-- ── POST accruals/:id/confirm — version-aware [migrations/46] ────────
+-- Accepts Draft OR Pending Confirmation, writes a 'Confirmed' version row.
+-- Last-wins: this is the effective confirm handler.
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/confirm', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE
+        v_total NUMBER(18,2); v_mil NUMBER(18,2); v_res NUMBER; v_ver NUMBER;
+        v_by VARCHAR2(100) := NVL(:confirmedBy,'SYSTEM');
+      BEGIN
+        UPDATE oc_accrual_line
+           SET calculated_revenue =
+                 COALESCE(volume_revenue, pq_revenue,
+                          NVL(billable_hours,0) * NVL(bill_rate_per_hr,0))
+         WHERE accrual_id = :id;
+        SELECT NVL(SUM(calculated_revenue),0) INTO v_total
+          FROM oc_accrual_line WHERE accrual_id = :id;
+        UPDATE oc_accrual_header
+           SET total_calc_revenue = v_total, status = 'Confirmed',
+               confirmed_by = v_by, confirmed_on = SYSTIMESTAMP, updated_by = v_by
+         WHERE accrual_id = :id AND status IN ('Draft','Pending Confirmation');
+        IF SQL%ROWCOUNT = 0 THEN
+          ROLLBACK; :status_code := 409;
+          HTP.P('{"error":"Accrual not found or already confirmed"}'); RETURN;
+        END IF;
+        SELECT total_milestone_revenue, total_resources INTO v_mil, v_res
+          FROM oc_accrual_header WHERE accrual_id = :id;
+        SELECT NVL(MAX(version_no),0)+1 INTO v_ver
+          FROM oc_accrual_version WHERE accrual_id = :id;
+        INSERT INTO oc_accrual_version
+          (accrual_id, version_no, action, status, total_calc_revenue,
+           total_milestone_revenue, total_resources, action_by)
+        VALUES (:id, v_ver, 'Confirmed', 'Confirmed', v_total, v_mil, v_res, v_by);
+        COMMIT; :status_code := 200;
+        HTP.P('{"accrualId":' || :id || ',"version":' || v_ver ||
+              ',"totalCalcRevenue":' || v_total || ',"status":"Confirmed"}');
+      EXCEPTION WHEN OTHERS THEN
+        ROLLBACK; :status_code := 400;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+      END;
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST accruals/:id/confirm re-defined (version-aware).');
+END;
+/
+
+-- ── POST accruals/:id/reconfirm — Confirmed -> Pending Confirmation [migrations/46] ─
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/reconfirm'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/reconfirm', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE
+        v_total NUMBER(18,2); v_mil NUMBER(18,2); v_res NUMBER; v_ver NUMBER;
+        v_by VARCHAR2(100) := NVL(:reopenedBy,'SYSTEM');
+      BEGIN
+        UPDATE oc_accrual_header
+           SET status = 'Pending Confirmation', updated_by = v_by, updated_on = SYSTIMESTAMP
+         WHERE accrual_id = :id AND status = 'Confirmed';
+        IF SQL%ROWCOUNT = 0 THEN
+          ROLLBACK; :status_code := 409;
+          HTP.P('{"error":"Only a Confirmed accrual can be reconfirmed"}'); RETURN;
+        END IF;
+        SELECT total_calc_revenue, total_milestone_revenue, total_resources
+          INTO v_total, v_mil, v_res FROM oc_accrual_header WHERE accrual_id = :id;
+        SELECT NVL(MAX(version_no),0)+1 INTO v_ver
+          FROM oc_accrual_version WHERE accrual_id = :id;
+        INSERT INTO oc_accrual_version
+          (accrual_id, version_no, action, status, total_calc_revenue,
+           total_milestone_revenue, total_resources, action_by)
+        VALUES (:id, v_ver, 'Reopened', 'Pending Confirmation', v_total, v_mil, v_res, v_by);
+        COMMIT; :status_code := 200;
+        HTP.P('{"accrualId":' || :id || ',"version":' || v_ver ||
+              ',"status":"Pending Confirmation"}');
+      EXCEPTION WHEN OTHERS THEN
+        ROLLBACK; :status_code := 400;
+        HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+      END;
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST accruals/:id/reconfirm defined.');
+END;
+/
+
+-- ── GET accruals/:id/versions — version history feed [migrations/46] ─
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/versions'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/versions', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT version_id, accrual_id, version_no, action, status,
+             total_calc_revenue, total_milestone_revenue, total_resources,
+             action_by,
+             TO_CHAR(action_on,'YYYY-MM-DD"T"HH24:MI:SS') AS action_on
+        FROM oc_accrual_version
+       WHERE accrual_id = :id
+       ORDER BY version_no DESC
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET accruals/:id/versions defined.');
+END;
+/

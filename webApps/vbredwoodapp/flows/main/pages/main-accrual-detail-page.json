@@ -89,7 +89,12 @@
           { "value": "milestone", "label": "Revenue from Milestone" }
         ]
       }
-    }
+    },
+    "accrualVersionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "versionRowType", "keyAttributes": "version_id", "data": [] }
+    },
+    "ad_hasVersions": { "type": "boolean", "defaultValue": false }
   },
   "types": {
     "tmRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "country": "string", "rate_disp": "string", "calc_rev": "string" },
@@ -97,6 +102,7 @@
     "msRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "rate_disp": "string", "pq_rev": "string" },
     "msMileType": { "name": "string", "due": "string", "amount": "string", "billed": "string" },
     "volRowType": { "emp_id": "string", "emp": "string", "total_ts": "number", "billable": "number", "role": "string", "tier": "string", "eff_rate": "string", "vol_rev": "string" },
+    "versionRowType": { "version_id": "number", "version_no": "number", "action": "string", "status": "string", "revenue_disp": "string", "resources": "number", "action_by": "string", "action_on_disp": "string" },
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
@@ -104,7 +110,9 @@
     "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
     "viewTimesheet": { "chains": [{ "chain": "viewTimesheetChain" }] },
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
-    "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] }
+    "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] },
+    "reconfirmRevenue": { "chains": [{ "chain": "adReconfirmChain" }] },
+    "exportPdf": { "chains": [{ "chain": "adExportPdfChain" }] }
   },
   "imports": {
     "components": {

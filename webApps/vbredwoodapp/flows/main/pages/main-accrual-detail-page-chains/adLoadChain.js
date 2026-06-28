@@ -145,6 +145,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } catch (e) { /* leave defaults */ }
 
+      // 5. Version history (Confirm / Reopen audit).
+      try {
+        const verRes = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/getAccrualVersions',
+          uriParams: { id: header.accrual_id }
+        });
+        if (verRes.ok) {
+          const vers = (verRes.body.items || []).map(function (v) {
+            return {
+              version_id: v.version_id,
+              version_no: v.version_no,
+              action: v.action,
+              status: v.status,
+              revenue_disp: money(sym, v.total_calc_revenue),
+              resources: v.total_resources,
+              action_by: v.action_by,
+              action_on_disp: (v.action_on || '').replace('T', ' ').substring(0, 16)
+            };
+          });
+          $page.variables.accrualVersionsADP.data = vers;
+          $page.variables.ad_hasVersions = vers.length > 0;
+        } else {
+          $page.variables.accrualVersionsADP.data = [];
+          $page.variables.ad_hasVersions = false;
+        }
+      } catch (e) {
+        $page.variables.accrualVersionsADP.data = [];
+        $page.variables.ad_hasVersions = false;
+      }
+
       await Actions.callChain(context, { chain: 'capRecalcChain' });
     }
   }
