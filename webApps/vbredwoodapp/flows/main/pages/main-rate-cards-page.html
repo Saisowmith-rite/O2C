@@ -240,12 +240,14 @@
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
+      <oj-validation-group id="rcRejectTracker" valid="{{ $variables.rcRejectTrackerValid }}">
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-text-area id="rejectCommentsField" label-hint="Rejection Comments (required)"
                       value="{{ $variables.rejectComments }}"
                       placeholder="Explain why this rate card is being rejected..."
-                      rows="4" required></oj-text-area>
+                      rows="4" required translations.required.message-detail="Rejection Comments are required."></oj-text-area>
       </oj-form-layout>
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.rejectDialogOpen = false; } ]]"></oj-button>
@@ -274,23 +276,20 @@
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]">
     <div slot="body" style="padding:8px 16px;">
+      <oj-validation-group id="rcCancelTracker" valid="{{ $variables.rcCancelTrackerValid }}">
       <oj-form-layout max-columns="1" label-edge="top">
         <oj-text-area id="cancelCommentsField" label-hint="Cancellation Reason (required)"
                       value="{{ $variables.cancelComments }}"
                       placeholder="Explain why this rate card is being cancelled..."
-                      rows="4" required></oj-text-area>
+                      rows="4" required translations.required.message-detail="Cancellation Reason is required."></oj-text-area>
       </oj-form-layout>
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="No, Keep It" on-oj-action="[[ function(){ $page.variables.cancelConfirmDialogOpen = false; } ]]"></oj-button>
       <oj-button label="Yes, Cancel Rate Card" chroming="outlined"
                  on-oj-action="[[ function(){
-                   var reason = ($page.variables.cancelComments || '').trim();
-                   if (!reason) {
-                     var el = document.getElementById('cancelCommentsField');
-                     if (el && el.validate) { el.validate(); }
-                     return;
-                   }
+                   if (!$page.functions.checkValidationGroup('rcCancelTracker')) return;
                    $page.variables.cancelConfirmDialogOpen = false;
                    $page.variables.cancelTrigger = ($page.variables.cancelTrigger || 0) + 1;
                  } ]]"></oj-button>

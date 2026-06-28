@@ -8,12 +8,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      if (!($page.variables.newRoleName || '').trim()) {
-        $page.variables.dialogError = 'Role Name is required.';
-        return;
-      }
-      if (!($page.variables.newRoleClientName || '').trim()) {
-        $page.variables.dialogError = 'Client is required.';
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('roleCatTracker')) {
         return;
       }
 

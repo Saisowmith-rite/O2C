@@ -157,6 +157,7 @@
   <!-- Add / Edit Role Dialog -->
   <oj-dialog drag-affordance="title-bar" id="addRoleDialog" dialog-title="[[ $variables.editingRoleId ? 'Edit Role' : 'Add Role to Catalogue' ]]" cancel-behavior="icon" style="min-width:600px; max-width:700px;">
     <div slot="body" style="padding:12px 20px;">
+      <oj-validation-group id="roleCatTracker" valid="{{ $variables.roleCatTrackerValid }}">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
         <div>
@@ -167,7 +168,8 @@
                          label-hint="Role Name"
                          label-edge="none"
                          placeholder="e.g. Scrum Master"
-                         required>
+                         required
+                         translations.required.message-detail="Role Name is required.">
           </oj-input-text>
         </div>
 
@@ -181,6 +183,7 @@
                             label-edge="none"
                             item-text="label"
                             required
+                            translations.required.message-detail="Client is required."
                             placeholder="Select client">
           </oj-select-single>
         </div>
@@ -204,6 +207,7 @@
           <oj-bind-text value="[[ $variables.dialogError ]]"></oj-bind-text>
         </div>
       </oj-bind-if>
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('addRoleDialog').close(); } ]]"></oj-button>
