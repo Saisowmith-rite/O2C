@@ -36,4 +36,3 @@ PROMPT
 PROMPT ============================================================
 PROMPT migrations/40_fix_rca_action_edit complete.
 PROMPT ============================================================
-</content>

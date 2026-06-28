@@ -248,4 +248,3 @@ PROMPT
 PROMPT ============================================================
 PROMPT migrations/43_timesheet_billrate_from_ratecard complete.
 PROMPT ============================================================
-</content>
