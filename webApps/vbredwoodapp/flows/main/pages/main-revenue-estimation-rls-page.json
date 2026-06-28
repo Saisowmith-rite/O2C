@@ -10,6 +10,7 @@
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "projectStartDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectTransitionEndDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "rlsADP": {
