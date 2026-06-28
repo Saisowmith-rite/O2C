@@ -160,6 +160,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } catch (e) { /* leave defaults */ }
 
+      // 5. Balance to Go (BTG) table — BRD layout: 5 rows × Total Hours / Cost / Revenue.
+      //    Estimated figures use Corp Rate Master (cost/hr) and the Rate Card (bill rate/hr).
+      //    Only the current month's ACTUAL figures are derivable from the data loaded on this
+      //    page (the per-resource accrual lines). The remaining rows need the estimation's
+      //    monthly schedule and the project's historical/forward timesheets, which are not
+      //    loaded here — they are shown as "—" until that data is wired in.
+      (function buildBtg() {
+        const DASH = '—';
+        function num(n) {
+          if (n === null || n === undefined || n === '') return DASH;
+          return Number(n).toLocaleString('en-US');
+        }
+
+        // Current month ACTUAL: hours from timesheet, revenue from rate-card bill rate.
+        var curActualHrs = 0, curActualRev = 0, haveActual = false;
+        lines.forEach(function (r) {
+          if (r.total_ts_hours != null)     { curActualHrs += Number(r.total_ts_hours) || 0;     haveActual = true; }
+          if (r.calculated_revenue != null) { curActualRev += Number(r.calculated_revenue) || 0; haveActual = true; }
+        });
+
+        $page.variables.btgRowsADP.data = [
+          { label: 'Estimated till previous month', strong: false, hours: DASH, cost: DASH, revenue: DASH },
+          { label: 'Actual till previous month',    strong: false, hours: DASH, cost: DASH, revenue: DASH },
+          { label: 'Current Month-estimate',        strong: false, hours: DASH, cost: DASH, revenue: DASH },
+          { label: 'Current Month-actual',          strong: false,
+            hours:   haveActual ? num(curActualHrs) : DASH,
+            cost:    DASH,
+            revenue: haveActual ? money(sym, curActualRev) : DASH },
+          { label: 'Balance estimate',              strong: true,  hours: DASH, cost: DASH, revenue: DASH }
+        ];
+      })();
+
       await Actions.callChain(context, { chain: 'capRecalcChain' });
     }
   }
