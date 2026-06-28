@@ -244,6 +244,16 @@
       }
     },
 
+    "/oc/accrual/accruals/generate": {
+      "post": {
+        "operationId": "generateAccrual",
+        "summary": "Generate (upsert) an accrual header + per-resource lines from submitted timesheets for a project + month",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateAccrualPayload" } } } },
+        "responses": { "200": { "description": "Generated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
     "/oc/accrual/accruals/{id}": {
       "get": {
         "operationId": "getAccrualById",
