@@ -43,15 +43,15 @@
         <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsDPV.instance ]]"
           layout="fixed" style="width:100%;"
           columns='[
-            {"headerText":"Project Code","field":"project_id","width":"11%"},
-            {"headerText":"Project Name","field":"project_name","width":"16%"},
             {"headerText":"Client","field":"client","width":"10%"},
             {"headerText":"Opportunity","field":"opportunity","width":"14%"},
-            {"headerText":"Order ID","field":"order_id","width":"8%"},
-            {"headerText":"Contract ID","field":"contract_id","width":"9%"},
             {"headerText":"Revenue Model","template":"modelTmpl","width":"9%","sortable":"disabled"},
-            {"headerText":"Start Date","template":"startTmpl","width":"8%"},
-            {"headerText":"End Date","template":"endTmpl","width":"8%"},
+            {"headerText":"Project Code","field":"project_id","width":"11%"},
+            {"headerText":"Project Name","field":"project_name","width":"15%"},
+            {"headerText":"Project Start Date","template":"startTmpl","width":"9%"},
+            {"headerText":"Project End Date","template":"endTmpl","width":"9%"},
+            {"headerText":"Order ID","field":"order_id","width":"7%"},
+            {"headerText":"Contract ID","field":"contract_id","width":"8%"},
             {"headerText":"Currency","field":"currency","width":"6%"},
             {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
           ]'>
@@ -154,26 +154,26 @@
                         } ]]"></oj-select-single>
       <oj-input-text label-hint="Opportunity Code" value="{{ $variables.newProjectRecord.opportunity_id }}"
                      placeholder="Auto from opportunity" readonly="true"></oj-input-text>
-      <oj-input-text label-hint="Order ID" value="{{ $variables.newProjectRecord.order_id }}"
-                     placeholder="Auto on save" readonly="true"></oj-input-text>
-      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
-                     required placeholder="e.g. CTR-2026-004"></oj-input-text>
+      <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
+                        value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
+                        required placeholder="Select model…"></oj-select-single>
       <oj-input-text label-hint="Project Name *" value="{{ $variables.newProjectRecord.project_name }}"
                      required placeholder="Enter project name"></oj-input-text>
-      <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
-                     placeholder="Auto on save" readonly="true"></oj-input-text>
-      <oj-select-single label-hint="Functional Currency *" data="[[ $variables.currencyOptionsADP ]]"
-                        value="{{ $variables.newProjectRecord.currency }}" item-text="label"
-                        required placeholder="Select currency…"></oj-select-single>
       <oj-input-date label-hint="Project Start Date *" value="{{ $variables.newProjectRecord.start_date }}"
                      required placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       <oj-input-date label-hint="Project End Date *" value="{{ $variables.newProjectRecord.end_date }}"
                      required placeholder="dd-mm-yyyy"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
-                        value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
-                        required placeholder="Select model…"></oj-select-single>
+      <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
+                     placeholder="Auto on save" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
+                     required placeholder="e.g. CTR-2026-004"></oj-input-text>
+      <oj-input-text label-hint="Order ID" value="{{ $variables.newProjectRecord.order_id }}"
+                     placeholder="Auto on save" readonly="true"></oj-input-text>
+      <oj-select-single label-hint="Functional Currency *" data="[[ $variables.currencyOptionsADP ]]"
+                        value="{{ $variables.newProjectRecord.currency }}" item-text="label"
+                        required placeholder="Select currency…"></oj-select-single>
     </oj-form-layout>
   </div>
   <div slot="footer">
