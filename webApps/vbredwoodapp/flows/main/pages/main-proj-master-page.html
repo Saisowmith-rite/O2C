@@ -39,21 +39,21 @@
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Projects</h2>
       </div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsDPV.instance ]]"
-          layout="fixed" style="width:100%;"
+          style="width:100%; min-width:1520px;"
           columns='[
-            {"headerText":"Client","field":"client","width":"10%"},
-            {"headerText":"Opportunity","field":"opportunity","width":"14%"},
-            {"headerText":"Revenue Model","template":"modelTmpl","width":"9%","sortable":"disabled"},
-            {"headerText":"Project Code","field":"project_id","width":"11%"},
-            {"headerText":"Project Name","field":"project_name","width":"15%"},
-            {"headerText":"Project Start Date","template":"startTmpl","width":"9%"},
-            {"headerText":"Project End Date","template":"endTmpl","width":"9%"},
-            {"headerText":"Order ID","field":"order_id","width":"7%"},
-            {"headerText":"Contract ID","field":"contract_id","width":"8%"},
-            {"headerText":"Currency","field":"currency","width":"6%"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
+            {"headerText":"Client","field":"client","width":"120px"},
+            {"headerText":"Opportunity","field":"opportunity","width":"160px"},
+            {"headerText":"Revenue Model","template":"modelTmpl","width":"130px","sortable":"disabled"},
+            {"headerText":"Project Code","field":"project_id","width":"150px"},
+            {"headerText":"Project Name","field":"project_name","width":"200px"},
+            {"headerText":"Project Start Date","template":"startTmpl","width":"150px"},
+            {"headerText":"Project End Date","template":"endTmpl","width":"150px"},
+            {"headerText":"Order ID","field":"order_id","width":"110px"},
+            {"headerText":"Contract ID","field":"contract_id","width":"130px"},
+            {"headerText":"Currency","field":"currency","width":"110px"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"110px","sortable":"disabled"}
           ]'>
           <template slot="modelTmpl" data-oj-as="cell">
             <span class="chip"
