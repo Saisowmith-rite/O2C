@@ -125,6 +125,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.rlsADP.data = items;
 
+        /* Smart-search filter options — distinct values pulled straight from the loaded
+           rows so each filter's selected value matches the row field exactly. */
+        (function buildRlsFilterOptions() {
+          function distinct(field) {
+            var seen = {}, out = [];
+            items.forEach(function(it) {
+              var v = it[field];
+              if (v == null || v === '') { return; }
+              v = String(v);
+              if (!seen[v]) { seen[v] = true; out.push({ value: v, label: v }); }
+            });
+            out.sort(function(a, b) { return a.label.localeCompare(b.label); });
+            return out;
+          }
+          $page.variables.roleNameFilterADP.data   = distinct('role_name');
+          $page.variables.gradeFilterADP.data      = distinct('grade');
+          $page.variables.clientRoleFilterADP.data = distinct('client_role_name');
+          $page.variables.countryFilterADP.data    = distinct('country_name');
+          $page.variables.cityFilterADP.data       = distinct('city');
+
+          /* Client Interview is stored as Y/N — keep the value but show friendly labels. */
+          var ciSeen = {}, ci = [];
+          items.forEach(function(it) {
+            var v = it.client_interview;
+            if (v == null || v === '') { return; }
+            v = String(v);
+            if (!ciSeen[v]) {
+              ciSeen[v] = true;
+              ci.push({ value: v, label: v === 'Y' ? 'Yes' : v === 'N' ? 'No' : v });
+            }
+          });
+          $page.variables.clientInterviewFilterADP.data = ci;
+        })();
+
         /* KPI totals computed directly from loaded RLS lines so they update
            immediately on every add/edit/delete without waiting for compute_pnl.
            Financial Summary uses oc_est_pnl_monthly as the authoritative source. */
