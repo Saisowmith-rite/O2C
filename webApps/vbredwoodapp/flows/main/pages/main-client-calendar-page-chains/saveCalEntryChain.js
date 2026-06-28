@@ -34,14 +34,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       var iso = String(rec.date).substring(0, 10);
-      var oppMatch = ($page.variables.ccOppList || []).find(function (o) { return o.opportunity_name === rec.opp; });
 
       try {
         const resp = await Actions.callRest(context, {
           endpoint: 'oc_accrual/upsertCalendarEntry',
           body: {
             customerId: custId, countryId: ctryId,
-            opportunityId: oppMatch ? oppMatch.opportunity_id : null,
             calDate: iso, isWorkday: rec.workday === 'Yes' ? 'Y' : 'N',
             description: (rec.description && String(rec.description).trim())
               ? String(rec.description).trim()
