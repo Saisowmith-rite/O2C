@@ -70,20 +70,20 @@
       <oj-bind-if test="[[ $variables.ad_modelKey === 'tm' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Revenue = Billable Hours × Bill Rate/hr. Non-billable hours are excluded.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="tmTable" aria-label="T&amp;M Accrual" data="[[ $variables.tmRowsADP ]]" layout="fixed" style="width:100%; min-width:1100px;"
+          <oj-table id="tmTable" aria-label="T&amp;M Accrual" data="[[ $variables.tmRowsADP ]]" style="width:100%; min-width:1850px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"6%"},
-              {"headerText":"Employee Name","field":"emp","width":"11%"},
-              {"headerText":"Cap Type","field":"cap_type","width":"7%"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"6%"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"8%"},
-              {"headerText":"Billable Hrs","field":"billable","width":"8%"},
-              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"10%"},
-              {"headerText":"Client Role","field":"role","width":"11%"},
-              {"headerText":"Country","field":"country","width":"6%"},
-              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"7%"},
-              {"headerText":"Calculated Revenue","template":"revTmpl","width":"10%","sortable":"disabled"},
-              {"headerText":"Actions","template":"tsTmpl","width":"10%","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"130px"},
+              {"headerText":"Employee Name","field":"emp","width":"210px"},
+              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
+              {"headerText":"Cap Type","field":"cap_type","width":"140px"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"130px"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"160px"},
+              {"headerText":"Billable Hrs","field":"billable","width":"150px"},
+              {"headerText":"Non-Billable Hrs","field":"nonbill","width":"170px"},
+              {"headerText":"Client Role","field":"role","width":"140px"},
+              {"headerText":"Country","field":"country","width":"130px"},
+              {"headerText":"Calculated Revenue","template":"revTmpl","width":"190px","sortable":"disabled"},
+              {"headerText":"Actions","template":"tsTmpl","width":"140px","sortable":"disabled"}
             ]'>
             <template slot="revTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.calc_rev ]]"></oj-bind-text></strong></template>
             <template slot="tsTmpl" data-oj-as="cell">
@@ -101,18 +101,18 @@
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Capacity model: hours are billed at the monthly capacity level. Edit Billable Hrs to recompute revenue.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
+          <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1480px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"7%"},
-              {"headerText":"Employee Name","field":"emp","width":"14%"},
-              {"headerText":"Cap Type","field":"cap_type","width":"9%"},
-              {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"10%"},
-              {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"13%","sortable":"disabled"},
-              {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"13%","sortable":"disabled"},
-              {"headerText":"Client Role","field":"role","width":"12%"},
-              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"7%","sortable":"disabled"},
-              {"headerText":"Calculated Revenue","template":"revTmpl","width":"8%","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"90px"},
+              {"headerText":"Employee Name","field":"emp","width":"150px"},
+              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"110px","sortable":"disabled"},
+              {"headerText":"Cap Type","field":"cap_type","width":"100px"},
+              {"headerText":"Cap Hrs","field":"cap_hrs","width":"90px"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
+              {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"170px","sortable":"disabled"},
+              {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"180px","sortable":"disabled"},
+              {"headerText":"Client Role","field":"role","width":"140px"},
+              {"headerText":"Calculated Revenue","template":"revTmpl","width":"150px","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
               <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" style="max-width:110px;"
@@ -153,18 +153,18 @@
         <oj-bind-if test="[[ $variables.ad_msTab === 'timesheet' ]]">
           <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Milestone model: revenue is computed as P×Q from milestones achieved.</div>
           <div class="tbl-wrap" style="overflow-x:auto;">
-            <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" layout="fixed" style="width:100%; min-width:1000px;"
+            <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" style="width:100%; min-width:1530px;"
               columns='[
-                {"headerText":"Emp ID","field":"emp_id","width":"7%"},
-                {"headerText":"Employee Name","field":"emp","width":"14%"},
-                {"headerText":"Cap Type","field":"cap_type","width":"8%"},
-                {"headerText":"Cap Hrs","field":"cap_hrs","width":"7%"},
-                {"headerText":"Total TS Hrs","field":"total_ts","width":"9%"},
-                {"headerText":"Billable Hrs","field":"billable","width":"9%"},
-                {"headerText":"Non-Billable Hrs","field":"nonbill","width":"12%"},
-                {"headerText":"Client Role","field":"role","width":"13%"},
-                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"9%"},
-                {"headerText":"P×Q Revenue","template":"pqTmpl","width":"12%","sortable":"disabled"}
+                {"headerText":"Emp ID","field":"emp_id","width":"130px"},
+                {"headerText":"Employee Name","field":"emp","width":"210px"},
+                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
+                {"headerText":"Cap Type","field":"cap_type","width":"140px"},
+                {"headerText":"Cap Hrs","field":"cap_hrs","width":"130px"},
+                {"headerText":"Total TS Hrs","field":"total_ts","width":"160px"},
+                {"headerText":"Billable Hrs","field":"billable","width":"150px"},
+                {"headerText":"Non-Billable Hrs","field":"nonbill","width":"170px"},
+                {"headerText":"Client Role","field":"role","width":"140px"},
+                {"headerText":"P×Q Revenue","template":"pqTmpl","width":"150px","sortable":"disabled"}
               ]'>
               <template slot="pqTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.pq_rev ]]"></oj-bind-text></strong></template>
             </oj-table>
@@ -193,13 +193,23 @@
 
         <!-- Tab: Balance to Go -->
         <oj-bind-if test="[[ $variables.ad_msTab === 'btg' ]]">
+          <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Balance to Go (BTG)</div>
+          <div class="tbl-wrap" style="margin:0 20px;">
+            <oj-table id="btgTable" aria-label="Balance to Go" data="[[ $variables.btgRowsADP ]]" style="width:100%;"
+              columns='[
+                {"headerText":"","field":"label","width":"34%","sortable":"disabled","template":"btgLabelTmpl"},
+                {"headerText":"Total Hours","field":"hours","width":"22%","sortable":"disabled"},
+                {"headerText":"Total Cost","field":"cost","width":"22%","sortable":"disabled"},
+                {"headerText":"Total Revenue","field":"revenue","width":"22%","sortable":"disabled"}
+              ]'>
+              <template slot="btgLabelTmpl" data-oj-as="cell">
+                <span :style="[[ cell.row.strong ? 'font-weight:700;' : 'font-weight:600;' ]]"><oj-bind-text value="[[ cell.row.label ]]"></oj-bind-text></span>
+              </template>
+            </oj-table>
+          </div>
           <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
-            <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Balance to Go</div>
-            <div class="grid-3">
-              <div><div class="form-label">Total Effort (inception)</div><div style="font-size:13px;">2,640 hrs</div></div>
-              <div><div class="form-label">Effort to Go</div><div style="font-size:13px;">1,408 hrs</div></div>
-              <div><label class="form-label">PM Confirmation</label><oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"></oj-input-text></div>
-            </div>
+            <label class="form-label">PM Confirmation</label>
+            <oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"></oj-input-text>
           </div>
         </oj-bind-if>
 
@@ -217,16 +227,16 @@
           </div>
         </div>
         <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="volTable" aria-label="Volume Accrual" data="[[ $variables.volRowsADP ]]" layout="fixed" style="width:100%; min-width:950px;"
+          <oj-table id="volTable" aria-label="Volume Accrual" data="[[ $variables.volRowsADP ]]" style="width:100%; min-width:1100px;"
             columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"9%"},
-              {"headerText":"Employee Name","field":"emp","width":"16%"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"11%"},
-              {"headerText":"Billable Hrs","field":"billable","width":"11%"},
-              {"headerText":"Client Role","field":"role","width":"15%"},
-              {"headerText":"Volume Tier","field":"tier","width":"14%"},
-              {"headerText":"Effective Rate","field":"eff_rate","width":"11%"},
-              {"headerText":"Volume Revenue","template":"vrTmpl","width":"13%","sortable":"disabled"}
+              {"headerText":"Emp ID","field":"emp_id","width":"90px"},
+              {"headerText":"Employee Name","field":"emp","width":"150px"},
+              {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
+              {"headerText":"Billable Hrs","field":"billable","width":"110px"},
+              {"headerText":"Client Role","field":"role","width":"140px"},
+              {"headerText":"Volume Tier","field":"tier","width":"120px"},
+              {"headerText":"Effective Rate","field":"eff_rate","width":"120px"},
+              {"headerText":"Volume Revenue","template":"vrTmpl","width":"140px","sortable":"disabled"}
             ]'>
             <template slot="vrTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.vol_rev ]]"></oj-bind-text></strong></template>
           </oj-table>

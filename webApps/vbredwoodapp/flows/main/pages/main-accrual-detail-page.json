@@ -75,6 +75,14 @@
     },
     "msPmConfirm": { "type": "string", "defaultValue": "" },
 
+    "btgRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "label",
+        "data": []
+      }
+    },
+
     "volRowsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

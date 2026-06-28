@@ -98,23 +98,23 @@
           </div>
         </oj-label-value>
 
-        <!-- Project Start -->
+        <!-- Project Start Date -->
         <oj-label-value>
           <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project Start
+            Project Start Date
           </div>
           <div slot="value">
-            <oj-input-text label-hint="Project Start" label-edge="none" value="[[ $variables.ts_start ]]" readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Project Start Date" label-edge="none" value="[[ $variables.ts_start ]]" readonly="true"></oj-input-text>
           </div>
         </oj-label-value>
 
-        <!-- Project End -->
+        <!-- Project End Date -->
         <oj-label-value>
           <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project End
+            Project End Date
           </div>
           <div slot="value">
-            <oj-input-text label-hint="Project End" label-edge="none" value="[[ $variables.ts_end ]]" readonly="true"></oj-input-text>
+            <oj-input-text label-hint="Project End Date" label-edge="none" value="[[ $variables.ts_end ]]" readonly="true"></oj-input-text>
           </div>
         </oj-label-value>
 
@@ -137,11 +137,11 @@
           columns='[
             {"headerText":"Employee","field":"emp","width":"15%"},
             {"headerText":"Client Role","field":"role","width":"13%"},
+            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"10%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Cap Hrs","field":"cap","width":"8%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Leave","template":"leaveTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Billable Hrs","template":"billTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"12%","sortable":"disabled"},
-            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"10%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
           ]'>
