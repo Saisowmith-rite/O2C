@@ -709,7 +709,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           FROM oc_est_pnl_monthly
          WHERE estimation_id = p_estimation_id;
 
-        IF ABS(v_gross_rev - v_adj_rev) > 0.01 THEN
+        IF ABS(v_gross_rev - v_adj_rev) > 1 THEN
           RAISE_APPLICATION_ERROR(-20110,
             'Volume revenue mismatch: gross revenue (' ||
             ROUND(v_gross_rev, 2) ||

@@ -36,36 +36,24 @@ BEGIN
     p_mimes_allowed => '',
     p_source => q'~
 DECLARE
-  l_est_id        NUMBER := :id;
-  l_corp_role_id  NUMBER;
-  l_country_id    NUMBER;
-  l_rc_id         NUMBER;
-  l_role_nm       VARCHAR2(200);
-  l_country_nm    VARCHAR2(50);
-  l_uom_bill_rate NUMBER;
-  l_uom           VARCHAR2(30);
-  l_bh            NUMBER;
-  l_bill_rate     NUMBER;
+  l_est_id         NUMBER := :id;
+  l_cat_id         NUMBER;
+  l_corp_role_id   NUMBER;
+  l_rc_id          NUMBER;
+  l_role_nm        VARCHAR2(200);
+  l_country_nm     VARCHAR2(50);
+  l_uom_bill_rate  NUMBER;
+  l_uom            VARCHAR2(30);
+  l_bh             NUMBER;
+  l_bill_rate      NUMBER;
 BEGIN
-  -- Accept role_name directly; fall back to resolving via corp_role_id
-  l_role_nm := :role_name;
-
-  IF l_role_nm IS NULL THEN
-    BEGIN l_corp_role_id := TO_NUMBER(NVL(:corp_role_id, :role_catalogue_id)); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
-    IF l_corp_role_id IS NOT NULL THEN
-      BEGIN
-        SELECT role_name INTO l_role_nm
-          FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
-      EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
-    END IF;
-  END IF;
-
-  BEGIN l_country_id := TO_NUMBER(:country_id); EXCEPTION WHEN OTHERS THEN l_country_id := NULL; END;
-
-  IF l_role_nm IS NULL OR l_country_id IS NULL THEN
-    HTP.P('{"bill_rate_per_hour":null}');
-    RETURN;
-  END IF;
+  -- Resolve which labour line to use.
+  -- Priority 1: role_catalogue_id — match directly on oc_rc_labor_line.role_catalogue_id.
+  --             Country is taken from the labour line itself (billing geography),
+  --             not from the passed country_id (deployment country), so there is
+  --             no mismatch when billing and delivery countries differ.
+  -- Priority 2: role_name — match by name (legacy / fallback).
+  -- Priority 3: corp_role_id — resolve name via oc_corp_role_master (legacy).
 
   -- Get rate card linked to this estimation
   BEGIN
@@ -81,31 +69,57 @@ BEGIN
     RETURN;
   END IF;
 
-  -- Resolve country_id → country_name
-  BEGIN
-    SELECT country_name INTO l_country_nm
-      FROM oc_country WHERE country_id = l_country_id;
-  EXCEPTION WHEN NO_DATA_FOUND THEN l_country_nm := NULL; END;
+  -- Priority 1: direct role_catalogue_id match
+  BEGIN l_cat_id := TO_NUMBER(:role_catalogue_id); EXCEPTION WHEN OTHERS THEN l_cat_id := NULL; END;
 
-  IF l_country_nm IS NULL THEN
+  IF l_cat_id IS NOT NULL THEN
+    BEGIN
+      SELECT uom_bill_rate, uom, country
+        INTO l_uom_bill_rate, l_uom, l_country_nm
+        FROM oc_rc_labor_line
+       WHERE rate_card_id      = l_rc_id
+         AND role_catalogue_id = l_cat_id
+         AND ROWNUM            = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN l_uom_bill_rate := NULL; END;
+
+    IF NVL(l_uom_bill_rate, 0) > 0 THEN
+      GOTO compute_rate;
+    END IF;
+  END IF;
+
+  -- Priority 2: role_name passed directly
+  l_role_nm := :role_name;
+
+  -- Priority 3: corp_role_id → resolve role_name via oc_corp_role_master
+  IF l_role_nm IS NULL THEN
+    BEGIN l_corp_role_id := TO_NUMBER(:corp_role_id); EXCEPTION WHEN OTHERS THEN l_corp_role_id := NULL; END;
+    IF l_corp_role_id IS NOT NULL THEN
+      BEGIN
+        SELECT role_name INTO l_role_nm
+          FROM oc_corp_role_master WHERE role_id = l_corp_role_id AND ROWNUM = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN l_role_nm := NULL; END;
+    END IF;
+  END IF;
+
+  IF l_role_nm IS NULL THEN
     HTP.P('{"bill_rate_per_hour":null}');
     RETURN;
   END IF;
 
-  -- Get uom_bill_rate and uom from the labour line matching by role_name + country
+  -- Match labour line by role_name (no country filter — take first match)
   BEGIN
-    SELECT uom_bill_rate, uom
-      INTO l_uom_bill_rate, l_uom
+    SELECT uom_bill_rate, uom, country
+      INTO l_uom_bill_rate, l_uom, l_country_nm
       FROM oc_rc_labor_line
-     WHERE rate_card_id      = l_rc_id
-       AND UPPER(role_name)  = UPPER(l_role_nm)
-       AND UPPER(country)    = UPPER(l_country_nm)
-       AND ROWNUM            = 1;
+     WHERE rate_card_id     = l_rc_id
+       AND UPPER(role_name) = UPPER(l_role_nm)
+       AND ROWNUM           = 1;
   EXCEPTION WHEN NO_DATA_FOUND THEN
     HTP.P('{"bill_rate_per_hour":null}');
     RETURN;
   END;
 
+  <<compute_rate>>
   IF NVL(l_uom_bill_rate, 0) = 0 THEN
     HTP.P('{"bill_rate_per_hour":null}');
     RETURN;

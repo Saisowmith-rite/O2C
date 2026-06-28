@@ -4,9 +4,9 @@
 -- Replaces: 09_ords_est_apply_discount.sql
 -- Body: { "discountPct": 10.0, "adjustedRevenue": 54000, "user": "..." }
 --
--- Single-pass discount application.  For Volume model, rates are
--- reduced in the Rate Card (vol lines, slabs, tiers, labour lines)
--- and the RC is versioned according to its current status:
+-- Single-pass discount application.  For Volume model, RC is versioned
+-- according to its current status (vol line rates are NOT reduced —
+-- they represent the billing basis the user is trying to match):
 --
 --   RC = Draft        → apply discount directly to existing RC
 --   RC = PendingL1/L2 → clone RC to new Draft (version+1),
@@ -18,15 +18,12 @@
 --
 -- Steps for ALL models:
 --   1. RC versioning   (Volume only, based on RC status above)
---   2. Vol line rates  (Volume only): rate, fixed_amount,
---                      arc_unit_rate, rrc_unit_rate, slab_rate,
---                      tier_unit_rate, tier_amount
---   3. RC Labour Lines (all models): uom_bill_rate, bill_rate_per_hour
---   4. RLS Bill Rates  (all models): bill_rate_per_hr
---   5. RC Milestones   (Capacity/Milestone): fixed_amount + RC header
---   6. Adjust Revenue  (all): discount_pct=0 so compute_pnl won't
+--   2. RC Labour Lines (all models): uom_bill_rate, bill_rate_per_hour
+--   3. RLS Bill Rates  (all models): bill_rate_per_hr
+--   4. RC Milestones   (Capacity/Milestone): fixed_amount + RC header
+--   5. Adjust Revenue  (all): discount_pct=0 so compute_pnl won't
 --                      double-deduct the baked-in discount
---   7. PNL Recompute   (all): pkg_oc_estimation.save_estimation
+--   6. PNL Recompute   (all): pkg_oc_estimation.save_estimation
 --
 -- Response:
 --   { "status":"applied", "rlsRows":N, "labourLineRows":N,
@@ -247,39 +244,7 @@ BEGIN
     END IF; -- RC status branch
   END IF; -- Volume model versioning
 
-  /* ── [2] VOL LINE RATES (Volume model only) ───────────────── */
-  IF l_model = 'Volume' AND l_rc_id IS NOT NULL THEN
-
-    /* Reduce primary rate columns on vol lines */
-    UPDATE oc_rc_vol_line
-       SET rate          = CASE WHEN NVL(rate,0)          > 0 THEN ROUND(rate          * l_factor, 4) ELSE rate          END,
-           fixed_amount  = CASE WHEN NVL(fixed_amount,0)  > 0 THEN ROUND(fixed_amount  * l_factor, 2) ELSE fixed_amount  END,
-           arc_unit_rate = CASE WHEN NVL(arc_unit_rate,0) > 0 THEN ROUND(arc_unit_rate * l_factor, 4) ELSE arc_unit_rate END,
-           rrc_unit_rate = CASE WHEN NVL(rrc_unit_rate,0) > 0 THEN ROUND(rrc_unit_rate * l_factor, 4) ELSE rrc_unit_rate END,
-           updated_by    = l_user,
-           updated_on    = SYSTIMESTAMP
-     WHERE rate_card_id  = l_rc_id;
-
-    l_vol_rows := SQL%ROWCOUNT;
-
-    /* Reduce slab rates */
-    UPDATE oc_rc_vol_slab s
-       SET s.slab_rate  = CASE WHEN NVL(s.slab_rate,0) > 0 THEN ROUND(s.slab_rate * l_factor, 4) ELSE s.slab_rate END,
-           s.updated_by = l_user,
-           s.updated_on = SYSTIMESTAMP
-     WHERE s.line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
-
-    /* Reduce tier rates */
-    UPDATE oc_rc_vol_tier t
-       SET t.tier_unit_rate = CASE WHEN NVL(t.tier_unit_rate,0) > 0 THEN ROUND(t.tier_unit_rate * l_factor, 4) ELSE t.tier_unit_rate END,
-           t.tier_amount    = CASE WHEN NVL(t.tier_amount,0)    > 0 THEN ROUND(t.tier_amount    * l_factor, 2) ELSE t.tier_amount    END,
-           t.updated_by     = l_user,
-           t.updated_on     = SYSTIMESTAMP
-     WHERE t.line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
-
-  END IF;
-
-  /* ── [3] RC LABOUR LINES (all models) ────────────────────── */
+  /* ── [2] RC LABOUR LINES (all models) ────────────────────── */
   IF l_rc_id IS NOT NULL THEN
     UPDATE oc_rc_labor_line
        SET uom_bill_rate      = ROUND(uom_bill_rate * l_factor, 4),
@@ -295,7 +260,7 @@ BEGIN
     l_lab_rows := SQL%ROWCOUNT;
   END IF;
 
-  /* ── [4] RLS BILL RATES (all models) ─────────────────────── */
+  /* ── [3] RLS BILL RATES (all models) ─────────────────────── */
   UPDATE oc_est_rls_line
      SET bill_rate_per_hr = CASE
                               WHEN NVL(bill_rate_per_hr,0) > 0
@@ -309,7 +274,7 @@ BEGIN
      AND NVL(bill_rate_per_hr,0) > 0;
   l_rls_rows := SQL%ROWCOUNT;
 
-  /* ── [5] RC MILESTONES (Capacity / Milestone only) ────────── */
+  /* ── [4] RC MILESTONES (Capacity / Milestone only) ────────── */
   IF l_rc_id IS NOT NULL AND l_model IN ('Capacity','Milestone') THEN
     UPDATE oc_rc_milestone
        SET fixed_amount  = ROUND(fixed_amount * l_factor, 2),
@@ -333,7 +298,7 @@ BEGIN
      WHERE rate_card_id      = l_rc_id;
   END IF;
 
-  /* ── [6] RECORD ADJUSTED REVENUE ─────────────────────────── */
+  /* ── [5] RECORD ADJUSTED REVENUE ─────────────────────────── */
   -- discount_pct = 0: discount is baked into rates;
   -- compute_pnl must not apply a second deduction.
   MERGE INTO oc_est_adjust_revenue dest
@@ -351,7 +316,7 @@ BEGIN
   VALUES (
     :id, l_adj_rev, 0, 'Y', l_user, SYSTIMESTAMP);
 
-  /* ── [7] RECOMPUTE PNL ────────────────────────────────────── */
+  /* ── [6] RECOMPUTE PNL ────────────────────────────────────── */
   pkg_oc_estimation.save_estimation(p_estimation_id => :id, p_user => l_user);
 
   COMMIT;

@@ -32,10 +32,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           rawRoles.forEach(function(r) { roleMap[r.role_id] = r; });
         }
 
-        /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
-           rate card) so the dropdown only shows roles actually on the rate card.
-           Falls back to all corp roles when the RC has no labour lines yet. */
+        /* Store full RC labour line data (with country_id, dates) for client-side
+           filtering in filterClientRolesByCountryChain when country/dates change. */
         var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
+        $page.variables.rcRolesRaw = rcRoles;
+
+        /* Initial clientRoleOptions: all RC roles (no country filter yet).
+           Falls back to all corp roles when the RC has no labour lines yet. */
         var roleSource = rcRoles.length > 0
           ? rcRoles
           : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);

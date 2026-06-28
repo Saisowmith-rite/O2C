@@ -55,7 +55,7 @@
     "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
     "newRls_country": {
       "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "filterClientRolesByCountryChain" }, { "chain": "onClientRoleSelectedChain" }] }
     },
     "newRls_city":            { "type": "string", "defaultValue": "" },
     "newRls_billingStatus": {
@@ -69,7 +69,7 @@
 
     "newRls_effStart": {
       "type": "string", "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "filterClientRolesByCountryChain" }, { "chain": "calculateMonthlyHeadcountChain" }] }
     },
     "newRls_transEnd": {
       "type": "string", "defaultValue": "",
@@ -77,7 +77,7 @@
     },
     "newRls_effEnd": {
       "type": "string", "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "filterClientRolesByCountryChain" }, { "chain": "calculateMonthlyHeadcountChain" }] }
     },
     "newRls_resCount": {
       "type": "string", "defaultValue": "1",
@@ -104,6 +104,7 @@
 
     "masterCorpRolesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
     "corpRateMasterRaw":  { "type": "any[]", "defaultValue": [], "input": "none" },
+    "rcRolesRaw":         { "type": "any[]", "defaultValue": [], "input": "none" },
 
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
