@@ -812,14 +812,8 @@ END;
 --            total_amount, monthly_amounts:{label:amount,...}}]
 -- ================================================================
 BEGIN
-  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers)
-  -- so the DEFINE_TEMPLATE/DEFINE_HANDLER below can recreate it idempotently.
-  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
-  COMMIT;
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
+  -- DEFINE_TEMPLATE/DEFINE_HANDLER are idempotent: re-running updates the
+  -- existing template and handler in place (ORDS exposes no per-template delete).
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.estimation',
@@ -887,13 +881,7 @@ END;
 --        vendorName, description, months:[{label:"MMM YY",amount}], user}
 -- ================================================================
 BEGIN
-  -- ORDS has no DELETE_HANDLER; drop the whole template (and its handlers).
-  ORDS.DELETE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/other-costs/upsert');
-  COMMIT;
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
+  -- DEFINE_TEMPLATE/DEFINE_HANDLER are idempotent (ORDS has no per-template delete).
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
     p_pattern => ':id/other-costs/upsert');
   ORDS.DEFINE_HANDLER(
