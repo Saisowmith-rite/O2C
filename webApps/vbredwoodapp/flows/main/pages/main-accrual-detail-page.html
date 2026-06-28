@@ -16,6 +16,8 @@
         <oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text>
       </span>
       <div style="flex:1;"></div>
+      <oj-button label="Version History" chroming="outlined"
+                 on-oj-action="[[ function(){ document.getElementById('versionHistoryDialog').open(); } ]]"></oj-button>
       <oj-button label="Export as PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]"></oj-button>
       <oj-bind-if test="[[ $variables.ad_status === 'Confirmed' ]]">
         <oj-button label="Reconfirm" chroming="solid" on-oj-action="[[$listeners.reconfirmRevenue]]"></oj-button>
@@ -219,15 +221,16 @@
 
     </div>
 
-    <!-- Version History -->
-    <oj-bind-if test="[[ $variables.ad_hasVersions ]]">
-      <div class="page-floating-card" style="margin-top:14px;">
-        <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
-          <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Version History</h2>
-        </div>
+  </div>
+
+  <!-- Version History dialog (opened from the top "Version History" button) -->
+  <oj-dialog id="versionHistoryDialog" drag-affordance="title-bar"
+             dialog-title="Version History" cancel-behavior="icon" style="min-width:780px; max-width:95vw;">
+    <div slot="body">
+      <oj-bind-if test="[[ $variables.ad_hasVersions ]]">
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="versionTable" aria-label="Version History" data="[[ $variables.accrualVersionsADP ]]"
-            layout="fixed" style="width:100%; min-width:760px;"
+            layout="fixed" style="width:100%; min-width:740px;"
             columns='[
               {"headerText":"Version","field":"version_no","width":"10%"},
               {"headerText":"Action","field":"action","width":"16%"},
@@ -239,9 +242,17 @@
             ]'>
           </oj-table>
         </div>
-      </div>
-    </oj-bind-if>
-
-  </div>
+      </oj-bind-if>
+      <oj-bind-if test="[[ !$variables.ad_hasVersions ]]">
+        <div style="padding:12px 4px; font-size:13px; color:var(--rw-slate);">
+          No versions yet. A version is recorded each time this accrual is confirmed or reconfirmed.
+        </div>
+      </oj-bind-if>
+    </div>
+    <div slot="footer">
+      <oj-button label="Close" chroming="outlined"
+                 on-oj-action="[[ function(){ document.getElementById('versionHistoryDialog').close(); } ]]"></oj-button>
+    </div>
+  </oj-dialog>
 
 </oj-sp-smart-search-page>

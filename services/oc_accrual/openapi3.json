@@ -318,6 +318,20 @@
       }
     },
 
+    "/oc/accrual/accruals/by-project/{projectId}": {
+      "get": {
+        "operationId": "getAccrualsByProject",
+        "summary": "List a project's accruals (newest period first)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Project accruals", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualByProjectCollection" } } } }
+        }
+      }
+    },
+
     "/oc/accrual/accruals/{id}/versions": {
       "get": {
         "operationId": "getAccrualVersions",
@@ -574,7 +588,18 @@
           "total_resources": { "type": "integer" }, "action_by": { "type": "string" }, "action_on": { "type": "string" }
         }
       },
-      "AccrualVersionCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualVersionItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } }
+      "AccrualVersionCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualVersionItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "AccrualByProjectItem": {
+        "type": "object",
+        "properties": {
+          "accrual_id": { "type": "integer" }, "accrual_number": { "type": "string" }, "project_number": { "type": "string" },
+          "period_year": { "type": "integer" }, "period_month": { "type": "integer" }, "period_label": { "type": "string" },
+          "revenue_model": { "type": "string" }, "currency_code": { "type": "string" }, "status": { "type": "string" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" }, "total_resources": { "type": "integer" },
+          "confirmed_by": { "type": "string" }, "confirmed_on": { "type": "string" }
+        }
+      },
+      "AccrualByProjectCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualByProjectItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } }
 
     }
   }
