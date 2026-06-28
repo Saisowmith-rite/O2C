@@ -170,8 +170,7 @@
                     if (v != null && (isNaN(v) || v < 0)) return;
                     var line = $page.variables.volLines[cell.row.line_idx];
                     if (!line) return;
-                    var fk = line.months[0];
-                    var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
+                    var cur = line.uniformVolume;
                     if (cur === v) return;
                     var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
                     line.uniformVolume = v;
@@ -184,9 +183,7 @@
             </template>
 
             <template slot="terTmpl" data-oj-as="cell">
-              <div style="display:flex; justify-content:flex-end; align-items:center; height:100%; padding-right:4px;">
-                <span style="font-weight:500;"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.total_est_revenue) ]]"></oj-bind-text></span>
-              </div>
+              <span style="display:block; text-align:right; font-weight:500;"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.total_est_revenue) ]]"></oj-bind-text></span>
             </template>
 
             <template slot="tavTmpl" data-oj-as="cell"><span style="display:block; text-align:right; color:#94A3B8;">—</span></template>
