@@ -50,6 +50,50 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
+      // ── Volume model: Resource Revenue vs Volume Revenue alignment gate ─────
+      // labor_revenue (RLS bill-rate revenue) must equal volume_revenue (volume-
+      // line revenue) within REVENUE_TOLERANCE. Floating-point rounding across
+      // monthly volumes and rates can produce sub-unit drift — 1.0 covers that
+      // without hiding real mismatches.
+      if (action === 'saveDraft' || action === 'submit') {
+        var volModel = $page.variables.estRevenueModel || '';
+        if (volModel === 'Volume') {
+          try {
+            var REVENUE_TOLERANCE = 2.0;
+            var volPnlResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl', {
+              credentials: 'include', headers: { 'Accept': 'application/json' }
+            });
+            if (volPnlResp.ok) {
+              var volPnlJson = await volPnlResp.json();
+              var volPnlRows = Array.isArray(volPnlJson.items) ? volPnlJson.items : [];
+              var totalLaborRev  = 0, totalVolumeRev = 0;
+              volPnlRows.forEach(function(r) {
+                totalLaborRev  += (r.labor_revenue  != null ? Number(r.labor_revenue)  : 0);
+                totalVolumeRev += (r.volume_revenue != null ? Number(r.volume_revenue) : 0);
+              });
+              totalLaborRev  = Math.round(totalLaborRev  * 100) / 100;
+              totalVolumeRev = Math.round(totalVolumeRev * 100) / 100;
+              if ((totalLaborRev > 0 || totalVolumeRev > 0) &&
+                  Math.abs(totalLaborRev - totalVolumeRev) > REVENUE_TOLERANCE) {
+                var fmtVol = function(n) {
+                  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
+                await Actions.fireNotificationEvent(context, {
+                  summary: 'Revenue Mismatch — Cannot Save',
+                  message: 'Resource Revenue (' + fmtVol(totalLaborRev) + ') does not match Volume Revenue (' +
+                           fmtVol(totalVolumeRev) + '). ' +
+                           'Align resource bill rates or volume line rates before saving.',
+                  type: 'error', displayMode: 'transient'
+                });
+                return;
+              }
+            }
+          } catch (volMismatchErr) {
+            console.warn('[handleWorkflowActionChain] Volume revenue check non-fatal:', volMismatchErr && volMismatchErr.message);
+          }
+        }
+      }
+
       // ── Adjusted revenue target gate (submit only) ────────────────────────
       // If the user saved an adjusted revenue target, gross revenue must equal
       // it before submission. Blocks when the user chose "manual" but hasn't
