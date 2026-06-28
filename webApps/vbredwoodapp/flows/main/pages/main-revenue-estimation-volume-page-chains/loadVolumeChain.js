@@ -153,7 +153,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
             months: lineMonthKeys,
             monthLabels: lineMonthLabels,
-            monthly: monthly
+            monthly: monthly,
+            uniformVolume: (lineMonthKeys[0] && savedLine[lineMonthKeys[0]]) ? savedLine[lineMonthKeys[0]].v : null
           };
         });
 

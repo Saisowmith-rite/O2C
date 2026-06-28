@@ -158,6 +158,7 @@
                     var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
                     if (cur === v) return;
                     var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
+                    line.uniformVolume = v;
                     line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
                     $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);

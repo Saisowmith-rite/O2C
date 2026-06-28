@@ -31,8 +31,7 @@ define([], () => {
     /* Rows for the main (list) table — one per volume line, totals across all months. */
     buildListRows(volLines, months) {
       return (volLines || []).map(function (line, i) {
-        var firstKey = (line.months || [])[0];
-        var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
+        var ev = line.uniformVolume != null ? line.uniformVolume : null;
         var total = 0;
         (line.months || []).forEach(function (mk) {
           var m = line.monthly[mk] || {};
