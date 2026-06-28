@@ -11,13 +11,8 @@
     <!-- Toolbar -->
     <div class="rw-page-toolbar no-print" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-      <span class="chip"
-            :style="[[ $variables.ad_status === 'Confirmed' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
-        <oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text>
-      </span>
       <div style="flex:1;"></div>
-      <oj-button label="Version History" chroming="outlined"
-                 on-oj-action="[[ function(){ document.getElementById('versionHistoryDialog').open(); } ]]"></oj-button>
+      <oj-button label="Version History" chroming="outlined" on-oj-action="[[$listeners.openVersionHistory]]"></oj-button>
       <oj-button label="Export as PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]"></oj-button>
       <oj-bind-if test="[[ $variables.ad_status === 'Confirmed' ]]">
         <oj-button label="Reconfirm" chroming="solid" on-oj-action="[[$listeners.reconfirmRevenue]]"></oj-button>
@@ -222,37 +217,5 @@
     </div>
 
   </div>
-
-  <!-- Version History dialog (opened from the top "Version History" button) -->
-  <oj-dialog id="versionHistoryDialog" drag-affordance="title-bar"
-             dialog-title="Version History" cancel-behavior="icon" style="min-width:780px; max-width:95vw;">
-    <div slot="body">
-      <oj-bind-if test="[[ $variables.ad_hasVersions ]]">
-        <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="versionTable" aria-label="Version History" data="[[ $variables.accrualVersionsADP ]]"
-            layout="fixed" style="width:100%; min-width:740px;"
-            columns='[
-              {"headerText":"Version","field":"version_no","width":"10%"},
-              {"headerText":"Action","field":"action","width":"16%"},
-              {"headerText":"Status","field":"status","width":"20%"},
-              {"headerText":"Calculated Revenue","field":"revenue_disp","width":"18%"},
-              {"headerText":"Resources","field":"resources","width":"12%"},
-              {"headerText":"By","field":"action_by","width":"12%"},
-              {"headerText":"When","field":"action_on_disp","width":"12%"}
-            ]'>
-          </oj-table>
-        </div>
-      </oj-bind-if>
-      <oj-bind-if test="[[ !$variables.ad_hasVersions ]]">
-        <div style="padding:12px 4px; font-size:13px; color:var(--rw-slate);">
-          No versions yet. A version is recorded each time this accrual is confirmed or reconfirmed.
-        </div>
-      </oj-bind-if>
-    </div>
-    <div slot="footer">
-      <oj-button label="Close" chroming="outlined"
-                 on-oj-action="[[ function(){ document.getElementById('versionHistoryDialog').close(); } ]]"></oj-button>
-    </div>
-  </oj-dialog>
 
 </oj-sp-smart-search-page>

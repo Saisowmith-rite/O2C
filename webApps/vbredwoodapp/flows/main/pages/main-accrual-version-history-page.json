@@ -1,0 +1,33 @@
+{
+  "description": "Accrual Version History — Confirm/Reopen snapshots for one accrual.",
+  "variables": {
+    "accrualId": { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "vh_accrualNumber": { "type": "string", "defaultValue": "" },
+    "vh_projName": { "type": "string", "defaultValue": "" },
+    "isFetching": { "type": "boolean", "defaultValue": false },
+    "historyADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "versionRowType", "keyAttributes": "version_id", "data": [] }
+    }
+  },
+  "types": {
+    "versionRowType": {
+      "version_id": "number", "version_no": "number", "action": "string", "status": "string",
+      "revenue_disp": "string", "resources": "number", "action_by": "string", "action_on_disp": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "loadAccrualVersionsChain" }] },
+    "goBack": { "chains": [{ "chain": "accrualNavChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-button": { "path": "ojs/ojbutton" },
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-progress-circle": { "path": "ojs/ojprogress-circle" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

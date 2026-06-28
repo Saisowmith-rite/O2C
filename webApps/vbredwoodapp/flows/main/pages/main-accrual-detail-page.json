@@ -117,7 +117,8 @@
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
     "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] },
     "reconfirmRevenue": { "chains": [{ "chain": "adReconfirmChain" }] },
-    "exportPdf": { "chains": [{ "chain": "adExportPdfChain" }] }
+    "exportPdf": { "chains": [{ "chain": "adExportPdfChain" }] },
+    "openVersionHistory": { "chains": [{ "chain": "openVersionHistoryChain" }] }
   },
   "imports": {
     "components": {
