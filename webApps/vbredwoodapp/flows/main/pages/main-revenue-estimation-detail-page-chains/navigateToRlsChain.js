@@ -27,6 +27,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var projectTransitionEndDate = $page.variables.estTransitionEndDate
                              ? String($page.variables.estTransitionEndDate).substring(0, 10)
                              : '';
+      // Project end date — caps a resource's Effective End Date so it cannot
+      // extend past the project end. ISO date-only.
+      var projectEndDate = $page.variables.estEndDate
+                             ? String($page.variables.estEndDate).substring(0, 10)
+                             : '';
 
       if (!estimationId) return;
 
@@ -42,7 +47,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           currencyCode:     currencyCode     || 'INR',
           revenueModel:     revenueModel,
           projectStartDate: projectStartDate,
-          projectTransitionEndDate: projectTransitionEndDate
+          projectTransitionEndDate: projectTransitionEndDate,
+          projectEndDate: projectEndDate
         }
       });
     }
