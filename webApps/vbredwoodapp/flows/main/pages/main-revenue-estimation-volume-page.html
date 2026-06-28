@@ -175,7 +175,7 @@
                     var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
                     line.uniformVolume = v;
                     line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
-                    $page.functions.saveUniformToSession($page.variables.estimationId, line.line_id, line.months, v);
+                    $page.functions.saveUniformToSession($page.variables.estimationId, line.line_id, $page.variables.months, v, rev);
                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
                   } ]]">
                 </oj-input-text>
@@ -281,7 +281,7 @@
                     if (cur === v) return;
                     var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
                     line.monthly[mk] = { v: v, r: rev, m: true };
-                    $page.functions.saveMonthToSession($page.variables.estimationId, line.line_id, mk, v);
+                    $page.functions.saveMonthToSession($page.variables.estimationId, line.line_id, mk, v, rev);
                     $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter, $page.variables.estimationId);
                   } ]]">
                 </oj-input-text>

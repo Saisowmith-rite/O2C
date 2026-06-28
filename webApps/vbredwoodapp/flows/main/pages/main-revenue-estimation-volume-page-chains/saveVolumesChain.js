@@ -86,16 +86,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           months.forEach(function(m, idx) {
             var entry    = vl.monthly[m.key] || {};
             var sessEntry = sessLine[m.key];
-            // Session storage is the most recent explicit user input; in-memory is fallback.
+            // Session storage is the most recent explicit user input; proxy is fallback.
             var vol = (sessEntry && sessEntry.v != null) ? sessEntry.v
                     : (entry.v != null ? entry.v : null);
+            var rev = (sessEntry && sessEntry.r != null) ? sessEntry.r
+                    : (entry.r != null ? entry.r : null);
+            console.log('[saveVolumesChain] line', (vl.item_name || vl.line_id), 'month', m.key,
+              '| sess.v:', sessEntry ? sessEntry.v : 'no-sess',
+              '| entry.v:', entry.v, '| vol:', vol, '| rev:', rev);
             var parts = m.key.split('-');
             monthsPayload.push({
               periodYear:  parseInt(parts[0], 10),
               periodMonth: parseInt(parts[1], 10),
               monthIndex:  idx + 1,
               estVolume:   (vol != null) ? Number(vol) : null,
-              estRevenue:  (entry.r != null) ? Number(entry.r) : null
+              estRevenue:  (rev != null) ? Number(rev) : null
             });
           });
 

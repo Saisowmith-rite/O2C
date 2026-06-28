@@ -105,32 +105,36 @@ define([], () => {
     }
 
     /* Write a uniform volume for one line directly to session — bypasses VBCS proxy read-back.
-       Called from the list-view evTmpl handler to guarantee the value reaches the save chain
-       even when the VBCS proxy does not immediately reflect nested-object mutations. */
-    saveUniformToSession(estId, lineId, months, v) {
+       months may be an array of {key,label} objects (from $page.variables.months) or plain
+       strings; both are handled. Always use $page.variables.months (project months) at the
+       call site so the keys match what saveVolumesChain iterates. */
+    saveUniformToSession(estId, lineId, months, v, rev) {
       try {
         var map = {};
         try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
         map[lineId] = map[lineId] || {};
-        months.forEach(function(mk) {
-          if (v != null) map[lineId][mk] = { v: v, m: false };
+        (months || []).forEach(function(m) {
+          var mk = (m && typeof m === 'object' && m.key) ? m.key : String(m);
+          if (v != null) map[lineId][mk] = { v: v, r: (rev != null ? rev : null), m: false };
           else delete map[lineId][mk];
         });
         window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
-      } catch (e) {}
+        console.log('[saveUniformToSession] lineId:', lineId, '| v:', v, '| r:', rev, '| keys:', Object.keys(map[lineId] || {}));
+      } catch (e) { console.warn('[saveUniformToSession] error:', e); }
     }
 
-    /* Write a single month's volume directly to session — bypasses VBCS proxy read-back.
+    /* Write a single month's volume+revenue directly to session — bypasses VBCS proxy read-back.
        Called from the detail-view dEvTmpl handler. */
-    saveMonthToSession(estId, lineId, monthKey, v) {
+    saveMonthToSession(estId, lineId, monthKey, v, rev) {
       try {
         var map = {};
         try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
         if (!map[lineId]) map[lineId] = {};
-        if (v != null) map[lineId][monthKey] = { v: v, m: true };
+        if (v != null) map[lineId][monthKey] = { v: v, r: (rev != null ? rev : null), m: true };
         else delete map[lineId][monthKey];
         window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
-      } catch (e) {}
+        console.log('[saveMonthToSession] lineId:', lineId, '| mk:', monthKey, '| v:', v, '| r:', rev);
+      } catch (e) { console.warn('[saveMonthToSession] error:', e); }
     }
 
     // ── Revenue Calculation Engine ─────────────────────────────────────────────
