@@ -75,6 +75,29 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (e.name === 'AbortError') return;
         $page.variables.accrualsADP.data = [];
       }
+
+      // 3. Year dropdown options for Create Accrual — span the project period,
+      //    widened by a buffer year on each side so adjacent periods are pickable.
+      (function buildYearOptions() {
+        var now      = new Date();
+        var curYear  = now.getFullYear();
+        var startYr  = parseInt(($page.variables.ap_start || '').substring(0, 4), 10) || curYear;
+        var endYr    = parseInt(($page.variables.ap_end   || '').substring(0, 4), 10) || curYear;
+        var minYr    = Math.min(startYr, curYear) - 1;
+        var maxYr    = Math.max(endYr,   curYear) + 1;
+
+        var years = [];
+        for (var y = minYr; y <= maxYr; y++) { years.push({ value: y, label: String(y) }); }
+        $page.variables.caYearOptions.data = years;
+
+        // Default the dropdowns to the current month/year (clamped to the option range).
+        if ($page.variables.caYear == null) {
+          $page.variables.caYear = (curYear >= minYr && curYear <= maxYr) ? curYear : startYr;
+        }
+        if ($page.variables.caMonth == null) {
+          $page.variables.caMonth = now.getMonth() + 1;
+        }
+      })();
     }
   }
 
