@@ -228,6 +228,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
         }
 
+        /* Push updated RC bill rates → linked estimation RLS lines (all models).
+           Ensures Resource Loading reflects the latest RC labour rate immediately
+           after every RC save, without requiring the user to re-select roles. */
+        try {
+          if (savedRcId) {
+            await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-rls-bill-rates',
+              {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ user: actor })
+              }
+            );
+          }
+        } catch (rlsSyncErr) {
+          console.warn('[saveRateCardChain] RLS bill rate sync non-fatal:', rlsSyncErr && rlsSyncErr.message);
+        }
+
         if (!isEdit && createdId) {
           $page.variables.rateCardId  = createdId;
           $page.variables.isEditMode  = true;

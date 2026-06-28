@@ -586,8 +586,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -605,8 +612,9 @@
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1003,8 +1011,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1022,8 +1037,9 @@
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1199,8 +1215,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1218,8 +1241,9 @@
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>

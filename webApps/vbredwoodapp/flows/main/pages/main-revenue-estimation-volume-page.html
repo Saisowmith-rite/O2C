@@ -160,25 +160,31 @@
 
             <template slot="evTmpl" data-oj-as="cell">
               <div style="display:flex; justify-content:flex-end; align-items:center;">
-                <oj-input-text class="oj-form-control-text-align-right"
-                  value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
-                  readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
-                  placeholder="" style="max-width:130px;"
-                  on-value-changed="[[ function(e){
-                    var raw = e.detail.value;
-                    var v = (raw == null || raw === '') ? null : Number(raw);
-                    if (v != null && (isNaN(v) || v < 0)) return;
-                    var line = $page.variables.volLines[cell.row.line_idx];
-                    if (!line) return;
-                    var cur = line.uniformVolume;
-                    if (cur === v) return;
-                    var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
-                    line.uniformVolume = v;
-                    line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
-                    $page.functions.saveUniformToSession($page.variables.estimationId, line.line_id, $page.variables.months, v, rev);
-                    $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
-                  } ]]">
-                </oj-input-text>
+                <oj-bind-if test="[[ cell.row.mixed_volumes ]]">
+                  <span style="display:block; text-align:right; color:#94A3B8; font-style:italic; font-size:12px; cursor:default;"
+                        title="Month-wise volumes differ — click the item name to edit per month">Varies</span>
+                </oj-bind-if>
+                <oj-bind-if test="[[ !cell.row.mixed_volumes ]]">
+                  <oj-input-text class="oj-form-control-text-align-right"
+                    value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
+                    readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+                    placeholder="" style="max-width:130px;"
+                    on-value-changed="[[ function(e){
+                      var raw = e.detail.value;
+                      var v = (raw == null || raw === '') ? null : Number(raw);
+                      if (v != null && (isNaN(v) || v < 0)) return;
+                      var line = $page.variables.volLines[cell.row.line_idx];
+                      if (!line) return;
+                      var cur = line.uniformVolume;
+                      if (cur === v) return;
+                      var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
+                      line.uniformVolume = v;
+                      line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
+                      $page.functions.saveUniformToSession($page.variables.estimationId, line.line_id, $page.variables.months, v, rev);
+                      $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                    } ]]">
+                  </oj-input-text>
+                </oj-bind-if>
               </div>
             </template>
 
