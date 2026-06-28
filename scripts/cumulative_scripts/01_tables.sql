@@ -4075,7 +4075,7 @@ BEGIN
       CREATED_ON              TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY              VARCHAR2(100),
       UPDATED_ON              TIMESTAMP,
-      CONSTRAINT chk_oc_acr_status  CHECK (status IN ('Draft','Confirmed')),
+      CONSTRAINT chk_oc_acr_status  CHECK (status IN ('Draft','Confirmed','Pending Confirmation')),
       CONSTRAINT chk_oc_acr_rev_src CHECK (revenue_source IS NULL OR revenue_source IN ('TIME','MILESTONE')),
       CONSTRAINT chk_oc_acr_month   CHECK (period_month BETWEEN 1 AND 12),
       CONSTRAINT uk_oc_acr_period   UNIQUE (project_id, period_year, period_month),
@@ -4149,6 +4149,33 @@ END;
 
 BEGIN EXECUTE IMMEDIATE 'CREATE INDEX ix_oc_acl_accrual ON oc_accrual_line(accrual_id)';
 EXCEPTION WHEN OTHERS THEN IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF; END;
+/
+
+-- OC_ACCRUAL_VERSION — Confirm/Reopen version history [migrations/46]
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_accrual_version (
+      VERSION_ID              NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      ACCRUAL_ID              NUMBER             NOT NULL,
+      VERSION_NO              NUMBER             NOT NULL,
+      ACTION                  VARCHAR2(30 CHAR)  NOT NULL,
+      STATUS                  VARCHAR2(30 CHAR),
+      TOTAL_CALC_REVENUE      NUMBER(18,2),
+      TOTAL_MILESTONE_REVENUE NUMBER(18,2),
+      TOTAL_RESOURCES         NUMBER,
+      ACTION_BY               VARCHAR2(100 CHAR),
+      ACTION_ON               TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
+      CONSTRAINT uk_oc_acrv_ver UNIQUE (accrual_id, version_no),
+      CONSTRAINT fk_oc_acrv_acr FOREIGN KEY (accrual_id)
+        REFERENCES oc_accrual_header(accrual_id) ON DELETE CASCADE
+    )
+  ]';
+  DBMS_OUTPUT.PUT_LINE('OC_ACCRUAL_VERSION created.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN
+    DBMS_OUTPUT.PUT_LINE('OC_ACCRUAL_VERSION already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
 /
 
 PROMPT ============================================================

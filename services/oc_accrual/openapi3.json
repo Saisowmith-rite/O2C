@@ -305,6 +305,33 @@
       }
     },
 
+    "/oc/accrual/accruals/{id}/reconfirm": {
+      "post": {
+        "operationId": "reconfirmAccrual",
+        "summary": "Re-open a Confirmed accrual (Confirmed -> Pending Confirmation); records a version",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReconfirmAccrualPayload" } } } },
+        "responses": { "200": { "description": "Reopened", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/versions": {
+      "get": {
+        "operationId": "getAccrualVersions",
+        "summary": "Version history for an accrual (newest first)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Version history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualVersionCollection" } } } }
+        }
+      }
+    },
+
     "/oc/accrual/accruals/{id}/milestones": {
       "get": {
         "operationId": "getAccrualMilestones",
@@ -536,7 +563,18 @@
 
       "CreateAccrualPayload": { "type": "object", "properties": { "projectId": { "type": "integer" }, "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "createdBy": { "type": "string" } } },
       "SaveAccrualPayload": { "type": "object", "properties": { "revenueSource": { "type": "string" }, "totalCalcRevenue": { "type": "number" }, "totalMilestoneRevenue": { "type": "number" }, "totalResources": { "type": "integer" }, "updatedBy": { "type": "string" } } },
-      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" } } }
+      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" } } },
+      "ReconfirmAccrualPayload": { "type": "object", "properties": { "reopenedBy": { "type": "string" } } },
+      "AccrualVersionItem": {
+        "type": "object",
+        "properties": {
+          "version_id": { "type": "integer" }, "accrual_id": { "type": "integer" }, "version_no": { "type": "integer" },
+          "action": { "type": "string" }, "status": { "type": "string" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" },
+          "total_resources": { "type": "integer" }, "action_by": { "type": "string" }, "action_on": { "type": "string" }
+        }
+      },
+      "AccrualVersionCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualVersionItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } }
 
     }
   }
