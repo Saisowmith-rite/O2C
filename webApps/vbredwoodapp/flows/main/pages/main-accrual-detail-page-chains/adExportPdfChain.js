@@ -25,7 +25,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       const v = $page.variables;
       const lines = v.ad_lines || [];
-      const versions = v.ad_versions || [];
 
       const lineRows = lines.length
         ? lines.map(function (r) {
@@ -44,28 +43,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             '</tr>';
           }).join('')
         : '<tr><td colspan="11" class="empty">No resource lines.</td></tr>';
-
-      const verRows = versions.length
-        ? versions.map(function (r) {
-            return '<tr>' +
-              '<td class="num">' + esc(r.version_no) + '</td>' +
-              '<td>' + esc(r.action) + '</td>' +
-              '<td>' + esc(r.status) + '</td>' +
-              '<td class="num">' + esc(r.revenue_disp) + '</td>' +
-              '<td class="num">' + esc(r.resources) + '</td>' +
-              '<td>' + esc(r.action_by) + '</td>' +
-              '<td>' + esc(r.action_on_disp) + '</td>' +
-            '</tr>';
-          }).join('')
-        : '';
-
-      const versionBlock = versions.length
-        ? '<h2>Version History</h2>' +
-          '<table class="grid"><thead><tr>' +
-          '<th>Version</th><th>Action</th><th>Status</th><th>Calculated Revenue</th>' +
-          '<th>Resources</th><th>By</th><th>When</th>' +
-          '</tr></thead><tbody>' + verRows + '</tbody></table>'
-        : '';
 
       const title = 'Accrual - ' + (v.ad_projName || 'Project') +
                     (v.ad_month ? ' - ' + v.ad_month : '');
@@ -120,7 +97,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 '<th class="num">Cap Hrs</th><th class="num">Total TS Hrs</th><th class="num">Billable</th>' +
 '<th class="num">Non-Billable</th><th class="num">Bill Rate/hr</th><th class="num">Calculated Revenue</th>' +
 '</tr></thead><tbody>' + lineRows + '</tbody></table>' +
-versionBlock +
 '<div class="foot">Generated from Opportunity To Cash — ' + esc(title) + '</div>' +
 '</body></html>';
 

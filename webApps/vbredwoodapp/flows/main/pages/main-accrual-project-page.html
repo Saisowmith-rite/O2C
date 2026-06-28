@@ -80,10 +80,9 @@
         (<oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text>) — <oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text>,
         <oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text>. It pulls the submitted timesheets for the chosen month.
       </div>
-      <oj-form-layout max-columns="2" label-edge="top">
-        <oj-select-single label-hint="Month" data="[[ $variables.monthOptionsADP ]]"
-                          value="{{ $variables.caMonth }}" item-text="label"></oj-select-single>
-        <oj-input-number label-hint="Year" value="{{ $variables.caYear }}" min="2020" max="2035" step="1"></oj-input-number>
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-input-date label-hint="Accrual Period (pick any date in the month)"
+                       value="{{ $variables.caDate }}"></oj-input-date>
       </oj-form-layout>
     </div>
     <div slot="footer">

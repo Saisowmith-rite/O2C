@@ -15,12 +15,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page, $application } = context;
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var pk = $page.variables.ap_projPk;
-      var yr = $page.variables.caYear;
-      var mo = $page.variables.caMonth;
+
+      // Derive year + month from the picked calendar date (YYYY-MM-DD...).
+      var d = $page.variables.caDate || '';
+      var yr = parseInt(d.substring(0, 4), 10);
+      var mo = parseInt(d.substring(5, 7), 10);
 
       if (pk == null || !yr || !mo) {
         await Actions.fireNotificationEvent(context, {
-          summary: 'Period required', message: 'Select a month and year.',
+          summary: 'Period required', message: 'Pick a date in the accrual month.',
           type: 'warning', displayMode: 'transient'
         });
         return;
