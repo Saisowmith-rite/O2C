@@ -1939,7 +1939,10 @@ BEGIN
       SELECT DISTINCT
              lbl.role_catalogue_id AS role_id,
              lbl.role_name         AS role_name,
-             CAST(NULL AS VARCHAR2(10)) AS grade
+             lbl.band_grade        AS grade,
+             lbl.country           AS country,
+             TO_CHAR(lbl.effective_start_date, 'YYYY-MM-DD') AS effective_start_date,
+             TO_CHAR(lbl.effective_end_date,   'YYYY-MM-DD') AS effective_end_date
         FROM oc_rc_labor_line lbl
         JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
        WHERE e.estimation_id = :id
