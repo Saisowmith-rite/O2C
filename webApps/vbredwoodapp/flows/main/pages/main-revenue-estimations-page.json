@@ -390,6 +390,7 @@
     "editEst_opportunityId":      { "type": "any",     "defaultValue": null },
     "editEst_currency":           { "type": "any",     "defaultValue": null },
     "editEst_contractNumber":     { "type": "string",  "defaultValue": "" },
+    "editEst_origStartDate":      { "type": "string",  "defaultValue": "",    "input": "none" },
     "editEst_startDate": {
       "type": "string",
       "defaultValue": "",

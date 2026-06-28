@@ -19,7 +19,42 @@
     <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
       <button
         style="white-space:nowrap; flex-shrink:0; color:#fff; background:transparent; border:1px solid rgba(255,255,255,0.6); border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px; font-size:13px;"
-        on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
+        on-click="[[ function(){
+          $page.variables.filterCriterion = null;
+          // Nulling filterCriterion resets the table, but the smart-search component keeps
+          // its own chips/applied filters. Walk its shadow DOM and click every remove
+          // button so the chips clear too (same approach as the Rate Cards page).
+          function _doWalk() {
+            var _el = document.getElementById('rlsSmartSearch');
+            if (!_el) return;
+            (function _w(r, d) {
+              if (!r || d > 20) return;
+              try {
+                r.querySelectorAll('button,a,[role=button]').forEach(function(b) { try { b.click(); } catch(e) {} });
+                r.querySelectorAll('*').forEach(function(c) { if (c.shadowRoot) _w(c.shadowRoot, d+1); });
+              } catch(e) {}
+            })(_el.shadowRoot || _el, 0);
+          }
+          function _openOverflow() {
+            var _el = document.getElementById('rlsSmartSearch');
+            if (!_el) return;
+            (function _o(r, d) {
+              if (!r || d > 20) return;
+              r.querySelectorAll('*').forEach(function(c) {
+                try { if (c.scrollLeft > 0) c.scrollLeft = 0; } catch(e) {}
+                if (c.shadowRoot) _o(c.shadowRoot, d+1);
+              });
+            })(_el.shadowRoot || _el, 0);
+          }
+          var _t = 0;
+          for (var _i = 0; _i < 20; _i++) {
+            (function(t) {
+              setTimeout(_openOverflow, t);
+              setTimeout(_doWalk, t + 60);
+            })(_t);
+            _t += 150;
+          }
+        } ]]">
         <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
         Clear Filters
       </button>
@@ -316,14 +351,20 @@
         <oj-input-date label-hint="Effective Start Date"
                        value="{{ $variables.newRls_effStart }}"
                        required translations.required.message-detail="Effective Start Date is required." placeholder="dd-mm-yyyy"
+                       min="[[ $variables.projectStartDate || null ]]"
+                       help.instruction="Cannot be before the Project Start Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Transition End Date"
                        value="{{ $variables.newRls_transEnd }}"
                        placeholder="dd-mm-yyyy"
+                       max="[[ $variables.projectTransitionEndDate || null ]]"
+                       help.instruction="Cannot be after the project-level Transition End Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Effective End Date"
                        value="{{ $variables.newRls_effEnd }}"
                        required translations.required.message-detail="Effective End Date is required." placeholder="dd-mm-yyyy"
+                       max="[[ $variables.projectEndDate || null ]]"
+                       help.instruction="Cannot be after the Project End Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
 
