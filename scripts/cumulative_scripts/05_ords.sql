@@ -11911,3 +11911,96 @@ BEGIN
   COMMIT;
 END;
 /
+
+-- ── POST timesheet (create header) — bill rate from rate card [migrations/44] ─
+-- Generate Timesheets resolves bill_rate_per_hr from the rate card matched by
+-- the resource's client role + country (labor line -> estimation RLS ->
+-- caller-supplied rate fallback), same chain as timesheet/import [migrations/43].
+-- Last-wins: this is the effective POST timesheet handler.
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'timesheet', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'[
+      DECLARE
+        v_alloc   NUMBER := :allocationId;
+        v_rate    NUMBER := TO_NUMBER(:billRatePerHr);
+        v_rc_id   NUMBER;
+        v_rc_rate NUMBER;
+        v_id      NUMBER;
+      BEGIN
+        BEGIN
+          SELECT rate_card_id INTO v_rc_id FROM (
+            SELECT rc.rate_card_id
+              FROM oc_resource_allocation ra
+              JOIN oc_project p    ON p.project_id = ra.project_id
+              JOIN oc_rate_card rc ON rc.client_id = p.customer_id
+                                  AND rc.opportunity_id = p.opportunity_id
+             WHERE ra.allocation_id = v_alloc
+             ORDER BY CASE WHEN rc.status='Approved' THEN 0 ELSE 1 END, rc.version_no DESC
+          ) WHERE ROWNUM = 1;
+        EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_id := NULL; END;
+
+        IF v_rc_id IS NOT NULL THEN
+          BEGIN
+            SELECT bill_rate_per_hour INTO v_rc_rate FROM (
+              SELECT ll.bill_rate_per_hour
+                FROM oc_rc_labor_line ll
+                JOIN oc_country ct ON ct.country_name = ll.country
+                JOIN oc_resource_allocation ra ON ra.allocation_id = v_alloc
+               WHERE ll.rate_card_id = v_rc_id
+                 AND ct.country_id = ra.country_id
+                 AND ( ll.role_catalogue_id = ra.client_role_id
+                    OR UPPER(ll.role_name) = UPPER(ra.client_role_name) )
+                 AND ll.bill_rate_per_hour IS NOT NULL
+               ORDER BY ll.effective_start_date DESC NULLS LAST, ll.line_no DESC
+            ) WHERE ROWNUM = 1;
+          EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_rate := NULL; END;
+
+          IF v_rc_rate IS NULL THEN
+            BEGIN
+              SELECT bill_rate_per_hr INTO v_rc_rate FROM (
+                SELECT rls.bill_rate_per_hr
+                  FROM oc_estimation e
+                  JOIN oc_est_rls_line rls ON rls.estimation_id = e.estimation_id
+                  JOIN oc_resource_allocation ra ON ra.allocation_id = v_alloc
+                 WHERE e.rate_card_id = v_rc_id
+                   AND rls.country_id = ra.country_id
+                   AND ( rls.client_role_id = ra.client_role_id
+                      OR UPPER(rls.role_name) = UPPER(ra.client_role_name) )
+                   AND rls.bill_rate_per_hr IS NOT NULL
+                 ORDER BY CASE WHEN e.status='Approved' THEN 0 ELSE 1 END,
+                          CASE WHEN e.is_latest='Y' THEN 0 ELSE 1 END,
+                          e.estimation_id DESC
+              ) WHERE ROWNUM = 1;
+            EXCEPTION WHEN NO_DATA_FOUND THEN v_rc_rate := NULL; END;
+          END IF;
+        END IF;
+        v_rate := NVL(v_rc_rate, v_rate);
+
+        INSERT INTO oc_timesheet_header
+          (project_id, allocation_id, employee_id, employee_name, billing_status,
+           period_year, period_month, working_days, cap_type, cap_hours, leave_hours,
+           billable_hours, non_billable_hours, client_role, bill_rate_per_hr, status, created_by)
+        VALUES
+          (:projectId, :allocationId, :employeeId, :employeeName, :billingStatus,
+           :periodYear, :periodMonth, :workingDays, :capType, :capHours, NVL(:leaveHours,0),
+           NVL(:billableHours,0), NVL(:nonBillableHours,0), :clientRole, v_rate,
+           'Draft', NVL(:createdBy,'SYSTEM'))
+        RETURNING ts_header_id INTO v_id;
+        COMMIT;
+        :status_code := 201;
+        HTP.P('{"tsHeaderId":' || v_id || '}');
+      EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+          ROLLBACK; :status_code := 409;
+          HTP.P('{"error":"Timesheet already exists for this resource and period"}');
+        WHEN OTHERS THEN
+          ROLLBACK; :status_code := 400;
+          HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+      END;
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST timesheet (create header) defined (bill rate from rate card).');
+END;
+/
