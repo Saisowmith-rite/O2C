@@ -351,6 +351,8 @@
         <oj-input-date label-hint="Effective Start Date"
                        value="{{ $variables.newRls_effStart }}"
                        required translations.required.message-detail="Effective Start Date is required." placeholder="dd-mm-yyyy"
+                       min="[[ $variables.projectStartDate || null ]]"
+                       help.instruction="Cannot be before the Project Start Date."
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
         <oj-input-date label-hint="Transition End Date"
                        value="{{ $variables.newRls_transEnd }}"
