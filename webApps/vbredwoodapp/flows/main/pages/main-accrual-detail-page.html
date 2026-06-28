@@ -74,6 +74,7 @@
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"130px"},
               {"headerText":"Employee Name","field":"emp","width":"210px"},
+              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
               {"headerText":"Cap Type","field":"cap_type","width":"140px"},
               {"headerText":"Cap Hrs","field":"cap_hrs","width":"130px"},
               {"headerText":"Total TS Hrs","field":"total_ts","width":"160px"},
@@ -81,7 +82,6 @@
               {"headerText":"Non-Billable Hrs","field":"nonbill","width":"170px"},
               {"headerText":"Client Role","field":"role","width":"140px"},
               {"headerText":"Country","field":"country","width":"130px"},
-              {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
               {"headerText":"Calculated Revenue","template":"revTmpl","width":"190px","sortable":"disabled"},
               {"headerText":"Actions","template":"tsTmpl","width":"140px","sortable":"disabled"}
             ]'>
@@ -105,13 +105,13 @@
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"90px"},
               {"headerText":"Employee Name","field":"emp","width":"150px"},
+              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"110px","sortable":"disabled"},
               {"headerText":"Cap Type","field":"cap_type","width":"100px"},
               {"headerText":"Cap Hrs","field":"cap_hrs","width":"90px"},
               {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
               {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"170px","sortable":"disabled"},
               {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"180px","sortable":"disabled"},
               {"headerText":"Client Role","field":"role","width":"140px"},
-              {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"110px","sortable":"disabled"},
               {"headerText":"Calculated Revenue","template":"revTmpl","width":"150px","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
@@ -157,13 +157,13 @@
               columns='[
                 {"headerText":"Emp ID","field":"emp_id","width":"130px"},
                 {"headerText":"Employee Name","field":"emp","width":"210px"},
+                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
                 {"headerText":"Cap Type","field":"cap_type","width":"140px"},
                 {"headerText":"Cap Hrs","field":"cap_hrs","width":"130px"},
                 {"headerText":"Total TS Hrs","field":"total_ts","width":"160px"},
                 {"headerText":"Billable Hrs","field":"billable","width":"150px"},
                 {"headerText":"Non-Billable Hrs","field":"nonbill","width":"170px"},
                 {"headerText":"Client Role","field":"role","width":"140px"},
-                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"150px"},
                 {"headerText":"P×Q Revenue","template":"pqTmpl","width":"150px","sortable":"disabled"}
               ]'>
               <template slot="pqTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.pq_rev ]]"></oj-bind-text></strong></template>
