@@ -369,7 +369,8 @@
             on-value-changed="[[ function(event){
               $page.variables.isDirty = true;
               var newUom = event && event.detail && event.detail.value;
-              if (newUom && ($page.variables.linesArray || []).length > 0) {
+              var prevUom = event && event.detail && event.detail.previousValue;
+              if (newUom && prevUom != null && newUom !== prevUom && ($page.variables.linesArray || []).length > 0) {
                 $page.variables.uomChangeWarning = true;
                 $page.variables.uomWarnPendingSubmit = false;
                 document.getElementById('uomChangeWarningDialog').open();
