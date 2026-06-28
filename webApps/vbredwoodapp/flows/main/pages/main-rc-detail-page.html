@@ -623,14 +623,16 @@
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
+            <oj-validation-group id="labourTracker" valid="{{ $variables.labourGroupValid }}">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-input-date label-hint="Effective Start Date *" value="{{ $variables.newLabourRate.effStart }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-date label-hint="Effective End Date *" value="{{ $variables.newLabourRate.effEnd }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-number label-hint="[[ 'UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required translations.required.message-detail="Country is required." placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-input-date label-hint="Effective Start Date" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-date label-hint="Effective End Date" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-number label-hint="[[ 'UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required translations.required.message-detail="UOM Bill Rate is required." readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
               <oj-input-number label-hint="Rate Per Hour (auto-calculated)" value="[[ $page.functions.calcRatePerHourWithCountry($variables.newLabourRate.uomBillRate, $variables.headerRecord.uom, $variables.newLabourRate.country, $page.variables.uomBillableEntries) ]]" readonly="true" placeholder="&#8212;" step="0.01"></oj-input-number>
             </oj-form-layout>
+            </oj-validation-group>
             <!-- Info banner: Rate Per Hour explanation (mirrors Labor / T&M) -->
             <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-top:10px; font-size:12px; color:#1E40AF;">
               Rate Per Hour = UOM Bill Rate
@@ -648,6 +650,7 @@
             <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
                          on-oj-action="[[ function(){
+                           if (!$page.functions.checkValidationGroup('labourTracker')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
                            // Resolve display label from the role options ADP
@@ -1175,14 +1178,16 @@
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
+            <oj-validation-group id="labourTrackerCM" valid="{{ $variables.labourGroupValidCM }}">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-input-date label-hint="Effective Start Date *" value="{{ $variables.newLabourRate.effStart }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-date label-hint="Effective End Date *" value="{{ $variables.newLabourRate.effEnd }}" required readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-number label-hint="[[ 'UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required translations.required.message-detail="Country is required." placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-input-date label-hint="Effective Start Date" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-date label-hint="Effective End Date" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+              <oj-input-number label-hint="[[ 'UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required translations.required.message-detail="UOM Bill Rate is required." readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
               <oj-input-number label-hint="Rate Per Hour (auto-calculated)" value="[[ $page.functions.calcRatePerHourWithCountry($variables.newLabourRate.uomBillRate, $variables.headerRecord.uom, $variables.newLabourRate.country, $page.variables.uomBillableEntries) ]]" readonly="true" placeholder="&#8212;" step="0.01"></oj-input-number>
             </oj-form-layout>
+            </oj-validation-group>
             <!-- Info banner: Rate Per Hour explanation (mirrors Labor / T&M) -->
             <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-top:10px; font-size:12px; color:#1E40AF;">
               Rate Per Hour = UOM Bill Rate
@@ -1200,6 +1205,7 @@
             <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
                          on-oj-action="[[ function(){
+                           if (!$page.functions.checkValidationGroup('labourTrackerCM')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
                            // Resolve display label from role options (same pattern as Volume dialog)
@@ -1887,9 +1893,11 @@
 <!-- Reject Rate Card Dialog -->
 <oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 16px;">
+    <oj-validation-group id="rejectTracker" valid="{{ $variables.rejectGroupValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
-      <oj-text-area label-hint="Rejection Comments (required)" value="{{ $variables.rejectComments }}" placeholder="Explain why this rate card is being rejected..." rows="4" required></oj-text-area>
+      <oj-text-area label-hint="Rejection Comments (required)" value="{{ $variables.rejectComments }}" placeholder="Explain why this rate card is being rejected..." rows="4" required translations.required.message-detail="Rejection Comments are required."></oj-text-area>
     </oj-form-layout>
+    </oj-validation-group>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('rejectDetailDialog').close(); } ]]"></oj-button>
