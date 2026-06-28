@@ -5,6 +5,7 @@
     "accrualId": { "type": "number", "defaultValue": null, "input": "fromCaller" },
     "ad_accrualNumber": { "type": "string", "defaultValue": "" },
     "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
+    "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -128,6 +129,7 @@
       "oj-radioset": { "path": "ojs/ojradioset" },
       "oj-option": { "path": "ojs/ojoption" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-tab-bar": { "path": "ojs/ojtabbar" },
       "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
