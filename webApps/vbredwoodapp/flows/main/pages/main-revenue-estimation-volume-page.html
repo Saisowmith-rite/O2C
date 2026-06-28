@@ -149,7 +149,6 @@
                   readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
                   placeholder="0" style="max-width:130px;"
                   on-value-changed="[[ function(e){
-                    if (e.detail && e.detail.updatedFrom !== 'user') return;
                     var raw = e.detail.value;
                     var v = (raw == null || raw === '') ? null : Number(raw);
                     if (v != null && (isNaN(v) || v < 0)) return;
@@ -256,7 +255,6 @@
                   readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
                   placeholder="0" style="max-width:120px;"
                   on-value-changed="[[ function(e){
-                    if (e.detail && e.detail.updatedFrom !== 'user') return;
                     var raw = e.detail.value;
                     var v = (raw == null || raw === '') ? null : Number(raw);
                     if (v != null && (isNaN(v) || v < 0)) return;
