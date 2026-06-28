@@ -38,7 +38,7 @@
     },
     "catalogueSubPage": {
       "type": "any",
-      "defaultValue": "items"
+      "defaultValue": "itemGrouping"
     },
     "customerSubPage": {
       "type": "any",

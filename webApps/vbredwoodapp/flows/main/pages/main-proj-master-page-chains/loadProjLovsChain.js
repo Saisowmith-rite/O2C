@@ -34,13 +34,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         fetchItems('oc_lov/lovActiveCurrencies')
       ]);
 
-      const oppMap = {}, oppCodeMap = {}, clientMap = {};
+      const oppMap = {}, oppCodeMap = {}, oppModelMap = {}, clientMap = {};
 
       // Keep full opportunity objects (with client_id) for client-side filtering;
       // opportunity_name is globally unique, so name-keyed maps are safe.
       $page.variables.allOpps = opps.map(function (o) {
         oppMap[o.opportunity_name] = o.opportunity_id;
         oppCodeMap[o.opportunity_name] = o.opportunity_code;
+        // revenue_model resolved from the opportunity's rate card (client + opportunity).
+        oppModelMap[o.opportunity_name] = o.revenue_model || '';
         return {
           opportunity_id: o.opportunity_id,
           opportunity_code: o.opportunity_code,
@@ -60,6 +62,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.projOppMap = oppMap;
       $page.variables.projOppCodeMap = oppCodeMap;
+      $page.variables.projOppModelMap = oppModelMap;
       $page.variables.projClientMap = clientMap;
     }
   }

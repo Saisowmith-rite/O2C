@@ -12359,3 +12359,38 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('GET accruals/:id re-defined (accrual_number).');
 END;
 /
+
+-- ── GET /oc/lov/opportunities — add revenue_model (from rate card) [migrations/48] ─
+-- Last-wins redefine: opportunity LOV returns the rate card's revenue model
+-- (best version for the client + opportunity) so the project dialog can auto-fill it.
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.lov',
+    p_pattern        => 'opportunities',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_source         => q'[
+SELECT
+  o.opportunity_id,
+  o.opportunity_code,
+  o.opportunity_name,
+  o.client_id,
+  c.customer_name  AS client_name,
+  o.status,
+  (SELECT rc.revenue_model FROM (
+     SELECT revenue_model,
+            ROW_NUMBER() OVER (PARTITION BY client_id, opportunity_name
+              ORDER BY CASE WHEN status = 'Approved' THEN 0 ELSE 1 END, version_no DESC) rn
+       FROM oc_rate_card
+      WHERE client_id = o.client_id
+        AND opportunity_name = o.opportunity_name
+   ) rc WHERE rc.rn = 1) AS revenue_model
+FROM oc_opportunities_master o
+JOIN oc_customer c ON c.customer_id = o.client_id
+WHERE o.status NOT IN ('Cancelled', 'Lost')
+  AND (:customer_id IS NULL OR o.client_id = :customer_id)
+ORDER BY o.opportunity_name]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET oc.lov/opportunities re-defined (revenue_model).');
+END;
+/
