@@ -5,24 +5,17 @@
   page-title="Resource Loading"
   display-mode="mixed">
 
-  <!-- HEADER -->
-  <div slot="search"
-       style="display:flex; align-items:center; gap:10px; width:100%; padding:0 8px; flex-wrap:wrap;">
-
-    <span title="Back to Estimation"
-          style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
-          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
-
-    <!-- Smart Search — keyword search + Billing Status / Resource Type filters over the resource table -->
+  <!-- SEARCH SLOT — only the smart search lives here so it renders as a full-width bar with the
+       Billing Status / Resource Type filter chips beneath it, exactly like the Rate Cards page. -->
+  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
     <oj-sp-smart-search
       id="rlsSmartSearch"
       ask-disabled="true"
       filter-criterion="{{ $variables.filterCriterion }}"
       search-context="[[ $variables.searchContext ]]"
       search-config="[[ $variables.searchConfiguration.provider ]]"
-      style="flex:1; min-width:240px; max-width:560px;">
+      style="flex:1; min-width:0;">
     </oj-sp-smart-search>
-
     <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
       <button
         style="white-space:nowrap; flex-shrink:0; color:#fff; background:transparent; border:1px solid rgba(255,255,255,0.6); border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px; font-size:13px;"
@@ -31,27 +24,33 @@
         Clear Filters
       </button>
     </oj-bind-if>
-
-    <div style="flex:1;"></div>
-
-    <!-- Estimation # chip -->
-    <oj-bind-if test="[[ $variables.estimationNumber ]]">
-      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
-        <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
-      </span>
-    </oj-bind-if>
-
-    <!-- Status chip -->
-    <oj-bind-if test="[[ $variables.estimationStatus ]]">
-      <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
-        <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
-      </span>
-    </oj-bind-if>
-
   </div>
 
   <!-- PAGE BODY -->
   <div style="padding:0 24px 48px;">
+
+    <!-- Toolbar: back arrow + estimation # / status chips (moved out of the search slot) -->
+    <div style="display:flex; align-items:center; gap:10px; padding-top:18px;">
+      <span title="Back to Estimation"
+            style="font-size:22px; color:#334155; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
+            on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
+
+      <div style="flex:1;"></div>
+
+      <!-- Estimation # chip -->
+      <oj-bind-if test="[[ $variables.estimationNumber ]]">
+        <span style="display:inline-block; background:#F1F5F9; color:#334155; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid #E2E8F0;">
+          <oj-bind-text value="[[ $variables.estimationNumber ]]"></oj-bind-text>
+        </span>
+      </oj-bind-if>
+
+      <!-- Status chip -->
+      <oj-bind-if test="[[ $variables.estimationStatus ]]">
+        <span style="display:inline-block; background:#F1F5F9; color:#334155; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid #E2E8F0;">
+          <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
+        </span>
+      </oj-bind-if>
+    </div>
 
     <!-- KPI CARDS -->
     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
