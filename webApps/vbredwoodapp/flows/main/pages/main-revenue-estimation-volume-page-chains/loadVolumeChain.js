@@ -154,7 +154,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             months: lineMonthKeys,
             monthLabels: lineMonthLabels,
             monthly: monthly,
-            uniformVolume: (lineMonthKeys[0] && savedLine[lineMonthKeys[0]]) ? savedLine[lineMonthKeys[0]].v : null
+            uniformVolume: (function() {
+              var fv = (lineMonthKeys[0] && savedLine[lineMonthKeys[0]]) ? savedLine[lineMonthKeys[0]].v : null;
+              if (fv == null) return null;
+              var allSame = lineMonthKeys.every(function(mk) {
+                var sv = savedLine[mk];
+                return sv && sv.v != null && Number(sv.v) === Number(fv);
+              });
+              return allSame ? fv : null;
+            })()
           };
         });
 
@@ -167,10 +175,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         );
 
         /* Build the list rows */
-        var mc = monthKeys.length;
         $page.variables.listRowsADP.data = volLines.map(function (line, i) {
-          var firstKey = line.months[0];
-          var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
+          var ev = line.uniformVolume != null ? line.uniformVolume : null;
           var total = 0;
           line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
           return {
