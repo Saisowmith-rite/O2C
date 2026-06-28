@@ -13,13 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!rateCardId) return;
 
-      if (!comments) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Please provide rejection comments.',
-          type: 'warning',
-          displayMode: 'transient'
-        });
+      // Required field — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('rcRejectTracker')) {
         return;
       }
 

@@ -325,6 +325,8 @@
       "type": "string",
       "defaultValue": ""
     },
+    "rcRejectTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
+    "rcCancelTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
     "rejectSuccessMsg": {
       "type": "string",
       "defaultValue": "",
@@ -447,6 +449,9 @@
       },
       "oj-form-layout": {
         "path": "ojs/ojformlayout"
+      },
+      "oj-validation-group": {
+        "path": "ojs/ojvalidationgroup"
       },
       "oj-progress-circle": {
         "path": "ojs/ojprogresscircle"
