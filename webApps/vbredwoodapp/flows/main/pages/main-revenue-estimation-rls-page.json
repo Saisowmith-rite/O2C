@@ -9,6 +9,7 @@
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectStartDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "rlsADP": {

@@ -16,6 +16,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var grossMarginPct   = $page.variables.estGrossMarginPct || 0;
       var currencyCode     = $page.variables.estCurrencyCode   || 'INR';
       var revenueModel     = $page.variables.estRevenueModel   || '';
+      // Project start date — used on the RLS page to stop a resource's Effective
+      // Start Date from being set before the project starts. Normalize to ISO
+      // date-only (yyyy-MM-dd), which is what oj-input-date's `min` expects.
+      var projectStartDate = $page.variables.estStartDate
+                             ? String($page.variables.estStartDate).substring(0, 10)
+                             : '';
 
       if (!estimationId) return;
 
@@ -29,7 +35,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           grossRevenue:     grossRevenue     || 0,
           grossMarginPct:   grossMarginPct   || 0,
           currencyCode:     currencyCode     || 'INR',
-          revenueModel:     revenueModel
+          revenueModel:     revenueModel,
+          projectStartDate: projectStartDate
         }
       });
     }
