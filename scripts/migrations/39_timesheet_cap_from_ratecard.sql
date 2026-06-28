@@ -117,4 +117,3 @@ PROMPT
 PROMPT ============================================================
 PROMPT migrations/39_timesheet_cap_from_ratecard complete.
 PROMPT ============================================================
-</content>

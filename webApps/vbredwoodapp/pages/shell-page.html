@@ -1161,6 +1161,17 @@
               </div>
             </oj-bind-if>
 
+            <div class="rw-nav-sub-item"
+                 :class="[[ $application.variables.activeNav === 'main-proj-master' ? 'active' : '' ]]"
+                 on-click="[[$listeners.navProjMaster]]">
+              Project Master
+            </div>
+            <div class="rw-nav-sub-item"
+                 :class="[[ $application.variables.activeNav === 'main-client-calendar' ? 'active' : '' ]]"
+                 on-click="[[$listeners.navClientCalendar]]">
+              Client Calendar
+            </div>
+
             <div class="rw-nav-group" id="navGroupCorpMaster">
               <div class="rw-nav-sub-item"
                    :class="[[ $application.variables.activeNav === 'main-corp-role-master' || $application.variables.activeNav === 'main-corp-rate-master' ? 'active' : '' ]]"
@@ -1218,9 +1229,7 @@
 
       <div class="rw-nav-group" id="navGroupAccrual">
         <div class="rw-nav-item"
-             :class="[[ ($application.variables.activeNav === 'main-proj-master'
-                        || $application.variables.activeNav === 'main-res-allocation'
-                        || $application.variables.activeNav === 'main-client-calendar'
+             :class="[[ ($application.variables.activeNav === 'main-res-allocation'
                         || $application.variables.activeNav === 'main-accrual-timesheet'
                         || $application.variables.activeNav === 'main-accrual-list') ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupAccrual').classList.toggle('expanded'); } ]]">
@@ -1230,19 +1239,9 @@
         </div>
         <div class="rw-nav-sub-group">
           <div class="rw-nav-sub-item"
-               :class="[[ $application.variables.activeNav === 'main-proj-master' ? 'active' : '' ]]"
-               on-click="[[$listeners.navProjMaster]]">
-            Project Master
-          </div>
-          <div class="rw-nav-sub-item"
                :class="[[ $application.variables.activeNav === 'main-res-allocation' ? 'active' : '' ]]"
                on-click="[[$listeners.navResAllocation]]">
             Resource Allocation
-          </div>
-          <div class="rw-nav-sub-item"
-               :class="[[ $application.variables.activeNav === 'main-client-calendar' ? 'active' : '' ]]"
-               on-click="[[$listeners.navClientCalendar]]">
-            Client Calendar
           </div>
           <div class="rw-nav-sub-item"
                :class="[[ $application.variables.activeNav === 'main-accrual-timesheet' ? 'active' : '' ]]"

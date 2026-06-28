@@ -77,4 +77,3 @@ PROMPT
 PROMPT ============================================================
 PROMPT migrations/41_timesheet_get_live_cap complete.
 PROMPT ============================================================
-</content>
