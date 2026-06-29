@@ -590,8 +590,8 @@
                                  $page.variables.editingLabourId = cell.row.id;
                                  if (rid && cell.row.clientRole) {
                                    var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
-                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
                                    }
                                  }
                                  $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
@@ -646,7 +646,7 @@
                   Client Role <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-select-single label-hint="Client Role" label-edge="none" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+                  <oj-select-single label-hint="Client Role" label-edge="none" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="item_name" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
                 </div>
               </oj-label-value>
 
@@ -1015,8 +1015,8 @@
                                  $page.variables.editingLabourId = cell.row.id;
                                  if (rid && cell.row.clientRole) {
                                    var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
-                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
                                    }
                                  }
                                  $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
@@ -1219,8 +1219,8 @@
                                  $page.variables.editingLabourId = cell.row.id;
                                  if (rid && cell.row.clientRole) {
                                    var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                                   if (!opts.some(function(o){ return Number(o.value) === rid; })) {
-                                     $page.variables.labourRoleOptionsADP.data = [{ value: rid, label: cell.row.clientRole }].concat(opts);
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
                                    }
                                  }
                                  $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
@@ -1265,7 +1265,7 @@
           <div slot="body">
             <oj-validation-group id="labourTrackerCM" valid="{{ $variables.labourGroupValidCM }}">
             <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="item_name" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required translations.required.message-detail="Country is required." placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
               <oj-input-date label-hint="Effective Start Date" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
               <oj-input-date label-hint="Effective End Date" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>

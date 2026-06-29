@@ -33,9 +33,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var nm    = r.role_name || '';
             var grade = r.band_grade || '';
             var label = nm + (grade ? ' (' + grade + ')' : '');
-            opts.push({ value: rid, label: label });
+            opts.push({ item_id: rid, item_name: label });
           });
-          opts.sort(function (a, b) { return a.label.localeCompare(b.label); });
+          opts.sort(function (a, b) { return a.item_name.localeCompare(b.item_name); });
           $page.variables.labourRoleOptionsADP.data = opts;
         }
       } catch (e) {

@@ -652,7 +652,7 @@
     },
     "labourRoleOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovLabelType", "keyAttributes": "value", "data": [] }
+      "defaultValue": { "itemType": "itemLovType", "keyAttributes": "item_id", "data": [] }
     }
   },
   "types": {
