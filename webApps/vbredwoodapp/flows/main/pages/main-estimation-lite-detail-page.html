@@ -87,17 +87,17 @@
             ]'>
             <template slot="elEffTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].efforts }}"
-                               step="any" min="0" style="max-width:120px;"
+                               min="0" style="max-width:120px;"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elCostTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].cost_hr }}"
-                               step="any" min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
+                               min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elRateTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].rate_hr }}"
-                               step="any" min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
+                               min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elStatusTmpl" data-oj-as="cell">
