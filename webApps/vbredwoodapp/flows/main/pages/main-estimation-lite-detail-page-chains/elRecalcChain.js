@@ -23,23 +23,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var masterCost = num(rows[0].cost_hr);
       var masterRate = num(rows[0].rate_hr);
+      var masterCostRaw = rows[0].cost_hr;
+      var masterRateRaw = rows[0].rate_hr;
       var totE = 0, totC = 0, totR = 0;
 
-      rows.forEach(function (r, i) {
-        if (i > 0) { r.cost_hr = rows[0].cost_hr; r.rate_hr = rows[0].rate_hr; }  // propagate master
+      // Build NEW row objects so the ArrayDataProvider re-renders every keyed
+      // cell (the computed total/margin columns are plain `field` bindings — an
+      // in-place mutation leaves them stale).
+      var out = rows.map(function (r, i) {
         var eff = num(r.efforts);
         var tc = eff * masterCost;
         var tr = eff * masterRate;
-        r.total_cost = tc; r.total_rev = tr;
-        r.margin = tr > 0 ? ((tr - tc) / tr * 100) : 0;
-        r.total_cost_disp = money(sym, tc);
-        r.total_rev_disp = money(sym, tr);
-        r.margin_disp = r.margin.toFixed(1) + '%';
+        var margin = tr > 0 ? ((tr - tc) / tr * 100) : 0;
         totE += eff; totC += tc; totR += tr;
+        return Object.assign({}, r, {
+          cost_hr: (i === 0 ? r.cost_hr : masterCostRaw),   // propagate master to all months
+          rate_hr: (i === 0 ? r.rate_hr : masterRateRaw),
+          total_cost: tc, total_rev: tr, margin: margin,
+          total_cost_disp: money(sym, tc),
+          total_rev_disp: money(sym, tr),
+          margin_disp: margin.toFixed(1) + '%'
+        });
       });
 
-      $page.variables.elMonthRows = rows.slice();
-      $page.variables.elMonthsADP.data = $page.variables.elMonthRows;
+      $page.variables.elMonthRows = out;
+      $page.variables.elMonthsADP.data = out;
       $page.variables.elTotEfforts = totE.toLocaleString('en-US');
       $page.variables.elTotCost = money(sym, totC);
       $page.variables.elTotRev = money(sym, totR);

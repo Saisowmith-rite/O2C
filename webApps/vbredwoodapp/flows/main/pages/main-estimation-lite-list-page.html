@@ -12,11 +12,15 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
+      <div style="min-width:150px;">
+        <oj-select-single label-hint="Year" label-edge="top" data="[[ $variables.elYearOptionsADP ]]"
+                          value="{{ $variables.elYearFilter }}" item-text="label"></oj-select-single>
+      </div>
       <div style="min-width:170px;">
         <oj-select-single label-hint="Status" label-edge="top" data="[[ $variables.elStatusOptionsADP ]]"
                           value="{{ $variables.elStatusFilter }}" item-text="label"></oj-select-single>
       </div>
-      <oj-button label="+ New Estimation Lite" chroming="callToAction"
+      <oj-button label="+ New Estimation" chroming="callToAction"
                  on-oj-action="[[$listeners.newEstLite]]" style="align-self:flex-end;"></oj-button>
     </div>
 
@@ -59,7 +63,7 @@
         </oj-table>
       </div>
       <oj-bind-if test="[[ !($variables.elListADP.data && $variables.elListADP.data.length) ]]">
-        <div style="padding:18px 20px; font-size:13px; color:var(--rw-slate);">No estimations yet. Click <strong>+ New Estimation Lite</strong> to create one.</div>
+        <div style="padding:18px 20px; font-size:13px; color:var(--rw-slate);">No estimations yet. Click <strong>+ New Estimation</strong> to create one.</div>
       </oj-bind-if>
     </div>
 

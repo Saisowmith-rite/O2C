@@ -9,6 +9,17 @@
       "type": "string", "defaultValue": "",
       "onValueChanged": { "chains": [{ "chain": "loadEstLiteListChain" }] }
     },
+    "elYearFilter": {
+      "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "loadEstLiteListChain" }] }
+    },
+    "elYearOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [{ "value": "", "label": "All Years" }]
+      }
+    },
     "elStatusOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {

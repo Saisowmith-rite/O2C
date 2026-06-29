@@ -12394,3 +12394,285 @@ ORDER BY o.opportunity_name]');
   DBMS_OUTPUT.PUT_LINE('GET oc.lov/opportunities re-defined (revenue_model).');
 END;
 /
+
+--==============================================================
+-- Manually appended (session sync) — fold into ordered positions
+-- on a future re-consolidation, then drop these tail appends.
+-- All are ORDS.DEFINE_HANDLER (replace-in-place) on already-created
+-- modules, so appending at EOF makes them the last-wins definitions.
+--==============================================================
+
+-- ── SOURCE: migrations/49_rc_client_roles_country_dates.sql ──
+-- GET /oc/estimations/:id/rc-client-roles — one row per labour line with
+-- country + effective date window (drives the RLS Add-Resource role filter).
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation',
+    p_pattern => ':id/rc-client-roles');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/rc-client-roles', p_method => 'GET',
+    p_source_type   => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT DISTINCT
+             lbl.role_catalogue_id AS role_id,
+             lbl.role_name         AS role_name,
+             lbl.band_grade        AS grade,
+             lbl.country           AS country,
+             TO_CHAR(lbl.effective_start_date, 'YYYY-MM-DD') AS effective_start_date,
+             TO_CHAR(lbl.effective_end_date,   'YYYY-MM-DD') AS effective_end_date
+        FROM oc_rc_labor_line lbl
+        JOIN oc_estimation    e   ON e.rate_card_id = lbl.rate_card_id
+       WHERE e.estimation_id = :id
+         AND lbl.role_name   IS NOT NULL
+       ORDER BY lbl.role_name
+    ]');
+  COMMIT;
+END;
+/
+
+-- ── SOURCE: migrations/51_opportunity_order_id.sql (ORDS) ──
+-- POST /oc/masters/opportunities/:opportunity_id/order-id  (generate + tag, idempotent)
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters',
+    p_pattern => 'opportunities/:opportunity_id/order-id');
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.masters',
+    p_pattern       => 'opportunities/:opportunity_id/order-id',
+    p_method        => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => '',
+    p_source        => q'~
+DECLARE
+  l_opp_id NUMBER := :opportunity_id;
+  l_order  VARCHAR2(60);
+  l_code   VARCHAR2(20);
+  l_date   VARCHAR2(8) := TO_CHAR(SYSDATE, 'DDMMYYYY');
+  l_prefix VARCHAR2(40);
+  l_seq    NUMBER;
+BEGIN
+  SELECT order_id INTO l_order
+    FROM oc_opportunities_master WHERE opportunity_id = l_opp_id;
+  IF l_order IS NOT NULL THEN
+    HTP.P('{"order_id":"' || l_order || '","generated":false}');
+    RETURN;
+  END IF;
+
+  SELECT c.customer_code INTO l_code
+    FROM oc_opportunities_master o
+    JOIN oc_customer c ON c.customer_id = o.client_id
+   WHERE o.opportunity_id = l_opp_id;
+
+  l_prefix := l_code || l_date;
+
+  SELECT COUNT(*) + 1 INTO l_seq
+    FROM oc_opportunities_master
+   WHERE order_id LIKE l_prefix || '%';
+
+  l_order := l_prefix || LPAD(l_seq, 3, '0');
+
+  UPDATE oc_opportunities_master
+     SET order_id = l_order
+   WHERE opportunity_id = l_opp_id;
+  COMMIT;
+
+  HTP.P('{"order_id":"' || l_order || '","generated":true}');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    :status_code := 404;
+    HTP.P('{"error":"Opportunity not found"}');
+  WHEN OTHERS THEN
+    ROLLBACK;
+    :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM, '"', '\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- GET /oc/lov/opportunities — re-defined to include order_id (last-wins over the
+-- revenue_model redefine above).
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.lov',
+    p_pattern     => 'opportunities',
+    p_method      => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source      => q'[
+SELECT
+  o.opportunity_id,
+  o.opportunity_code,
+  o.opportunity_name,
+  o.client_id,
+  c.customer_name  AS client_name,
+  o.status,
+  o.order_id,
+  (SELECT rc.revenue_model FROM (
+     SELECT revenue_model,
+            ROW_NUMBER() OVER (PARTITION BY client_id, opportunity_name
+              ORDER BY CASE WHEN status = 'Approved' THEN 0 ELSE 1 END, version_no DESC) rn
+       FROM oc_rate_card
+      WHERE client_id = o.client_id
+        AND opportunity_name = o.opportunity_name
+   ) rc WHERE rc.rn = 1) AS revenue_model
+FROM oc_opportunities_master o
+JOIN oc_customer c ON c.customer_id = o.client_id
+WHERE o.status NOT IN ('Cancelled', 'Lost')
+  AND (:customer_id IS NULL OR o.client_id = :customer_id)
+ORDER BY o.opportunity_name]');
+  COMMIT;
+END;
+/
+
+-- ── SOURCE: migrations/52_estimation_lite.sql (ORDS module oc.estlite) ──
+-- Self-contained module (own DELETE_MODULE + DEFINE_MODULE). Base /oc/estlite/.
+BEGIN ORDS.DELETE_MODULE(p_module_name => 'oc.estlite'); EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN
+  ORDS.DEFINE_MODULE(
+    p_module_name    => 'oc.estlite',
+    p_base_path      => '/oc/estlite/',
+    p_items_per_page => 0,
+    p_status         => 'PUBLISHED',
+    p_comments       => 'O2C Estimation Lite (Milestone month-by-month estimation).');
+  COMMIT;
+END;
+/
+
+-- GET estimations — list headers
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estlite', p_pattern => 'estimations');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estlite', p_pattern => 'estimations', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT ref, client_name, opportunity_name, project_name, revenue_model,
+             currency_code,
+             TO_CHAR(est_start_date,'YYYY-MM-DD') AS start_date,
+             TO_CHAR(est_end_date,'YYYY-MM-DD')   AS end_date,
+             version, status
+        FROM oc_est_lite_header
+       ORDER BY est_lite_id DESC
+    ]');
+  COMMIT;
+END;
+/
+
+-- GET estimations/:ref — one header + months
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estlite', p_pattern => 'estimations/:ref');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estlite', p_pattern => 'estimations/:ref', p_method => 'GET',
+    p_source_type => ORDS.source_type_plsql,
+    p_source => q'~
+DECLARE
+  l_id   NUMBER;
+  l_json CLOB;
+  l_mon  CLOB := '[]';
+BEGIN
+  SELECT est_lite_id INTO l_id FROM oc_est_lite_header WHERE ref = :ref;
+
+  SELECT JSON_ARRAYAGG(
+           JSON_OBJECT('periodYear' VALUE period_year, 'periodMonth' VALUE period_month,
+                       'efforts' VALUE efforts, 'costPerHr' VALUE cost_per_hr,
+                       'ratePerHr' VALUE rate_per_hr)
+           ORDER BY period_year, period_month RETURNING CLOB)
+    INTO l_mon FROM oc_est_lite_month WHERE est_lite_id = l_id;
+
+  SELECT JSON_OBJECT(
+           'ref' VALUE ref, 'clientId' VALUE client_id, 'clientName' VALUE client_name,
+           'opportunityId' VALUE opportunity_id, 'opportunityCode' VALUE opportunity_code,
+           'opportunityName' VALUE opportunity_name,
+           'projectId' VALUE project_id, 'projectNumber' VALUE project_number, 'projectName' VALUE project_name,
+           'revenueModel' VALUE revenue_model, 'currencyCode' VALUE currency_code,
+           'startDate' VALUE TO_CHAR(est_start_date,'YYYY-MM-DD'),
+           'endDate'   VALUE TO_CHAR(est_end_date,'YYYY-MM-DD'),
+           'version' VALUE version, 'status' VALUE status RETURNING CLOB)
+    INTO l_json FROM oc_est_lite_header WHERE est_lite_id = l_id;
+
+  HTP.P('{"header":' || l_json || ',"months":' || NVL(l_mon,'[]') || '}');
+EXCEPTION WHEN NO_DATA_FOUND THEN
+  :status_code := 404; HTP.P('{"error":"Not found"}');
+WHEN OTHERS THEN
+  :status_code := 400; HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- POST estimations — upsert header (by ref) + replace months
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estlite', p_pattern => 'estimations', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB := :body_text;
+  l_ref  VARCHAR2(40) := JSON_VALUE(l_body, '$.ref');
+  l_user VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.user'),'VBCS');
+  l_id   NUMBER;
+  l_seq  NUMBER;
+BEGIN
+  IF l_ref IS NULL THEN
+    SELECT COUNT(*)+1 INTO l_seq FROM oc_est_lite_header;
+    l_ref := 'ESTL-' || TO_CHAR(SYSDATE,'YYYY') || '-' || LPAD(l_seq,3,'0');
+  END IF;
+
+  MERGE INTO oc_est_lite_header h
+  USING (SELECT l_ref AS ref FROM dual) s ON (h.ref = s.ref)
+  WHEN MATCHED THEN UPDATE SET
+    client_id = JSON_VALUE(l_body,'$.clientId' RETURNING NUMBER),
+    client_name = JSON_VALUE(l_body,'$.clientName'),
+    opportunity_id = JSON_VALUE(l_body,'$.opportunityId' RETURNING NUMBER),
+    opportunity_code = JSON_VALUE(l_body,'$.opportunityCode'),
+    opportunity_name = JSON_VALUE(l_body,'$.opportunityName'),
+    project_id = JSON_VALUE(l_body,'$.projectId' RETURNING NUMBER),
+    project_number = JSON_VALUE(l_body,'$.projectNumber'),
+    project_name = JSON_VALUE(l_body,'$.projectName'),
+    revenue_model = NVL(JSON_VALUE(l_body,'$.revenueModel'),'Milestone'),
+    currency_code = JSON_VALUE(l_body,'$.currencyCode'),
+    est_start_date = TO_DATE(JSON_VALUE(l_body,'$.startDate'),'YYYY-MM-DD'),
+    est_end_date   = TO_DATE(JSON_VALUE(l_body,'$.endDate'),'YYYY-MM-DD'),
+    version = NVL(JSON_VALUE(l_body,'$.version'),'v0.1'),
+    status  = NVL(JSON_VALUE(l_body,'$.status'),'Draft'),
+    updated_by = l_user, updated_on = SYSTIMESTAMP
+  WHEN NOT MATCHED THEN INSERT
+    (ref, client_id, client_name, opportunity_id, opportunity_code, opportunity_name,
+     project_id, project_number, project_name, revenue_model, currency_code,
+     est_start_date, est_end_date, version, status, created_by)
+  VALUES
+    (l_ref, JSON_VALUE(l_body,'$.clientId' RETURNING NUMBER), JSON_VALUE(l_body,'$.clientName'),
+     JSON_VALUE(l_body,'$.opportunityId' RETURNING NUMBER), JSON_VALUE(l_body,'$.opportunityCode'),
+     JSON_VALUE(l_body,'$.opportunityName'),
+     JSON_VALUE(l_body,'$.projectId' RETURNING NUMBER), JSON_VALUE(l_body,'$.projectNumber'),
+     JSON_VALUE(l_body,'$.projectName'), NVL(JSON_VALUE(l_body,'$.revenueModel'),'Milestone'),
+     JSON_VALUE(l_body,'$.currencyCode'),
+     TO_DATE(JSON_VALUE(l_body,'$.startDate'),'YYYY-MM-DD'),
+     TO_DATE(JSON_VALUE(l_body,'$.endDate'),'YYYY-MM-DD'),
+     NVL(JSON_VALUE(l_body,'$.version'),'v0.1'), NVL(JSON_VALUE(l_body,'$.status'),'Draft'), l_user);
+
+  SELECT est_lite_id INTO l_id FROM oc_est_lite_header WHERE ref = l_ref;
+
+  DELETE FROM oc_est_lite_month WHERE est_lite_id = l_id;
+  INSERT INTO oc_est_lite_month (est_lite_id, period_year, period_month, efforts, cost_per_hr, rate_per_hr)
+  SELECT l_id,
+         jt.period_year, jt.period_month, jt.efforts, jt.cost_per_hr, jt.rate_per_hr
+    FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
+           period_year  NUMBER PATH '$.periodYear',
+           period_month NUMBER PATH '$.periodMonth',
+           efforts      NUMBER PATH '$.efforts',
+           cost_per_hr  NUMBER PATH '$.costPerHr',
+           rate_per_hr  NUMBER PATH '$.ratePerHr')) jt;
+
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"ref":"' || l_ref || '"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/

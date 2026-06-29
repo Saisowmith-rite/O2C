@@ -36,9 +36,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var ex = byKey[key] || {};
         rows.push({
           key: key, idx: i + 1, label: MON[cm - 1] + ' ' + cy, year: cy, month: cm,
-          efforts: (ex.efforts != null ? ex.efforts : ''),
-          cost_hr: (i === 0 ? (master.cost_hr != null ? master.cost_hr : '') : ''),
-          rate_hr: (i === 0 ? (master.rate_hr != null ? master.rate_hr : '') : ''),
+          efforts: (ex.efforts != null && ex.efforts !== '' ? Number(ex.efforts) : null),
+          cost_hr: (i === 0 && master.cost_hr != null && master.cost_hr !== '' ? Number(master.cost_hr) : null),
+          rate_hr: (i === 0 && master.rate_hr != null && master.rate_hr !== '' ? Number(master.rate_hr) : null),
           total_cost: 0, total_rev: 0, margin: 0,
           total_cost_disp: '', total_rev_disp: '', margin_disp: '',
           accrual_status: statusMap[key] || 'Not Confirmed'
