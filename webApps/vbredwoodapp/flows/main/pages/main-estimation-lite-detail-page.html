@@ -73,31 +73,31 @@
       <oj-bind-if test="[[ $variables.elMonthRows && $variables.elMonthRows.length ]]">
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="elMonthsTable" aria-label="Monthly Estimation" data="[[ $variables.elMonthsADP ]]"
-            style="width:100%; min-width:1100px;"
+            style="width:100%; min-width:760px;" layout="fixed"
             columns='[
-              {"headerText":"#","field":"idx","width":"50px","sortable":"disabled"},
-              {"headerText":"Month","field":"label","width":"120px","sortable":"disabled"},
-              {"headerText":"Total Efforts (hrs)","template":"elEffTmpl","width":"150px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Avg Cost/hr","template":"elCostTmpl","width":"130px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Avg Rate/hr","template":"elRateTmpl","width":"130px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Total Cost","field":"total_cost_disp","width":"130px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Total Revenue","field":"total_rev_disp","width":"140px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Margin %","field":"margin_disp","width":"100px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
-              {"headerText":"Accrual Status","template":"elStatusTmpl","width":"150px","sortable":"disabled"}
+              {"headerText":"#","field":"idx","width":"5%","sortable":"disabled"},
+              {"headerText":"Month","field":"label","width":"12%","sortable":"disabled"},
+              {"headerText":"Total Efforts (hrs)","template":"elEffTmpl","width":"14%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Avg Cost/hr","template":"elCostTmpl","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Avg Rate/hr","template":"elRateTmpl","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Total Cost","field":"total_cost_disp","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Total Revenue","field":"total_rev_disp","width":"13%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Margin %","field":"margin_disp","width":"9%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Accrual Status","template":"elStatusTmpl","width":"11%","sortable":"disabled"}
             ]'>
             <template slot="elEffTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].efforts }}"
-                               min="0" style="max-width:120px;"
+                               min="0" style="width:100%;"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elCostTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].cost_hr }}"
-                               min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
+                               min="0" style="width:100%;" readonly="[[ cell.index !== 0 ]]"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elRateTmpl" data-oj-as="cell">
               <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].rate_hr }}"
-                               min="0" style="max-width:110px;" readonly="[[ cell.index !== 0 ]]"
+                               min="0" style="width:100%;" readonly="[[ cell.index !== 0 ]]"
                                on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="elStatusTmpl" data-oj-as="cell">
