@@ -53,7 +53,10 @@
       "defaultValue": { "itemType": "capRowType", "keyAttributes": "emp_id", "data": [] }
     },
     "capTotalDisplay": { "type": "string", "defaultValue": "" },
-    "capRevSource": { "type": "string", "defaultValue": "time" },
+    "capRevSource": {
+      "type": "string", "defaultValue": "time",
+      "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
+    },
     "capRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
@@ -66,6 +69,7 @@
         "data": []
       }
     },
+    "msMilestones": { "type": "any", "defaultValue": [], "input": "none" },
     "msMilestonesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -135,6 +139,8 @@
       "oj-input-text": { "path": "ojs/ojinputtext" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
       "oj-radioset": { "path": "ojs/ojradioset" },
+      "oj-checkboxset": { "path": "ojs/ojcheckboxset" },
+      "oj-option": { "path": "ojs/ojoption" },
       "oj-option": { "path": "ojs/ojoption" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-tab-bar": { "path": "ojs/ojtabbar" },

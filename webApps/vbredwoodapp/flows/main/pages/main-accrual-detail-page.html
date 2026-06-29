@@ -129,7 +129,36 @@
             <oj-option value="time">Revenue from Time (Billable Hrs × Rate)</oj-option>
             <oj-option value="milestone">Revenue from Milestone</oj-option>
           </oj-radioset>
+          <div style="font-size:11px; color:var(--rw-slate); margin-top:8px;">
+            Choose the basis for this month's revenue before confirming. "Revenue from Milestone" uses the
+            milestone amounts due this month from the revenue model definition.
+          </div>
         </div>
+
+        <!-- Milestone details for the month — shown when revenue is taken from milestones. -->
+        <oj-bind-if test="[[ $variables.capRevSource === 'milestone' ]]">
+          <div style="margin:0 20px 14px;">
+            <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:6px;">Milestones — This Month</div>
+            <div class="tbl-wrap">
+              <oj-table id="capMileTable" aria-label="Milestones this month" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
+                columns='[
+                  {"headerText":"Milestone Name","field":"name","width":"34%"},
+                  {"headerText":"Due Date","field":"due","width":"22%"},
+                  {"headerText":"Amount","field":"amount","width":"22%"},
+                  {"headerText":"Status","template":"capStatusTmpl","width":"22%","sortable":"disabled"}
+                ]'>
+                <template slot="capStatusTmpl" data-oj-as="cell">
+                  <span class="chip"
+                        :style="[[ cell.row.confirm_state === 'past' ? 'background:#F0FDF4;color:#166534;'
+                                 : cell.row.confirm_state === 'current' ? 'background:#FEF9C3;color:#854D0E;'
+                                 : 'background:#F1F5F9;color:#64748B;' ]]">
+                    <oj-bind-text value="[[ cell.row.status_label ]]"></oj-bind-text>
+                  </span>
+                </template>
+              </oj-table>
+            </div>
+          </div>
+        </oj-bind-if>
         <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:14px; border-top:1px solid var(--rw-border);">
           <span style="font-size:13px; color:var(--rw-slate);">Total Calculated Revenue</span>
           <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.capTotalDisplay ]]"></oj-bind-text></strong>
@@ -174,18 +203,34 @@
         <!-- Tab: Milestones (billing milestones) -->
         <oj-bind-if test="[[ $variables.ad_msTab === 'milestones' ]]">
           <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billing Milestones</div>
+          <div style="margin:0 20px 8px; font-size:12px; color:var(--rw-slate);">
+            All milestones from the estimate. Confirm billing only for milestones <strong>due this month</strong>;
+            prior-month milestones are already billed (locked) and future ones are not yet billable.
+          </div>
           <div class="tbl-wrap" style="margin:0 20px;">
             <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
               columns='[
-                {"headerText":"Milestone Name","field":"name","width":"35%"},
-                {"headerText":"Due Date","field":"due","width":"20%"},
-                {"headerText":"Amount","field":"amount","width":"20%"},
-                {"headerText":"Billed?","template":"billedTmpl","width":"25%","sortable":"disabled"}
+                {"headerText":"Milestone Name","field":"name","width":"30%"},
+                {"headerText":"Due Date","field":"due","width":"16%"},
+                {"headerText":"Amount","field":"amount","width":"16%"},
+                {"headerText":"Status","template":"statusTmpl","width":"20%","sortable":"disabled"},
+                {"headerText":"Bill This Month","template":"confirmTmpl","width":"18%","sortable":"disabled"}
               ]'>
-              <template slot="billedTmpl" data-oj-as="cell">
-                <span class="chip" :style="[[ cell.row.billed === 'Yes' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
-                  <oj-bind-text value="[[ cell.row.billed ]]"></oj-bind-text>
+              <template slot="statusTmpl" data-oj-as="cell">
+                <span class="chip"
+                      :style="[[ cell.row.confirm_state === 'past' ? 'background:#F0FDF4;color:#166534;'
+                               : cell.row.confirm_state === 'current' ? 'background:#FEF9C3;color:#854D0E;'
+                               : 'background:#F1F5F9;color:#64748B;' ]]">
+                  <oj-bind-text value="[[ cell.row.status_label ]]"></oj-bind-text>
                 </span>
+              </template>
+              <template slot="confirmTmpl" data-oj-as="cell">
+                <!-- Editable only for milestones due in the current accrual month;
+                     past (billed) and future milestones are locked. -->
+                <oj-checkboxset value="{{ $variables.msMilestones[cell.index].confirmArr }}"
+                                disabled="[[ cell.row.confirm_state !== 'current' ]]">
+                  <oj-option value="yes">Confirm</oj-option>
+                </oj-checkboxset>
               </template>
             </oj-table>
           </div>

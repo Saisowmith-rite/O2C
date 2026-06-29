@@ -131,18 +131,53 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       });
 
       // 3. Milestone snapshot (Milestone / Capacity models).
+      //    Each milestone's billing-confirmation is gated by where its DUE DATE
+      //    falls relative to the accrual month (BRD §4.5):
+      //      - due in a PRIOR month   → already billed: checked + locked
+      //      - due in the CURRENT month → open: PM may confirm billing this month
+      //      - due in a FUTURE month  → locked (cannot bill yet)
+      function dueYM(s) {
+        if (!s) return null;
+        var str = String(s);
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+          return { y: parseInt(str.substring(0, 4), 10), m: parseInt(str.substring(5, 7), 10) };
+        }
+        var d = new Date(str);
+        return isNaN(d.getTime()) ? null : { y: d.getFullYear(), m: d.getMonth() + 1 };
+      }
       try {
         const msRes = await Actions.callRest(context, {
           endpoint: 'oc_accrual/getAccrualMilestones',
           uriParams: { id: header.accrual_id }
         });
         if (msRes.ok) {
-          $page.variables.msMilestonesADP.data = (msRes.body.items || []).map(function (m) {
+          var py = header.period_year, pmo = header.period_month;
+          var msList = (msRes.body.items || []).map(function (m) {
+            var ym = dueYM(m.due_date);
+            var state;
+            if (!ym)                                          state = 'future';
+            else if (ym.y < py || (ym.y === py && ym.m < pmo)) state = 'past';
+            else if (ym.y === py && ym.m === pmo)              state = 'current';
+            else                                               state = 'future';
+            var billed = m.is_billed === 'Y';
+            // Past milestones are treated as already billed; current keeps stored
+            // flag; future cannot be billed yet.
+            var confirmed = state === 'past' ? true : (state === 'current' ? billed : false);
             return {
-              name: m.milestone_name, due: m.due_date, amount: money(sym, m.amount),
-              billed: m.is_billed === 'Y' ? 'Yes' : 'No'
+              milestone_id: m.milestone_id,
+              name: m.milestone_name,
+              due: m.due_date,
+              amount: money(sym, m.amount),
+              amount_num: Number(m.amount) || 0,
+              billed: billed ? 'Yes' : 'No',
+              confirm_state: state,
+              status_label: state === 'past' ? 'Billed (prior month)' :
+                            state === 'current' ? 'Due this month' : 'Upcoming',
+              confirmArr: confirmed ? ['yes'] : []
             };
           });
+          $page.variables.msMilestones = msList;
+          $page.variables.msMilestonesADP.data = msList;
         }
       } catch (e) { /* leave empty */ }
 
