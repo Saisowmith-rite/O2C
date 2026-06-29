@@ -221,8 +221,10 @@
           <span class="chip" style="background:#FEE2E2;color:#991B1B; margin-right:auto;">Rejected by approver — editable</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.tsEditMode ]]">
-          <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
-          <oj-button label="Submit" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+          <oj-button label="Save Draft" chroming="outlined"
+                     on-oj-action="[[ function(){ $page.variables.tsSaveDraftTrigger = ($page.variables.tsSaveDraftTrigger||0)+1; } ]]"></oj-button>
+          <oj-button label="Submit" chroming="solid"
+                     on-oj-action="[[ function(){ $page.variables.tsSubmitTrigger = ($page.variables.tsSubmitTrigger||0)+1; } ]]"></oj-button>
         </oj-bind-if>
       </div>
     </div>

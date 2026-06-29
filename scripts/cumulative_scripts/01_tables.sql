@@ -3882,7 +3882,7 @@ BEGIN
       CREATED_ON         TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY         VARCHAR2(100),
       UPDATED_ON         TIMESTAMP,
-      CONSTRAINT chk_oc_tsh_status  CHECK (status IN ('Draft','Submitted')),
+      CONSTRAINT chk_oc_tsh_status  CHECK (status IN ('Draft','Submitted','Approved','Rejected')),  -- migrations/53
       CONSTRAINT chk_oc_tsh_month   CHECK (period_month BETWEEN 1 AND 12),
       CONSTRAINT uk_oc_tsh_period   UNIQUE (project_id, allocation_id, period_year, period_month),
       CONSTRAINT fk_oc_tsh_proj     FOREIGN KEY (project_id)

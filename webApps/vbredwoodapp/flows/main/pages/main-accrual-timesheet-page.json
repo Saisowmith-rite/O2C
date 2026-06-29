@@ -51,6 +51,14 @@
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsRejectChain" }] }
     },
+    "tsSubmitTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsSubmitChain" }] }
+    },
+    "tsSaveDraftTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsSaveDraftChain" }] }
+    },
     "tsReloadTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }

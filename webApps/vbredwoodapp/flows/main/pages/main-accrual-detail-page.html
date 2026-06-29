@@ -14,8 +14,12 @@
       <div style="flex:1;"></div>
       <oj-button label="Version History" chroming="outlined" on-oj-action="[[$listeners.openVersionHistory]]"></oj-button>
       <oj-button label="Export as PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]"></oj-button>
+      <!-- Once confirmed, the accrual is locked: no edit, no reconfirm. -->
       <oj-bind-if test="[[ $variables.ad_status === 'Confirmed' ]]">
-        <oj-button label="Reconfirm" chroming="solid" on-oj-action="[[$listeners.reconfirmRevenue]]"></oj-button>
+        <span class="chip" style="background:#F0FDF4;color:#166534; display:inline-flex; align-items:center; gap:6px;">
+          <span class="oj-ux-ico-lock-locked" style="font-size:13px;"></span>
+          Confirmed — locked
+        </span>
       </oj-bind-if>
       <oj-bind-if test="[[ $variables.ad_status !== 'Confirmed' ]]">
         <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
@@ -116,6 +120,7 @@
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
               <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" style="max-width:110px;"
+                               readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){ $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1; } ]]"></oj-input-number>
             </template>
             <template slot="autoTmpl" data-oj-as="cell"><span style="color:var(--rw-slate);">auto</span></template>
@@ -125,7 +130,8 @@
         </div>
         <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
           <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Revenue Source Selection</div>
-          <oj-radioset id="capRevSourceSet" value="{{ $variables.capRevSource }}">
+          <oj-radioset id="capRevSourceSet" value="{{ $variables.capRevSource }}"
+                       disabled="[[ $variables.ad_status === 'Confirmed' ]]">
             <oj-option value="time">Revenue from Time (Billable Hrs × Rate)</oj-option>
             <oj-option value="milestone">Revenue from Milestone</oj-option>
           </oj-radioset>
@@ -173,8 +179,8 @@
                     style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
           <ul>
             <li id="timesheet"><a href="#">Timesheet</a></li>
-            <li id="milestones"><a href="#">Milestones</a></li>
             <li id="btg"><a href="#">Balance to Go</a></li>
+            <li id="milestones"><a href="#">Milestones</a></li>
           </ul>
         </oj-tab-bar>
 
@@ -229,14 +235,14 @@
                 <!-- Editable only for milestones due in the current accrual month;
                      past (billed) and future milestones are locked. -->
                 <oj-checkboxset value="{{ $variables.msMilestones[cell.index].confirmArr }}"
-                                disabled="[[ cell.row.confirm_state !== 'current' ]]">
+                                disabled="[[ cell.row.confirm_state !== 'current' || $variables.ad_status === 'Confirmed' ]]">
                   <oj-option value="yes">Confirm</oj-option>
                 </oj-checkboxset>
               </template>
               <template slot="confirmDateTmpl" data-oj-as="cell">
                 <!-- Billing confirmation date — editable for current-month milestones. -->
                 <oj-input-date value="{{ $variables.msMilestones[cell.index].confirm_date }}"
-                               readonly="[[ cell.row.confirm_state !== 'current' ]]"
+                               readonly="[[ cell.row.confirm_state !== 'current' || $variables.ad_status === 'Confirmed' ]]"
                                placeholder="dd-mm-yyyy" style="max-width:150px;"></oj-input-date>
               </template>
             </oj-table>
@@ -261,7 +267,8 @@
           </div>
           <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
             <label class="form-label">PM Confirmation</label>
-            <oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"></oj-input-text>
+            <oj-input-text value="{{ $variables.msPmConfirm }}" label-edge="none" placeholder="PM sign-off note…"
+                           readonly="[[ $variables.ad_status === 'Confirmed' ]]"></oj-input-text>
           </div>
         </oj-bind-if>
 
@@ -290,7 +297,7 @@
             ]'>
             <template slot="volActualTmpl" data-oj-as="cell">
               <oj-input-text class="ts-edit-box" value="{{ $variables.volGenRows[cell.index].actual_vol }}"
-                             style="max-width:130px;"
+                             style="max-width:130px;" readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                              on-value-changed="[[ function(){ $page.variables.volGenRecalcTrigger = ($page.variables.volGenRecalcTrigger||0)+1; } ]]"></oj-input-text>
             </template>
             <template slot="volRevTmpl" data-oj-as="cell">
