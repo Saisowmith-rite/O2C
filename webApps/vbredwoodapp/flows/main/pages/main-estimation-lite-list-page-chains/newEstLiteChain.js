@@ -6,7 +6,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $application } = context;
       $application.variables.estLiteEditId = '';   // empty => create new
       $application.variables.activeNav = 'main-estimation-lite-list';
-      await Actions.navigateToFlow(context, { flow: 'main', page: 'main-estimation-lite-detail' });
+      await Actions.navigateToPage(context, { page: 'main-estimation-lite-detail' });
     }
   }
   return newEstLiteChain;
