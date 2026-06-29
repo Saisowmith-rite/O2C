@@ -47,7 +47,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             endpoint: 'oc_accrual/getProjectResources',
             uriParams: { id: p.projPk },
             queryParams: { nocache: Date.now() }
-          })
+          }),
+          // Corporate Rate Master — source for the auto-populated Corp Cost/hr.
+          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ];
         if (p.rcId) {
           calls.push(Actions.callRest(context, {
@@ -55,7 +57,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             uriParams: { id: p.rcId }
           }));
         }
-        const [resResponse, labourResponse] = await Promise.all(calls);
+        const [resResponse, corpRatesResponse, labourResponse] = await Promise.all(calls);
+
+        // Stash Corporate Rate Master rows for Corp Cost lookup in the Add dialog.
+        $page.variables.raCorpRatesRaw = (corpRatesResponse && corpRatesResponse.ok)
+          ? ((corpRatesResponse.body && corpRatesResponse.body.items) || [])
+          : [];
 
         if (resResponse.ok) {
           $page.variables.resourcesADP.data = (resResponse.body.items || []).map(function (r) {
@@ -85,9 +92,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (labourResponse && labourResponse.ok) {
+          // Keep the raw labour lines (country + effective dates + bill rate) so the
+          // Add dialog can filter the Client Role list by country + allocation dates
+          // and auto-populate the bill rate. See raBuildRoleOptionsChain / raResolveRatesChain.
+          var labourLines = (labourResponse.body && labourResponse.body.items) || [];
+          $page.variables.raLabourLinesRaw = labourLines;
+
           var seen = {};
           var roleOpts = [];
-          (labourResponse.body.items || []).forEach(function (ll) {
+          labourLines.forEach(function (ll) {
             var name = ll.role_name || ll.catalogue_role_name || '';
             if (name && !seen[name]) {
               seen[name] = true;
@@ -96,12 +109,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           $page.variables.roleOptionsADP.data = roleOpts;
         } else {
+          $page.variables.raLabourLinesRaw = [];
           $page.variables.roleOptionsADP.data = [];
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
         $page.variables.resourcesADP.data = [];
         $page.variables.roleOptionsADP.data = [];
+        $page.variables.raLabourLinesRaw = [];
       }
     }
   }

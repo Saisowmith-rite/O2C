@@ -46,6 +46,16 @@
     },
     "raProjectsMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "raCountryMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "raLabourLinesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
+    "raCorpRatesRaw":   { "type": "any[]", "defaultValue": [], "input": "none" },
+    "raRoleFilterTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "raBuildRoleOptionsChain" }] }
+    },
+    "raResolveRatesTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "raResolveRatesChain" }] }
+    },
     "ra_projPk":  { "type": "number", "defaultValue": null },
     "ra_projId":  { "type": "string", "defaultValue": "" },
     "ra_client":  { "type": "string", "defaultValue": "" },
