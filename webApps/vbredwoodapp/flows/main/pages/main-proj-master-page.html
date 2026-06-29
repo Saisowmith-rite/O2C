@@ -151,9 +151,10 @@
                         on-value-changed="[[ function(ev){
                           var code = ($page.variables.projOppCodeMap || {})[ev.detail.value] || '';
                           var model = ($page.variables.projOppModelMap || {})[ev.detail.value] || '';
-                          // Order ID auto-populates from the opportunity master (once the opp is won).
-                          var order = ($page.variables.projOppMap || {})[ev.detail.value];
-                          var patch = { opportunity_id: code, order_id: (order != null ? String(order) : '') };
+                          // Order ID is tagged to the opportunity. Show the existing one if any;
+                          // otherwise it is generated and tagged on first project save.
+                          var order = ($page.variables.projOppOrderMap || {})[ev.detail.value] || '';
+                          var patch = { opportunity_id: code, order_id: order };
                           if (model) patch.revenue_model = model;
                           $page.variables.newProjectRecord =
                             Object.assign({}, $page.variables.newProjectRecord, patch);
