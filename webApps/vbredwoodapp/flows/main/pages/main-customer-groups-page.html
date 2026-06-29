@@ -99,6 +99,7 @@
                            $page.variables.auditOldRecord = { entity_type:'Group', entity_id:row.group_id, entity_name:row.group_name, old_value:'Name: '+row.group_name };
                            $page.variables.editingGroupId = gid;
                            $page.variables.newGroupRecord = { group_name: row.group_name };
+                           $page.variables.saveGroupError = '';
                            document.getElementById('addGroupDialog').open();
                          } ]]">
                 <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -158,6 +159,11 @@
                        required translations.required.message-detail="Group Name is required." placeholder="e.g. Tata"></oj-input-text>
       </oj-form-layout>
     </oj-validation-group>
+    <oj-bind-if test="[[ $variables.saveGroupError ]]">
+      <div style="margin-top:10px; padding:8px 12px; background:#fff7ed; border:1px solid #f59e0b; border-radius:4px; color:#92400e; font-size:13px;">
+        <oj-bind-text value="[[ $variables.saveGroupError ]]"></oj-bind-text>
+      </div>
+    </oj-bind-if>
   </div>
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[$listeners.closeAddGroupDialog]]"></oj-button>

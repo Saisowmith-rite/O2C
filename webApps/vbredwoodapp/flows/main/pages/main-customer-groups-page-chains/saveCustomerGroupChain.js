@@ -15,6 +15,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var groupName = $page.variables.newGroupRecord.group_name || '';
 
+      $page.variables.saveGroupError = '';
+
       try {
         var editId = $page.variables.editingGroupId;
         var actor  = (context.$application && context.$application.variables &&
@@ -84,10 +86,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.callChain(context, { chain: 'fetchCustomerGroupsChain' });
 
       } catch (err) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Error', message: err.message || 'Failed to save group.',
-          type: 'error', displayMode: 'transient'
-        });
+        $page.variables.saveGroupError = err.message || 'Failed to save group.';
       }
     }
   }

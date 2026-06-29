@@ -125,6 +125,11 @@
       "defaultValue": "",
       "input": "none"
     },
+    "saveGroupError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "pendingToggleGroupId": {
       "type": "any",
       "defaultValue": null,

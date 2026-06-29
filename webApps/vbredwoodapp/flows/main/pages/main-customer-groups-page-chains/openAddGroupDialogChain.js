@@ -8,6 +8,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       $page.variables.editingGroupId = null;
       $page.variables.newGroupRecord = { group_name: '' };
+      $page.variables.saveGroupError = '';
       document.getElementById('addGroupDialog').open();
     }
   }
