@@ -6,25 +6,6 @@
   page-subtitle="Month-by-month Milestone estimation — Balance to Go feeder"
   display-mode="mixed">
 
-  <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
-    <oj-sp-smart-search
-      id="estLiteSmartSearch"
-      filter-criterion="{{ $variables.filterCriterion }}"
-      search-context="[[ $variables.searchContext ]]"
-      search-config="[[ $variables.searchConfiguration.provider ]]"
-      ask-hint="Search ref, client, opportunity, project…"
-      style="flex:1; min-width:0;">
-    </oj-sp-smart-search>
-    <oj-bind-if test="[[ $variables.filterCriterion !== null && $variables.filterCriterion !== undefined ]]">
-      <button class="btn btn-outline btn-sm"
-              style="white-space:nowrap; flex-shrink:0; color:#fff !important; background:transparent !important; border:1px solid rgba(255,255,255,0.6) !important; border-radius:4px; padding:5px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;"
-              on-click="[[ function(){ $page.variables.filterCriterion = null; } ]]">
-        <span class="oj-ux-ico-filter-remove" style="font-size:13px;"></span>
-        Clear Filters
-      </button>
-    </oj-bind-if>
-  </div>
-
   <div style="padding:20px 24px 36px;">
 
     <!-- Toolbar -->
@@ -48,7 +29,7 @@
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Estimations</h2>
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
-        <oj-table id="estLiteTable" aria-label="Estimation Lite" data="[[ $variables.elListDPV ]]"
+        <oj-table id="estLiteTable" aria-label="Estimation Lite" data="[[ $variables.elListADP ]]"
           style="width:100%; min-width:820px;" layout="fixed"
           columns='[
             {"headerText":"Ref #","field":"ref","width":"11%"},
