@@ -12,6 +12,16 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back to Timesheet</button>
       <div style="flex:1;"></div>
+      <!-- T&M only: Sync Time while editable, Generate PDF once submitted. -->
+      <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && (!$variables.submitted || $variables.tsdReopen) ]]">
+        <oj-button label="Sync Time" chroming="callToAction"
+                   on-oj-action="[[$listeners.syncTime]]"></oj-button>
+      </oj-bind-if>
+      <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && $variables.submitted && !$variables.tsdReopen ]]">
+        <oj-button label="Generate PDF" chroming="outlined" on-oj-action="[[$listeners.exportPdf]]">
+          <span slot="startIcon" class="oj-ux-ico-file-pdf"></span>
+        </oj-button>
+      </oj-bind-if>
       <oj-button label="Export CSV" chroming="outlined"
                  on-oj-action="[[$listeners.exportCsv]]"></oj-button>
     </div>
@@ -95,19 +105,20 @@
             {"headerText":"Leave Hrs","template":"lvTmpl","width":"14%","sortable":"disabled"},
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
-          <!-- Day-level hours are editable only for T&M (BRD: T&M adjusts by line & date).
-               Capacity / Milestone / Volume are read-only here. -->
+          <!-- Day-level hours are editable only for T&M (BRD: T&M adjusts by line & date),
+               and only while the resource's timesheet is not yet submitted (or reopened).
+               Capacity / Milestone / Volume are always read-only here. -->
           <template slot="blTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].billable_hours }}"
-                           style="max-width:100px;" readonly="[[ $variables.revenueModel !== 'T&M' ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && (!$variables.submitted || $variables.tsdReopen)) ]]"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
-                           style="max-width:100px;" readonly="[[ $variables.revenueModel !== 'T&M' ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && (!$variables.submitted || $variables.tsdReopen)) ]]"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].leave }}"
-                           style="max-width:100px;" readonly="[[ $variables.revenueModel !== 'T&M' ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && (!$variables.submitted || $variables.tsdReopen)) ]]"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
             <oj-button label="View tasks" chroming="borderless" display="icons"
@@ -130,8 +141,16 @@
             Read-only — day-level adjustments apply to T&amp;M projects only.
           </span>
         </oj-bind-if>
-        <oj-bind-if test="[[ $variables.revenueModel === 'T&M' ]]">
-          <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
+        <!-- T&M, editable (not submitted, or reopened): Save + Submit. -->
+        <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && (!$variables.submitted || $variables.tsdReopen) ]]">
+          <oj-button label="Save" chroming="outlined" on-oj-action="[[$listeners.saveTimesheet]]"></oj-button>
+          <oj-button label="Submit Timesheet" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+        </oj-bind-if>
+        <!-- T&M, submitted: show status + allow reopening to resubmit. -->
+        <oj-bind-if test="[[ $variables.revenueModel === 'T&M' && $variables.submitted && !$variables.tsdReopen ]]">
+          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Submitted</span>
+          <oj-button label="Edit Timesheet" chroming="solid"
+                     on-oj-action="[[ function(){ $page.variables.tsdReopen = true; } ]]"></oj-button>
         </oj-bind-if>
       </div>
     </div>
