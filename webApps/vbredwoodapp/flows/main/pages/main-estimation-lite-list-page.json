@@ -37,7 +37,38 @@
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "openEstLiteChain" }] }
     },
-    "elPendingRef": { "type": "string", "defaultValue": "", "input": "none" }
+    "elPendingRef": { "type": "string", "defaultValue": "", "input": "none" },
+
+    "filterCriterion": { "type": "any", "defaultValue": null },
+    "KEYWORD_FILTER_ATTRIBUTES": {
+      "type": "any", "input": "none",
+      "defaultValue": ["ref", "client", "opportunity", "project", "model", "status"]
+    },
+    "elListDPV": {
+      "type": "ojs/ojlistdataproviderview",
+      "constructorParams": [
+        "[[ $page.variables.elListADP ]]",
+        {
+          "filterCriterion": "[[ $page.variables.filterCriterion ]]",
+          "dataMapping": {
+            "mapFilterCriterion": "[[ $page.functions.getSearchMapFilterCriterion($page.variables.KEYWORD_FILTER_ATTRIBUTES) ]]"
+          }
+        }
+      ]
+    },
+    "searchConfiguration": {
+      "type": "oj-sp/smart-search/strategies/JsonSearchConfigProviderFactory",
+      "defaultValue": {
+        "url": "[[ $application.path + 'resources/search-config/estLiteSearchConfig.json' ]]"
+      }
+    },
+    "searchContext": {
+      "type": "object",
+      "defaultValue": { "$search": { "filters": {} } }
+    }
+  },
+  "types": {
+    "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" }
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadEstLiteListChain" }] },
@@ -51,7 +82,8 @@
       "oj-table": { "path": "ojs/ojtable" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
-      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" },
+      "oj-sp-smart-search": { "path": "oj-sp/smart-search/loader" }
     }
   }
 }
