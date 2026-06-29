@@ -34,6 +34,29 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "createCustomerGroupAutoRest",
+        "summary": "Create a customer group via auto-REST (uses column names)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OcCustomerGroupAutoRestPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created — auto-REST returns the new row",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCustomerGroupItem" }
+              }
+            }
+          }
+        }
       }
     },
 
@@ -1215,6 +1238,15 @@
           "groupName": { "type": "string", "maxLength": 200 },
           "status":    { "type": "string", "enum": ["Active", "Inactive"] },
           "createdBy": { "type": "string", "maxLength": 100 }
+        }
+      },
+      "OcCustomerGroupAutoRestPayload": {
+        "type": "object",
+        "required": ["group_name"],
+        "properties": {
+          "group_name": { "type": "string", "maxLength": 200 },
+          "status":     { "type": "string", "enum": ["Active", "Inactive"] },
+          "created_by": { "type": "string", "maxLength": 100 }
         }
       },
 

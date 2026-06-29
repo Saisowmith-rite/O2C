@@ -47,11 +47,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         } else {
           var createResp = await Actions.callRest(context, {
-            endpoint: 'oc_masters/createCustomerGroup',
-            body: { groupName: groupName.trim(), status: 'Active', createdBy: actor }
+            endpoint: 'oc_masters/createCustomerGroupAutoRest',
+            body: { group_name: groupName.trim(), status: 'Active', created_by: actor }
           });
           if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
-          var newId = createResp.body && createResp.body.groupId;
+          var newId = createResp.body && createResp.body.group_id;
 
           try {
             await Actions.callRest(context, {
