@@ -547,7 +547,18 @@ BEGIN
              r.country_id, oc.country_name, r.city,
              r.resource_count,
              r.allocation_pct, r.billable_hrs_per_day, r.utilization_pct,
-             r.bill_rate_per_hr, r.corp_rate_per_hr,
+             COALESCE(
+               ll.bill_rate_per_hour,
+               (SELECT lbl.bill_rate_per_hour
+                  FROM oc_rc_labor_line lbl
+                 WHERE lbl.rate_card_id       = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
+                   AND UPPER(lbl.role_name)   = (SELECT UPPER(crm.role_name) FROM oc_corp_role_master crm WHERE crm.role_id = r.client_role_id AND ROWNUM = 1)
+                   AND UPPER(lbl.country)     = UPPER(oc.country_name)
+                   AND lbl.bill_rate_per_hour > 0
+                   AND ROWNUM = 1),
+               r.bill_rate_per_hr
+             ) AS bill_rate_per_hr,
+             r.corp_rate_per_hr,
              r.cost_rate_per_hr, r.contractor_cost_per_hr,
              TO_CHAR(r.eff_start_date,      'YYYY-MM-DD') AS eff_start_date,
              TO_CHAR(r.transition_end_date, 'YYYY-MM-DD') AS transition_end_date,

@@ -58,6 +58,21 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
                      : (Array.isArray(rlsBody) ? rlsBody : []);
 
+        /* Sync RC bill rates → stored oc_est_rls_line.bill_rate_per_hr before
+         * compute_pnl runs, so PNL reflects the current Rate Card rates. */
+        var rcIdForSync = src.rate_card_id || src.rateCardId || null;
+        if (rcIdForSync && (src.status || '') === 'Draft') {
+          try {
+            await fetch(ORDS_BASE + '/oc/ratecards/' + rcIdForSync + '/sync-rls-bill-rates', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: 'VBCS' })
+            });
+          } catch (syncErr) {
+            console.warn('[detailChain] sync-rls-bill-rates non-fatal:', syncErr && syncErr.message);
+          }
+        }
+
         /* Recompute PNL on load for Draft estimations so KPIs are always current
          * (RC milestone changes, RLS edits, etc. are reflected without a manual save). */
         if ((src.status || '') === 'Draft') {

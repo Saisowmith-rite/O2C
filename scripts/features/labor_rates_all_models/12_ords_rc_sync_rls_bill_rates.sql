@@ -4,21 +4,22 @@
 --
 -- POST /oc/ratecards/:id/sync-rls-bill-rates
 --
--- Called by saveRateCardChain immediately after labour-lines/sync so
--- that any change to a labour line bill rate is reflected in real-time
--- on Resource Loading (oc_est_rls_line) for every estimation that uses
--- this rate card.
+-- Called by saveRateCardChain (after labour-lines/sync) and by
+-- loadEstimationDetailChain (before auto-save/compute_pnl) so that
+-- compute_pnl always uses the current RC bill_rate_per_hour.
 --
--- Match key: role_catalogue_id = client_role_id AND country (via oc_country)
+-- Match key: oc_rc_labor_line.role_name = oc_corp_role_master.role_name
+--            where oc_corp_role_master.role_id = oc_est_rls_line.client_role_id
+--            AND country (stored text vs oc_country.country_name)
+-- This is the same resolution chain used by GET :id/rc-bill-rate.
 --
 -- Updates:
---   bill_rate_per_hr      — the live effective rate shown in Resource Loading
---   base_bill_rate_per_hr — reset to the new RC rate so a future Apply Discount
---                           recalculates from the correct base
+--   bill_rate_per_hr      — live effective rate (read by compute_pnl)
+--   base_bill_rate_per_hr — anchor for future Apply Discount operations
 --
 -- Only Billable RLS lines with a matching RC labour line are touched.
--- Lines with no match (role/country not in RC) are left unchanged.
--- Lines where the RC labour line has no bill_rate_per_hour are skipped.
+-- Lines with no RC match are left unchanged.
+-- Lines where bill_rate_per_hour = 0 or NULL are skipped.
 --
 -- Safe to re-run: DEFINE_HANDLER replaces existing handler.
 -- Depends on: 03_ords_rc_labor_lines_all_models.sql
@@ -56,24 +57,28 @@ BEGIN
 
   -- Push current bill_rate_per_hour from every RC labour line to matching
   -- RLS lines across all estimations that reference this rate card.
-  -- Match: role_catalogue_id = client_role_id AND country (via oc_country join).
+  -- Match: oc_rc_labor_line.role_name = oc_corp_role_master.role_name
+  --        where oc_corp_role_master.role_id = oc_est_rls_line.client_role_id
+  --        AND country text (stored in oc_rc_labor_line) matches oc_country.country_name.
   UPDATE oc_est_rls_line rls
      SET bill_rate_per_hr      = (
            SELECT lbl.bill_rate_per_hour
-             FROM oc_rc_labor_line lbl
-             JOIN oc_country       c   ON UPPER(c.country_name) = UPPER(lbl.country)
+             FROM oc_rc_labor_line   lbl
+             JOIN oc_corp_role_master crm ON UPPER(crm.role_name) = UPPER(lbl.role_name)
+             JOIN oc_country          c   ON UPPER(c.country_name) = UPPER(lbl.country)
             WHERE lbl.rate_card_id      = l_rc_id
-              AND lbl.role_catalogue_id = rls.client_role_id
+              AND crm.role_id           = rls.client_role_id
               AND c.country_id          = rls.country_id
               AND lbl.bill_rate_per_hour > 0
               AND ROWNUM = 1
          ),
          base_bill_rate_per_hr = (
            SELECT lbl.bill_rate_per_hour
-             FROM oc_rc_labor_line lbl
-             JOIN oc_country       c   ON UPPER(c.country_name) = UPPER(lbl.country)
+             FROM oc_rc_labor_line   lbl
+             JOIN oc_corp_role_master crm ON UPPER(crm.role_name) = UPPER(lbl.role_name)
+             JOIN oc_country          c   ON UPPER(c.country_name) = UPPER(lbl.country)
             WHERE lbl.rate_card_id      = l_rc_id
-              AND lbl.role_catalogue_id = rls.client_role_id
+              AND crm.role_id           = rls.client_role_id
               AND c.country_id          = rls.country_id
               AND lbl.bill_rate_per_hour > 0
               AND ROWNUM = 1
@@ -88,10 +93,11 @@ BEGIN
      AND rls.billing_status = 'Billable'
      AND EXISTS (
            SELECT 1
-             FROM oc_rc_labor_line lbl
-             JOIN oc_country       c ON UPPER(c.country_name) = UPPER(lbl.country)
+             FROM oc_rc_labor_line   lbl
+             JOIN oc_corp_role_master crm ON UPPER(crm.role_name) = UPPER(lbl.role_name)
+             JOIN oc_country          c   ON UPPER(c.country_name) = UPPER(lbl.country)
             WHERE lbl.rate_card_id      = l_rc_id
-              AND lbl.role_catalogue_id = rls.client_role_id
+              AND crm.role_id           = rls.client_role_id
               AND c.country_id          = rls.country_id
               AND lbl.bill_rate_per_hour > 0
          );
