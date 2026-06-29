@@ -23,7 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class adLoadChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
       const accrualId = $page.variables.accrualId;
       const name = $page.variables.projectName;
 
@@ -90,6 +90,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         if (linesRes.ok) lines = linesRes.body.items || [];
       } catch (e) { lines = []; }
+
+      // If a non-Confirmed accrual has no lines yet, (re)generate from the
+      // current Submitted/Approved timesheets so they flow in without having to
+      // re-run "Create Accrual". Applies to every model. Confirmed accruals are
+      // locked and never refreshed. Only runs when empty, so it never wipes
+      // lines that already exist (e.g. saved Capacity adjustments).
+      if (lines.length === 0 && (header.status || 'Draft') !== 'Confirmed') {
+        try {
+          var actor = ($application && $application.variables && $application.variables.currentEmail) || 'SYSTEM';
+          const genRes = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/generateAccrual',
+            body: {
+              projectId: header.project_id, periodYear: header.period_year,
+              periodMonth: header.period_month, createdBy: actor
+            }
+          });
+          if (genRes && genRes.ok) {
+            const reRes = await Actions.callRest(context, {
+              endpoint: 'oc_accrual/getAccrualLines',
+              uriParams: { id: header.accrual_id }
+            });
+            if (reRes.ok) lines = reRes.body.items || [];
+          }
+        } catch (e) { /* keep whatever we have */ }
+      }
 
       $page.variables.ad_resources = lines.length;
 

@@ -2,13 +2,11 @@
 -- migrations/54_accrual_include_approved_timesheets.sql
 -- O2C Platform — accrual generation must include APPROVED timesheets
 --
--- POST accruals/generate previously pulled only timesheets with
--- status = 'Submitted'. Once a timesheet is Approved (the approver flow flips
--- Submitted -> Approved), it no longer matched the filter, so approved
--- timesheets did NOT flow into the accrual (the Accrual Detail showed no rows).
+-- POST accruals/generate previously pulled timesheets with status = 'Submitted'.
+-- Accruals must only ever be built from APPROVED timesheets — a submitted sheet
+-- still awaiting the approver must NOT flow into revenue.
 --
--- Re-defines the handler with status IN ('Submitted','Approved') so both
--- submitted-and-pending and fully-approved timesheets are accrued.
+-- Re-defines the handler to pull only status = 'Approved'.
 --
 -- Idempotent (ORDS.DEFINE_HANDLER replaces in place).
 -- Depends on: migrations/47 (POST accruals/generate), 53 (Approved status).
@@ -92,7 +90,7 @@ BEGIN
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
            AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status IN ('Submitted','Approved');
+           AND t.status = 'Approved';
         v_lines := SQL%ROWCOUNT;
 
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
@@ -119,7 +117,7 @@ BEGIN
       END;
     ]');
   COMMIT;
-  DBMS_OUTPUT.PUT_LINE('POST accruals/generate re-defined (Submitted + Approved timesheets).');
+  DBMS_OUTPUT.PUT_LINE('POST accruals/generate re-defined (Approved timesheets only).');
 END;
 /
 
