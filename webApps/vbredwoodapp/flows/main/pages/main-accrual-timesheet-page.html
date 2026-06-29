@@ -22,10 +22,17 @@
                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-input-number>
       </div>
       <div style="flex:1;"></div>
-      <oj-button label="Sync Time" chroming="callToAction"
-                 on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
-      <oj-button label="Generate Timesheets" chroming="outlined"
-                 on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
+      <!-- Sync Time: only while the period is editable (Draft, or Submitted + reopened for resubmit). -->
+      <oj-bind-if test="[[ $variables.tsEditMode ]]">
+        <oj-button label="Sync Time" chroming="callToAction"
+                   on-oj-action="[[$listeners.getTimesheet]]"></oj-button>
+      </oj-bind-if>
+      <!-- Generate PDF: only once the timesheet is Submitted (and not reopened for edit). -->
+      <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' && !$variables.tsEditMode ]]">
+        <oj-button label="Generate PDF" chroming="outlined" on-oj-action="[[$listeners.exportTsPdf]]">
+          <span slot="startIcon" class="oj-ux-ico-file-pdf"></span>
+        </oj-button>
+      </oj-bind-if>
     </div>
 
     <!-- Project & Employee Header -->
