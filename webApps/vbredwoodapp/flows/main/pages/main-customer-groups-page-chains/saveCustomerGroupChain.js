@@ -23,12 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                       context.$application.variables.currentEmail) || 'VBCS_USER';
 
         if (editId) {
-          var updateResp = await Actions.callRest(context, {
-            endpoint: 'oc_masters/patchCustomerGroup',
-            uriParams: { group_id: editId },
-            body: { groupName: groupName.trim(), updatedBy: actor }
-          });
-          if (!updateResp.ok) throw new Error((updateResp.body && updateResp.body.error) || 'HTTP ' + updateResp.status);
+          await $page.functions.updateGroup(editId, groupName.trim(), actor);
 
           try {
             await Actions.callRest(context, {
@@ -46,12 +41,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (e) { console.warn('[audit] Failed to log group update:', e); }
 
         } else {
-          var createResp = await Actions.callRest(context, {
-            endpoint: 'oc_masters/createCustomerGroupAutoRest',
-            body: { group_name: groupName.trim(), status: 'Active', created_by: actor }
-          });
-          if (!createResp.ok) throw new Error((createResp.body && createResp.body.error) || 'HTTP ' + createResp.status);
-          var newId = createResp.body && createResp.body.group_id;
+          var createResult = await $page.functions.createGroup(groupName.trim(), actor);
+          var newId = createResult && createResult.group_id;
 
           try {
             await Actions.callRest(context, {

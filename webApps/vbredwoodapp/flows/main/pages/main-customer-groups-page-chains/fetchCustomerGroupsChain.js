@@ -11,17 +11,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        // nocache cache-buster: unique URL per fetch so the deleted/created row
-        // is never served from the browser / offline-persistence cache.
-        const response = await Actions.callRest(context, {
-          endpoint: 'oc_masters/getCustomerGroups',
-          uriParams: { nocache: Date.now() }
-        });
+        // Use fetch() directly — Actions.callRest goes through VBCS's internal
+        // request cache and uriParams cannot append query strings (path-params only),
+        // so the nocache buster was silently dropped and stale data was served.
+        // limit=1000 overrides the ORDS auto-REST default page size (25).
+        var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_uat';
+        var resp = await fetch(
+          BASE_URL + '/oc_customer_groups/?limit=1000&nocache=' + Date.now(),
+          { credentials: 'include' }
+        );
 
-        if (response.ok) {
-          var groups = response.body.items || [];
+        if (resp.ok) {
+          var data = await resp.json();
+          var groups = data.items || [];
+          // Descending by created_on so newly created groups appear at the top.
           groups.sort(function(a, b) {
-            return (a.created_on || '').localeCompare(b.created_on || '');
+            return (b.created_on || '').localeCompare(a.created_on || '');
           });
 
           $page.variables.allCustomerGroups = groups;
@@ -30,7 +35,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } else {
           await Actions.fireNotificationEvent(context, {
             summary: 'Error',
-            message: 'Failed to fetch customer groups: ' + response.statusText,
+            message: 'Failed to fetch customer groups: ' + resp.statusText,
             type: 'error',
             displayMode: 'transient'
           });

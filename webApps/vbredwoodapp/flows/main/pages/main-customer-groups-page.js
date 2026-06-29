@@ -34,10 +34,40 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
       }
     }
 
+    async createGroup(groupName, actor) {
+      var resp = await fetch(BASE_URL + '/oc_customer_groups/', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group_name: groupName, status: 'Active', created_by: actor || 'VBCS_USER' })
+      });
+      var body = {};
+      try { body = await resp.json(); } catch (e) {}
+      if (!resp.ok && resp.status !== 201) {
+        throw new Error(body.error || body.message || 'HTTP ' + resp.status);
+      }
+      return body;
+    }
+
+    async updateGroup(groupId, groupName, actor) {
+      var resp = await fetch(BASE_URL + '/oc/masters/customer-groups/' + groupId, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupName: groupName, updatedBy: actor || 'VBCS_USER' })
+      });
+      var body = {};
+      try { body = await resp.json(); } catch (e) {}
+      if (!resp.ok) {
+        throw new Error(body.error || body.message || 'HTTP ' + resp.status);
+      }
+      return body;
+    }
+
     async refreshGroups(page) {
-      var resp = await fetch(BASE_URL + '/oc_customer_groups/', { credentials: 'include' });
+      var resp = await fetch(BASE_URL + '/oc_customer_groups/?limit=1000&nocache=' + Date.now(), { credentials: 'include' });
       var groups = ((await resp.json()).items || []).sort(function(a, b) {
-        return (a.created_on || '').localeCompare(b.created_on || '');
+        return (b.created_on || '').localeCompare(a.created_on || '');
       });
       page.variables.allCustomerGroups = groups;
       page.variables.customerGroupsADP.data = groups;
