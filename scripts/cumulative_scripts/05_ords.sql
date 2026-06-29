@@ -12081,7 +12081,7 @@ BEGIN
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
            AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Submitted';
+           AND t.status IN ('Submitted','Approved');
         v_lines := SQL%ROWCOUNT;
 
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
@@ -12291,7 +12291,7 @@ BEGIN
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
            AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Submitted';
+           AND t.status IN ('Submitted','Approved');
         v_lines := SQL%ROWCOUNT;
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
           FROM oc_accrual_line WHERE accrual_id = v_id;
