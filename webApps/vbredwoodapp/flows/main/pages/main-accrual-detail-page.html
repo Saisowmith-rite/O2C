@@ -210,11 +210,12 @@
           <div class="tbl-wrap" style="margin:0 20px;">
             <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
               columns='[
-                {"headerText":"Milestone Name","field":"name","width":"30%"},
-                {"headerText":"Due Date","field":"due","width":"16%"},
-                {"headerText":"Amount","field":"amount","width":"16%"},
-                {"headerText":"Status","template":"statusTmpl","width":"20%","sortable":"disabled"},
-                {"headerText":"Bill This Month","template":"confirmTmpl","width":"18%","sortable":"disabled"}
+                {"headerText":"Milestone Name","field":"name","width":"24%"},
+                {"headerText":"Due Date","field":"due","width":"13%"},
+                {"headerText":"Amount","field":"amount","width":"13%"},
+                {"headerText":"Status","template":"statusTmpl","width":"18%","sortable":"disabled"},
+                {"headerText":"Bill This Month","template":"confirmTmpl","width":"14%","sortable":"disabled"},
+                {"headerText":"Confirmation Date","template":"confirmDateTmpl","width":"18%","sortable":"disabled"}
               ]'>
               <template slot="statusTmpl" data-oj-as="cell">
                 <span class="chip"
@@ -231,6 +232,12 @@
                                 disabled="[[ cell.row.confirm_state !== 'current' ]]">
                   <oj-option value="yes">Confirm</oj-option>
                 </oj-checkboxset>
+              </template>
+              <template slot="confirmDateTmpl" data-oj-as="cell">
+                <!-- Billing confirmation date — editable for current-month milestones. -->
+                <oj-input-date value="{{ $variables.msMilestones[cell.index].confirm_date }}"
+                               readonly="[[ cell.row.confirm_state !== 'current' ]]"
+                               placeholder="dd-mm-yyyy" style="max-width:150px;"></oj-input-date>
               </template>
             </oj-table>
           </div>

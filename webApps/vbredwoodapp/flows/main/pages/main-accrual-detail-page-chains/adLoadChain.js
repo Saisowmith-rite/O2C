@@ -173,7 +173,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               confirm_state: state,
               status_label: state === 'past' ? 'Billed (prior month)' :
                             state === 'current' ? 'Due this month' : 'Upcoming',
-              confirmArr: confirmed ? ['yes'] : []
+              confirmArr: confirmed ? ['yes'] : [],
+              // Billing confirmation date (when the milestone was/was is confirmed).
+              confirm_date: (m.confirmed_on || m.billed_on || '') ? String(m.confirmed_on || m.billed_on).substring(0, 10) : ''
             };
           });
           $page.variables.msMilestones = msList;

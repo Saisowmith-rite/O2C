@@ -5,7 +5,6 @@
     "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "submitted":    { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
-    "tsdReopen":    { "type": "boolean", "defaultValue": false, "input": "none" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },

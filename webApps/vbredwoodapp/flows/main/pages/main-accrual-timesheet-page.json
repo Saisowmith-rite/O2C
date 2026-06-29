@@ -45,6 +45,12 @@
     "tsCapacityModel": { "type": "boolean", "defaultValue": false, "input": "none" },
     "tsBillableEditable": { "type": "boolean", "defaultValue": false, "input": "none" },
     "tsEditHint": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsHasSubmitted": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "tsRejectReason": { "type": "string", "defaultValue": "", "input": "none" },
+    "rejectTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "tsRejectChain" }] }
+    },
     "tsReloadTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
@@ -123,6 +129,7 @@
     "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] },
     "getTimesheet": { "chains": [{ "chain": "getTimesheetChain" }] },
     "exportTsPdf": { "chains": [{ "chain": "tsExportPdfChain" }] },
+    "approveTimesheet": { "chains": [{ "chain": "tsApproveChain" }] },
     "addTsDay": { "chains": [{ "chain": "addTsDayChain" }] },
     "saveTsLines": { "chains": [{ "chain": "saveTsLinesChain" }] }
   },
@@ -137,6 +144,7 @@
       "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
+      "oj-text-area": { "path": "ojs/ojinputtext" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }

@@ -51,10 +51,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var items = (response.ok && response.body.items) ? response.body.items : [];
         // Period is "locked" once every row for the month is Submitted. The grid
         // shows read-only until the user clicks Edit Timesheet (tsEditMode).
+        // Status / lock model (BRD a/b):
+        //   Draft      → editable (not yet submitted)
+        //   Submitted  → locked, awaiting approver (Approve / Reject)
+        //   Approved   → locked, final
+        //   Rejected   → editable again (approver sent it back)
+        // Editing is allowed only for Draft / Rejected.
         var submittedCount = items.filter(function (r) { return r.status === 'Submitted'; }).length;
+        var approvedCount  = items.filter(function (r) { return r.status === 'Approved'; }).length;
+        var rejectedCount  = items.filter(function (r) { return r.status === 'Rejected'; }).length;
+        var periodApproved  = items.length > 0 && approvedCount  === items.length;
         var periodSubmitted = items.length > 0 && submittedCount === items.length;
-        $page.variables.tsPeriodStatus = periodSubmitted ? 'Submitted' : (items.length ? 'Draft' : '');
-        $page.variables.tsEditMode = !periodSubmitted;
+        var hasSubmitted    = submittedCount > 0;
+        var status = periodApproved ? 'Approved'
+          : periodSubmitted ? 'Submitted'
+          : (rejectedCount > 0 ? 'Rejected' : (items.length ? 'Draft' : ''));
+        $page.variables.tsPeriodStatus = status;
+        // Approver can act whenever any row is still Submitted (awaiting decision).
+        $page.variables.tsHasSubmitted = hasSubmitted;
+        $page.variables.tsEditMode = !(status === 'Submitted' || status === 'Approved');
 
         /* Model-branched edit behaviour (BRD §4.4 / §4.5):
            - T&M       : aggregate is read-only; adjust at DAY level via "View".

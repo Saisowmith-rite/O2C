@@ -149,6 +149,7 @@
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
       "oj-radioset": { "path": "ojs/ojradioset" },
       "oj-checkboxset": { "path": "ojs/ojcheckboxset" },
