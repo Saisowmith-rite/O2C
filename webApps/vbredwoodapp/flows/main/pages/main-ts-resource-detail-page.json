@@ -3,6 +3,7 @@
   "variables": {
     "projectCode":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },

@@ -55,7 +55,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var periodSubmitted = items.length > 0 && submittedCount === items.length;
         $page.variables.tsPeriodStatus = periodSubmitted ? 'Submitted' : (items.length ? 'Draft' : '');
         $page.variables.tsEditMode = !periodSubmitted;
+
+        /* Model-branched edit behaviour (BRD §4.4 / §4.5):
+           - T&M       : aggregate is read-only; adjust at DAY level via "View".
+           - Capacity  : Billable editable at MONTH level; Non-billable auto = total − billable
+                         (total hours fixed); edits stay at the aggregate level.
+           - Milestone : read-only (corrections deferred).
+           - Volume    : read-only.
+           Only Capacity allows an editable cell on this page. */
+        var model = p.model || '';
+        var isCapacity = (model === 'Capacity');
+        $page.variables.tsCapacityModel = isCapacity;
+        $page.variables.tsBillableEditable = isCapacity && !periodSubmitted;
+        $page.variables.tsEditHint =
+          model === 'T&M'       ? 'T&M: hours are synced from Rite Pulse and adjusted at day level — use “View” on a row. The monthly total is read-only.' :
+          isCapacity            ? 'Capacity: edit Billable Hrs at the month level. Non-Billable Hrs auto-adjust so the total stays fixed.' :
+          model === 'Milestone' ? 'Milestone: timesheet is read-only; revenue is confirmed on the milestones.' :
+          model === 'Volume'    ? 'Volume: timesheet is read-only; revenue comes from the volume model.' : '';
+
         var rows = items.map(function (r) {
+          var bil = Number(r.billable_hours) || 0;
+          var nb  = Number(r.non_billable_hours) || 0;
           return {
             ts_header_id: r.ts_header_id,
             emp:      r.employee_name,
@@ -65,7 +85,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             cap:      r.cap_hours,
             leave:    r.leave_hours,
             billable: r.billable_hours,
-            nonbill:  r.non_billable_hours
+            nonbill:  r.non_billable_hours,
+            // Fixed synced total for Capacity (billed + unbilled) — used to keep the
+            // total constant while shifting hours between billable and non-billable.
+            total:    bil + nb
           };
         });
         if (items.length && items[0].working_days != null) {

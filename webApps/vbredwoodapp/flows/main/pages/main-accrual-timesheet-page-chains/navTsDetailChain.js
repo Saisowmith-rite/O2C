@@ -21,6 +21,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         params: {
           projectCode:  $page.variables.ts_projId,
           projectName:  $page.variables.selectedProjectName,
+          revenueModel: $page.variables.ts_model,
           employeeId:   row.emp_id != null ? String(row.emp_id) : '',
           employeeName: row.emp,
           clientRole:   row.role || '',

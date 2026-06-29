@@ -42,6 +42,9 @@
     "tsMonth": { "type": "number", "defaultValue": 6 },
     "tsEditMode": { "type": "boolean", "defaultValue": true, "input": "none" },
     "tsPeriodStatus": { "type": "string", "defaultValue": "", "input": "none" },
+    "tsCapacityModel": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "tsBillableEditable": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "tsEditHint": { "type": "string", "defaultValue": "", "input": "none" },
     "tsReloadTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "tsSelectProjectChain" }] }
