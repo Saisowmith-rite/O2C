@@ -149,6 +149,9 @@
     "navAccrualList": {
       "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "navigateToPageChain" }]
     },
+    "navEstimationLite": {
+      "chains": [{ "parameters": { "page": "main-estimation-lite-list", "nav": "main-estimation-lite-list" }, "chain": "navigateToPageChain" }]
+    },
     "shellNavSelectionChanged": {
       "chains": [{ "parameters": { "event": "{{ $event }}" }, "chain": "shellNavSelectionChangedChain" }]
     },

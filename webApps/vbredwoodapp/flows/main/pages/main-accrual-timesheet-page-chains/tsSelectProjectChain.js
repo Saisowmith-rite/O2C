@@ -51,13 +51,49 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var items = (response.ok && response.body.items) ? response.body.items : [];
         // Period is "locked" once every row for the month is Submitted. The grid
         // shows read-only until the user clicks Edit Timesheet (tsEditMode).
+        // Status / lock model (BRD a/b):
+        //   Draft      → editable (not yet submitted)
+        //   Submitted  → locked, awaiting approver (Approve / Reject)
+        //   Approved   → locked, final
+        //   Rejected   → editable again (approver sent it back)
+        // Editing is allowed only for Draft / Rejected.
         var submittedCount = items.filter(function (r) { return r.status === 'Submitted'; }).length;
+        var approvedCount  = items.filter(function (r) { return r.status === 'Approved'; }).length;
+        var rejectedCount  = items.filter(function (r) { return r.status === 'Rejected'; }).length;
+        var periodApproved  = items.length > 0 && approvedCount  === items.length;
         var periodSubmitted = items.length > 0 && submittedCount === items.length;
-        $page.variables.tsPeriodStatus = periodSubmitted ? 'Submitted' : (items.length ? 'Draft' : '');
-        $page.variables.tsEditMode = !periodSubmitted;
+        var hasSubmitted    = submittedCount > 0;
+        var status = periodApproved ? 'Approved'
+          : periodSubmitted ? 'Submitted'
+          : (rejectedCount > 0 ? 'Rejected' : (items.length ? 'Draft' : ''));
+        $page.variables.tsPeriodStatus = status;
+        // Approver can act whenever any row is still Submitted (awaiting decision).
+        $page.variables.tsHasSubmitted = hasSubmitted;
+        $page.variables.tsEditMode = !(status === 'Submitted' || status === 'Approved');
+
+        /* Model-branched edit behaviour (BRD §4.4 / §4.5):
+           - T&M       : aggregate is read-only; adjust at DAY level via "View".
+           - Capacity  : Billable editable at MONTH level; Non-billable auto = total − billable
+                         (total hours fixed); edits stay at the aggregate level.
+           - Milestone : read-only (corrections deferred).
+           - Volume    : read-only.
+           Only Capacity allows an editable cell on this page. */
+        var model = p.model || '';
+        var isCapacity = (model === 'Capacity');
+        $page.variables.tsCapacityModel = isCapacity;
+        $page.variables.tsBillableEditable = isCapacity && !periodSubmitted;
+        $page.variables.tsEditHint =
+          model === 'T&M'       ? 'T&M: hours are synced from Rite Pulse and adjusted at day level — use “View” on a row. The monthly total is read-only.' :
+          isCapacity            ? 'Capacity: edit Billable Hrs at the month level. Non-Billable Hrs auto-adjust so the total stays fixed.' :
+          model === 'Milestone' ? 'Milestone: timesheet is read-only; revenue is confirmed on the milestones.' :
+          model === 'Volume'    ? 'Volume: timesheet is read-only; revenue comes from the volume model.' : '';
+
         var rows = items.map(function (r) {
+          var bil = Number(r.billable_hours) || 0;
+          var nb  = Number(r.non_billable_hours) || 0;
           return {
             ts_header_id: r.ts_header_id,
+            status:   r.status,
             emp:      r.employee_name,
             emp_id:   r.employee_id,
             role:     r.client_role,
@@ -65,7 +101,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             cap:      r.cap_hours,
             leave:    r.leave_hours,
             billable: r.billable_hours,
-            nonbill:  r.non_billable_hours
+            nonbill:  r.non_billable_hours,
+            // Fixed synced total for Capacity (billed + unbilled) — used to keep the
+            // total constant while shifting hours between billable and non-billable.
+            total:    bil + nb
           };
         });
         if (items.length && items[0].working_days != null) {

@@ -785,6 +785,21 @@
       "type": "string",
       "defaultValue": ""
     },
+    "estLiteRecords": {
+      "type": "any",
+      "defaultValue": [],
+      "description": "Estimation Lite records (Phase A in-memory store; replaced by ORDS in Phase B)."
+    },
+    "estLiteEditId": {
+      "type": "string",
+      "defaultValue": "",
+      "description": "Estimation Lite ref the detail page should open; empty = new."
+    },
+    "ordsBaseUrl": {
+      "type": "string",
+      "defaultValue": "https://ords-sit.rite.digital/ords/o2c_uat",
+      "description": "ORDS base for direct fetches to endpoints not yet in the VB service catalog. Single place to change per environment; prefer a registered service + callRest where possible."
+    },
     "appDateFormat": {
       "type": "string",
       "defaultValue": "MM/dd/yyyy"

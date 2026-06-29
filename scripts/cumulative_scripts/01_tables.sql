@@ -3882,7 +3882,7 @@ BEGIN
       CREATED_ON         TIMESTAMP          DEFAULT SYSTIMESTAMP NOT NULL,
       UPDATED_BY         VARCHAR2(100),
       UPDATED_ON         TIMESTAMP,
-      CONSTRAINT chk_oc_tsh_status  CHECK (status IN ('Draft','Submitted')),
+      CONSTRAINT chk_oc_tsh_status  CHECK (status IN ('Draft','Submitted','Approved','Rejected')),  -- migrations/53
       CONSTRAINT chk_oc_tsh_month   CHECK (period_month BETWEEN 1 AND 12),
       CONSTRAINT uk_oc_tsh_period   UNIQUE (project_id, allocation_id, period_year, period_month),
       CONSTRAINT fk_oc_tsh_proj     FOREIGN KEY (project_id)
@@ -4462,5 +4462,70 @@ BEGIN
       :NEW.cap_type := :NEW.location_type;
     END IF;
   END IF;
+END;
+/
+
+--==============================================================
+-- Manually appended (session sync) — fold into ordered positions
+-- on a future re-consolidation, then drop these tail appends.
+--==============================================================
+
+-- ── SOURCE: migrations/51_opportunity_order_id.sql (DDL) ──
+-- ORDER_ID column on the opportunity master (format <CUSTOMER_CODE><DDMMYYYY><NNN>).
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE oc_opportunities_master ADD (order_id VARCHAR2(60))';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN NULL;  -- column already exists
+  ELSE RAISE; END IF;
+END;
+/
+
+-- ── SOURCE: migrations/52_estimation_lite.sql (tables) ──
+-- Estimation Lite: header + month grid (Milestone month-by-month estimation / BTG feeder).
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_est_lite_header (
+      est_lite_id      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      ref              VARCHAR2(40)  NOT NULL,
+      client_id        NUMBER,
+      client_name      VARCHAR2(200),
+      opportunity_id   NUMBER,
+      opportunity_code VARCHAR2(60),
+      opportunity_name VARCHAR2(200),
+      project_id       NUMBER,
+      project_number   VARCHAR2(60),
+      project_name     VARCHAR2(200),
+      revenue_model    VARCHAR2(30)  DEFAULT 'Milestone',
+      currency_code    VARCHAR2(10),
+      est_start_date   DATE,
+      est_end_date     DATE,
+      version          VARCHAR2(20)  DEFAULT 'v0.1',
+      status           VARCHAR2(20)  DEFAULT 'Draft',
+      created_by       VARCHAR2(100),
+      created_on       TIMESTAMP     DEFAULT SYSTIMESTAMP,
+      updated_by       VARCHAR2(100),
+      updated_on       TIMESTAMP,
+      CONSTRAINT uk_est_lite_ref UNIQUE (ref)
+    )]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+
+BEGIN
+  EXECUTE IMMEDIATE q'[
+    CREATE TABLE oc_est_lite_month (
+      line_id      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      est_lite_id  NUMBER NOT NULL,
+      period_year  NUMBER,
+      period_month NUMBER,
+      efforts      NUMBER,
+      cost_per_hr  NUMBER,
+      rate_per_hr  NUMBER,
+      CONSTRAINT fk_est_lite_month FOREIGN KEY (est_lite_id)
+        REFERENCES oc_est_lite_header (est_lite_id) ON DELETE CASCADE
+    )]';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
 END;
 /

@@ -102,6 +102,7 @@
     "projOppMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppModelMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppOrderMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "allOpps": { "type": "any", "defaultValue": [], "input": "none" },
     "projIdCounter": { "type": "number", "defaultValue": 4, "input": "none" },
     "pendingDeleteProjectId": { "type": "any", "defaultValue": null, "input": "none" },

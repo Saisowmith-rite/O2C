@@ -3,6 +3,8 @@
   "variables": {
     "projectCode":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "submitted":    { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
@@ -84,7 +86,10 @@
     "goBack":  { "chains": [{ "chain": "tsdBackChain" }] },
     "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] },
     "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] },
-    "saveTimesheet": { "chains": [{ "chain": "saveTsDetailChain" }] }
+    "saveTimesheet": { "chains": [{ "chain": "saveTsDetailChain" }] },
+    "submitTimesheet": { "chains": [{ "chain": "tsdSubmitChain" }] },
+    "syncTime": { "chains": [{ "chain": "loadTsDetailChain" }] },
+    "exportPdf": { "chains": [{ "chain": "tsdExportPdfChain" }] }
   },
   "imports": {
     "components": {

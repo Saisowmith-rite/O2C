@@ -22,10 +22,17 @@
                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-input-number>
       </div>
       <div style="flex:1;"></div>
-      <oj-button label="Sync Time" chroming="callToAction"
-                 on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
-      <oj-button label="Generate Timesheets" chroming="outlined"
-                 on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
+      <!-- Sync Time: only while the period is editable (Draft, or Submitted + reopened for resubmit). -->
+      <oj-bind-if test="[[ $variables.tsEditMode ]]">
+        <oj-button label="Sync Time" chroming="callToAction"
+                   on-oj-action="[[$listeners.getTimesheet]]"></oj-button>
+      </oj-bind-if>
+      <!-- Generate PDF: only once the timesheet is Submitted (and not reopened for edit). -->
+      <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' && !$variables.tsEditMode ]]">
+        <oj-button label="Generate PDF" chroming="outlined" on-oj-action="[[$listeners.exportTsPdf]]">
+          <span slot="startIcon" class="oj-ux-ico-file-pdf"></span>
+        </oj-button>
+      </oj-bind-if>
     </div>
 
     <!-- Project & Employee Header -->
@@ -131,6 +138,12 @@
         <span style="font-size:12px; color:var(--rw-slate);"
               :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
       </div>
+      <oj-bind-if test="[[ $variables.tsEditHint ]]">
+        <div style="padding:8px 18px; font-size:12px; color:var(--rw-slate); background:var(--rw-oyster); border-bottom:1px solid var(--rw-border);">
+          <span class="oj-ux-ico-information" style="font-size:13px; margin-right:6px;"></span>
+          <oj-bind-text value="[[ $variables.tsEditHint ]]"></oj-bind-text>
+        </div>
+      </oj-bind-if>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
           layout="fixed" style="width:100%; min-width:1180px;"
@@ -149,19 +162,20 @@
             <oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, cell.row.rate_num) ]]"></oj-bind-text>
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
-            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].leave }}"
-                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
-                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
+            <!-- Leave is read-only on the monthly grid for every model (T&M adjusts at day level). -->
+            <oj-input-text class="ts-edit-box" value="[[ $variables.tsRows[cell.index].leave ]]"
+                           style="max-width:120px;" readonly="true"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
+            <!-- Billable Hrs is editable only for Capacity (month level). Other models: read-only. -->
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].billable }}"
-                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
+                           style="max-width:120px;" readonly="[[ !$variables.tsBillableEditable ]]"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
-            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].nonbill }}"
-                           style="max-width:120px;" readonly="[[ !$variables.tsEditMode ]]"
-                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
+            <!-- Non-Billable Hrs is never directly editable; for Capacity it auto-derives as total − billable. -->
+            <oj-input-text class="ts-edit-box" value="[[ $variables.tsRows[cell.index].nonbill ]]"
+                           style="max-width:120px;" readonly="true"></oj-input-text>
           </template>
           <template slot="revTmpl" data-oj-as="cell">
             <strong><oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, ($variables.tsRows[cell.index].billable||0) * ($variables.tsRows[cell.index].rate_num||0)) ]]"></oj-bind-text></strong>
@@ -180,14 +194,37 @@
         <strong style="font-size:15px; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.tsTotalDisplay ]]"></oj-bind-text></strong>
       </div>
       <div style="padding:0 20px 16px; display:flex; align-items:center; justify-content:flex-end; gap:8px;">
-        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' && !$variables.tsEditMode ]]">
-          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Submitted</span>
-          <oj-button label="Edit Timesheet" chroming="solid"
-                     on-oj-action="[[ function(){ $page.variables.tsEditMode = true; } ]]"></oj-button>
+        <!-- Submitted → locked, awaiting the approver's decision (Approve / Reject).
+             No self-service reopen; a sheet reopens only when the approver rejects it. -->
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' ]]">
+          <span class="chip" style="background:#FEF9C3;color:#854D0E; margin-right:auto;">Submitted — awaiting approval</span>
+          <!-- Approve / Reject are available to Admin and Finance only. -->
+          <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' || $application.variables.currentRole === 'Finance' ]]">
+            <oj-button label="Reject" chroming="outlined" on-oj-action="[[ function(){ $page.variables.tsRejectReason = ''; document.getElementById('tsRejectDialog').open(); } ]]"></oj-button>
+            <oj-button label="Approve" chroming="solid" on-oj-action="[[$listeners.approveTimesheet]]"></oj-button>
+          </oj-bind-if>
+          <oj-bind-if test="[[ !($application.variables.currentRole === 'Admin' || $application.variables.currentRole === 'Finance') ]]">
+            <span style="font-size:12px; color:var(--rw-slate);">
+              <span class="oj-ux-ico-lock-locked" style="font-size:13px; margin-right:6px;"></span>
+              Awaiting approval by Admin / Finance.
+            </span>
+          </oj-bind-if>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Approved' ]]">
+          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Approved — locked</span>
+          <span style="font-size:12px; color:var(--rw-slate);">
+            <span class="oj-ux-ico-lock-locked" style="font-size:13px; margin-right:6px;"></span>
+            Approved. No further changes allowed.
+          </span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Rejected' ]]">
+          <span class="chip" style="background:#FEE2E2;color:#991B1B; margin-right:auto;">Rejected by approver — editable</span>
         </oj-bind-if>
         <oj-bind-if test="[[ $variables.tsEditMode ]]">
-          <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
-          <oj-button label="Submit" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+          <oj-button label="Save Draft" chroming="outlined"
+                     on-oj-action="[[ function(){ $page.variables.tsSaveDraftTrigger = ($page.variables.tsSaveDraftTrigger||0)+1; } ]]"></oj-button>
+          <oj-button label="Submit" chroming="solid"
+                     on-oj-action="[[ function(){ $page.variables.tsSubmitTrigger = ($page.variables.tsSubmitTrigger||0)+1; } ]]"></oj-button>
         </oj-bind-if>
       </div>
     </div>
@@ -195,3 +232,19 @@
   </div>
 
 </oj-sp-smart-search-page>
+
+<!-- Approver: Reject reason dialog -->
+<oj-dialog id="tsRejectDialog" drag-affordance="title-bar" dialog-title="Reject Timesheet" cancel-behavior="icon" style="min-width:460px;">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0 0 10px; font-size:13px; color:var(--rw-slate);">
+      Rejecting returns the timesheet to the owner for edits and resubmission.
+    </p>
+    <oj-text-area label-hint="Reason for rejection" value="{{ $variables.tsRejectReason }}" rows="3"
+                  placeholder="Briefly explain what needs to change…"></oj-text-area>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('tsRejectDialog').close(); } ]]"></oj-button>
+    <oj-button label="Reject" chroming="solid"
+               on-oj-action="[[ function(){ document.getElementById('tsRejectDialog').close(); $page.variables.rejectTrigger = ($page.variables.rejectTrigger || 0) + 1; } ]]"></oj-button>
+  </div>
+</oj-dialog>

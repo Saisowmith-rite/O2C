@@ -1123,31 +1123,6 @@
                  on-click="[[ function(){ $variables.configCategory = 'conversionFactor'; $listeners.configCategoryChanged({detail:{value:'conversionFactor'}}); } ]]">
               Conversion Factor
             </div>
-            <div class="rw-nav-group" id="navGroupCatalogue">
-              <div class="rw-nav-sub-item"
-                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
-                   on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
-                Catalogue
-                <span class="rw-nav-arrow"></span>
-              </div>
-              <div class="rw-nav-sub-group">
-                <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
-                  Item Grouping
-                </div>
-                <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
-                  Units
-                </div>
-                <div class="rw-nav-sub2-item"
-                     :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
-                     on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
-                  Items
-                </div>
-              </div>
-            </div>
             <div class="rw-nav-sub-item"
                  :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'dateFormat' ? 'active' : '' ]]"
                  on-click="[[ function(){ $variables.configCategory = 'dateFormat'; $listeners.configCategoryChanged({detail:{value:'dateFormat'}}); } ]]">
@@ -1198,13 +1173,38 @@
 
       <div class="rw-nav-group" id="navGroupBilling">
         <div class="rw-nav-item"
-             :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
+             :class="[[ $application.variables.activeNav === 'billing' || $application.variables.activeNav === 'billing-rc' || ($application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue') ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupBilling').classList.toggle('expanded'); $listeners.navBillingClick(); } ]]">
           <span class="oj-ux-ico-invoice" style="font-size:14px;"></span>
           Revenue Definitions
           <span class="rw-nav-arrow"></span>
         </div>
         <div class="rw-nav-sub-group">
+          <div class="rw-nav-group" id="navGroupCatalogue">
+            <div class="rw-nav-sub-item"
+                 :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' ? 'active' : '' ]]"
+                 on-click="[[ function(){ document.getElementById('navGroupCatalogue').classList.toggle('expanded'); $variables.configCategory = 'catalogue'; $listeners.configCategoryChanged({detail:{value:'catalogue'}}); } ]]">
+              Catalogue
+              <span class="rw-nav-arrow"></span>
+            </div>
+            <div class="rw-nav-sub-group">
+              <div class="rw-nav-sub2-item"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'itemGrouping' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'itemGrouping'; $listeners.catalogueSubChanged({detail:{value:'itemGrouping'}}); } ]]">
+                Item Grouping
+              </div>
+              <div class="rw-nav-sub2-item"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'units' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'units'; $listeners.catalogueSubChanged({detail:{value:'units'}}); } ]]">
+                Units
+              </div>
+              <div class="rw-nav-sub2-item"
+                   :class="[[ $application.variables.activeNav === 'configuration' && $variables.configCategory === 'catalogue' && $variables.catalogueSubPage === 'items' ? 'active' : '' ]]"
+                   on-click="[[ function(){ $variables.configCategory = 'catalogue'; $variables.catalogueSubPage = 'items'; $listeners.catalogueSubChanged({detail:{value:'items'}}); } ]]">
+                Items
+              </div>
+            </div>
+          </div>
           <div class="rw-nav-sub-item"
                :class="[[ $application.variables.activeNav === 'billing-rc' ? 'active' : '' ]]"
                on-click="[[$listeners.navRateCards]]">
@@ -1245,6 +1245,11 @@
                :class="[[ $application.variables.activeNav === 'main-accrual-list' ? 'active' : '' ]]"
                on-click="[[$listeners.navAccrualList]]">
             Accrual Confirmation
+          </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-estimation-lite-list' ? 'active' : '' ]]"
+               on-click="[[$listeners.navEstimationLite]]">
+            Estimation Lite
           </div>
         </div>
       </div>

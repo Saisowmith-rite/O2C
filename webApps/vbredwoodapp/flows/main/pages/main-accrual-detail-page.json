@@ -6,6 +6,7 @@
     "ad_accrualNumber": { "type": "string", "defaultValue": "" },
     "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
     "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
+    "ad_volTab": { "type": "string", "defaultValue": "tsheet", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -53,7 +54,10 @@
       "defaultValue": { "itemType": "capRowType", "keyAttributes": "emp_id", "data": [] }
     },
     "capTotalDisplay": { "type": "string", "defaultValue": "" },
-    "capRevSource": { "type": "string", "defaultValue": "time" },
+    "capRevSource": {
+      "type": "string", "defaultValue": "time",
+      "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
+    },
     "capRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
@@ -66,6 +70,7 @@
         "data": []
       }
     },
+    "msMilestones": { "type": "any", "defaultValue": [], "input": "none" },
     "msMilestonesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -91,6 +96,25 @@
       }
     },
     "volTotalDisplay": { "type": "string", "defaultValue": "" },
+    "adTsRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "adTsRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "ts_header_id", "data": [] }
+    },
+    "adTsTotalDisplay": { "type": "string", "defaultValue": "" },
+
+    "volGenRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "volGenRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    },
+    "volGenTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenEstTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenLoaded": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "volGenRecalcTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "volGenRecalcChain" }] }
+    },
 
     "revSourceOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -133,8 +157,11 @@
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
       "oj-radioset": { "path": "ojs/ojradioset" },
+      "oj-checkboxset": { "path": "ojs/ojcheckboxset" },
+      "oj-option": { "path": "ojs/ojoption" },
       "oj-option": { "path": "ojs/ojoption" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-tab-bar": { "path": "ojs/ojtabbar" },

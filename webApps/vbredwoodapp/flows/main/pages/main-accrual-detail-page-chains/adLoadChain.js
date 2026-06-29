@@ -23,7 +23,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class adLoadChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
       const accrualId = $page.variables.accrualId;
       const name = $page.variables.projectName;
 
@@ -91,6 +91,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (linesRes.ok) lines = linesRes.body.items || [];
       } catch (e) { lines = []; }
 
+      // If a non-Confirmed accrual has no lines yet, (re)generate from the
+      // current Submitted/Approved timesheets so they flow in without having to
+      // re-run "Create Accrual". Applies to every model. Confirmed accruals are
+      // locked and never refreshed. Only runs when empty, so it never wipes
+      // lines that already exist (e.g. saved Capacity adjustments).
+      if (lines.length === 0 && (header.status || 'Draft') !== 'Confirmed') {
+        try {
+          var actor = ($application && $application.variables && $application.variables.currentEmail) || 'SYSTEM';
+          const genRes = await Actions.callRest(context, {
+            endpoint: 'oc_accrual/generateAccrual',
+            body: {
+              projectId: header.project_id, periodYear: header.period_year,
+              periodMonth: header.period_month, createdBy: actor
+            }
+          });
+          if (genRes && genRes.ok) {
+            const reRes = await Actions.callRest(context, {
+              endpoint: 'oc_accrual/getAccrualLines',
+              uriParams: { id: header.accrual_id }
+            });
+            if (reRes.ok) lines = reRes.body.items || [];
+          }
+        } catch (e) { /* keep whatever we have */ }
+      }
+
       $page.variables.ad_resources = lines.length;
 
       const tmRows = lines.map(function (r) {
@@ -131,18 +156,55 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       });
 
       // 3. Milestone snapshot (Milestone / Capacity models).
+      //    Each milestone's billing-confirmation is gated by where its DUE DATE
+      //    falls relative to the accrual month (BRD §4.5):
+      //      - due in a PRIOR month   → already billed: checked + locked
+      //      - due in the CURRENT month → open: PM may confirm billing this month
+      //      - due in a FUTURE month  → locked (cannot bill yet)
+      function dueYM(s) {
+        if (!s) return null;
+        var str = String(s);
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+          return { y: parseInt(str.substring(0, 4), 10), m: parseInt(str.substring(5, 7), 10) };
+        }
+        var d = new Date(str);
+        return isNaN(d.getTime()) ? null : { y: d.getFullYear(), m: d.getMonth() + 1 };
+      }
       try {
         const msRes = await Actions.callRest(context, {
           endpoint: 'oc_accrual/getAccrualMilestones',
           uriParams: { id: header.accrual_id }
         });
         if (msRes.ok) {
-          $page.variables.msMilestonesADP.data = (msRes.body.items || []).map(function (m) {
+          var py = header.period_year, pmo = header.period_month;
+          var msList = (msRes.body.items || []).map(function (m) {
+            var ym = dueYM(m.due_date);
+            var state;
+            if (!ym)                                          state = 'future';
+            else if (ym.y < py || (ym.y === py && ym.m < pmo)) state = 'past';
+            else if (ym.y === py && ym.m === pmo)              state = 'current';
+            else                                               state = 'future';
+            var billed = m.is_billed === 'Y';
+            // Past milestones are treated as already billed; current keeps stored
+            // flag; future cannot be billed yet.
+            var confirmed = state === 'past' ? true : (state === 'current' ? billed : false);
             return {
-              name: m.milestone_name, due: m.due_date, amount: money(sym, m.amount),
-              billed: m.is_billed === 'Y' ? 'Yes' : 'No'
+              milestone_id: m.milestone_id,
+              name: m.milestone_name,
+              due: m.due_date,
+              amount: money(sym, m.amount),
+              amount_num: Number(m.amount) || 0,
+              billed: billed ? 'Yes' : 'No',
+              confirm_state: state,
+              status_label: state === 'past' ? 'Billed (prior month)' :
+                            state === 'current' ? 'Due this month' : 'Upcoming',
+              confirmArr: confirmed ? ['yes'] : [],
+              // Billing confirmation date (when the milestone was/was is confirmed).
+              confirm_date: (m.confirmed_on || m.billed_on || '') ? String(m.confirmed_on || m.billed_on).substring(0, 10) : ''
             };
           });
+          $page.variables.msMilestones = msList;
+          $page.variables.msMilestonesADP.data = msList;
         }
       } catch (e) { /* leave empty */ }
 
@@ -193,6 +255,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       })();
 
       await Actions.callChain(context, { chain: 'capRecalcChain' });
+
+      // 6. Volume Revenue Generation — load the rate card's volume lines so the
+      //    PM can enter actual volumes for the month (overrides the P×Q view).
+      //    Also load the same submitted monthly timesheet shown on the Accrual
+      //    Timesheet page so the Volume detail's Timesheet tab mirrors it.
+      if ($page.variables.ad_modelKey === 'volume') {
+        await Actions.callChain(context, { chain: 'loadVolGenChain' });
+        await Actions.callChain(context, { chain: 'loadAccrualTimesheetChain' });
+      }
     }
   }
 

@@ -1,0 +1,125 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="estLiteDetailHome"
+  page-title="Estimation Lite"
+  page-subtitle="Month-by-month Milestone estimation"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px; align-items:center; gap:10px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <oj-bind-if test="[[ $variables.el_ref ]]">
+        <span style="display:inline-block; background:#F1F5F9; color:#334155; font-size:12px; font-weight:700; padding:3px 14px; border-radius:10px; border:1px solid #E2E8F0;">
+          <oj-bind-text value="[[ $variables.el_ref ]]"></oj-bind-text>
+        </span>
+      </oj-bind-if>
+      <span style="display:inline-block; background:#F1F5F9; color:#334155; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid #E2E8F0;">
+        <oj-bind-text value="[[ $variables.el_version + ' · ' + $variables.el_status ]]"></oj-bind-text>
+      </span>
+      <div style="flex:1;"></div>
+      <oj-button label="Save Draft" chroming="outlined"
+                 on-oj-action="[[ function(){ $page.variables.elSaveTrigger = ($page.variables.elSaveTrigger||0)+1; } ]]"></oj-button>
+      <oj-button label="Submit for Approval" chroming="callToAction"
+                 on-oj-action="[[ function(){ $page.variables.elSubmitTrigger = ($page.variables.elSubmitTrigger||0)+1; } ]]"></oj-button>
+    </div>
+
+    <!-- Estimation Header -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Estimation Header</h2>
+      <oj-form-layout max-columns="3" label-edge="top">
+        <oj-select-single label-hint="Client Name *" data="[[ $variables.elClientOptionsADP ]]"
+                          value="{{ $variables.el_client }}" item-text="label"
+                          required translations.required.message-detail="Client is required." placeholder="Select client…"></oj-select-single>
+        <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.elOppOptionsADP ]]"
+                          value="{{ $variables.el_opp }}" item-text="label"
+                          required translations.required.message-detail="Opportunity is required." placeholder="Select opportunity…"></oj-select-single>
+        <oj-input-text label-hint="Opportunity ID" value="[[ $variables.el_oppId ]]" readonly="true" placeholder="Auto"></oj-input-text>
+
+        <oj-select-single label-hint="Project *" data="[[ $variables.elProjectOptionsADP ]]"
+                          value="{{ $variables.el_project }}" item-text="label"
+                          required translations.required.message-detail="Project is required."
+                          placeholder="Select project…"
+                          help.instruction="Projects linked to the selected opportunity."></oj-select-single>
+        <oj-input-text label-hint="Project ID" value="[[ $variables.el_projId ]]" readonly="true" placeholder="Auto"></oj-input-text>
+        <oj-input-text label-hint="Revenue Model" value="[[ $variables.el_model ]]" readonly="true"></oj-input-text>
+
+        <oj-select-single label-hint="Currency *" data="[[ $variables.elCurrencyOptionsADP ]]"
+                          value="{{ $variables.el_currency }}" item-text="label"
+                          required translations.required.message-detail="Currency is required." placeholder="Select currency…"></oj-select-single>
+        <oj-input-date label-hint="Estimation Start Date *" value="{{ $variables.el_start }}"
+                       required translations.required.message-detail="Start date is required." placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        <oj-input-date label-hint="Estimation End Date *" value="{{ $variables.el_end }}"
+                       required translations.required.message-detail="End date is required." placeholder="dd-mm-yyyy"
+                       date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      </oj-form-layout>
+    </div>
+
+    <!-- Monthly Estimation -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:12px;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Monthly Estimation</h2>
+        <div style="flex:1;"></div>
+        <span style="font-size:11.5px; color:var(--rw-slate);">Cost/hr &amp; Rate/hr are set on Month 1 and apply to all months.</span>
+      </div>
+
+      <oj-bind-if test="[[ !($variables.elMonthRows && $variables.elMonthRows.length) ]]">
+        <div style="padding:18px 20px; font-size:13px; color:var(--rw-slate);">Select the Estimation Start and End dates to build the monthly schedule.</div>
+      </oj-bind-if>
+
+      <oj-bind-if test="[[ $variables.elMonthRows && $variables.elMonthRows.length ]]">
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <oj-table id="elMonthsTable" aria-label="Monthly Estimation" data="[[ $variables.elMonthsADP ]]"
+            style="width:100%; min-width:760px;" layout="fixed"
+            columns='[
+              {"headerText":"#","field":"idx","width":"5%","sortable":"disabled"},
+              {"headerText":"Month","field":"label","width":"12%","sortable":"disabled"},
+              {"headerText":"Total Efforts (hrs)","template":"elEffTmpl","width":"14%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Avg Cost/hr","template":"elCostTmpl","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Avg Rate/hr","template":"elRateTmpl","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Total Cost","field":"total_cost_disp","width":"12%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Total Revenue","field":"total_rev_disp","width":"13%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Margin %","field":"margin_disp","width":"9%","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+              {"headerText":"Accrual Status","template":"elStatusTmpl","width":"11%","sortable":"disabled"}
+            ]'>
+            <template slot="elEffTmpl" data-oj-as="cell">
+              <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].efforts }}"
+                               min="0" style="width:100%;"
+                               on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            </template>
+            <template slot="elCostTmpl" data-oj-as="cell">
+              <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].cost_hr }}"
+                               min="0" style="width:100%;" readonly="[[ cell.index !== 0 ]]"
+                               on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            </template>
+            <template slot="elRateTmpl" data-oj-as="cell">
+              <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.elMonthRows[cell.index].rate_hr }}"
+                               min="0" style="width:100%;" readonly="[[ cell.index !== 0 ]]"
+                               on-value-changed="[[ function(){ $page.variables.elRecalcTrigger = ($page.variables.elRecalcTrigger||0)+1; } ]]"></oj-input-number>
+            </template>
+            <template slot="elStatusTmpl" data-oj-as="cell">
+              <span class="chip"
+                    :style="[[ cell.row.accrual_status === 'Confirmed' || cell.row.accrual_status === 'Approved' ? 'background:#DCFCE7;color:#166534;'
+                             : cell.row.accrual_status === 'Submitted' ? 'background:#FEF9C3;color:#854D0E;'
+                             : cell.row.accrual_status === 'Draft' ? 'background:#E0F2FE;color:#0369A1;'
+                             : 'background:#F1F5F9;color:#64748B;' ]]">
+                <oj-bind-text value="[[ cell.row.accrual_status || 'Not Confirmed' ]]"></oj-bind-text>
+              </span>
+            </template>
+          </oj-table>
+        </div>
+        <div style="padding:12px 20px; display:flex; align-items:center; justify-content:flex-end; gap:28px; border-top:1px solid var(--rw-border); flex-wrap:wrap;">
+          <span style="font-size:13px; color:var(--rw-slate);">Total Efforts: <strong style="color:var(--rw-coal);"><oj-bind-text value="[[ $variables.elTotEfforts ]]"></oj-bind-text></strong></span>
+          <span style="font-size:13px; color:var(--rw-slate);">Total Cost: <strong style="color:var(--rw-coal);"><oj-bind-text value="[[ $variables.elTotCost ]]"></oj-bind-text></strong></span>
+          <span style="font-size:13px; color:var(--rw-slate);">Total Revenue: <strong style="color:#166534;"><oj-bind-text value="[[ $variables.elTotRev ]]"></oj-bind-text></strong></span>
+          <span style="font-size:13px; color:var(--rw-slate);">Margin: <strong style="color:var(--rw-coal);"><oj-bind-text value="[[ $variables.elTotMargin ]]"></oj-bind-text></strong></span>
+        </div>
+      </oj-bind-if>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>
