@@ -228,6 +228,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       })();
 
       await Actions.callChain(context, { chain: 'capRecalcChain' });
+
+      // 6. Volume Revenue Generation — load the rate card's volume lines so the
+      //    PM can enter actual volumes for the month (overrides the P×Q view).
+      if ($page.variables.ad_modelKey === 'volume') {
+        await Actions.callChain(context, { chain: 'loadVolGenChain' });
+      }
     }
   }
 

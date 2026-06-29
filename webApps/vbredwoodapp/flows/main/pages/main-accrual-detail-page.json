@@ -96,6 +96,18 @@
     },
     "volTotalDisplay": { "type": "string", "defaultValue": "" },
 
+    "volGenRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "volGenRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    },
+    "volGenTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenLoaded": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "volGenRecalcTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "volGenRecalcChain" }] }
+    },
+
     "revSourceOptionsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
