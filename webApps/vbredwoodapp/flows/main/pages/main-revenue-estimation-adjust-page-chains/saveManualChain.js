@@ -35,9 +35,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.fireNotificationEvent(context, {
           summary: 'Revenue Target Saved',
           message: 'Target of ' + $page.functions.formatCurrency(Number(ar), $page.variables.currencyCode) +
-                   ' saved. Adjust role bill rates or other costs manually until gross revenue matches, then submit.',
+                   ' saved. Adjust role bill rates in the Revenue Model Definition until gross revenue matches, then submit.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        /* Route to the Revenue Model Definition (rate card detail) so the user can
+           manually adjust the role bill rates to reach the saved target. */
+        await Actions.callChain(context, { chain: 'goToRateCardChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Save Error',
