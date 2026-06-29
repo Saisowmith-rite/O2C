@@ -12676,3 +12676,49 @@ END;
   COMMIT;
 END;
 /
+
+-- ── SOURCE: migrations/55_masters_customer_groups_get.sql ──
+-- GET /oc/masters/customer-groups with p_items_per_page => 0 so all customer
+-- groups return in one response (replaces the 25-row auto-REST default).
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'customer-groups');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.masters',
+    p_pattern       => 'customer-groups',
+    p_method        => 'GET',
+    p_source_type   => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source        => q'[
+      SELECT group_id, group_name, status, created_by, created_on, updated_by, updated_on
+        FROM oc_customer_group
+       ORDER BY created_on
+    ]');
+  COMMIT;
+END;
+/
+
+-- ── SOURCE: migrations/55_masters_customer_groups_get.sql (customers) ──
+-- GET /oc/masters/customers with p_items_per_page => 0 so all customers return
+-- in one response (replaces the 25-row auto-REST default).
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'customers');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.masters',
+    p_pattern       => 'customers',
+    p_method        => 'GET',
+    p_source_type   => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source        => q'[
+      SELECT customer_id, group_id, customer_name, customer_code,
+             effective_date, effective_end_date, status,
+             created_by, created_on, updated_by, updated_on
+        FROM oc_customer
+       ORDER BY created_on
+    ]');
+  COMMIT;
+END;
+/
