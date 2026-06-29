@@ -276,71 +276,76 @@
 
       <!-- ── Volume tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'volume' ]]">
-        <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Volume model: P×Q is overridden by the volume billing model.</div>
 
-        <!-- Volume Revenue Generation: original (baseline) vs actual volume → computed revenue. -->
-        <div style="margin:8px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Volume Revenue Generation</div>
-        <div style="margin:0 20px 8px; font-size:12px; color:var(--rw-slate);">
-          Enter the <strong>actual volume</strong> for this month against the original (estimated) volume.
-          Revenue is previewed from the rate-card volume model.
-        </div>
-        <div class="tbl-wrap" style="margin:0 20px; overflow-x:auto;">
-          <oj-table id="volGenTable" aria-label="Volume Revenue Generation" data="[[ $variables.volGenRowsADP ]]"
-            style="width:100%; min-width:900px;"
-            columns='[
-              {"headerText":"Item","field":"item_name","width":"200px"},
-              {"headerText":"Unit","field":"unit_name","width":"110px"},
-              {"headerText":"Rate Basis","field":"rate_basis","width":"120px"},
-              {"headerText":"Original Volume","field":"original_vol","width":"140px"},
-              {"headerText":"Actual Volume","template":"volActualTmpl","width":"150px","sortable":"disabled"},
-              {"headerText":"Computed Revenue","template":"volRevTmpl","width":"160px","sortable":"disabled"}
-            ]'>
-            <template slot="volActualTmpl" data-oj-as="cell">
-              <oj-input-text class="ts-edit-box" value="{{ $variables.volGenRows[cell.index].actual_vol }}"
-                             style="max-width:130px;" readonly="[[ $variables.ad_status === 'Confirmed' ]]"
-                             on-value-changed="[[ function(){ $page.variables.volGenRecalcTrigger = ($page.variables.volGenRecalcTrigger||0)+1; } ]]"></oj-input-text>
-            </template>
-            <template slot="volRevTmpl" data-oj-as="cell">
-              <strong><oj-bind-text value="[[ cell.row.computed_rev_disp ]]"></oj-bind-text></strong>
-            </template>
-          </oj-table>
-        </div>
-        <div style="padding:10px 20px; display:flex; align-items:center; justify-content:flex-end; gap:14px;">
-          <span style="font-size:13px; color:var(--rw-slate);">Total Volume Revenue</span>
-          <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.volGenTotalDisplay ]]"></oj-bind-text></strong>
-        </div>
-        <div style="margin:0 20px 14px; font-size:11px; color:#94A3B8; font-style:italic;">
-          Preview — saving actual volumes and full volume-model parity require the accrual-volume backend endpoint.
-        </div>
-        <div style="border-top:1px solid var(--rw-border); margin:0 20px;"></div>
-        <div style="padding:12px 20px 4px; font-size:12px; color:var(--rw-slate);">Resource P×Q (reference)</div>
-        <div style="margin:0 20px 14px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
-          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Volume Billing Model</div>
-          <div class="grid-3">
-            <div><div class="form-label">Model Name</div><div style="font-size:13px;">Tiered Volume Model</div></div>
-            <div><div class="form-label">Model Type</div><div style="font-size:13px;">Tiered Pricing</div></div>
-            <div><div class="form-label">Configuration</div><div style="font-size:13px;">0-100 hrs @ $90; 101-200 hrs @ $80; 200+ hrs @ $70</div></div>
+        <!-- Sub-navigation: Volume / Employee Timesheet -->
+        <oj-tab-bar selection="{{ $variables.ad_volTab }}" display="all" edge="top"
+                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
+          <ul>
+            <li id="volume"><a href="#">Volume</a></li>
+            <li id="tsheet"><a href="#">Employee Timesheet</a></li>
+          </ul>
+        </oj-tab-bar>
+
+        <!-- Tab: Volume Revenue Generation (mirrors the estimation columns) -->
+        <oj-bind-if test="[[ $variables.ad_volTab === 'volume' ]]">
+          <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Volume Revenue Generation</div>
+          <div style="margin:0 20px 8px; font-size:12px; color:var(--rw-slate);">
+            Enter the <strong>actual volume</strong> for this month against the estimated volume. Revenue is previewed from the rate-card volume model.
           </div>
-        </div>
-        <div class="tbl-wrap" style="overflow-x:auto;">
-          <oj-table id="volTable" aria-label="Volume Accrual" data="[[ $variables.volRowsADP ]]" style="width:100%; min-width:1100px;"
-            columns='[
-              {"headerText":"Emp ID","field":"emp_id","width":"90px"},
-              {"headerText":"Employee Name","field":"emp","width":"150px"},
-              {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
-              {"headerText":"Billable Hrs","field":"billable","width":"110px"},
-              {"headerText":"Client Role","field":"role","width":"140px"},
-              {"headerText":"Volume Tier","field":"tier","width":"120px"},
-              {"headerText":"Effective Rate","field":"eff_rate","width":"120px"},
-              {"headerText":"Volume Revenue","template":"vrTmpl","width":"140px","sortable":"disabled"}
-            ]'>
-            <template slot="vrTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.vol_rev ]]"></oj-bind-text></strong></template>
-          </oj-table>
-        </div>
-        <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:14px; border-top:1px solid var(--rw-border);">
-          <span style="font-size:13px; color:var(--rw-slate);">Total Volume Revenue</span>
-          <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.volTotalDisplay ]]"></oj-bind-text></strong>
-        </div>
+          <div class="tbl-wrap" style="margin:0 20px; overflow-x:auto;">
+            <oj-table id="volGenTable" aria-label="Volume Revenue Generation" data="[[ $variables.volGenRowsADP ]]"
+              style="width:100%; min-width:1040px;"
+              columns='[
+                {"headerText":"Item","field":"item_name","width":"180px"},
+                {"headerText":"Unit","field":"unit_name","width":"100px"},
+                {"headerText":"Monthly Baseline Volume","field":"original_vol","width":"170px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Monthly Estimated Volume","field":"estimated_vol","width":"180px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Total Estimated Revenue","field":"est_rev_disp","width":"170px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Total Actual Volume","template":"volActualTmpl","width":"160px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Total Actual Revenue","template":"volRevTmpl","width":"160px","sortable":"disabled","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"}
+              ]'>
+              <template slot="volActualTmpl" data-oj-as="cell">
+                <oj-input-number class="ts-edit-box oj-form-control-text-align-right" value="{{ $variables.volGenRows[cell.index].actual_vol }}"
+                               min="0" style="width:100%;" readonly="[[ $variables.ad_status === 'Confirmed' ]]"
+                               on-value-changed="[[ function(){ $page.variables.volGenRecalcTrigger = ($page.variables.volGenRecalcTrigger||0)+1; } ]]"></oj-input-number>
+              </template>
+              <template slot="volRevTmpl" data-oj-as="cell">
+                <strong><oj-bind-text value="[[ cell.row.computed_rev_disp ]]"></oj-bind-text></strong>
+              </template>
+            </oj-table>
+          </div>
+          <div style="padding:10px 20px; display:flex; align-items:center; justify-content:flex-end; gap:28px;">
+            <span style="font-size:13px; color:var(--rw-slate);">Total Estimated Revenue <strong style="color:var(--rw-coal);"><oj-bind-text value="[[ $variables.volGenEstTotalDisplay ]]"></oj-bind-text></strong></span>
+            <span style="font-size:13px; color:var(--rw-slate);">Total Actual Revenue <strong style="font-size:15px; color:#166534;"><oj-bind-text value="[[ $variables.volGenTotalDisplay ]]"></oj-bind-text></strong></span>
+          </div>
+          <div style="margin:0 20px 14px; font-size:11px; color:#94A3B8; font-style:italic;">
+            Preview — saving actual volumes and full volume-model parity require the accrual-volume backend endpoint.
+          </div>
+        </oj-bind-if>
+
+        <!-- Tab: Employee Timesheet (resource view, reference only) -->
+        <oj-bind-if test="[[ $variables.ad_volTab === 'tsheet' ]]">
+          <div class="tbl-wrap" style="margin:14px 20px 0; overflow-x:auto;">
+            <oj-table id="volTable" aria-label="Volume Employee Timesheet" data="[[ $variables.volRowsADP ]]" style="width:100%; min-width:1100px;"
+              columns='[
+                {"headerText":"Emp ID","field":"emp_id","width":"90px"},
+                {"headerText":"Employee Name","field":"emp","width":"150px"},
+                {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
+                {"headerText":"Billable Hrs","field":"billable","width":"110px"},
+                {"headerText":"Client Role","field":"role","width":"140px"},
+                {"headerText":"Volume Tier","field":"tier","width":"120px"},
+                {"headerText":"Effective Rate","field":"eff_rate","width":"120px"},
+                {"headerText":"Volume Revenue","template":"vrTmpl","width":"140px","sortable":"disabled"}
+              ]'>
+              <template slot="vrTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.vol_rev ]]"></oj-bind-text></strong></template>
+            </oj-table>
+          </div>
+          <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:14px; border-top:1px solid var(--rw-border);">
+            <span style="font-size:13px; color:var(--rw-slate);">Total Volume Revenue</span>
+            <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.volTotalDisplay ]]"></oj-bind-text></strong>
+          </div>
+        </oj-bind-if>
+
       </oj-bind-if>
 
     </div>

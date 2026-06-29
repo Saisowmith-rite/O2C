@@ -6,6 +6,7 @@
     "ad_accrualNumber": { "type": "string", "defaultValue": "" },
     "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
     "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
+    "ad_volTab": { "type": "string", "defaultValue": "volume", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -102,6 +103,7 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
     },
     "volGenTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenEstTotalDisplay": { "type": "string", "defaultValue": "" },
     "volGenLoaded": { "type": "boolean", "defaultValue": false, "input": "none" },
     "volGenRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",

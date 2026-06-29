@@ -45,18 +45,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var sym = SYM[$page.variables.ad_currency] || '$';
       var rows = $page.variables.volGenRows || [];
-      var total = 0;
+      var total = 0, estTotal = 0;
 
       rows.forEach(function (r) {
-        var rev = Math.round(computeRev(r, r.actual_vol) * 100) / 100;
+        // Total Estimated Revenue (from the estimated volume) and
+        // Total Actual Revenue (from the PM-entered actual volume).
+        var estRev = Math.round(computeRev(r, r.estimated_vol) * 100) / 100;
+        var rev    = Math.round(computeRev(r, r.actual_vol) * 100) / 100;
+        r.est_rev = estRev;
+        r.est_rev_disp = sym + estRev.toLocaleString('en-US');
         r.computed_rev = rev;
         r.computed_rev_disp = sym + rev.toLocaleString('en-US');
+        estTotal += estRev;
         total += rev;
       });
 
       // Reassign so the read-only revenue cells refresh.
       $page.variables.volGenRows = rows.slice();
       $page.variables.volGenRowsADP.data = $page.variables.volGenRows;
+      $page.variables.volGenEstTotalDisplay = sym + (Math.round(estTotal * 100) / 100).toLocaleString('en-US');
       $page.variables.volGenTotalDisplay = sym + (Math.round(total * 100) / 100).toLocaleString('en-US');
     }
   }

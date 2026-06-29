@@ -76,10 +76,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom), to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) }; }),
             tiers: (ln.tiers || []).map(function (t) { return { from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; }),
             rate_basis: rateType,
-            original_vol: baseline,        // baseline / original from the rate card line
-            actual_vol:   baseline,        // PM edits this for the accrual month
-            computed_rev: 0,
-            computed_rev_disp: ''
+            original_vol:  baseline,        // Monthly Baseline Volume (rate card line)
+            estimated_vol: baseline,        // Monthly Estimated Volume (defaults to baseline until the estimation-volume endpoint is wired)
+            actual_vol:    baseline,        // Total Actual Volume — PM edits this for the accrual month
+            est_rev: 0,  est_rev_disp: '',
+            computed_rev: 0, computed_rev_disp: ''
           };
         });
 
