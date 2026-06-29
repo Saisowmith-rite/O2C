@@ -233,8 +233,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       // 6. Volume Revenue Generation — load the rate card's volume lines so the
       //    PM can enter actual volumes for the month (overrides the P×Q view).
+      //    Also load the same submitted monthly timesheet shown on the Accrual
+      //    Timesheet page so the Volume detail's Timesheet tab mirrors it.
       if ($page.variables.ad_modelKey === 'volume') {
         await Actions.callChain(context, { chain: 'loadVolGenChain' });
+        await Actions.callChain(context, { chain: 'loadAccrualTimesheetChain' });
       }
     }
   }

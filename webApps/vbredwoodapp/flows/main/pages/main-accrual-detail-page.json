@@ -6,8 +6,7 @@
     "ad_accrualNumber": { "type": "string", "defaultValue": "" },
     "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
     "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
-    "ad_volTab": { "type": "string", "defaultValue": "volume", "input": "none" },
-    "ad_capTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
+    "ad_volTab": { "type": "string", "defaultValue": "tsheet", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -97,6 +96,12 @@
       }
     },
     "volTotalDisplay": { "type": "string", "defaultValue": "" },
+    "adTsRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "adTsRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "ts_header_id", "data": [] }
+    },
+    "adTsTotalDisplay": { "type": "string", "defaultValue": "" },
 
     "volGenRows": { "type": "any", "defaultValue": [], "input": "none" },
     "volGenRowsADP": {

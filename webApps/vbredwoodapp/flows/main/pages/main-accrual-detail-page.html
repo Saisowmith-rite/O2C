@@ -104,45 +104,34 @@
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
 
-        <!-- Sub-navigation: Timesheet / Milestone -->
-        <oj-tab-bar selection="{{ $variables.ad_capTab }}" display="all" edge="top"
+        <!-- Sub-navigation IS the revenue-source selection: choosing a tab sets the
+             basis used to confirm revenue (Timesheet = from Time, Milestone = from Milestone). -->
+        <oj-tab-bar selection="{{ $variables.capRevSource }}" display="all" edge="top"
                     style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
           <ul>
-            <li id="timesheet"><a href="#">Timesheet</a></li>
+            <li id="time"><a href="#">Timesheet</a></li>
             <li id="milestone"><a href="#">Milestone</a></li>
           </ul>
         </oj-tab-bar>
 
-        <!-- Revenue Source Selection — drives which basis is used to compute revenue. -->
-        <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
-          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Revenue Source Selection</div>
-          <oj-radioset id="capRevSourceSet" value="{{ $variables.capRevSource }}"
-                       disabled="[[ $variables.ad_status === 'Confirmed' ]]">
-            <oj-option value="time">Revenue from Time (Billable Hrs × Rate)</oj-option>
-            <oj-option value="milestone">Revenue from Milestone</oj-option>
-          </oj-radioset>
-          <div style="font-size:11px; color:var(--rw-slate); margin-top:8px;">
-            Choose the basis for this month's revenue before confirming. <strong>Revenue from Time</strong> uses the
-            Timesheet tab (Billable Hrs × Rate); <strong>Revenue from Milestone</strong> uses the milestone amounts due
-            this month (Milestone tab).
-          </div>
+        <!-- Timesheet tab → Revenue from Time -->
+        <oj-bind-if test="[[ $variables.capRevSource === 'time' ]]">
+        <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">
+          <span class="chip" style="background:#DCFCE7;color:#166534; margin-right:8px;">Revenue source: Time</span>
+          Capacity model: revenue = Billable Hrs × Rate. Edit Billable Hrs to recompute.
         </div>
-
-        <!-- Timesheet tab -->
-        <oj-bind-if test="[[ $variables.ad_capTab === 'timesheet' ]]">
-        <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Capacity model: hours are billed at the monthly capacity level. Edit Billable Hrs to recompute revenue.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1480px;"
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"90px"},
               {"headerText":"Employee Name","field":"emp","width":"150px"},
+              {"headerText":"Client Role","field":"role","width":"140px"},
               {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"110px","sortable":"disabled"},
               {"headerText":"Cap Type","field":"cap_type","width":"100px"},
               {"headerText":"Cap Hrs","field":"cap_hrs","width":"90px"},
               {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
               {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"170px","sortable":"disabled"},
               {"headerText":"Non-Billable Hrs (auto)","template":"autoTmpl","width":"180px","sortable":"disabled"},
-              {"headerText":"Client Role","field":"role","width":"140px"},
               {"headerText":"Calculated Revenue","template":"revTmpl","width":"150px","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
@@ -157,9 +146,13 @@
         </div>
         </oj-bind-if>
 
-        <!-- Milestone tab — milestone amounts due this month (basis when "Revenue from Milestone" is selected). -->
-        <oj-bind-if test="[[ $variables.ad_capTab === 'milestone' ]]">
+        <!-- Milestone tab → Revenue from Milestone -->
+        <oj-bind-if test="[[ $variables.capRevSource === 'milestone' ]]">
           <div style="margin:14px 20px 14px;">
+            <div style="font-size:12px; color:var(--rw-slate); margin-bottom:8px;">
+              <span class="chip" style="background:#DCFCE7;color:#166534; margin-right:8px;">Revenue source: Milestone</span>
+              Revenue = milestone amounts due this month.
+            </div>
             <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:6px;">Milestones — This Month</div>
             <div class="tbl-wrap">
               <oj-table id="capMileTable" aria-label="Milestones this month" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
@@ -293,12 +286,12 @@
       <!-- ── Volume tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'volume' ]]">
 
-        <!-- Sub-navigation: Volume / Employee Timesheet -->
+        <!-- Sub-navigation: Timesheet (first) / Volume -->
         <oj-tab-bar selection="{{ $variables.ad_volTab }}" display="all" edge="top"
                     style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
           <ul>
+            <li id="tsheet"><a href="#">Timesheet</a></li>
             <li id="volume"><a href="#">Volume</a></li>
-            <li id="tsheet"><a href="#">Employee Timesheet</a></li>
           </ul>
         </oj-tab-bar>
 
@@ -339,26 +332,26 @@
           </div>
         </oj-bind-if>
 
-        <!-- Tab: Employee Timesheet (resource view, reference only) -->
+        <!-- Tab: Timesheet — the same monthly timesheet submitted on the Accrual Timesheet page. -->
         <oj-bind-if test="[[ $variables.ad_volTab === 'tsheet' ]]">
-          <div class="tbl-wrap" style="margin:14px 20px 0; overflow-x:auto;">
-            <oj-table id="volTable" aria-label="Volume Employee Timesheet" data="[[ $variables.volRowsADP ]]" style="width:100%; min-width:1100px;"
+          <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Submitted monthly timesheet for this project &amp; period (read-only here). Volume revenue is computed on the Volume tab.</div>
+          <div class="tbl-wrap" style="margin:0 20px 0; overflow-x:auto;">
+            <oj-table id="adTsTable" aria-label="Timesheet" data="[[ $variables.adTsRowsADP ]]" style="width:100%; min-width:1100px;"
               columns='[
-                {"headerText":"Emp ID","field":"emp_id","width":"90px"},
-                {"headerText":"Employee Name","field":"emp","width":"150px"},
-                {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
-                {"headerText":"Billable Hrs","field":"billable","width":"110px"},
+                {"headerText":"Employee","field":"emp","width":"180px"},
                 {"headerText":"Client Role","field":"role","width":"140px"},
-                {"headerText":"Volume Tier","field":"tier","width":"120px"},
-                {"headerText":"Effective Rate","field":"eff_rate","width":"120px"},
-                {"headerText":"Volume Revenue","template":"vrTmpl","width":"140px","sortable":"disabled"}
+                {"headerText":"Bill Rate/hr","field":"rate_disp","width":"120px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Cap Hrs","field":"cap_hrs","width":"100px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Leave","field":"leave","width":"90px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Billable Hrs","field":"billable","width":"120px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Non-Billable Hrs","field":"nonbill","width":"150px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"},
+                {"headerText":"Revenue","field":"rev_disp","width":"130px","headerClassName":"oj-helper-text-align-end","className":"oj-helper-text-align-end"}
               ]'>
-              <template slot="vrTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.vol_rev ]]"></oj-bind-text></strong></template>
             </oj-table>
           </div>
           <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:14px; border-top:1px solid var(--rw-border);">
-            <span style="font-size:13px; color:var(--rw-slate);">Total Volume Revenue</span>
-            <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.volTotalDisplay ]]"></oj-bind-text></strong>
+            <span style="font-size:13px; color:var(--rw-slate);">Total Revenue</span>
+            <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.adTsTotalDisplay ]]"></oj-bind-text></strong>
           </div>
         </oj-bind-if>
 
