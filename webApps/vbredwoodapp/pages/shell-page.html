@@ -1246,6 +1246,11 @@
                on-click="[[$listeners.navAccrualList]]">
             Accrual Confirmation
           </div>
+          <div class="rw-nav-sub-item"
+               :class="[[ $application.variables.activeNav === 'main-estimation-lite-list' ? 'active' : '' ]]"
+               on-click="[[$listeners.navEstimationLite]]">
+            Estimation Lite
+          </div>
         </div>
       </div>
 

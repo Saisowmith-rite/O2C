@@ -1,0 +1,68 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="estLiteListHome"
+  page-title="Estimation Lite"
+  page-subtitle="Month-by-month Milestone estimation — Balance to Go feeder"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+      <div style="min-width:170px;">
+        <oj-select-single label-hint="Status" label-edge="top" data="[[ $variables.elStatusOptionsADP ]]"
+                          value="{{ $variables.elStatusFilter }}" item-text="label"></oj-select-single>
+      </div>
+      <oj-button label="+ New Estimation Lite" chroming="callToAction"
+                 on-oj-action="[[$listeners.newEstLite]]" style="align-self:flex-end;"></oj-button>
+    </div>
+
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Estimations</h2>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="estLiteTable" aria-label="Estimation Lite" data="[[ $variables.elListADP ]]"
+          style="width:100%; min-width:1180px;"
+          columns='[
+            {"headerText":"Ref #","field":"ref","width":"140px"},
+            {"headerText":"Client","field":"client","width":"160px"},
+            {"headerText":"Opportunity","field":"opportunity","width":"190px"},
+            {"headerText":"Project","field":"project","width":"180px"},
+            {"headerText":"Revenue Model","field":"model","width":"120px"},
+            {"headerText":"Start","field":"start","width":"110px"},
+            {"headerText":"End","field":"end","width":"110px"},
+            {"headerText":"Currency","field":"currency","width":"90px"},
+            {"headerText":"Version","field":"version","width":"80px"},
+            {"headerText":"Status","template":"elStatusTmpl","width":"120px","sortable":"disabled"},
+            {"headerText":"Actions","template":"elActionsTmpl","width":"90px","sortable":"disabled"}
+          ]'>
+          <template slot="elStatusTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.status === 'Approved' ? 'background:#DCFCE7;color:#166534;'
+                           : cell.row.status === 'Submitted' ? 'background:#FEF9C3;color:#854D0E;'
+                           : cell.row.status === 'Rejected' ? 'background:#FEE2E2;color:#991B1B;'
+                           : 'background:#F1F5F9;color:#64748B;' ]]">
+              <oj-bind-text value="[[ cell.row.status || 'Draft' ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="elActionsTmpl" data-oj-as="cell">
+            <oj-button label="Open" chroming="borderless"
+                       on-oj-action="[[ function(){
+                         $page.variables.elPendingRef = cell.row.ref;
+                         $page.variables.openElTrigger = ($page.variables.openElTrigger || 0) + 1;
+                       } ]]"></oj-button>
+          </template>
+        </oj-table>
+      </div>
+      <oj-bind-if test="[[ !($variables.elListADP.data && $variables.elListADP.data.length) ]]">
+        <div style="padding:18px 20px; font-size:13px; color:var(--rw-slate);">No estimations yet. Click <strong>+ New Estimation Lite</strong> to create one.</div>
+      </oj-bind-if>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>
