@@ -7,6 +7,7 @@
     "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
     "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
     "ad_volTab": { "type": "string", "defaultValue": "volume", "input": "none" },
+    "ad_capTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",

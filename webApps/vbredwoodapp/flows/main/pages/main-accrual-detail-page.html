@@ -103,6 +103,33 @@
 
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
+
+        <!-- Sub-navigation: Timesheet / Milestone -->
+        <oj-tab-bar selection="{{ $variables.ad_capTab }}" display="all" edge="top"
+                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
+          <ul>
+            <li id="timesheet"><a href="#">Timesheet</a></li>
+            <li id="milestone"><a href="#">Milestone</a></li>
+          </ul>
+        </oj-tab-bar>
+
+        <!-- Revenue Source Selection — drives which basis is used to compute revenue. -->
+        <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
+          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Revenue Source Selection</div>
+          <oj-radioset id="capRevSourceSet" value="{{ $variables.capRevSource }}"
+                       disabled="[[ $variables.ad_status === 'Confirmed' ]]">
+            <oj-option value="time">Revenue from Time (Billable Hrs × Rate)</oj-option>
+            <oj-option value="milestone">Revenue from Milestone</oj-option>
+          </oj-radioset>
+          <div style="font-size:11px; color:var(--rw-slate); margin-top:8px;">
+            Choose the basis for this month's revenue before confirming. <strong>Revenue from Time</strong> uses the
+            Timesheet tab (Billable Hrs × Rate); <strong>Revenue from Milestone</strong> uses the milestone amounts due
+            this month (Milestone tab).
+          </div>
+        </div>
+
+        <!-- Timesheet tab -->
+        <oj-bind-if test="[[ $variables.ad_capTab === 'timesheet' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Capacity model: hours are billed at the monthly capacity level. Edit Billable Hrs to recompute revenue.</div>
         <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1480px;"
@@ -128,22 +155,11 @@
             <template slot="revTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ $page.functions.fmtMoney('$', ($variables.capRows[cell.index].billable||0) * ($variables.capRows[cell.index].rate||0)) ]]"></oj-bind-text></strong></template>
           </oj-table>
         </div>
-        <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
-          <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:10px;">Revenue Source Selection</div>
-          <oj-radioset id="capRevSourceSet" value="{{ $variables.capRevSource }}"
-                       disabled="[[ $variables.ad_status === 'Confirmed' ]]">
-            <oj-option value="time">Revenue from Time (Billable Hrs × Rate)</oj-option>
-            <oj-option value="milestone">Revenue from Milestone</oj-option>
-          </oj-radioset>
-          <div style="font-size:11px; color:var(--rw-slate); margin-top:8px;">
-            Choose the basis for this month's revenue before confirming. "Revenue from Milestone" uses the
-            milestone amounts due this month from the revenue model definition.
-          </div>
-        </div>
+        </oj-bind-if>
 
-        <!-- Milestone details for the month — shown when revenue is taken from milestones. -->
-        <oj-bind-if test="[[ $variables.capRevSource === 'milestone' ]]">
-          <div style="margin:0 20px 14px;">
+        <!-- Milestone tab — milestone amounts due this month (basis when "Revenue from Milestone" is selected). -->
+        <oj-bind-if test="[[ $variables.ad_capTab === 'milestone' ]]">
+          <div style="margin:14px 20px 14px;">
             <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:6px;">Milestones — This Month</div>
             <div class="tbl-wrap">
               <oj-table id="capMileTable" aria-label="Milestones this month" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
