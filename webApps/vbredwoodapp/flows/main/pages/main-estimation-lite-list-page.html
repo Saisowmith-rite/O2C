@@ -30,19 +30,19 @@
       </div>
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="estLiteTable" aria-label="Estimation Lite" data="[[ $variables.elListADP ]]"
-          style="width:100%; min-width:1180px;"
+          style="width:100%; min-width:820px;" layout="fixed"
           columns='[
-            {"headerText":"Ref #","field":"ref","width":"140px"},
-            {"headerText":"Client","field":"client","width":"160px"},
-            {"headerText":"Opportunity","field":"opportunity","width":"190px"},
-            {"headerText":"Project","field":"project","width":"180px"},
-            {"headerText":"Revenue Model","field":"model","width":"120px"},
-            {"headerText":"Start","field":"start","width":"110px"},
-            {"headerText":"End","field":"end","width":"110px"},
-            {"headerText":"Currency","field":"currency","width":"90px"},
-            {"headerText":"Version","field":"version","width":"80px"},
-            {"headerText":"Status","template":"elStatusTmpl","width":"120px","sortable":"disabled"},
-            {"headerText":"Actions","template":"elActionsTmpl","width":"90px","sortable":"disabled"}
+            {"headerText":"Ref #","field":"ref","width":"11%"},
+            {"headerText":"Client","field":"client","width":"12%"},
+            {"headerText":"Opportunity","field":"opportunity","width":"13%"},
+            {"headerText":"Project","field":"project","width":"12%"},
+            {"headerText":"Revenue Model","field":"model","width":"10%"},
+            {"headerText":"Start","field":"start","width":"8%"},
+            {"headerText":"End","field":"end","width":"8%"},
+            {"headerText":"Currency","field":"currency","width":"6%"},
+            {"headerText":"Version","field":"version","width":"6%"},
+            {"headerText":"Status","template":"elStatusTmpl","width":"8%","sortable":"disabled"},
+            {"headerText":"Actions","template":"elActionsTmpl","width":"6%","sortable":"disabled"}
           ]'>
           <template slot="elStatusTmpl" data-oj-as="cell">
             <span class="chip"

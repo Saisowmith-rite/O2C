@@ -41,7 +41,7 @@
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadEstLiteListChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "home", "nav": "home" }, "chain": "navigateToPageChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "home", "nav": "home" }, "chain": "elNavChain" }] },
     "newEstLite": { "chains": [{ "chain": "newEstLiteChain" }] }
   },
   "imports": {

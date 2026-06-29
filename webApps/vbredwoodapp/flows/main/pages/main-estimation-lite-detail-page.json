@@ -48,7 +48,7 @@
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "elLoadDetailChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "main-estimation-lite-list", "nav": "main-estimation-lite-list" }, "chain": "navigateToPageChain" }] }
+    "goBack": { "chains": [{ "parameters": { "page": "main-estimation-lite-list", "nav": "main-estimation-lite-list" }, "chain": "elNavChain" }] }
   },
   "imports": {
     "components": {
