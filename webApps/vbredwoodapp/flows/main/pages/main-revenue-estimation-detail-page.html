@@ -381,6 +381,8 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
+        <!-- Calculation Breakdown card hidden per request. -->
+        <oj-bind-if test="[[ false ]]">
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
              on-click="[[ function(){ $page.variables.cbdNavTrigger = ($page.variables.cbdNavTrigger || 0) + 1; } ]]">
           <div>
@@ -392,6 +394,7 @@
           </div>
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
+        </oj-bind-if>
 
       </div>
       </div><!-- /rate-card gate wrapper -->
