@@ -152,9 +152,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.cityFilterADP.data       = distinct('city');
         })();
 
-        /* KPI totals computed directly from loaded RLS lines so they update
-           immediately on every add/edit/delete without waiting for compute_pnl.
-           Financial Summary uses oc_est_pnl_monthly as the authoritative source. */
+        /* KPI totals — use the AUTHORITATIVE P&L (oc_est_pnl_monthly) so the
+           Total Cost / Gross Revenue / Gross Margin cards match the Estimation
+           Detail and every other screen (which all read the P&L). The local
+           per-line estimate is kept only as a fallback for when the P&L hasn't
+           been computed yet (so the cards still show something immediately). */
         var totalCost = 0, totalRevenue = 0;
         items.forEach(function(item) {
           var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
@@ -169,10 +171,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
           totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
         });
-        var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
-        $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
-        $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
-        $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
+        var kCost = Math.round(totalCost    * 100) / 100;
+        var kRev  = Math.round(totalRevenue * 100) / 100;
+        var kPct  = totalRevenue > 0 ? Math.round(((totalRevenue - totalCost) / totalRevenue * 100) * 100) / 100 : 0;
+
+        try {
+          var pnlFetch = await fetch(
+            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
+            { credentials: 'include', headers: { 'Accept': 'application/json' } }
+          );
+          if (pnlFetch.ok) {
+            var pnlJson = await pnlFetch.json();
+            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
+            if (pnlRows.length > 0) {
+              kRev  = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0) * 100) / 100;
+              kCost = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0) * 100) / 100;
+              var kGm = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_margin)  || 0); }, 0) * 100) / 100;
+              kPct  = kRev !== 0 ? Math.round((kGm / kRev) * 10000) / 100 : 0;
+            }
+          }
+        } catch (pnlErr) { /* keep the local estimate as fallback */ }
+
+        $page.variables.totalCost      = kCost;
+        $page.variables.grossRevenue   = kRev;
+        $page.variables.grossMarginPct = kPct;
 
         /* Build monthly summary from loaded items (computed on frontend) */
         var monthNames = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];

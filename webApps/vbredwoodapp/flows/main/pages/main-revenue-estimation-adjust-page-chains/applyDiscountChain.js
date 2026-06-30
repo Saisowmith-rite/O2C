@@ -91,6 +91,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           message: msg,
           type: 'confirmation', displayMode: 'transient'
         });
+
+        // Reset the Adjust Revenue inputs to the empty state — the discount is now
+        // baked into the rates / gross revenue, so the Adjusted Revenue field,
+        // Adjusted Margin % and Discount % clear back to their placeholder / "—"
+        // state. Clearing discountApplied also hides the "discount applied
+        // uniformly…" status line (the toast already confirms the apply).
+        $page.variables.adjustedRevenue = null;
+        $page.variables.discountApplied = false;
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Apply Error',

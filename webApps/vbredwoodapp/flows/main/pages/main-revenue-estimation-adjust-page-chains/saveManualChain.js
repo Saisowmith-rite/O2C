@@ -32,6 +32,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.discountApplied = false;
         $page.variables.adjustmentSaved = true;
 
+        // Clear the Adjust Revenue inputs back to the empty reference state, same
+        // as the uniform-apply path (the target is saved server-side; the user
+        // now adjusts rates on the Rate Card). The toast keeps the saved amount.
+        $page.variables.adjustedRevenue = null;
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Revenue Target Saved',
           message: 'Target of ' + $page.functions.formatCurrency(Number(ar), $page.variables.currencyCode) +
