@@ -724,8 +724,8 @@
                            if (!rec.roleCatalogueId) return;
                            // Resolve display label from the role options ADP
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                           var roleOpt  = roleOpts.find(function(o){ return o.value === rec.roleCatalogueId; });
-                           var roleLbl  = roleOpt ? roleOpt.label : (rec.clientRole || '');
+                           var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
+                           var roleLbl  = roleOpt ? roleOpt.item_name : (rec.clientRole || '');
                            var entry = Object.assign({}, rec, { clientRole: roleLbl });
                            var arr = ($page.variables.labourRatesData || []).slice();
                            if ($page.variables.editingLabourId != null) {
@@ -1295,8 +1295,8 @@
                            if (!rec.roleCatalogueId) return;
                            // Resolve display label from role options (same pattern as Volume dialog)
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                           var roleOpt  = roleOpts.find(function(o){ return o.value === rec.roleCatalogueId; });
-                           var roleLbl  = roleOpt ? roleOpt.label : (rec.clientRole || '');
+                           var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
+                           var roleLbl  = roleOpt ? roleOpt.item_name : (rec.clientRole || '');
                            var entry = Object.assign({}, rec, { clientRole: roleLbl });
                            var arr = ($page.variables.labourRatesData || []).slice();
                            if ($page.variables.editingLabourId != null) {

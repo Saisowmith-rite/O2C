@@ -37,9 +37,10 @@ DECLARE
   l_cnt     NUMBER := 0;
   v_rc_id   NUMBER := :id;
   v_status  oc_rate_card.status%TYPE;
-  v_role_id NUMBER;
-  v_bh      NUMBER;
-  v_bph     NUMBER;
+  v_role_id   NUMBER;
+  v_role_name VARCHAR2(200);
+  v_bh        NUMBER;
+  v_bph       NUMBER;
 BEGIN
   -- Verify rate card exists
   BEGIN
@@ -87,6 +88,18 @@ BEGIN
            AND status    = 'Active'
            AND ROWNUM    = 1;
       EXCEPTION WHEN NO_DATA_FOUND THEN v_role_id := NULL; END;
+    END IF;
+
+    -- role_name is NOT NULL on oc_rc_labor_line. The UI sometimes submits
+    -- roleCatalogueId with an empty roleName (e.g. when a role is picked
+    -- from the catalogue picker without re-typing the name) — resolve it
+    -- from the catalogue so the insert/update never sends '' (== NULL).
+    v_role_name := rec.role_name;
+    IF v_role_name IS NULL AND v_role_id IS NOT NULL THEN
+      BEGIN
+        SELECT role_name INTO v_role_name
+          FROM oc_role_catalogue WHERE role_id = v_role_id;
+      EXCEPTION WHEN NO_DATA_FOUND THEN v_role_name := NULL; END;
     END IF;
 
     -- Derive bill_rate_per_hour: rate-card-specific hours first, then global max effective_from
@@ -141,7 +154,7 @@ BEGIN
     ON (dest.rate_card_id = src.rate_card_id AND dest.line_no = src.line_no)
     WHEN MATCHED THEN UPDATE SET
       role_catalogue_id    = NVL(v_role_id,         dest.role_catalogue_id),
-      role_name            = NVL(rec.role_name,      dest.role_name),
+      role_name            = NVL(v_role_name,       dest.role_name),
       country              = NVL(rec.country,        dest.country),
       uom                  = NVL(rec.uom,            dest.uom),
       uom_bill_rate        = NVL(rec.uom_bill_rate,  dest.uom_bill_rate),
@@ -154,7 +167,7 @@ BEGIN
       country, uom, uom_bill_rate, bill_rate_per_hour,
       effective_start_date, effective_end_date, created_by
     ) VALUES (
-      v_rc_id, l_next_no, v_role_id, rec.role_name,
+      v_rc_id, l_next_no, v_role_id, v_role_name,
       rec.country, rec.uom, rec.uom_bill_rate, v_bph,
       TO_DATE(rec.effective_start_date,'YYYY-MM-DD'),
       TO_DATE(rec.effective_end_date,  'YYYY-MM-DD'),
