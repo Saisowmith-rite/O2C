@@ -69,10 +69,10 @@
               {"headerText":"Grade","field":"grade","width":"6%"},
               {"headerText":"Country","field":"country_name","width":"9%"},
               {"headerText":"Currency","field":"currency_code","width":"8%"},
-              {"headerText":"Cost/Month","field":"cost_per_month","width":"9%","sortable":"disabled","template":"costMonthTemplate","headerStyle":"text-align:right;","style":"text-align:right;"},
-              {"headerText":"Cost/hr","field":"cost_per_hr","width":"7%","sortable":"disabled","template":"costHrTemplate","headerStyle":"text-align:right;","style":"text-align:right;"},
-              {"headerText":"Margin %","field":"margin_pct","width":"7%","sortable":"disabled","template":"marginTemplate","headerStyle":"text-align:right;","style":"text-align:right;"},
-              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"8%","sortable":"disabled","template":"revHrTemplate","headerStyle":"text-align:right;","style":"text-align:right;"},
+              {"headerText":"Cost/Month","field":"cost_per_month","width":"9%","sortable":"disabled","template":"costMonthTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
+              {"headerText":"Cost/hr","field":"cost_per_hr","width":"7%","sortable":"disabled","template":"costHrTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
+              {"headerText":"Margin %","field":"margin_pct","width":"7%","sortable":"disabled","template":"marginTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
+              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"8%","sortable":"disabled","template":"revHrTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
               {"headerText":"Eff. Start","field":"effective_start_date","width":"8%"},
               {"headerText":"Eff. End","field":"effective_end_date","width":"8%"},
               {"headerText":"Status","template":"statusToggleTemplate","width":"7%","sortable":"disabled"},
@@ -81,22 +81,22 @@
             style="width:100%; min-width:1150px;">
 
             <template slot="costMonthTemplate" data-oj-as="cell">
-              <span style="text-align:right; display:block;">
+              <span>
                 <oj-bind-text value="[[ (cell.row.cost_per_month || 0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="costHrTemplate" data-oj-as="cell">
-              <span style="text-align:right; display:block;">
+              <span>
                 <oj-bind-text value="[[ (cell.row.cost_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="marginTemplate" data-oj-as="cell">
-              <span style="text-align:right; display:block;">
+              <span>
                 <oj-bind-text value="[[ (cell.row.margin_pct || 0).toFixed(1) + '%' ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="revHrTemplate" data-oj-as="cell">
-              <span style="text-align:right; display:block;">
+              <span>
                 <oj-bind-text value="[[ (cell.row.revenue_rate_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
               </span>
             </template>
