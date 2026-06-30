@@ -130,6 +130,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // Plain array kept for the structured PDF export (adExportPdfChain).
       $page.variables.ad_lines = tmRows;
 
+      // T&M tab footer total — sum of per-resource calculated revenue
+      // (Billable × Rate when the stored value is absent). Was never set, so the
+      // "Total Calculated Revenue" footer rendered blank.
+      var tmTotal = lines.reduce(function (s, r) {
+        var v = (r.calculated_revenue != null && r.calculated_revenue !== '')
+          ? Number(r.calculated_revenue)
+          : (Number(r.billable_hours) || 0) * (Number(r.bill_rate_per_hr) || 0);
+        return s + (isNaN(v) ? 0 : v);
+      }, 0);
+      $page.variables.tmTotalDisplay = money(sym, tmTotal);
+
       const capRows = lines.map(function (r) {
         var bil = Number(r.billable_hours) || 0;
         var nb  = Number(r.non_billable_hours) || 0;
