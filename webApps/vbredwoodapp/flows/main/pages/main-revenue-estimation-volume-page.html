@@ -296,7 +296,7 @@
             </template>
 
             <template slot="dErTmpl" data-oj-as="cell">
-              <span style="[[ 'display:block; text-align:right;' + (cell.row.isTotal ? 'font-weight:700;' : 'font-weight:500;') ]]"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_revenue) ]]"></oj-bind-text></span>
+              <span style="display:block; text-align:right;" :style.fontWeight="[[ cell.row.isTotal ? '700' : '500' ]]"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_revenue) ]]"></oj-bind-text></span>
             </template>
 
             <template slot="dAvTmpl" data-oj-as="cell"><span style="display:block; text-align:right; color:#94A3B8;">—</span></template>
