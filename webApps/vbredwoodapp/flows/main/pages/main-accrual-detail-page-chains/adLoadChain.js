@@ -131,19 +131,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ad_lines = tmRows;
 
       const capRows = lines.map(function (r) {
+        var bil = Number(r.billable_hours) || 0;
+        var nb  = Number(r.non_billable_hours) || 0;
         return {
           emp_id: r.employee_id, emp: r.employee_name, cap_type: r.cap_type, cap_hrs: r.cap_hours,
-          total_ts: r.total_ts_hours, billable: r.billable_hours, role: r.client_role, rate: r.bill_rate_per_hr
+          total_ts: r.total_ts_hours, billable: bil, nonbill: nb,
+          // Fixed monthly total — adjusting Billable vs Non-Billable must keep this constant.
+          total: bil + nb,
+          role: r.client_role, rate: r.bill_rate_per_hr
         };
       });
       $page.variables.capRows = capRows;
       $page.variables.capRowsADP.data = capRows;
 
       $page.variables.msRowsADP.data = lines.map(function (r) {
+        // P×Q revenue per resource = Billable Hrs × Bill Rate/hr. Fall back to
+        // this when the server doesn't return a stored pq_revenue (the Calculated
+        // Revenue total is this same product summed across resources).
+        var pq = (r.pq_revenue != null && r.pq_revenue !== '')
+          ? Number(r.pq_revenue)
+          : (Number(r.billable_hours) || 0) * (Number(r.bill_rate_per_hr) || 0);
         return {
           emp_id: r.employee_id, emp: r.employee_name, cap_type: r.cap_type, cap_hrs: r.cap_hours,
           total_ts: r.total_ts_hours, billable: r.billable_hours, nonbill: r.non_billable_hours,
-          role: r.client_role, rate_disp: money(sym, r.bill_rate_per_hr), pq_rev: money(sym, r.pq_revenue)
+          role: r.client_role, rate_disp: money(sym, r.bill_rate_per_hr), pq_rev: money(sym, pq)
         };
       });
 
@@ -176,7 +187,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           uriParams: { id: header.accrual_id }
         });
         if (msRes.ok) {
-          var py = header.period_year, pmo = header.period_month;
+          // Coerce to numbers — ORDS may return these as strings, and the
+          // due-date comparison below uses strict === against parseInt values.
+          // Without this, "2026" !== 2026 makes every milestone resolve to
+          // 'future' (Confirm checkbox disabled even for due-this-month rows).
+          var py = Number(header.period_year), pmo = Number(header.period_month);
           var msList = (msRes.body.items || []).map(function (m) {
             var ym = dueYM(m.due_date);
             var state;

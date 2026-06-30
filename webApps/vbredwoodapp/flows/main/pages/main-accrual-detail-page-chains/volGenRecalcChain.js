@@ -35,8 +35,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
       return 0;
     }
-    // per-unit
-    return num(line.rate) * vol;
+    // per-unit — use whichever per-unit rate the line carries (flat rate, or the
+    // ARC/RRC unit rate used by "Per Assessment / Per Report"-style items).
+    var perUnit = num(line.rate) || num(line.arcUnitRate) || num(line.rrcUnitRate);
+    return perUnit * vol;
   }
 
   class volGenRecalcChain extends ActionChain {
