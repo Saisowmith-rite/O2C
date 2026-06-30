@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(k,'->',v.get\\('servers',[{}]\\)[0].get\\('url',''\\) if v.get\\('servers'\\) else '', [\\(m.upper\\(\\),k2\\) for k2,v2 in v.get\\('paths',{}\\).items\\(\\) for m in v2]\\) for k,v in d.items\\(\\) if 'vol' in k.lower\\(\\) or 'monthly' in k.lower\\(\\)]\")",
+      "Read(//d/D Drive Data/Prod/O2C/Dev19/Deployments/O2C_UAT_29062026_afternoon/**)",
+      "Bash(dir \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Dev19\\\\Deployments\\\\O2C_UAT_29062026_afternoon\")",
+      "Bash(PGPASSWORD=145913_Mss psql -h 129.80.100.183 -p 5000 -U postgres -d o2c_demo -c \"\\\\d projects\")",
+      "Bash(git pull *)"
+    ]
+  }
+}

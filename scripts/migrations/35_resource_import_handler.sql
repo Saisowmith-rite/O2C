@@ -77,15 +77,22 @@ BEGIN
                  WHEN 'non-billable' THEN 'Non-Billable'
                  ELSE INITCAP(v_billing_raw) END;
   v_restype := CASE LOWER(v_restype_raw)
-                 WHEN 'employee' THEN 'Employee'
+                 WHEN 'employee'   THEN 'Employee'
+                 WHEN 'intern'     THEN 'Employee'
                  WHEN 'contractor' THEN 'Contractor'
-                 ELSE INITCAP(v_restype_raw) END;
+                 WHEN 'consultant' THEN 'Contractor'
+                 ELSE 'Employee' END;
 
-  -- country name -> id
+  -- country name -> id (fallback to country_code match)
   BEGIN
     SELECT country_id INTO v_country_id
       FROM oc_country WHERE UPPER(country_name) = UPPER(v_country_nm) AND ROWNUM = 1;
-  EXCEPTION WHEN NO_DATA_FOUND THEN v_country_id := NULL; END;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    BEGIN
+      SELECT country_id INTO v_country_id
+        FROM oc_country WHERE UPPER(country_code) = UPPER(v_country_nm) AND ROWNUM = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN v_country_id := NULL; END;
+  END;
 
   -- corp role (by name + grade)
   BEGIN

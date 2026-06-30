@@ -5,19 +5,25 @@
   -- Base path: /oc/masters/
   -- Endpoints: POST + PUT for all master entities
   --
-  --   customer-groups        POST, PUT /:group_id
-  --   customers              POST, PUT /:customer_id
-  --   countries              POST, PUT /:country_id
-  --   currencies             POST, PUT /:currency_id
-  --   conversion-factors     POST, PUT /:conversion_id
-  --   catalogue-items        POST, PUT /:item_id
-  --   catalogue-units        POST, PUT /:unit_id
-  --   item-groupings         POST, PUT /:grouping_id, DELETE /:grouping_id
-  --   in-use-items           GET
-  --   in-use-units           GET
-  --   in-use-item-groupings  GET
+  --   customer-groups          POST, PUT /:group_id
+  --   customers                POST, PUT /:customer_id
+  --   countries                POST, PUT /:country_id
+  --   currencies               POST, PUT /:currency_id
+  --   conversion-factors       POST, PUT /:conversion_id
+  --   catalogue-items          POST, PUT /:item_id
+  --   catalogue-units          POST, PUT /:unit_id
+  --   item-groupings           POST, PUT /:grouping_id, DELETE /:grouping_id
+  --   in-use-items             GET
+  --   in-use-units             GET
+  --   in-use-item-groupings    GET
+  --   country-locations/:id    PUT   (migration 38)
+  --   customer-audit           POST  (migration 55)
+  --   opportunities            GET, POST
+  --   opportunities/:id        PUT, DELETE
   --
-  -- Depends on: core/ords/01_ords_enable.sql
+  -- Depends on: core/ords/01_ords_enable.sql,
+  --             migrations/38 (oc_country_location_map),
+  --             migrations/55 (oc_customer_audit)
   --==============================================================
   SET DEFINE OFF
   SET SERVEROUTPUT ON
@@ -40,6 +46,25 @@
   END;
   /
 
+
+  PROMPT -- GET /oc/masters/customer-groups  (list — used by older deployed VBCS builds)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'customer-groups');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'customer-groups', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_source=>q'[
+  SELECT group_id, group_name, status,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         created_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on,
+         updated_by
+    FROM oc_customer_group
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
 
   PROMPT -- POST /oc/masters/customer-groups
   BEGIN
@@ -91,6 +116,27 @@
   END;
   /
 
+
+  PROMPT -- GET /oc/masters/customers  (list — used by older deployed VBCS builds)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'customers');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'customers', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_source=>q'[
+  SELECT customer_id, group_id, customer_name, customer_code, status,
+         TO_CHAR(effective_date,'YYYY-MM-DD')     AS effective_date,
+         TO_CHAR(effective_end_date,'YYYY-MM-DD') AS effective_end_date,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         created_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on,
+         updated_by
+    FROM oc_customer
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
 
   PROMPT -- POST /oc/masters/customers
   BEGIN
@@ -718,6 +764,86 @@
   END;
   /
 
+
+  PROMPT -- PUT /oc/masters/country-locations/:country_id  (migration 38)
+  BEGIN
+    BEGIN
+      ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'country-locations/:country_id');
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    ORDS.DEFINE_HANDLER(
+      p_module_name   => 'oc.masters', p_pattern => 'country-locations/:country_id', p_method => 'PUT',
+      p_source_type   => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+      p_source => q'[
+DECLARE
+  l_body   CLOB         := :body_text;
+  l_type   VARCHAR2(20) := JSON_VALUE(l_body,'$.locationType');
+  l_status VARCHAR2(20) := NVL(JSON_VALUE(l_body,'$.status'),'Active');
+  l_by     VARCHAR2(100):= NVL(JSON_VALUE(l_body,'$.updatedBy'),'VBCS_USER');
+BEGIN
+  IF l_type NOT IN ('Onsite','Offshore') THEN
+    :status_code := 400;
+    HTP.P('{"error":"locationType must be Onsite or Offshore"}');
+    RETURN;
+  END IF;
+  MERGE INTO oc_country_location_map m
+  USING (SELECT :country_id AS country_id FROM dual) s
+  ON (m.country_id = s.country_id)
+  WHEN MATCHED THEN
+    UPDATE SET m.location_type = l_type, m.status = l_status, m.updated_by = l_by
+  WHEN NOT MATCHED THEN
+    INSERT (country_id, location_type, status, created_by)
+    VALUES (s.country_id, l_type, l_status, l_by);
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"countryId":' || :country_id || ',"locationType":"' || l_type || '"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;]');
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('PUT /oc/masters/country-locations/:country_id defined.');
+  END;
+  /
+
+  PROMPT -- POST /oc/masters/customer-audit  (migration 55)
+  BEGIN
+    BEGIN
+      ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'customer-audit');
+    EXCEPTION WHEN OTHERS THEN NULL; END;
+    ORDS.DEFINE_HANDLER(
+      p_module_name   => 'oc.masters',
+      p_pattern       => 'customer-audit',
+      p_method        => 'POST',
+      p_source_type   => ORDS.source_type_plsql,
+      p_mimes_allowed => 'application/json',
+      p_source => q'[
+DECLARE
+  v_body   CLOB          := :body_text;
+  v_etype  VARCHAR2(100) := JSON_VALUE(v_body, '$.entityType');
+  v_eid    NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.entityId'));
+  v_ename  VARCHAR2(200) := JSON_VALUE(v_body, '$.entityName');
+  v_action VARCHAR2(50)  := JSON_VALUE(v_body, '$.action');
+  v_old    VARCHAR2(4000):= JSON_VALUE(v_body, '$.oldValue');
+  v_new    VARCHAR2(4000):= JSON_VALUE(v_body, '$.newValue');
+  v_by     VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.performedBy'), 'VBCS_USER');
+  v_id     NUMBER;
+BEGIN
+  INSERT INTO oc_customer_audit
+    (entity_type, entity_id, entity_name, action, old_value, new_value, performed_by)
+  VALUES
+    (v_etype, v_eid, v_ename, v_action, v_old, v_new, v_by)
+  RETURNING audit_id INTO v_id;
+  COMMIT;
+  :status_code := 201;
+  HTP.P('{"auditId":' || v_id || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('POST /oc/masters/customer-audit defined.');
+  END;
+  /
 
   PROMPT ============================================================
   PROMPT Verify
