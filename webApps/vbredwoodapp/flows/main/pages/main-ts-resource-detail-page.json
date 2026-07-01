@@ -8,6 +8,7 @@
     "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "submitted":    { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
     "editable":     { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
+    "billingStatus": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
