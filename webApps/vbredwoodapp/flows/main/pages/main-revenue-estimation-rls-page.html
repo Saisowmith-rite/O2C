@@ -186,7 +186,7 @@
 
       <!-- Main Resource Table -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="rlsMainTable" aria-label="Resource Loading"
             data="[[ $variables.rlsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
@@ -211,7 +211,7 @@
               {"headerText": "Description",        "field": "description",           "width": "160px"},
               {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "160px", "sortable": "disabled"}
             ]'
-            style="width:2370px; min-height:200px; max-height:380px;">
+            style="width:100%; min-height:200px; max-height:380px;">
 
             <template slot="rlsBillingTemplate" data-oj-as="cell">
               <oj-bind-if test="[[ cell.row.billing_status === 'Billable' ]]">
