@@ -766,6 +766,11 @@
       "defaultValue": "",
       "description": "Where the Timesheet page was opened from — 'list' (Timesheet projects list) or 'accrual' (View Timesheet on an accrual). Drives the Timesheet Back destination."
     },
+    "tsBackAccrualId": {
+      "type": "number",
+      "defaultValue": null,
+      "description": "When the Timesheet was opened from an accrual (tsBackOrigin='accrual'), the accrual id to return to so Back lands on that Accrual Detail page."
+    },
     "activeNav": {
       "type": "string",
       "defaultValue": "main-start"
