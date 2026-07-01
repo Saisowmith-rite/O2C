@@ -3,6 +3,8 @@
   "variables": {
     "projectCode":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "year":         { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "month":        { "type": "number", "defaultValue": null, "input": "fromCaller" },
     "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "submitted":    { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },

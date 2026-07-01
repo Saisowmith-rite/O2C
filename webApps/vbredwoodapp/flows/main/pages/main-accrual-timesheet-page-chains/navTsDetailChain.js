@@ -21,6 +21,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         params: {
           projectCode:  $page.variables.ts_projId,
           projectName:  $page.variables.selectedProjectName,
+          // Carry the period so Back can restore the same month's timesheet.
+          year:         $page.variables.tsYear,
+          month:        $page.variables.tsMonth,
           revenueModel: $page.variables.ts_model,
           submitted:    (row.status === 'Submitted'),
           employeeId:   row.emp_id != null ? String(row.emp_id) : '',
