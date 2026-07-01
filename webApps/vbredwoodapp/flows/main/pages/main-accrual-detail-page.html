@@ -164,9 +164,11 @@
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
-                                 var t = Number(r.total) || 0;
+                                 /* Total TS Hrs is fixed — Billable + Non-Billable must equal it. */
+                                 var t = Number(r.total_ts); if (!t && t !== 0) { t = (Number(r.billable)||0) + (Number(r.nonbill)||0); }
                                  var b = Math.max(0, Math.min(t, Number(r.billable) || 0));
-                                 r.billable = b; r.nonbill = t - b;   /* keep total fixed */
+                                 /* Replace the row object so the sibling Non-Billable cell re-renders. */
+                                 rows[cell.index] = Object.assign({}, r, { billable: b, nonbill: t - b });
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;
@@ -177,9 +179,11 @@
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
-                                 var t = Number(r.total) || 0;
+                                 /* Total TS Hrs is fixed — Billable + Non-Billable must equal it. */
+                                 var t = Number(r.total_ts); if (!t && t !== 0) { t = (Number(r.billable)||0) + (Number(r.nonbill)||0); }
                                  var nb = Math.max(0, Math.min(t, Number(r.nonbill) || 0));
-                                 r.nonbill = nb; r.billable = t - nb;  /* keep total fixed */
+                                 /* Replace the row object so the sibling Billable cell re-renders. */
+                                 rows[cell.index] = Object.assign({}, r, { nonbill: nb, billable: t - nb });
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;
