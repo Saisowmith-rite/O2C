@@ -25,7 +25,9 @@
       "defaultValue": {
         "opportunity_name": "",
         "client_id":        null,
-        "status":           "Open"
+        "status":           "Open",
+        "opportunity_start_date": "",
+        "opportunity_end_date":   ""
       }
     },
     "editingOpportunityId": {
@@ -181,6 +183,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
