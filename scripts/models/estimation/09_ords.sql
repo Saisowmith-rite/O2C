@@ -486,8 +486,11 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_user   VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
-  l_model  VARCHAR2(30)  := JSON_VALUE(:body_text,'$.newModel');
+  -- Bind :body_text to a local CLOB once; referencing the stream bind more than
+  -- once in the same statement raises ORA-17270 (duplicate stream parameter).
+  l_body   CLOB          := :body_text;
+  l_user   VARCHAR2(100) := JSON_VALUE(l_body,'$.user');
+  l_model  VARCHAR2(30)  := JSON_VALUE(l_body,'$.newModel');
   l_new_id NUMBER;
 BEGIN
   l_new_id := pkg_oc_estimation.copy_estimation(:id, NVL(l_user,'system'), l_model);
