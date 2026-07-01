@@ -270,14 +270,19 @@
 
       <!-- Monthly Headcount & Cost / Revenue Summary -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9; display:flex; align-items:center; justify-content:space-between; gap:16px;">
           <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Monthly Headcount &amp; Cost / Revenue Summary</span>
+          <oj-select-single data="[[ $variables.monthlySummaryYearOptions ]]"
+                            value="{{ $variables.monthlySummaryYearFilter }}"
+                            item-text="label"
+                            style="max-width:160px;">
+          </oj-select-single>
         </div>
         <div style="overflow-x:auto; padding:16px 20px;">
           <oj-table id="rlsMonthlySummaryTable" aria-label="Monthly Summary"
             data="[[ $variables.monthlySummaryADP ]]"
             scroll-policy="loadMoreOnScroll"
-            columns="[[ $variables.monthlySummaryColumns ]]"
+            columns="[[ $page.functions.filterMonthlySummaryColumns($variables.monthlySummaryColumns, $variables.monthlySummaryYearFilter) ]]"
             style="width:100%; max-height:280px;">
           </oj-table>
         </div>

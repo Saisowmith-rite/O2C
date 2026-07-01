@@ -119,6 +119,11 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "row_label", "data": [] }
     },
     "monthlySummaryColumns": { "type": "any", "defaultValue": [], "input": "none" },
+    "monthlySummaryYearOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [{ "value": "all", "label": "All Years" }] }
+    },
+    "monthlySummaryYearFilter": { "type": "string", "defaultValue": "all", "input": "none" },
 
     "addResourceDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
     "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
