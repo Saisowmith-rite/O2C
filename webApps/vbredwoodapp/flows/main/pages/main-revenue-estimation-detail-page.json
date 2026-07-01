@@ -138,7 +138,22 @@
     "confirmDialogAction":  { "type": "string",  "defaultValue": "",    "input": "none" },
     "rejectDialogOpen":           { "type": "boolean", "defaultValue": false, "input": "none" },
     "editDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
-    "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" }
+    "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" },
+    "estIsLatest":                { "type": "boolean", "defaultValue": true, "input": "none" },
+    "copyDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
+    "copyNewModel":               { "type": "string",  "defaultValue": "",   "input": "none" },
+    "copyModelsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "value",
+        "data": [
+          { "value": "Volume",       "label": "Volume" },
+          { "value": "Labor / T&M",  "label": "Labor / T&M" },
+          { "value": "Capacity",     "label": "Capacity" },
+          { "value": "Milestone",    "label": "Milestone" }
+        ]
+      }
+    }
   },
   "types": {
     "estimationDetailType": {
@@ -181,6 +196,7 @@
       "oj-text-area":            { "path": "ojs/ojinputtextarea" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
+      "oj-select-single":        { "path": "ojs/ojselectsingle" },
       "oj-form-layout":          { "path": "ojs/ojformlayout" },
       "oj-validation-group":     { "path": "ojs/ojvalidationgroup" },
       "oj-label-value":          { "path": "ojs/ojlabelvalue" },

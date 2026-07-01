@@ -52,7 +52,7 @@
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                on-oj-action="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]"></oj-button>
 
-    <oj-bind-if test="[[ !$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted' ]]">
+    <oj-bind-if test="[[ $variables.estIsLatest && (!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]">
       <oj-button label="Save Draft" chroming="outlined"
                  style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                  on-oj-action="[[ function(){
@@ -97,10 +97,8 @@
     <oj-button label="Copy" chroming="outlined"
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                on-oj-action="[[ function(){
-                 $page.variables.confirmDialogAction  = 'copy';
-                 $page.variables.confirmDialogTitle   = 'Copy Estimation';
-                 $page.variables.confirmDialogMessage = 'Copy this estimation to a new Draft?';
-                 $page.variables.confirmDialogOpen    = true;
+                 $page.variables.copyNewModel   = $page.variables.estRevenueModel || '';
+                 $page.variables.copyDialogOpen = true;
                } ]]"></oj-button>
 
     <oj-button label="Version History" chroming="outlined"
@@ -121,6 +119,13 @@
       </div>
     </oj-bind-if>
 
+    <!-- Superseded-version banner: a newer copy exists, so this version is read-only. -->
+    <oj-bind-if test="[[ !$variables.isFetching && !$variables.estIsLatest ]]">
+      <div style="display:flex; align-items:center; gap:10px; background:#FEF9C3; border:1px solid #FDE68A; border-radius:8px; padding:10px 16px; margin-top:16px;">
+        <span class="oj-ux-ico-lock-locked" style="color:#854D0E; font-size:16px; flex:0 0 auto;"></span>
+        <span style="font-size:13px; line-height:1.4; color:#854D0E;">This is a <strong>superseded version</strong> — a newer version has been created, so it is locked. Open the latest version to make edits or submit.</span>
+      </div>
+    </oj-bind-if>
 
       <!-- KPI CARDS -->
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 20px;">
@@ -255,7 +260,7 @@
               <oj-input-date label-hint="Project Start Date" label-edge="none"
                              value="{{ $variables.estStartDate }}"
                              max="[[ $variables.estEndDate || null ]]"
-                             readonly="[[ !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
+                             readonly="[[ !$variables.estIsLatest || !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
                              on-value-changed="[[ function(){
                                var s = $page.variables.estStartDate, e = $page.variables.estEndDate;
                                if (s && e) {
@@ -276,7 +281,7 @@
               <oj-input-date label-hint="Project End Date" label-edge="none"
                              value="{{ $variables.estEndDate }}"
                              min="[[ $variables.estStartDate || null ]]"
-                             readonly="[[ !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
+                             readonly="[[ !$variables.estIsLatest || !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
                              on-value-changed="[[ function(){
                                var s = $page.variables.estStartDate, e = $page.variables.estEndDate;
                                if (s && e) {
@@ -298,7 +303,7 @@
                              value="{{ $variables.estTransitionEndDate }}"
                              min="[[ $variables.estStartDate || null ]]"
                              max="[[ $variables.estEndDate || null ]]"
-                             readonly="[[ !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"></oj-input-date>
+                             readonly="[[ !$variables.estIsLatest || !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"></oj-input-date>
             </div>
           </oj-label-value>
 
@@ -454,6 +459,46 @@
                    if (a === 'approveL1'){ $page.variables.workflowAction = 'approveL1'; $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
                    if (a === 'approveL2'){ $page.variables.workflowAction = 'approveL2'; $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
                    if (a === 'copy')     { $page.variables.workflowAction = 'copy';      $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1; }
+                 } ]]"></oj-button>
+    </div>
+  </oj-dialog>
+</oj-bind-if>
+
+<!-- Copy Dialog — clone to a new Draft version, optionally changing the revenue model -->
+<oj-bind-if test="[[ $variables.copyDialogOpen ]]">
+  <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Copy Estimation" style="min-width:460px;"
+             cancel-behavior="icon"
+             on-oj-close="[[ function(){ $page.variables.copyDialogOpen = false; } ]]">
+    <div slot="body" style="padding:8px 16px;">
+      <p style="margin:0 0 14px; color:#475569; font-size:13px;">
+        This creates a new editable Draft version and locks the current one.
+      </p>
+      <oj-form-layout max-columns="1" label-edge="top">
+        <oj-select-single label-hint="Revenue Model"
+                          data="[[ $variables.copyModelsADP ]]"
+                          value="{{ $variables.copyNewModel }}"
+                          item-text="label"
+                          readonly="[[ !!$variables.estContractNumber ]]"></oj-select-single>
+      </oj-form-layout>
+      <!-- Model change is blocked once a contract is tied to the estimation. -->
+      <oj-bind-if test="[[ !!$variables.estContractNumber ]]">
+        <div style="font-size:12px; color:#854D0E; margin-top:8px; line-height:1.4;">
+          A contract (<oj-bind-text value="[[ $variables.estContractNumber ]]"></oj-bind-text>) is tied to this estimation, so the revenue model cannot be changed.
+        </div>
+      </oj-bind-if>
+      <oj-bind-if test="[[ !$variables.estContractNumber && $variables.copyNewModel !== $variables.estRevenueModel ]]">
+        <div style="font-size:12px; color:#B45309; margin-top:8px; line-height:1.4;">
+          Changing the model will unlink the current Rate Card (re-link one of the new model) and drop model-specific lines (e.g. Volume lines).
+        </div>
+      </oj-bind-if>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" on-oj-action="[[ function(){ $page.variables.copyDialogOpen = false; } ]]"></oj-button>
+      <oj-button label="Copy to New Version" chroming="callToAction"
+                 on-oj-action="[[ function(){
+                   $page.variables.copyDialogOpen  = false;
+                   $page.variables.workflowAction  = 'copy';
+                   $page.variables.workflowTrigger = ($page.variables.workflowTrigger||0)+1;
                  } ]]"></oj-button>
     </div>
   </oj-dialog>

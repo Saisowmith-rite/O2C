@@ -290,8 +290,24 @@ BEGIN
     p_mimes_allowed => 'application/json',
     p_source => q'~
 DECLARE
-  l_body CLOB := :body_text;
+  l_body   CLOB := :body_text;
+  l_latest oc_estimation.is_latest%TYPE;
+  l_status oc_estimation.status%TYPE;
 BEGIN
+  -- Guard: superseded versions are locked; approved/rejected/cancelled are not editable.
+  SELECT is_latest, status INTO l_latest, l_status
+    FROM oc_estimation WHERE estimation_id = :id;
+  IF l_latest = 'N' THEN
+    :status_code := 409;
+    HTP.P('{"error":"This is a superseded version — locked. Edit the latest version instead."}');
+    RETURN;
+  END IF;
+  IF l_status NOT IN ('Draft','PendingL1','PendingL2') THEN
+    :status_code := 409;
+    HTP.P('{"error":"Estimation is ' || l_status || ' — cannot modify."}');
+    RETURN;
+  END IF;
+
   UPDATE oc_estimation
      SET estimation_name    = NVL(JSON_VALUE(l_body,'$.estimationName'),  estimation_name),
          opportunity_name   = NVL(JSON_VALUE(l_body,'$.opportunityName'), opportunity_name),
@@ -310,9 +326,12 @@ BEGIN
   IF SQL%ROWCOUNT = 0 THEN
     :status_code := 404; HTP.P('{"error":"Estimation not found"}');
   ELSE COMMIT; HTP.P('{"status":"updated"}'); END IF;
-EXCEPTION WHEN OTHERS THEN
-  ROLLBACK; :status_code := 400;
-  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    :status_code := 404; HTP.P('{"error":"Estimation not found"}');
+  WHEN OTHERS THEN
+    ROLLBACK; :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
     ~');
   COMMIT;
@@ -468,9 +487,10 @@ BEGIN
     p_source => q'~
 DECLARE
   l_user   VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
+  l_model  VARCHAR2(30)  := JSON_VALUE(:body_text,'$.newModel');
   l_new_id NUMBER;
 BEGIN
-  l_new_id := pkg_oc_estimation.copy_estimation(:id, NVL(l_user,'system'));
+  l_new_id := pkg_oc_estimation.copy_estimation(:id, NVL(l_user,'system'), l_model);
   :status_code := 201;
   HTP.P('{"newEstimationId":' || l_new_id || ',"status":"Draft"}');
 EXCEPTION WHEN OTHERS THEN
