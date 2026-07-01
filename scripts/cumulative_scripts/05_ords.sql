@@ -12080,8 +12080,7 @@ BEGIN
           JOIN oc_resource_allocation ra ON ra.allocation_id = t.allocation_id
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
-           AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Approved';
+           AND t.period_year = v_yr AND t.period_month = v_mo;
         v_lines := SQL%ROWCOUNT;
 
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
@@ -12290,8 +12289,7 @@ BEGIN
           JOIN oc_resource_allocation ra ON ra.allocation_id = t.allocation_id
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
-           AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Approved';
+           AND t.period_year = v_yr AND t.period_month = v_mo;
         v_lines := SQL%ROWCOUNT;
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
           FROM oc_accrual_line WHERE accrual_id = v_id;
@@ -12763,3 +12761,239 @@ BEGIN
   COMMIT;
 END;
 /
+
+-- ── SOURCE: migrations/58_accrual_volume_revenue_endpoint.sql (ORDS) ──
+-- POST oc/accrual/volume-revenue — batch server-side volume billing via
+-- oc_rc_vol_line_revenue (PKG_OC_CALC). Appended at EOF.
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'volume-revenue');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.accrual', p_pattern => 'volume-revenue', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source        => q'~
+DECLARE
+  l_body CLOB := :body_text;
+  l_out  CLOB := '';
+BEGIN
+  FOR r IN (
+    SELECT rate_card_line_id, actual_volume, estimated_volume
+      FROM JSON_TABLE(l_body, '$.items[*]' COLUMNS (
+             rate_card_line_id NUMBER PATH '$.rateCardLineId',
+             actual_volume     NUMBER PATH '$.actualVolume',
+             estimated_volume  NUMBER PATH '$.estimatedVolume'))
+  ) LOOP
+    IF l_out IS NOT NULL AND LENGTH(l_out) > 0 THEN l_out := l_out || ','; END IF;
+    l_out := l_out || '{"rateCardLineId":' || r.rate_card_line_id ||
+             ',"actualRevenue":'    || NVL(TO_CHAR(oc_rc_vol_line_revenue(r.rate_card_line_id, r.actual_volume)),    'null') ||
+             ',"estimatedRevenue":' || NVL(TO_CHAR(oc_rc_vol_line_revenue(r.rate_card_line_id, r.estimated_volume)), 'null') || '}';
+  END LOOP;
+  :status_code := 200;
+  HTP.P('{"items":[' || l_out || ']}');
+EXCEPTION WHEN OTHERS THEN
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
+
+-- ── SOURCE: migrations/59_opportunity_dates.sql (ORDS) ──
+-- GET/POST/PUT oc.masters/opportunities carry opportunity_start_date/end_date.
+-- Appended at EOF (last-wins over the migration-32 copies).
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'opportunities'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed, p_items_per_page => 0,
+    p_source => q'[
+SELECT opportunity_id, opportunity_code, opportunity_name, client_id, status, rate_card_id,
+       TO_CHAR(opportunity_start_date,'YYYY-MM-DD') AS opportunity_start_date,
+       TO_CHAR(opportunity_end_date,'YYYY-MM-DD')   AS opportunity_end_date,
+       created_by, created_on, updated_by, updated_on
+  FROM oc_opportunities_master
+ ORDER BY created_on DESC]');
+  COMMIT;
+END;
+/
+BEGIN
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities', p_method => 'POST',
+    p_source_type => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source => q'[
+DECLARE
+  v_body  CLOB          := :body_text;
+  v_name  VARCHAR2(200) := TRIM(JSON_VALUE(v_body, '$.opportunityName'));
+  v_cid   NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.clientId'));
+  v_st    VARCHAR2(20)  := NVL(JSON_VALUE(v_body, '$.status'), 'Open');
+  v_by    VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.createdBy'), 'SYSTEM');
+  v_start DATE          := TO_DATE(JSON_VALUE(v_body, '$.opportunityStartDate'), 'YYYY-MM-DD');
+  v_end   DATE          := TO_DATE(JSON_VALUE(v_body, '$.opportunityEndDate'),   'YYYY-MM-DD');
+  v_id    NUMBER;
+BEGIN
+  IF v_name IS NULL THEN :status_code := 400; HTP.P('{"error":"opportunityName is required"}'); RETURN; END IF;
+  IF v_cid  IS NULL THEN :status_code := 400; HTP.P('{"error":"clientId is required"}'); RETURN; END IF;
+  INSERT INTO oc_opportunities_master
+    (opportunity_name, client_id, status, opportunity_start_date, opportunity_end_date, created_by, created_on)
+  VALUES (v_name, v_cid, v_st, v_start, v_end, v_by, SYSTIMESTAMP)
+  RETURNING opportunity_id INTO v_id;
+  COMMIT; :status_code := 201; HTP.P('{"opportunityId":' || v_id || '}');
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN ROLLBACK; :status_code := 409; HTP.P('{"error":"Opportunity name already exists"}');
+  WHEN OTHERS THEN ROLLBACK; :status_code := 400; HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+  COMMIT;
+END;
+/
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'opportunities/:opportunity_id'); EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.masters', p_pattern => 'opportunities/:opportunity_id', p_method => 'PUT',
+    p_source_type => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source => q'[
+DECLARE
+  v_body  CLOB          := :body_text;
+  v_id    NUMBER        := :opportunity_id;
+  v_name  VARCHAR2(200) := TRIM(JSON_VALUE(v_body, '$.opportunityName'));
+  v_cid   NUMBER        := TO_NUMBER(JSON_VALUE(v_body, '$.clientId'));
+  v_st    VARCHAR2(20)  := JSON_VALUE(v_body, '$.status');
+  v_by    VARCHAR2(100) := NVL(JSON_VALUE(v_body, '$.updatedBy'), 'SYSTEM');
+  v_start DATE          := TO_DATE(JSON_VALUE(v_body, '$.opportunityStartDate'), 'YYYY-MM-DD');
+  v_end   DATE          := TO_DATE(JSON_VALUE(v_body, '$.opportunityEndDate'),   'YYYY-MM-DD');
+BEGIN
+  UPDATE oc_opportunities_master
+     SET opportunity_name = NVL(v_name, opportunity_name), client_id = NVL(v_cid, client_id),
+         status = NVL(v_st, status),
+         opportunity_start_date = NVL(v_start, opportunity_start_date),
+         opportunity_end_date   = NVL(v_end,   opportunity_end_date),
+         updated_by = v_by, updated_on = SYSTIMESTAMP
+   WHERE opportunity_id = v_id;
+  IF SQL%ROWCOUNT = 0 THEN ROLLBACK; :status_code := 404; HTP.P('{"error":"Opportunity not found"}'); RETURN; END IF;
+  COMMIT; :status_code := 200; HTP.P('{"opportunityId":' || v_id || '}');
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN ROLLBACK; :status_code := 409; HTP.P('{"error":"Opportunity name already exists"}');
+  WHEN OTHERS THEN ROLLBACK; :status_code := 400; HTP.P('{"error":"' || REPLACE(SQLERRM, CHR(34), CHR(92)||CHR(34)) || '"}');
+END;]');
+  COMMIT;
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/60_milestone_billing_confirmation.sql (2026-07-01)
+-- GET accruals/:id/milestones (+billed_on/billed_by) and
+-- POST accruals/:id/milestones/confirm. Appended after the migration-56
+-- milestones GET copy so last-wins.
+-- ============================================================
+PROMPT -- [2] GET accruals/:id/milestones (superset of migration 56, + billed_on/by)
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/milestones');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/milestones', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT m.milestone_id                          AS milestone_id,
+             m.milestone_name                        AS milestone_name,
+             TO_CHAR(m.target_date,'YYYY-MM-DD')     AS due_date,
+             m.fixed_amount                          AS amount,
+             CASE WHEN m.accrual_status IN ('Billed','Confirmed') THEN 'Y' ELSE 'N' END AS is_billed,
+             TO_CHAR(m.billed_on,'YYYY-MM-DD')       AS billed_on,
+             m.billed_by                             AS billed_by
+        FROM oc_rc_milestone m
+       WHERE m.rate_card_id = (
+               SELECT rcid FROM (
+                 SELECT rc.rate_card_id AS rcid,
+                        ROW_NUMBER() OVER (
+                          ORDER BY
+                            CASE WHEN rc.rate_card_id = a.rate_card_id        THEN 0 ELSE 1 END,
+                            CASE WHEN rc.opportunity_name = o.opportunity_name THEN 0 ELSE 1 END,
+                            CASE WHEN rc.status = 'Approved'                   THEN 0 ELSE 1 END,
+                            rc.version_no DESC
+                        ) AS rn
+                   FROM oc_accrual_header a
+                   JOIN oc_project p                  ON p.project_id = a.project_id
+                   LEFT JOIN oc_opportunities_master o ON o.opportunity_id = p.opportunity_id
+                   JOIN oc_rate_card rc               ON rc.client_id = p.customer_id
+                  WHERE a.accrual_id = :id
+               ) WHERE rn = 1
+             )
+       ORDER BY m.target_date, m.line_no
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET accruals/:id/milestones re-defined (+ billed_on/billed_by).');
+END;
+/
+
+PROMPT -- [3] POST accruals/:id/milestones/confirm (batch upsert)
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/milestones/confirm');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.accrual', p_pattern => 'accruals/:id/milestones/confirm', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source        => q'~
+DECLARE
+  l_body  CLOB := :body_text;
+  l_actor VARCHAR2(100) := NVL(JSON_VALUE(l_body, '$.confirmedBy'), 'VBCS_USER');
+  l_rcid  NUMBER;
+  l_cnt   PLS_INTEGER := 0;
+BEGIN
+  -- Resolve the accrual's rate card exactly as the milestones GET does, so we
+  -- only ever touch milestones that belong to THIS accrual's rate card.
+  SELECT rcid INTO l_rcid FROM (
+    SELECT rc.rate_card_id AS rcid,
+           ROW_NUMBER() OVER (
+             ORDER BY
+               CASE WHEN rc.rate_card_id = a.rate_card_id        THEN 0 ELSE 1 END,
+               CASE WHEN rc.opportunity_name = o.opportunity_name THEN 0 ELSE 1 END,
+               CASE WHEN rc.status = 'Approved'                   THEN 0 ELSE 1 END,
+               rc.version_no DESC
+           ) AS rn
+      FROM oc_accrual_header a
+      JOIN oc_project p                  ON p.project_id = a.project_id
+      LEFT JOIN oc_opportunities_master o ON o.opportunity_id = p.opportunity_id
+      JOIN oc_rate_card rc               ON rc.client_id = p.customer_id
+     WHERE a.accrual_id = :id
+  ) WHERE rn = 1;
+
+  FOR r IN (
+    SELECT milestone_id, bill, confirm_date
+      FROM JSON_TABLE(l_body, '$.items[*]' COLUMNS (
+             milestone_id NUMBER        PATH '$.milestoneId',
+             bill         VARCHAR2(1)   PATH '$.bill',
+             confirm_date VARCHAR2(10)  PATH '$.confirmDate'))
+  ) LOOP
+    UPDATE oc_rc_milestone
+       SET accrual_status = CASE WHEN r.bill = 'Y' THEN 'Billed' ELSE 'Pending' END,
+           billed_on      = CASE WHEN r.bill = 'Y'
+                                 THEN NVL(TO_DATE(r.confirm_date,'YYYY-MM-DD'), TRUNC(SYSDATE))
+                                 ELSE NULL END,
+           billed_by      = CASE WHEN r.bill = 'Y' THEN l_actor ELSE NULL END,
+           updated_by     = l_actor,
+           updated_on     = SYSTIMESTAMP
+     WHERE milestone_id = r.milestone_id
+       AND rate_card_id = l_rcid;
+    l_cnt := l_cnt + SQL%ROWCOUNT;
+  END LOOP;
+
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"updated":' || l_cnt || '}');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    :status_code := 404;
+    HTP.P('{"error":"No rate card resolved for this accrual."}');
+  WHEN OTHERS THEN
+    ROLLBACK;
+    :status_code := 400;
+    HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST accruals/:id/milestones/confirm defined.');
+END;
+/
+

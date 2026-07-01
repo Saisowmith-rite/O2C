@@ -77,6 +77,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             fixedAmount: num(ln.fixedAmount),
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom), to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) }; }),
             tiers: (ln.tiers || []).map(function (t) { return { from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; }),
+            // Deadband (Fixed Amount model) + Minimum Business Guarantee.
+            baselineVol:   baseline,
+            upsidePct:     num(ln.upsidePct),
+            downsidePct:   num(ln.downsidePct),
+            mbgApplicable: (String(ln.mbgApplicable || '').toLowerCase() === 'yes' || ln.mbgApplicable === true),
+            mbgAmount:     num(ln.mbgAmount),
             rate_basis: rateType,
             original_vol:  baseline,        // Monthly Baseline Volume (rate card line)
             estimated_vol: baseline,        // Monthly Estimated Volume (defaults to baseline until the estimation-volume endpoint is wired)

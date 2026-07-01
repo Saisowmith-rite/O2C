@@ -71,7 +71,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         opportunityId: opportunityId != null ? opportunityId : null,
         orderId: orderId || null,
         contractId: rec.contract_id,
-        revenueModel: rec.revenue_model || 'T&M',
+        revenueModel: rec.revenue_model || 'Labor / T&M',
         currencyCode: rec.currency || null,
         projectStartDate: String(rec.start_date).substring(0, 10),
         projectEndDate: String(rec.end_date).substring(0, 10)

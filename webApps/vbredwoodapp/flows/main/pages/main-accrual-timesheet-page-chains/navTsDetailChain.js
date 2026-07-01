@@ -25,9 +25,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           year:         $page.variables.tsYear,
           month:        $page.variables.tsMonth,
           revenueModel: $page.variables.ts_model,
-          submitted:    (row.status === 'Submitted'),
+          // "submitted" = locked (no edit / no submit) for Submitted and Approved.
+          submitted:    (row.status === 'Submitted' || row.status === 'Approved'),
+          // Rule: day-level hours are editable while Draft (until submitted) or after
+          // the approver rejects it (Rejected).
+          editable:     (row.status === 'Draft' || row.status === 'Rejected'),
           employeeId:   row.emp_id != null ? String(row.emp_id) : '',
           employeeName: row.emp,
+          // Resource billing status from Resource Allocation (via the timesheet header).
+          billingStatus: row.billing || '',
           clientRole:   row.role || '',
           billRate:     row.rate_num != null ? Number(row.rate_num) : 0,
           currency:     $page.variables.ts_currency,

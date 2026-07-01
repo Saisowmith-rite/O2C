@@ -4529,3 +4529,29 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
 END;
 /
+
+-- ── SOURCE: migrations/59_opportunity_dates.sql (DDL) ──
+-- Opportunity effective start/end dates on the opportunity master.
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE oc_opportunities_master ADD (opportunity_start_date DATE, opportunity_end_date DATE)';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN NULL; ELSE RAISE; END IF;
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/60_milestone_billing_confirmation.sql (2026-07-01)
+-- Milestone billing-confirmation columns on the Rate Card milestone.
+-- ============================================================
+DECLARE
+  PROCEDURE add_col(p_ddl VARCHAR2) IS
+  BEGIN
+    EXECUTE IMMEDIATE p_ddl;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE = -1430 THEN NULL; ELSE RAISE; END IF;
+  END;
+BEGIN
+  add_col('ALTER TABLE oc_rc_milestone ADD (billed_on DATE)');
+  add_col('ALTER TABLE oc_rc_milestone ADD (billed_by VARCHAR2(100))');
+END;
+/
