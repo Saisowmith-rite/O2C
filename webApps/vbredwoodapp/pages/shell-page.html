@@ -264,6 +264,18 @@
   .oj-table-body-row:hover .oj-table-data-cell { background: #faf9f6 !important; }
   .oj-table-container { border: none !important; border-radius: 0 !important; }
 
+  /* ── Responsive tables: columns compress to fit the content width ──
+     Fixed layout makes the % column widths scale with the container (e.g.
+     when the nav drawer opens the panel narrows), instead of overflowing
+     and clipping the last columns. Long labels/values truncate with … */
+  .oj-table-element { table-layout: fixed !important; width: 100% !important; }
+  .oj-table-column-header-cell,
+  .oj-table-data-cell {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .oj-table-data-cell { white-space: nowrap; }
+
   /* ── Floating card ── */
   .page-floating-card { background:#fff; border:1px solid var(--rw-border); border-radius:4px;
                         margin-top:14px; box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow:hidden; }
