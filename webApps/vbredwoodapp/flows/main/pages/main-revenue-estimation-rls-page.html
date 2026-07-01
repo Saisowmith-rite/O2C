@@ -192,26 +192,26 @@
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 25}'
             columns='[
-              {"headerText": "Role Name",          "field": "role_name",             "width": "160px"},
-              {"headerText": "Grade",              "field": "grade",                 "width": "80px"},
-              {"headerText": "Resource Type",      "field": "resource_type",         "width": "120px"},
-              {"headerText": "Country",            "field": "country_name",          "width": "100px"},
-              {"headerText": "Billing Status",     "template": "rlsBillingTemplate", "width": "120px", "sortable": "disabled"},
-              {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "100px"},
-              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "100px"},
-              {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "100px"},
-              {"headerText": "Res. Count",         "field": "resource_count",        "width": "85px"},
-              {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
-              {"headerText": "Corp Cost/hr",       "field": "corp_rate_per_hr",      "width": "115px"},
-              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "115px"},
-              {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "80px"},
-              {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
-              {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
-              {"headerText": "City",               "field": "city",                  "width": "100px"},
-              {"headerText": "Description",        "field": "description",           "width": "130px"},
-              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
+              {"headerText": "Role Name",          "field": "role_name",             "width": "180px"},
+              {"headerText": "Grade",              "field": "grade",                 "width": "100px"},
+              {"headerText": "Resource Type",      "field": "resource_type",         "width": "140px"},
+              {"headerText": "Country",            "field": "country_name",          "width": "120px"},
+              {"headerText": "Billing Status",     "template": "rlsBillingTemplate", "width": "130px", "sortable": "disabled"},
+              {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "130px"},
+              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "130px"},
+              {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "130px"},
+              {"headerText": "Res. Count",         "field": "resource_count",        "width": "110px"},
+              {"headerText": "Client Role",        "field": "client_role_name",      "width": "160px"},
+              {"headerText": "Corp Cost/hr",       "field": "corp_rate_per_hr",      "width": "130px"},
+              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "130px"},
+              {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "100px"},
+              {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "120px"},
+              {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "120px"},
+              {"headerText": "City",               "field": "city",                  "width": "120px"},
+              {"headerText": "Description",        "field": "description",           "width": "160px"},
+              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "160px", "sortable": "disabled"}
             ]'
-            style="width:100%; min-height:200px; max-height:380px;">
+            style="min-width:2370px; width:max-content; min-height:200px; max-height:380px;">
 
             <template slot="rlsBillingTemplate" data-oj-as="cell">
               <oj-bind-if test="[[ cell.row.billing_status === 'Billable' ]]">
