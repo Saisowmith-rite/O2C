@@ -6,27 +6,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   /**
    * Back from the Timesheet page — destination depends on where it was opened
    * from ($application.variables.tsBackOrigin):
-   *   - 'accrual' → the project's Accrual Confirmation screen (opened via
-   *                 "View Timesheet" on an accrual).
+   *   - 'accrual' → the Accrual Detail page it was opened from (via
+   *                 "View Timesheet" on that accrual).
    *   - otherwise → the Timesheet projects list (the normal entry point).
    */
   class tsBackChain extends ActionChain {
 
     async run(context) {
       const { $page, $application } = context;
-      var origin = $application && $application.variables && $application.variables.tsBackOrigin;
+      var origin    = $application && $application.variables && $application.variables.tsBackOrigin;
+      var accrualId = $application && $application.variables && $application.variables.tsBackAccrualId;
 
       if (origin === 'accrual') {
         $application.variables.activeNav = 'main-accrual-list';
-        var pk   = $page.variables.ts_projPk;
         var name = $page.variables.selectedProjectName || $page.variables.projectName;
-        if (pk != null) {
+        if (accrualId != null) {
           await Actions.navigateToPage(context, {
-            page: 'main-accrual-project',
-            params: { projectId: pk, projectName: name }
+            page: 'main-accrual-detail',
+            params: { accrualId: accrualId, projectName: name }
           });
         } else {
-          await Actions.navigateToPage(context, { page: 'main-accrual-project', params: { projectName: name } });
+          // Fallback (no accrual id carried) — the project's accrual period list.
+          var pk = $page.variables.ts_projPk;
+          await Actions.navigateToPage(context, {
+            page: 'main-accrual-project',
+            params: pk != null ? { projectId: pk, projectName: name } : { projectName: name }
+          });
         }
         return;
       }
