@@ -8,11 +8,11 @@
 --
 -- Priority order (COALESCE):
 --   1. ll.bill_rate_per_hour  — exact RC labour line via rc_labor_line_id FK
---   2. Correlated subquery    — matches oc_rc_labor_line.role_name
---                               via oc_corp_role_master (role_id → role_name),
---                               same resolution chain as GET :id/rc-bill-rate.
+--   2. Correlated subquery    — matches oc_rc_labor_line.role_catalogue_id
+--                               directly to r.client_role_id (both reference
+--                               oc_role_catalogue — see migration 44).
 --                               ROWNUM=1 picks first when multiple lines exist.
---   3. r.bill_rate_per_hr     — stored fallback (no RC link, no name match)
+--   3. r.bill_rate_per_hr     — stored fallback (no RC link, no role match)
 --
 -- Safe to re-run: DEFINE_HANDLER replaces existing handler.
 -- Depends on: scripts/models/estimation/09_ords.sql
@@ -29,7 +29,7 @@ BEGIN
     p_source      => q'[
       SELECT r.line_id, r.estimation_id, r.line_no,
              r.role_id, r.role_name, r.grade, cr.role_code,
-             r.description, r.client_role_id, r.resource_type,
+             r.description, r.client_role_id, r.client_role_name, r.resource_type,
              r.client_interview, r.billing_status,
              r.country_id, oc.country_name, r.city,
              r.resource_count,
@@ -38,13 +38,13 @@ BEGIN
                ll.bill_rate_per_hour,
                (SELECT lbl.bill_rate_per_hour
                   FROM oc_rc_labor_line lbl
-                 WHERE lbl.rate_card_id     = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
-                   AND UPPER(lbl.role_name) = (SELECT UPPER(crm.role_name) FROM oc_corp_role_master crm WHERE crm.role_id = r.client_role_id AND ROWNUM = 1)
-                   AND UPPER(lbl.country)   = UPPER(oc.country_name)
+                 WHERE lbl.rate_card_id      = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
+                   AND lbl.role_catalogue_id = r.client_role_id
                    AND lbl.bill_rate_per_hour > 0
                    AND ROWNUM = 1),
                r.bill_rate_per_hr
              ) AS bill_rate_per_hr,
+             r.base_bill_rate_per_hr,
              r.corp_rate_per_hr,
              r.cost_rate_per_hr, r.contractor_cost_per_hr,
              TO_CHAR(r.eff_start_date,      'YYYY-MM-DD') AS eff_start_date,

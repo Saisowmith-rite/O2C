@@ -100,7 +100,7 @@ BEGIN
       SELECT erls.bill_rate_per_hr, crm.role_name
         INTO v_rls_bill, v_rls_role
         FROM oc_est_rls_line erls
-        LEFT JOIN oc_corp_role_master crm ON crm.role_id = erls.client_role_id
+        LEFT JOIN oc_role_catalogue crm ON crm.role_id = erls.client_role_id
        WHERE erls.estimation_id = v_est_id
          AND ( UPPER(crm.role_name)  = UPPER(v_role)
             OR UPPER(erls.role_name) = UPPER(v_role) )
