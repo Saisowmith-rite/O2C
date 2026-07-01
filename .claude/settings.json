@@ -5,7 +5,16 @@
       "Read(//d/D Drive Data/Prod/O2C/Dev19/Deployments/O2C_UAT_29062026_afternoon/**)",
       "Bash(dir \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Dev19\\\\Deployments\\\\O2C_UAT_29062026_afternoon\")",
       "Bash(PGPASSWORD=145913_Mss psql -h 129.80.100.183 -p 5000 -U postgres -d o2c_demo -c \"\\\\d projects\")",
-      "Bash(git pull *)"
+      "Bash(git pull *)",
+      "Bash(find \"D:/D Drive Data/Prod/O2C/Dev19/Deployments/DEMO/O2C_DEMO_30062026_Afternoon\" -iname \"*role-catalogue*\" -type d 2>/dev/null)",
+      "Read(//d/D Drive Data/Prod/O2C/Dev19/Deployments/DEMO/O2C_DEMO_30062026_Afternoon/**)",
+      "Read(//d/D Drive Data/Prod/O2C/Deployments/Dev/built-assets \\(27\\)/webApps/vbredwoodapp/version_1782904687819/flows/main/pages/**)",
+      "Read(//d/D Drive Data/Prod/O2C/Deployments/Dev/built-assets \\(27\\)/webApps/vbredwoodapp/version_1782904687819/bundles/**)",
+      "Bash(sed -i 's/newRls_clientRole      = r\\\\.role_id || null/newRls_clientRole      = r.client_role_id || null/' \"plain/vb-app-bundle.js\")",
+      "Bash(sed -i 's/newRls_clientRole      = r\\\\.role_id || null/newRls_clientRole      = r.client_role_id || null/' \"vb-app-bundle.js\")"
+    ],
+    "additionalDirectories": [
+      "D:\\D Drive Data\\Prod\\O2C\\Deployments\\Dev\\built-assets (27)\\webApps\\vbredwoodapp\\version_1782904687819\\flows\\main\\pages"
     ]
   }
 }
