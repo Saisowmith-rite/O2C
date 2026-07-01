@@ -12761,3 +12761,40 @@ BEGIN
   COMMIT;
 END;
 /
+
+-- ── SOURCE: migrations/58_accrual_volume_revenue_endpoint.sql (ORDS) ──
+-- POST oc/accrual/volume-revenue — batch server-side volume billing via
+-- oc_rc_vol_line_revenue (PKG_OC_CALC). Appended at EOF.
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'volume-revenue');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.accrual', p_pattern => 'volume-revenue', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source        => q'~
+DECLARE
+  l_body CLOB := :body_text;
+  l_out  CLOB := '';
+BEGIN
+  FOR r IN (
+    SELECT rate_card_line_id, actual_volume, estimated_volume
+      FROM JSON_TABLE(l_body, '$.items[*]' COLUMNS (
+             rate_card_line_id NUMBER PATH '$.rateCardLineId',
+             actual_volume     NUMBER PATH '$.actualVolume',
+             estimated_volume  NUMBER PATH '$.estimatedVolume'))
+  ) LOOP
+    IF l_out IS NOT NULL AND LENGTH(l_out) > 0 THEN l_out := l_out || ','; END IF;
+    l_out := l_out || '{"rateCardLineId":' || r.rate_card_line_id ||
+             ',"actualRevenue":'    || NVL(TO_CHAR(oc_rc_vol_line_revenue(r.rate_card_line_id, r.actual_volume)),    'null') ||
+             ',"estimatedRevenue":' || NVL(TO_CHAR(oc_rc_vol_line_revenue(r.rate_card_line_id, r.estimated_volume)), 'null') || '}';
+  END LOOP;
+  :status_code := 200;
+  HTP.P('{"items":[' || l_out || ']}');
+EXCEPTION WHEN OTHERS THEN
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+END;
+/
