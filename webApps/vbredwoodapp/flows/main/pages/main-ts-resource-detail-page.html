@@ -29,14 +29,35 @@
     <!-- Resource header -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Resource</h2>
-      <oj-form-layout max-columns="3" label-edge="top">
-        <oj-input-text label-hint="Employee" value="[[ $variables.employeeName ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Client Role" value="[[ $variables.clientRole ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Billing Status" value="[[ $variables.tsdResBillStatus ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Project" value="[[ $variables.projectName ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Project Code" value="[[ $variables.projectCode ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Bill Rate/hr" value="[[ ($variables.currencySym || '') + $variables.billRate ]]" readonly="true"></oj-input-text>
-        <oj-input-text label-hint="Currency" value="[[ $variables.currency ]]" readonly="true"></oj-input-text>
+      <oj-form-layout max-columns="3" direction="row" label-edge="top">
+        <oj-label-value>
+          <span slot="label" class="form-label">Employee</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.employeeName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Client Role</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.clientRole ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Billing Status</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdResBillStatus ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Code</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectCode ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Bill Rate/hr</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ ($variables.currencySym || '') + $variables.billRate ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Currency</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.currency ]]"></oj-bind-text></span>
+        </oj-label-value>
       </oj-form-layout>
     </div>
 
@@ -106,19 +127,20 @@
             {"headerText":"Actions","template":"actionsTmpl","width":"12%","sortable":"disabled"}
           ]'>
           <!-- Day-level hours are editable only for T&M (BRD: T&M adjusts by line & date),
-               and only while the resource's timesheet is not yet submitted (or reopened).
-               Capacity / Milestone / Volume are always read-only here. -->
+               while the timesheet is Draft or Rejected ($variables.editable). Submitted
+               and Approved are read-only; Capacity / Milestone / Volume are always
+               read-only here. -->
           <template slot="blTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].billable_hours }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && !$variables.submitted) ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
           </template>
           <template slot="nbTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].non_billable_hours }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && !$variables.submitted) ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
           </template>
           <template slot="lvTmpl" data-oj-as="cell">
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsdLines[cell.index].leave }}"
-                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && !$variables.submitted) ]]"></oj-input-text>
+                           style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
             <oj-button label="View tasks" chroming="borderless" display="icons"
