@@ -304,7 +304,7 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:24px;">
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.rlsNavTrigger = ($page.variables.rlsNavTrigger || 0) + 1; } ]]">
+             on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.rlsNavTrigger = ($page.variables.rlsNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-user-group" style="font-size:18px; color:#64748B;"></span>
@@ -316,7 +316,7 @@
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.ocrNavTrigger = ($page.variables.ocrNavTrigger || 0) + 1; } ]]">
+             on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.ocrNavTrigger = ($page.variables.ocrNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-add" style="font-size:18px; color:#64748B;"></span>
@@ -328,7 +328,7 @@
         </div>
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.giNavTrigger = ($page.variables.giNavTrigger || 0) + 1; } ]]">
+             on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.giNavTrigger = ($page.variables.giNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-settings" style="font-size:18px; color:#64748B;"></span>
@@ -342,7 +342,7 @@
         <!-- Volume Revenue Estimation — only for the Volume revenue model -->
         <oj-bind-if test="[[ $variables.estRevenueModel === 'Volume' ]]">
           <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-               on-click="[[ function(){ $page.variables.volNavTrigger = ($page.variables.volNavTrigger || 0) + 1; } ]]">
+               on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.volNavTrigger = ($page.variables.volNavTrigger || 0) + 1; } ]]">
             <div>
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                 <span class="oj-ux-ico-chart-bar" style="font-size:18px; color:#64748B;"></span>
@@ -357,7 +357,7 @@
         <!-- Adjust Revenue — for Capacity, Milestone, and Volume revenue models -->
         <oj-bind-if test="[[ $variables.estRevenueModel === 'Fixed Capacity' || $variables.estRevenueModel === 'Capacity' || $variables.estRevenueModel === 'Milestone' || $variables.estRevenueModel === 'Volume' ]]">
           <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-               on-click="[[ function(){ $page.variables.adjNavTrigger = ($page.variables.adjNavTrigger || 0) + 1; } ]]">
+               on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.adjNavTrigger = ($page.variables.adjNavTrigger || 0) + 1; } ]]">
             <div>
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                 <span class="oj-ux-ico-tune" style="font-size:18px; color:#64748B;"></span>
@@ -370,7 +370,7 @@
         </oj-bind-if>
 
         <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.fsNavTrigger = ($page.variables.fsNavTrigger || 0) + 1; } ]]">
+             on-click="[[ function(){ if(!$page.variables.estRateCardLinked) return; $page.variables.fsNavTrigger = ($page.variables.fsNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-report" style="font-size:18px; color:#64748B;"></span>

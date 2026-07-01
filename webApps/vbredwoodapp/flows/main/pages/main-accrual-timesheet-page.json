@@ -132,7 +132,7 @@
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
+    "goBack": { "chains": [{ "chain": "tsBackChain" }] },
     "saveDraft": { "chains": [{ "chain": "tsSaveDraftChain" }] },
     "submitTimesheet": { "chains": [{ "chain": "tsSubmitChain" }] },
     "getTimesheet": { "chains": [{ "chain": "getTimesheetChain" }] },
