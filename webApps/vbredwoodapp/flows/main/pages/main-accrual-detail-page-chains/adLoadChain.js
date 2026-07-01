@@ -149,6 +149,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var bil = Number(r.billable_hours) || 0;
         var nb  = Number(r.non_billable_hours) || 0;
         return {
+          line_id: r.accrual_line_id,
           emp_id: r.employee_id, emp: r.employee_name, cap_type: r.cap_type, cap_hrs: r.cap_hours,
           total_ts: r.total_ts_hours, billable: bil, nonbill: nb,
           // Fixed monthly total — adjusting Billable vs Non-Billable must keep this constant.

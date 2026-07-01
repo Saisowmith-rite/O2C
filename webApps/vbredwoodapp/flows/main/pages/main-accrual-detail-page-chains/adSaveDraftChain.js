@@ -42,6 +42,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           await Actions.callChain(context, { chain: 'saveMilestoneBillingChain' });
         }
 
+        // Capacity model: persist the per-resource Billable / Non-Billable split.
+        if ($page.variables.ad_modelKey === 'capacity') {
+          await Actions.callChain(context, { chain: 'saveCapacityAdjustChain' });
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved', message: 'Accrual draft saved.',
           type: 'confirmation', displayMode: 'transient'
