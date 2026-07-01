@@ -40,7 +40,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       /* --- Corp Rate: look up from corpRateMasterRaw by staffed role + grade + country ---
          Only overwrite if not already set (e.g. edit mode pre-populates it). */
-      if (staffedName && countryId && !$page.variables.newRls_corpRate) {
+      if (staffedName && countryId) {
         var corpRows = $page.variables.corpRateMasterRaw || [];
         var matched  = null;
         for (var i = 0; i < corpRows.length; i++) {

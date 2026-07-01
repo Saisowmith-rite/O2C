@@ -117,6 +117,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var lrEnd   = lr.effective_end_date   || '9999-12-31';
               if (today >= lrStart && today <= lrEnd) { liveMatch = lr; break; }
             }
+            /* Fallback: match by role_name when role_id was saved from oc_role_catalogue
+               (wrong ID space) and the primary match found nothing. */
+            if (!liveMatch && item.role_name) {
+              for (var lri2 = 0; lri2 < liveRates.length; lri2++) {
+                var lr2 = liveRates[lri2];
+                if (!lr2.role_name || lr2.role_name !== item.role_name) continue;
+                if (lr2.country_id != item.country_id)                  continue;
+                if (rlsCurrency && lr2.currency_code !== rlsCurrency)    continue;
+                var lr2Start = lr2.effective_start_date || '0000-01-01';
+                var lr2End   = lr2.effective_end_date   || '9999-12-31';
+                if (today >= lr2Start && today <= lr2End) { liveMatch = lr2; break; }
+              }
+            }
             if (liveMatch) {
               if (liveMatch.cost_per_hr    != null) item.corp_rate_per_hr    = Math.round(liveMatch.cost_per_hr    * 100) / 100;
               if (liveMatch.cost_per_month != null) item.live_cost_per_month = Math.round(liveMatch.cost_per_month * 100) / 100;
