@@ -39,11 +39,11 @@
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.clientRole ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Billing Status</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdResBillStatus ]]"></oj-bind-text></span>
+          <span slot="label" class="form-label">Bill Rate/hr</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ ($variables.currencySym || '') + $variables.billRate ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Project</span>
+          <span slot="label" class="form-label">Project Name</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectName ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
@@ -51,12 +51,12 @@
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.projectCode ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Bill Rate/hr</span>
-          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ ($variables.currencySym || '') + $variables.billRate ]]"></oj-bind-text></span>
-        </oj-label-value>
-        <oj-label-value>
           <span slot="label" class="form-label">Currency</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.currency ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Billing Status</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdResBillStatus ]]"></oj-bind-text></span>
         </oj-label-value>
       </oj-form-layout>
     </div>
