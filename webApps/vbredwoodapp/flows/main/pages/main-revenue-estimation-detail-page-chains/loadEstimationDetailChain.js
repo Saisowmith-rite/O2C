@@ -210,6 +210,8 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estTransitionEndDate = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
         $page.variables.estDurationMonths    = durMonths || 0;
         $page.variables.estStatus            = src.status            || '';
+        // Superseded (non-latest) versions are read-only: a newer copy exists.
+        $page.variables.estIsLatest          = (String(src.isLatest || src.is_latest || 'Y').toUpperCase() !== 'N');
         $page.variables.estTotalCost         = tcost;
         $page.variables.estGrossRevenue      = grev;
         $page.variables.estGrossMarginPct    = gmPct;
