@@ -4538,3 +4538,20 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLCODE = -1430 THEN NULL; ELSE RAISE; END IF;
 END;
 /
+
+-- ============================================================
+-- SOURCE: migrations/60_milestone_billing_confirmation.sql (2026-07-01)
+-- Milestone billing-confirmation columns on the Rate Card milestone.
+-- ============================================================
+DECLARE
+  PROCEDURE add_col(p_ddl VARCHAR2) IS
+  BEGIN
+    EXECUTE IMMEDIATE p_ddl;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE = -1430 THEN NULL; ELSE RAISE; END IF;
+  END;
+BEGIN
+  add_col('ALTER TABLE oc_rc_milestone ADD (billed_on DATE)');
+  add_col('ALTER TABLE oc_rc_milestone ADD (billed_by VARCHAR2(100))');
+END;
+/

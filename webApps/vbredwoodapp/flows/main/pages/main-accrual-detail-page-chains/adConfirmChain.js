@@ -30,6 +30,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       try {
+        // Milestone model: persist the PM's "Bill This Month" confirmations
+        // before locking the accrual, so the confirmed milestones feed the
+        // milestone revenue roll-up.
+        if ($page.variables.ad_modelKey === 'milestone') {
+          const msOk = await Actions.callChain(context, { chain: 'saveMilestoneBillingChain' });
+          if (msOk === false) return;  // saveMilestoneBillingChain already surfaced the error
+        }
+
         const resp = await Actions.callRest(context, {
           endpoint: 'oc_accrual/confirmAccrual',
           uriParams: { id: id },
