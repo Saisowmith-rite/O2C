@@ -12080,8 +12080,7 @@ BEGIN
           JOIN oc_resource_allocation ra ON ra.allocation_id = t.allocation_id
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
-           AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Approved';
+           AND t.period_year = v_yr AND t.period_month = v_mo;
         v_lines := SQL%ROWCOUNT;
 
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
@@ -12290,8 +12289,7 @@ BEGIN
           JOIN oc_resource_allocation ra ON ra.allocation_id = t.allocation_id
           LEFT JOIN oc_country ct ON ct.country_id = ra.country_id
          WHERE t.project_id  = v_proj
-           AND t.period_year = v_yr AND t.period_month = v_mo
-           AND t.status = 'Approved';
+           AND t.period_year = v_yr AND t.period_month = v_mo;
         v_lines := SQL%ROWCOUNT;
         SELECT NVL(SUM(calculated_revenue),0) INTO v_total
           FROM oc_accrual_line WHERE accrual_id = v_id;

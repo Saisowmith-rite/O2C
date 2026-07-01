@@ -47,19 +47,43 @@
       </div>
     </div>
 
-    <!-- Project Information -->
+    <!-- Project Header -->
     <div class="detail-section" style="margin-top:14px;">
-      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Information</h2>
-      <div class="grid-4">
-        <div><div class="form-label">Project Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projName ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Project Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projNum ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Contract Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_contract ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Opportunity Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_opp ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Customer Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_client ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Functional Currency</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_currency ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Month</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_month ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Status</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text></div></div>
-      </div>
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
+      <oj-form-layout max-columns="4" direction="row" label-edge="top">
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projNum ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Contract Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_contract ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Opportunity Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_opp ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Customer Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_client ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Functional Currency</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_currency ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Month</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_month ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Status</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text></span>
+        </oj-label-value>
+      </oj-form-layout>
     </div>
 
     <!-- Active model tab indicator -->
