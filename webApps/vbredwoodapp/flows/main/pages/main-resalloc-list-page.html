@@ -1,0 +1,74 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<style>
+  #raProjectsTable .oj-table-body-row { cursor: pointer; }
+</style>
+
+<oj-sp-smart-search-page
+  id="resAllocListHome"
+  page-title="Resource Allocation"
+  page-subtitle="Revenue Accrual — select a project to allocate resources"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Projects table -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Projects</h2>
+      </div>
+      <div class="tbl-wrap">
+        <oj-table id="raProjectsTable" aria-label="Resource Allocation Projects" data="[[ $variables.raListADP ]]"
+          layout="fixed" style="width:100%;"
+          selection-mode='{"row":"single"}'
+          on-selected-changed="[[ function(event){
+            var sel = event.detail.value;
+            if (!sel || !sel.row || typeof sel.row.values !== 'function') return;
+            var pid = null;
+            sel.row.values().forEach(function(k){ if (pid === null) pid = k; });
+            if (pid === null) return;
+            var row = ($page.variables.raAllProjects || []).find(function(r){ return r.project_pk === pid; });
+            if (!row) return;
+            $page.variables.pendingRaProjectPk = row.project_pk;
+            $page.variables.pendingRaProjectName = row.project_name;
+            $page.variables.openRaTrigger = ($page.variables.openRaTrigger || 0) + 1;
+          } ]]"
+          columns='[
+            {"headerText":"Client","field":"client","width":"14%"},
+            {"headerText":"Opportunity Name","field":"opportunity","width":"19%"},
+            {"headerText":"Revenue Model","template":"modelTmpl","width":"12%","sortable":"disabled"},
+            {"headerText":"Project Number","field":"project_number","width":"14%"},
+            {"headerText":"Project Name","template":"nameTmpl","width":"17%","sortable":"disabled"},
+            {"headerText":"Contract Number","field":"contract","width":"13%"},
+            {"headerText":"Currency","field":"currency","width":"11%"}
+          ]'>
+          <template slot="modelTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.model === 'T&M' ? 'background:#E0F2FE;color:#0369A1;'
+                          : cell.row.model === 'Capacity' ? 'background:#F0FDF4;color:#166534;'
+                          : cell.row.model === 'Milestone' ? 'background:#FFF7ED;color:#9A3412;'
+                          : 'background:#F3E8FF;color:#6B21A8;' ]]">
+              <oj-bind-text value="[[ cell.row.model ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="nameTmpl" data-oj-as="cell">
+            <span style="color:var(--rw-red); font-weight:600;">
+              <oj-bind-text value="[[ cell.row.project_name ]]"></oj-bind-text>
+            </span>
+          </template>
+        </oj-table>
+      </div>
+      <oj-bind-if test="[[ !($variables.raAllProjects && $variables.raAllProjects.length) ]]">
+        <div style="padding:18px 20px; font-size:13px; color:var(--rw-slate);">No projects found.</div>
+      </oj-bind-if>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>

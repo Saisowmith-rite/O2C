@@ -39,6 +39,7 @@
         "Anita Kumar":    { "emp_id": "EMP-004", "org_desig": "Associate Consultant" }
       }
     },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "selectedProjectName": {
       "type": "string",
       "defaultValue": "",
