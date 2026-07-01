@@ -124,9 +124,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       rows.forEach(function (r) {
         var hit = srv && srv[Number(r.line_id)];
-        // Total Estimated Revenue (from the estimated volume) and
-        // Total Actual Revenue (from the PM-entered actual volume).
-        var estRev = (hit && hit.estimatedRevenue != null) ? Number(hit.estimatedRevenue) : computeRev(r, r.estimated_vol);
+        // MONTHLY Estimated Revenue: use the estimation's stored monthly figure
+        // when present (est_rev_monthly); otherwise derive it from the monthly
+        // estimated volume via the billing engine. Actual Revenue comes from the
+        // PM-entered actual volume for the month.
+        var estRev = (r.est_rev_monthly != null && r.est_rev_monthly !== '')
+                       ? Number(r.est_rev_monthly)
+                       : ((hit && hit.estimatedRevenue != null) ? Number(hit.estimatedRevenue) : computeRev(r, r.estimated_vol));
         var rev    = (hit && hit.actualRevenue    != null) ? Number(hit.actualRevenue)    : computeRev(r, r.actual_vol);
         estRev = Math.round(estRev * 100) / 100;
         rev    = Math.round(rev * 100) / 100;

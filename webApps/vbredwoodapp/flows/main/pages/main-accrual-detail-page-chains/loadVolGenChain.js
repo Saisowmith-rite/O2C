@@ -36,7 +36,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class loadVolGenChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
       var clientName = $page.variables.ad_client || '';
       var oppName    = $page.variables.ad_opp || '';
 
@@ -63,11 +63,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        // Monthly estimated volume/revenue for THIS accrual period, from the
+        // estimation (oc_est_vol_monthly), keyed by rate-card volume line id.
+        // This is the per-month estimate — not the contract/baseline total.
+        var estByLine = {};
+        var accrualId = $page.variables.ad_accrualId;
+        if (accrualId != null) {
+          try {
+            var ORDS_BASE = $application.variables.ordsBaseUrl;
+            var eResp = await fetch(ORDS_BASE + '/oc/accrual/accruals/' + accrualId + '/volume-estimate', {
+              method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json' }
+            });
+            if (eResp.ok) {
+              var eb = await eResp.json();
+              (eb.items || []).forEach(function (it) {
+                estByLine[Number(it.rate_card_line_id)] = it;
+              });
+            }
+          } catch (e) { estByLine = {}; }
+        }
+
         var rows = cfgLines.map(function (ln, i) {
           var rateType = ln.rateType || 'Flat';
           var baseline = num(ln.baselineVolume);
+          var lineId   = (ln.lineId != null) ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1));
+          var mEst     = estByLine[Number(lineId)];
+          // Monthly estimated volume/revenue for the accrual period (from the
+          // estimation). Fall back to the rate-card baseline only when the
+          // estimation has no monthly figure for this line/period.
+          var estVol   = (mEst && mEst.est_volume  != null) ? num(mEst.est_volume)  : baseline;
+          var estRevM  = (mEst && mEst.est_revenue != null) ? num(mEst.est_revenue) : null;
           return {
-            line_id:    (ln.lineId != null) ? ln.lineId : (ln.lineNo != null ? ln.lineNo : (i + 1)),
+            line_id:    lineId,
             item_name:  ln.itemName,
             unit_name:  ln.unitName || '',
             rateType:   rateType,
@@ -85,8 +112,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             mbgAmount:     num(ln.mbgAmount),
             rate_basis: rateType,
             original_vol:  baseline,        // Monthly Baseline Volume (rate card line)
-            estimated_vol: baseline,        // Monthly Estimated Volume (defaults to baseline until the estimation-volume endpoint is wired)
-            actual_vol:    baseline,        // Total Actual Volume — PM edits this for the accrual month
+            estimated_vol: estVol,          // Monthly Estimated Volume for the accrual period (from the estimation)
+            actual_vol:    estVol,          // Actual Volume — PM edits this for the accrual month (defaults to the monthly estimate)
+            est_rev_monthly: estRevM,       // Monthly Estimated Revenue from the estimation (null → derive from est volume)
             est_rev: 0,  est_rev_disp: '',
             computed_rev: 0, computed_rev_disp: ''
           };
