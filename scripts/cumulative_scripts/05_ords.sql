@@ -12997,3 +12997,100 @@ END;
 END;
 /
 
+
+-- ============================================================
+-- SOURCE: migrations/61_accrual_line_hours_adjust.sql (2026-07-01)
+-- POST accruals/:id/lines/adjust — persist per-resource Billable /
+-- Non-Billable hour split on oc_accrual_line (+ re-derive calculated_revenue).
+-- ============================================================
+PROMPT -- POST accruals/:id/lines/adjust (batch billable/non-billable split)
+BEGIN
+  BEGIN ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/lines/adjust');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.accrual', p_pattern => 'accruals/:id/lines/adjust', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql, p_mimes_allowed => 'application/json',
+    p_source        => q'~
+DECLARE
+  l_body  CLOB := :body_text;
+  l_actor VARCHAR2(100) := NVL(JSON_VALUE(l_body, '$.updatedBy'), 'VBCS_USER');
+  l_cnt   PLS_INTEGER := 0;
+BEGIN
+  FOR r IN (
+    SELECT accrual_line_id, billable_hours, non_billable_hours
+      FROM JSON_TABLE(l_body, '$.items[*]' COLUMNS (
+             accrual_line_id    NUMBER PATH '$.accrualLineId',
+             billable_hours     NUMBER PATH '$.billableHours',
+             non_billable_hours NUMBER PATH '$.nonBillableHours'))
+  ) LOOP
+    UPDATE oc_accrual_line
+       SET billable_hours     = NVL(r.billable_hours, billable_hours),
+           non_billable_hours = NVL(r.non_billable_hours, non_billable_hours),
+           calculated_revenue = NVL(r.billable_hours, billable_hours) * NVL(bill_rate_per_hr, 0),
+           updated_by         = l_actor,
+           updated_on         = SYSTIMESTAMP
+     WHERE accrual_line_id = r.accrual_line_id
+       AND accrual_id      = :id;
+    l_cnt := l_cnt + SQL%ROWCOUNT;
+  END LOOP;
+  COMMIT;
+  :status_code := 200;
+  HTP.P('{"updated":' || l_cnt || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST accruals/:id/lines/adjust defined.');
+END;
+/
+
+
+-- ============================================================
+-- SOURCE: migrations/62_accrual_volume_estimate.sql (2026-07-01)
+-- GET accruals/:id/volume-estimate — MONTHLY estimated volume/revenue
+-- (oc_est_vol_monthly) per rate-card line for the accrual period.
+-- ============================================================
+PROMPT -- GET accruals/:id/volume-estimate (monthly estimated volume + revenue)
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/volume-estimate');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/volume-estimate', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT evl.rate_card_line_id                AS rate_card_line_id,
+             evm.est_volume                       AS est_volume,
+             evm.est_revenue                      AS est_revenue
+        FROM oc_est_vol_monthly evm
+        JOIN oc_est_vol_line    evl ON evl.line_id = evm.line_id
+       WHERE evl.estimation_id = (
+               SELECT eid FROM (
+                 SELECT e.estimation_id AS eid,
+                        ROW_NUMBER() OVER (
+                          ORDER BY
+                            CASE WHEN e.project_id = a.project_id            THEN 0 ELSE 1 END,
+                            CASE WHEN e.opportunity_name = o.opportunity_name THEN 0 ELSE 1 END,
+                            CASE WHEN e.status = 'Approved'                   THEN 0 ELSE 1 END,
+                            e.estimation_id DESC
+                        ) AS rn
+                   FROM oc_accrual_header a
+                   JOIN oc_project p                  ON p.project_id = a.project_id
+                   LEFT JOIN oc_opportunities_master o ON o.opportunity_id = p.opportunity_id
+                   JOIN oc_estimation e               ON e.client_id = p.customer_id
+                  WHERE a.accrual_id = :id
+               ) WHERE rn = 1
+             )
+         AND evm.period_year  = (SELECT period_year  FROM oc_accrual_header WHERE accrual_id = :id)
+         AND evm.period_month = (SELECT period_month FROM oc_accrual_header WHERE accrual_id = :id)
+       ORDER BY evl.rate_card_line_id
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET accruals/:id/volume-estimate defined.');
+END;
+/
+

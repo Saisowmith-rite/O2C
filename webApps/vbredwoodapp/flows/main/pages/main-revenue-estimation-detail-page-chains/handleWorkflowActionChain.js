@@ -132,8 +132,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // ── Save Draft ────────────────────────────────────────────────────────
-      // Header fields on this page are read-only; calling updateEstimation
-      // with the current values confirms the save and refreshes calculated totals.
+      // Persists the editable header fields (project Start/End/Transition dates)
+      // via updateEstimation, then recomputes PNL and reloads. Duration is derived
+      // from Start/End on reload (getEstimationById returns no stored duration).
       if (action === 'saveDraft') {
         try {
           var saveResp = await Actions.callRest(context, {
