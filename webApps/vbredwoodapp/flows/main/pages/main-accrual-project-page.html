@@ -23,16 +23,40 @@
     <!-- Project Header -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
-      <div class="grid-4">
-        <div><div class="form-label">Project Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projName ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Project Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Contract Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_contract ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Opportunity Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_opp ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Customer Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_client ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Revenue Model</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Currency</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Project Period</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_start ]]"></oj-bind-text> → <oj-bind-text value="[[ $variables.ap_end ]]"></oj-bind-text></div></div>
-      </div>
+      <oj-form-layout max-columns="4" direction="row" label-edge="top">
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Contract Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_contract ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Opportunity Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_opp ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Customer Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_client ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Revenue Model</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Currency</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Period</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_start ]]"></oj-bind-text> &#8594; <oj-bind-text value="[[ $variables.ap_end ]]"></oj-bind-text></span>
+        </oj-label-value>
+      </oj-form-layout>
     </div>
 
     <!-- Accruals table -->
