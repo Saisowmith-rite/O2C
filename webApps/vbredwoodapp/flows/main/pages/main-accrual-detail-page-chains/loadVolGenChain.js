@@ -72,6 +72,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             unit_name:  ln.unitName || '',
             rateType:   rateType,
             rate:       num(ln.rate),
+            arcUnitRate: num(ln.arcUnitRate),   // per-unit price for ARC/RRC-style items (e.g. "Per Assessment")
+            rrcUnitRate: num(ln.rrcUnitRate),
             fixedAmount: num(ln.fixedAmount),
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom), to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) }; }),
             tiers: (ln.tiers || []).map(function (t) { return { from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; }),

@@ -136,9 +136,9 @@
   },
   "types": {
     "tmRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "country": "string", "rate_disp": "string", "calc_rev": "string" },
-    "capRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "role": "string", "rate": "number" },
+    "capRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "total": "number", "role": "string", "rate": "number" },
     "msRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "rate_disp": "string", "pq_rev": "string" },
-    "msMileType": { "name": "string", "due": "string", "amount": "string", "billed": "string" },
+    "msMileType": { "milestone_id": "number", "name": "string", "due": "string", "amount": "string", "amount_num": "number", "billed": "string", "confirm_state": "string", "status_label": "string", "confirmArr": "any", "confirm_date": "string" },
     "volRowType": { "emp_id": "string", "emp": "string", "total_ts": "number", "billable": "number", "role": "string", "tier": "string", "eff_rate": "string", "vol_rev": "string" },
     "versionRowType": { "version_id": "number", "version_no": "number", "action": "string", "status": "string", "revenue_disp": "string", "resources": "number", "action_by": "string", "action_on_disp": "string" },
     "lovOptionType": { "value": "string", "label": "string" }

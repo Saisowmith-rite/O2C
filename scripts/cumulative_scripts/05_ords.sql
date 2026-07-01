@@ -12722,3 +12722,44 @@ BEGIN
   COMMIT;
 END;
 /
+
+-- ── SOURCE: migrations/56_accrual_milestones_from_ratecard.sql ──
+-- GET accruals/:id/milestones reads live from the Rate Card (oc_rc_milestone),
+-- resolving the rate card by client + opportunity (not project.rate_card_id) —
+-- the snapshot table is never populated. Appended at EOF (last wins).
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/milestones');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.accrual', p_pattern => 'accruals/:id/milestones', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT m.milestone_id                          AS milestone_id,
+             m.milestone_name                        AS milestone_name,
+             TO_CHAR(m.target_date,'YYYY-MM-DD')     AS due_date,
+             m.fixed_amount                          AS amount,
+             CASE WHEN m.accrual_status IN ('Billed','Confirmed') THEN 'Y' ELSE 'N' END AS is_billed
+        FROM oc_rc_milestone m
+       WHERE m.rate_card_id = (
+               SELECT rcid FROM (
+                 SELECT rc.rate_card_id AS rcid,
+                        ROW_NUMBER() OVER (
+                          ORDER BY
+                            CASE WHEN rc.rate_card_id = a.rate_card_id        THEN 0 ELSE 1 END,
+                            CASE WHEN rc.opportunity_name = o.opportunity_name THEN 0 ELSE 1 END,
+                            CASE WHEN rc.status = 'Approved'                   THEN 0 ELSE 1 END,
+                            rc.version_no DESC
+                        ) AS rn
+                   FROM oc_accrual_header a
+                   JOIN oc_project p                  ON p.project_id = a.project_id
+                   LEFT JOIN oc_opportunities_master o ON o.opportunity_id = p.opportunity_id
+                   JOIN oc_rate_card rc               ON rc.client_id = p.customer_id
+                  WHERE a.accrual_id = :id
+               ) WHERE rn = 1
+             )
+       ORDER BY m.target_date, m.line_no
+    ]');
+  COMMIT;
+END;
+/
