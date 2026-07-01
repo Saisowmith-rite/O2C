@@ -110,6 +110,13 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       return _hasTransition;
     }
 
+    /* Actual "Mon YY – Mon YY" span for the Year 0 / Year 1 YoY column sub-headers,
+       derived from the real P&L months rather than a fixed calendar year. */
+    yoyYearRange(period, _v) {
+      const ranges = _dynamicData && _dynamicData._yearRanges;
+      return (ranges && ranges[period]) || '';
+    }
+
     _yoyData(key) {
       if (_dynamicData && _dynamicData[key]) return _dynamicData;
       if (RS_KEYS.has(key)) return STATIC_RS;
