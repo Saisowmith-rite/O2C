@@ -178,6 +178,7 @@
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
         ],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "user": { "type": "string" }, "newModel": { "type": "string" } } } } } },
         "responses": {
           "200": {
             "description": "Copied estimation IDs",
