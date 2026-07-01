@@ -128,15 +128,16 @@
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
 
-        <!-- Sub-navigation IS the revenue-source selection: choosing a tab sets the
-             basis used to confirm revenue (Timesheet = from Time, Milestone = from Milestone). -->
-        <oj-tab-bar selection="{{ $variables.capRevSource }}" display="all" edge="top"
-                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
-          <ul>
-            <li id="time"><a href="#">Timesheet</a></li>
-            <li id="milestone"><a href="#">Milestone</a></li>
-          </ul>
-        </oj-tab-bar>
+        <!-- Revenue-source selection: the radio choice sets the basis used to confirm
+             revenue (Timesheet = from Time, Milestone = from Milestone). -->
+        <div style="padding:14px 20px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
+          <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
+                       readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
+            <oj-option value="time">Timesheet</oj-option>
+            <oj-option value="milestone">Milestone</oj-option>
+          </oj-radioset>
+        </div>
 
         <!-- Timesheet tab → Revenue from Time -->
         <oj-bind-if test="[[ $variables.capRevSource === 'time' ]]">
