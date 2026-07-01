@@ -36,6 +36,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (!resp.ok) {
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
         }
+
+        // Milestone model: persist the "Bill This Month" confirmations too.
+        if ($page.variables.ad_modelKey === 'milestone') {
+          await Actions.callChain(context, { chain: 'saveMilestoneBillingChain' });
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved', message: 'Accrual draft saved.',
           type: 'confirmation', displayMode: 'transient'
