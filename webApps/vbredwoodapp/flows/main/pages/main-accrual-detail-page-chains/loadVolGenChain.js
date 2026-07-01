@@ -126,10 +126,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         await Actions.callChain(context, { chain: 'volGenRecalcChain' });
       } catch (err) {
-        $page.variables.volGenRows = [];
-        $page.variables.volGenRowsADP.data = [];
+        // Even on failure, run the recalc against whatever rows we have so the
+        // footer totals resolve to a formatted 0 instead of staying blank.
+        $page.variables.volGenRows = $page.variables.volGenRows || [];
+        $page.variables.volGenRowsADP.data = $page.variables.volGenRows;
         $page.variables.volGenLoaded = true;
-        $page.variables.volGenTotalDisplay = '';
+        try { await Actions.callChain(context, { chain: 'volGenRecalcChain' }); }
+        catch (e2) {
+          $page.variables.volGenEstTotalDisplay = '';
+          $page.variables.volGenTotalDisplay = '';
+        }
       }
     }
   }
