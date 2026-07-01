@@ -128,7 +128,7 @@
       "defaultValue": {
         "itemType": "lovOptionType", "keyAttributes": "value",
         "data": [
-          { "value": "T&M", "label": "T&M" },
+          { "value": "Labor / T&M", "label": "Labor / T&M" },
           { "value": "Capacity", "label": "Capacity" },
           { "value": "Milestone", "label": "Milestone" },
           { "value": "Volume", "label": "Volume" }

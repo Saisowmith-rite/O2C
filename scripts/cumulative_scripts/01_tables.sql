@@ -4529,3 +4529,12 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLCODE = -955 THEN NULL; ELSE RAISE; END IF;
 END;
 /
+
+-- ── SOURCE: migrations/59_opportunity_dates.sql (DDL) ──
+-- Opportunity effective start/end dates on the opportunity master.
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE oc_opportunities_master ADD (opportunity_start_date DATE, opportunity_end_date DATE)';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN NULL; ELSE RAISE; END IF;
+END;
+/
