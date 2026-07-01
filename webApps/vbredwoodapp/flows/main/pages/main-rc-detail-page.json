@@ -607,7 +607,7 @@
     },
     "volumeActiveTab": {
       "type": "string",
-      "defaultValue": "rateCardLines",
+      "defaultValue": "labourRates",
       "input": "none",
       "onValueChanged": { "chains": [{ "chain": "loadLabourRolesChain" }] }
     },
