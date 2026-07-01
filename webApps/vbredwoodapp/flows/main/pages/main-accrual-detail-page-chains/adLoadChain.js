@@ -78,6 +78,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ad_modelKey = modelKeyOf(header.revenue_model);
       $page.variables.ad_calcRev = money(sym, header.total_calc_revenue);
       $page.variables.ad_milestoneRev = money(sym, header.total_milestone_revenue);
+      // Capacity revenue-source radio: reflect the stored basis so reopening a
+      // saved accrual shows the choice that was persisted (defaults to Time).
+      $page.variables.capRevSource =
+        (String(header.revenue_source || '').toUpperCase() === 'MILESTONE') ? 'milestone' : 'time';
       $page.variables.ad_pageTitle = 'Accrual Detail — ' +
         (header.accrual_number ? header.accrual_number + ' · ' : '') + ($page.variables.ad_projName);
 

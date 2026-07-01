@@ -38,10 +38,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (msOk === false) return;  // saveMilestoneBillingChain already surfaced the error
         }
 
+        // For Capacity, pass the PM's revenue-source choice so the server
+        // recomputes the confirmed total on the right basis (Time vs Milestone)
+        // even if Save Draft wasn't clicked first.
+        var confirmBody = { confirmedBy: actor };
+        if ($page.variables.ad_modelKey === 'capacity') {
+          confirmBody.revenueSource = ($page.variables.capRevSource === 'milestone') ? 'MILESTONE' : 'TIME';
+        }
+
         const resp = await Actions.callRest(context, {
           endpoint: 'oc_accrual/confirmAccrual',
           uriParams: { id: id },
-          body: { confirmedBy: actor }
+          body: confirmBody
         });
         if (!resp.ok) {
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
