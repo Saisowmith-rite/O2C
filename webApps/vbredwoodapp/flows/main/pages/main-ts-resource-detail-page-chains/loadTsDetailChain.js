@@ -40,7 +40,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var empId    = $page.variables.employeeId;
       var sym      = $page.variables.currencySym || '';
       var rate     = num($page.variables.billRate);
-      $page.variables.tsdResBillStatus = '';
+      // Prefer the resource's allocation billing status (passed from the timesheet);
+      // the RitePulse-derived value below is only a fallback.
+      $page.variables.tsdResBillStatus = fmtBill($page.variables.billingStatus) || '';
 
       // ----- Resolve the date range from the preset -----
       var preset = $page.variables.tsdPreset || 'thisMonth';
@@ -187,7 +189,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           };
         });
 
-        $page.variables.tsdResBillStatus = fmtBill(resBill);
+        $page.variables.tsdResBillStatus = fmtBill($page.variables.billingStatus) || fmtBill(resBill);
 
         $page.variables.tsdLines = out;
         $page.variables.tsdLinesADP.data = out;
