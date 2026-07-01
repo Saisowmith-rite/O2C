@@ -12,6 +12,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var name = $page.variables.pendingTsProjectName;
       if (!name) return;
       $application.variables.activeNav = 'main-accrual-timesheet';
+      $application.variables.tsBackOrigin = 'list';   // Back → Timesheet projects list
       await Actions.navigateToPage(context, {
         page: 'main-accrual-timesheet',
         params: { projectName: name }
