@@ -32,6 +32,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           editable:     (row.status === 'Draft' || row.status === 'Rejected'),
           employeeId:   row.emp_id != null ? String(row.emp_id) : '',
           employeeName: row.emp,
+          // Resource billing status from Resource Allocation (via the timesheet header).
+          billingStatus: row.billing || '',
           clientRole:   row.role || '',
           billRate:     row.rate_num != null ? Number(row.rate_num) : 0,
           currency:     $page.variables.ts_currency,

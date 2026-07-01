@@ -98,6 +98,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             status:   r.status,
             emp:      r.employee_name,
             emp_id:   r.employee_id,
+            // Resource's billing status from the allocation (carried on the header).
+            billing:  r.billing_status,
             role:     r.client_role,
             rate_num: r.bill_rate_per_hr,
             cap:      r.cap_hours,
