@@ -1,0 +1,36 @@
+{
+  "description": "Timesheet — list of projects. Selecting a project opens that project's monthly timesheet.",
+  "variables": {
+    "tsListADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "tsProjType", "keyAttributes": "project_pk", "data": [] }
+    },
+    "tsAllProjects": { "type": "any", "defaultValue": [], "input": "none" },
+    "pendingTsProjectPk":   { "type": "number", "defaultValue": null, "input": "none" },
+    "pendingTsProjectName": { "type": "string", "defaultValue": "", "input": "none" },
+    "openTsTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "openTsProjectChain" }] }
+    },
+    "isFetching": { "type": "boolean", "defaultValue": false }
+  },
+  "types": {
+    "tsProjType": {
+      "project_pk": "number", "project_number": "string", "project_name": "string",
+      "client": "string", "opportunity": "string", "contract": "string",
+      "currency": "string", "model": "string"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": { "chains": [{ "chain": "loadTsListChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "tsListNavChain" }] }
+  },
+  "imports": {
+    "components": {
+      "oj-table": { "path": "ojs/ojtable" },
+      "oj-bind-if": { "path": "ojs/ojbindif" },
+      "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
+    }
+  }
+}

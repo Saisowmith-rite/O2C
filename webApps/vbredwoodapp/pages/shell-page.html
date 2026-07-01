@@ -1223,7 +1223,9 @@
       <div class="rw-nav-group" id="navGroupAccrual">
         <div class="rw-nav-item"
              :class="[[ ($application.variables.activeNav === 'main-res-allocation'
+                        || $application.variables.activeNav === 'main-resalloc-list'
                         || $application.variables.activeNav === 'main-accrual-timesheet'
+                        || $application.variables.activeNav === 'main-timesheet-list'
                         || $application.variables.activeNav === 'main-accrual-list') ? 'active' : '' ]]"
              on-click="[[ function(){ document.getElementById('navGroupAccrual').classList.toggle('expanded'); } ]]">
           <span class="oj-ux-ico-calendar" style="font-size:14px;"></span>
@@ -1232,12 +1234,12 @@
         </div>
         <div class="rw-nav-sub-group">
           <div class="rw-nav-sub-item"
-               :class="[[ $application.variables.activeNav === 'main-res-allocation' ? 'active' : '' ]]"
+               :class="[[ ($application.variables.activeNav === 'main-res-allocation' || $application.variables.activeNav === 'main-resalloc-list') ? 'active' : '' ]]"
                on-click="[[$listeners.navResAllocation]]">
             Resource Allocation
           </div>
           <div class="rw-nav-sub-item"
-               :class="[[ $application.variables.activeNav === 'main-accrual-timesheet' ? 'active' : '' ]]"
+               :class="[[ ($application.variables.activeNav === 'main-accrual-timesheet' || $application.variables.activeNav === 'main-timesheet-list') ? 'active' : '' ]]"
                on-click="[[$listeners.navTimesheet]]">
             Timesheet
           </div>
