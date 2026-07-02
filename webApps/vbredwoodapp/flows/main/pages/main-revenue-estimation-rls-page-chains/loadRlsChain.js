@@ -266,10 +266,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var cols = [{ headerText: 'Role', field: 'row_label', width: '200px', frozenEdge: 'start' }];
         monthCols.forEach(function(m) {
-          cols.push({ headerText: m.label, field: m.field, width: '90px' });
+          cols.push({ headerText: m.label, field: m.field, width: '90px', year: m.year });
         });
         $page.variables.monthlySummaryColumns = cols;
         $page.variables.monthlySummaryADP.data = monthly;
+
+        /* Year filter dropdown for the summary table — lets the user narrow the
+           (potentially many-month, multi-year) column list down to one year at a time
+           instead of scrolling through every month. */
+        var summaryYears = [], seenSummaryYears = {};
+        monthCols.forEach(function(m) {
+          if (!seenSummaryYears[m.year]) { seenSummaryYears[m.year] = true; summaryYears.push(m.year); }
+        });
+        summaryYears.sort();
+        var summaryYearOpts = [{ value: 'all', label: 'All Years' }];
+        summaryYears.forEach(function(y) { summaryYearOpts.push({ value: String(y), label: String(y) }); });
+        $page.variables.monthlySummaryYearOptions.data = summaryYearOpts;
+        if (summaryYears.length > 0 &&
+            $page.variables.monthlySummaryYearFilter !== 'all' &&
+            summaryYears.indexOf(Number($page.variables.monthlySummaryYearFilter)) < 0) {
+          $page.variables.monthlySummaryYearFilter = 'all';
+        }
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

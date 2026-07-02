@@ -186,30 +186,30 @@
 
       <!-- Main Resource Table -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div style="overflow-x:auto;">
+        <div class="tbl-wrap" style="overflow-x:auto;">
           <oj-table id="rlsMainTable" aria-label="Resource Loading"
             data="[[ $variables.rlsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 25}'
             columns='[
-              {"headerText": "Role Name",          "field": "role_name",             "width": "160px"},
-              {"headerText": "Grade",              "field": "grade",                 "width": "80px"},
-              {"headerText": "Resource Type",      "field": "resource_type",         "width": "120px"},
-              {"headerText": "Billing Status",     "template": "rlsBillingTemplate", "width": "120px", "sortable": "disabled"},
-              {"headerText": "Corp Cost/hr",       "field": "corp_rate_per_hr",      "width": "115px"},
-              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "115px"},
-              {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "100px"},
-              {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "100px"},
-              {"headerText": "Client Role",        "field": "client_role_name",      "width": "130px"},
-              {"headerText": "Res. Count",         "field": "resource_count",        "width": "85px"},
-              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "100px"},
-              {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "80px"},
-              {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "105px"},
-              {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "105px"},
-              {"headerText": "Country",            "field": "country_name",          "width": "100px"},
-              {"headerText": "City",               "field": "city",                  "width": "100px"},
-              {"headerText": "Description",        "field": "description",           "width": "130px"},
-              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "150px", "sortable": "disabled"}
+              {"headerText": "Role Name",          "field": "role_name",             "width": "180px"},
+              {"headerText": "Grade",              "field": "grade",                 "width": "100px"},
+              {"headerText": "Resource Type",      "field": "resource_type",         "width": "140px"},
+              {"headerText": "Country",            "field": "country_name",          "width": "120px"},
+              {"headerText": "Billing Status",     "template": "rlsBillingTemplate", "width": "130px", "sortable": "disabled"},
+              {"headerText": "Eff. Start",         "field": "eff_start_date",        "width": "130px"},
+              {"headerText": "Trans. End",         "field": "transition_end_date",   "width": "130px"},
+              {"headerText": "Eff. End",           "field": "eff_end_date",          "width": "130px"},
+              {"headerText": "Res. Count",         "field": "resource_count",        "width": "110px"},
+              {"headerText": "Client Role",        "field": "client_role_name",      "width": "160px"},
+              {"headerText": "Corp Cost/hr",       "field": "corp_rate_per_hr",      "width": "130px"},
+              {"headerText": "Bill Rate/hr",       "field": "bill_rate_per_hr",      "width": "130px"},
+              {"headerText": "Alloc. %",           "field": "allocation_pct",        "width": "100px"},
+              {"headerText": "Bill. Hrs/Day",      "field": "billable_hrs_per_day",  "width": "120px"},
+              {"headerText": "Utilization %",      "field": "utilization_pct",       "width": "120px"},
+              {"headerText": "City",               "field": "city",                  "width": "120px"},
+              {"headerText": "Description",        "field": "description",           "width": "160px"},
+              {"headerText": "Actions",            "template": "rlsActionsTemplate", "width": "160px", "sortable": "disabled"}
             ]'
             style="width:100%; min-height:200px; max-height:380px;">
 
@@ -270,14 +270,19 @@
 
       <!-- Monthly Headcount & Cost / Revenue Summary -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px; overflow:hidden;">
-        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9;">
+        <div style="padding:14px 20px; border-bottom:1px solid #F1F5F9; display:flex; align-items:center; justify-content:space-between; gap:16px;">
           <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#374151;">Monthly Headcount &amp; Cost / Revenue Summary</span>
+          <oj-select-single data="[[ $variables.monthlySummaryYearOptions ]]"
+                            value="{{ $variables.monthlySummaryYearFilter }}"
+                            item-text="label"
+                            style="max-width:160px;">
+          </oj-select-single>
         </div>
         <div style="overflow-x:auto; padding:16px 20px;">
           <oj-table id="rlsMonthlySummaryTable" aria-label="Monthly Summary"
             data="[[ $variables.monthlySummaryADP ]]"
             scroll-policy="loadMoreOnScroll"
-            columns="[[ $variables.monthlySummaryColumns ]]"
+            columns="[[ $page.functions.filterMonthlySummaryColumns($variables.monthlySummaryColumns, $variables.monthlySummaryYearFilter) ]]"
             style="width:100%; max-height:280px;">
           </oj-table>
         </div>

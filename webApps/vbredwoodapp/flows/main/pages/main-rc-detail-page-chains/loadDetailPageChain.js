@@ -263,6 +263,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
              never navigates away from the default tab. */
           await Actions.callChain(context, { chain: 'loadLabourRolesChain' });
         }
+
+        /* volumeActiveTab defaults to 'labourRates' — onValueChanged (which
+           normally loads the Client Role dropdown) does not fire for a
+           variable's initial/default value, only on a later actual change.
+           Call it directly (covers both an existing rate card and a brand-new,
+           unsaved one) so the dropdown is populated without the user having to
+           navigate away from the default tab first. */
+        await Actions.callChain(context, { chain: 'loadLabourRolesChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Error',
