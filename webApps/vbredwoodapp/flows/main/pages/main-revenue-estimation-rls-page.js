@@ -133,6 +133,19 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       return band ? (band.months || []) : [];
     }
 
+    /* Month objects for the selected year filter — SAME references as
+       newRls_headcountYears, so editing $current.data.value writes straight back. */
+    getHcMonthsArray(years, filter) {
+      return this._hcMonths(years, filter);
+    }
+
+    /* Average headcount across the selected months (2 dp) for the Avg cell. */
+    hcAvg(years, filter) {
+      const months = this._hcMonths(years, filter);
+      const sum = months.reduce((s, m) => s + (parseFloat(m.value) || 0), 0);
+      return (months.length ? sum / months.length : 0).toFixed(2);
+    }
+
     /* oj-table columns: frozen Metric label, one column per month, frozen Avg */
     getRlsHcColumns(years, filter) {
       const months = this._hcMonths(years, filter);

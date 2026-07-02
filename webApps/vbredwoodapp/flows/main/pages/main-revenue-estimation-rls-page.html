@@ -455,35 +455,54 @@
             </oj-select-single>
           </div>
 
-          <div style="overflow-x:auto;">
-            <oj-table
-              id="rlsHcTable"
-              data="[[ $page.functions.getRlsHcDP($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
-              columns="[[ $page.functions.getRlsHcColumns($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
-              horizontal-grid-visible="enabled"
-              vertical-grid-visible="disabled"
-              selection-mode='{"row": "none", "column": "none"}'
-              style="width:100%; font-size:12px;">
-              <!-- Editable whole-number headcount per month (plain input, capped at
-                   Resource Count). Write back to the month + recompute totals live.
-                   Only clamped values re-render the table, so in-range edits don't revert. -->
-              <template slot="hcCellTmpl" data-oj-as="cell">
-                <oj-input-text value="[[ cell.data ]]" style="width:72px;"
-                               on-value-changed="[[ function(ev){
-                                 if (!ev || !ev.detail || ev.detail.value == null || ev.detail.value === ev.detail.previousValue) return;
-                                 var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                                 var raw = Math.round(Number(ev.detail.value));
-                                 var v = raw; if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
-                                 var mid = cell.columnKey;
-                                 var years = $page.variables.newRls_headcountYears || [];
-                                 years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
-                                 // Re-render only when the entry had to be corrected (out of range /
-                                 // non-numeric), so a valid in-range edit is never reverted.
-                                 if (v !== raw) { $page.variables.newRls_headcountYears = years.slice(); }
-                                 $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
-                               } ]]"></oj-input-text>
-              </template>
-            </oj-table>
+          <!-- Head Count grid — looks like the table (Metric header row + Headcount
+               row, months as columns, Avg at the end) but each cell binds directly to
+               its month object ($current.data) so edits persist reliably. Whole numbers,
+               1..Resource Count. -->
+          <div style="overflow-x:auto; border:1px solid #E2E8F0; border-radius:6px;">
+            <div style="display:flex; min-width:max-content; font-size:12px;">
+
+              <!-- Row-label column -->
+              <div style="display:flex; flex-direction:column; flex:0 0 auto; border-right:1px solid #E2E8F0;">
+                <div style="height:32px; display:flex; align-items:center; padding:0 12px; font-weight:700; color:#374151; background:#F8FAFC; border-bottom:1px solid #E2E8F0; white-space:nowrap;">Metric</div>
+                <div style="height:44px; display:flex; align-items:center; padding:0 12px; color:#374151; white-space:nowrap;">Headcount</div>
+              </div>
+
+              <!-- One column per month -->
+              <oj-bind-for-each data="[[ $page.functions.getHcMonthsArray($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]">
+                <template>
+                  <div style="display:flex; flex-direction:column; flex:0 0 auto; border-right:1px solid #F1F5F9;">
+                    <div style="height:32px; display:flex; align-items:center; justify-content:center; padding:0 8px; font-weight:700; color:#374151; background:#F8FAFC; border-bottom:1px solid #E2E8F0; white-space:nowrap;">
+                      <oj-bind-text value="[[ $current.data.label ]]"></oj-bind-text>
+                    </div>
+                    <div style="height:44px; display:flex; align-items:center; justify-content:center; padding:0 6px;">
+                      <oj-input-text value="[[ $current.data.value ]]" style="width:66px;"
+                                     on-value-changed="[[ function(ev){
+                                       if (!ev || !ev.detail || ev.detail.value == null || ev.detail.value === ev.detail.previousValue) return;
+                                       var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+                                       var raw = Math.round(Number(ev.detail.value));
+                                       var v = raw; if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                                       $current.data.value = String(v);
+                                       $current.data.isOverride = 'Y';
+                                       // Re-render only when the entry had to be corrected, so a
+                                       // valid in-range edit is never reverted.
+                                       if (v !== raw) { $page.variables.newRls_headcountYears = ($page.variables.newRls_headcountYears || []).slice(); }
+                                       $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
+                                     } ]]"></oj-input-text>
+                    </div>
+                  </div>
+                </template>
+              </oj-bind-for-each>
+
+              <!-- Avg column -->
+              <div style="display:flex; flex-direction:column; flex:0 0 auto; border-left:1px solid #E2E8F0;">
+                <div style="height:32px; display:flex; align-items:center; justify-content:center; padding:0 12px; font-weight:700; color:#374151; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">Avg</div>
+                <div style="height:44px; display:flex; align-items:center; justify-content:center; padding:0 12px; color:#374151;">
+                  <oj-bind-text value="[[ $page.functions.hcAvg($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"></oj-bind-text>
+                </div>
+              </div>
+
+            </div>
           </div>
 
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
