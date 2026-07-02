@@ -116,12 +116,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if ($page.variables.newRls_ovrLineId !== editLineId) {
             var ovr = {};
             try {
-              var mResp = await Actions.callRest(context, {
-                endpoint: 'oc_estimation/getRlsMonthly',
-                uriParams: { id: $page.variables.estimationId, line_id: editLineId }
-              });
-              if (mResp.ok) {
-                ((mResp.body && mResp.body.items) || []).forEach(function (row) {
+              /* Cache-busted direct fetch — Actions.callRest returns a stale 304 from VB
+                 offline-persistence after a save, so reopening the dialog would show the
+                 pre-edit overrides. A unique ?nocache= forces a fresh read. */
+              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+              var mFetch = await fetch(ORDS_BASE + '/oc/estimations/' + $page.variables.estimationId + '/rls/' + editLineId + '/monthly?nocache=' + Date.now(),
+                { credentials: 'include', headers: { 'Accept': 'application/json' } });
+              var mBody = mFetch.ok ? await mFetch.json() : null;
+              if (mBody) {
+                ((mBody.items) || []).forEach(function (row) {
                   if (String(row.is_override) === 'Y') {
                     ovr[Number(row.period_year) + '-' + Number(row.period_month)] = Number(row.headcount) || 0;
                   }

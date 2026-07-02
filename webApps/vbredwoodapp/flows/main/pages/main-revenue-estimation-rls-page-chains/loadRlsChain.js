@@ -16,7 +16,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
         var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
-          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
+          /* Read RLS lines via a cache-busted direct fetch. Actions.callRest goes through VB
+             offline-persistence, which returns a STALE 304 right after a save — so the reloaded
+             table + monthly summary would show the pre-edit numbers ("reload shows old value").
+             A unique ?nocache= forces a fresh read (same pattern as fetchCustomersChain). */
+          fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
+            { credentials: 'include', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json().then(
+              function (j) { return { ok: r.ok, status: r.status, body: j }; },
+              function ()  { return { ok: r.ok, status: r.status, body: null }; }); })
+            .catch(function (e) { return { ok: false, status: 0, body: { error: (e && e.message) || 'network error' } }; }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
           fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rc-client-roles',
             { credentials: 'include', headers: { 'Accept': 'application/json' } })
@@ -150,8 +159,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         try {
           var ovrResults = await Promise.all(items.map(function (it) {
             if (it.line_id == null) return Promise.resolve(null);
-            return Actions.callRest(context, { endpoint: 'oc_estimation/getRlsMonthly', uriParams: { id: estimationId, line_id: it.line_id } })
-              .then(function (r) { return { lineId: it.line_id, resp: r }; })
+            /* Cache-busted fetch (see the getRlsLines note above): offline-persistence would
+               otherwise serve a stale override map, so the summary would ignore just-saved edits. */
+            return fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + it.line_id + '/monthly?nocache=' + Date.now(),
+                { credentials: 'include', headers: { 'Accept': 'application/json' } })
+              .then(function (r) { return r.ok
+                ? r.json().then(function (j) { return { lineId: it.line_id, resp: { ok: true, body: j } }; })
+                : { lineId: it.line_id, resp: { ok: false } }; })
               .catch(function () { return null; });
           }));
           ovrResults.forEach(function (o) {
