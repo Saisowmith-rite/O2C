@@ -36,6 +36,7 @@
         <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.elOppOptionsADP ]]"
                           value="{{ $variables.el_opp }}" item-text="label"
                           required translations.required.message-detail="Opportunity is required." placeholder="Select opportunity…"></oj-select-single>
+        <oj-input-text label-hint="Revenue Model" value="[[ $variables.el_model ]]" readonly="true"></oj-input-text>
         <oj-input-text label-hint="Opportunity ID" value="[[ $variables.el_oppId ]]" readonly="true" placeholder="Auto"></oj-input-text>
 
         <oj-select-single label-hint="Project *" data="[[ $variables.elProjectOptionsADP ]]"
@@ -44,7 +45,6 @@
                           placeholder="Select project…"
                           help.instruction="Projects linked to the selected opportunity."></oj-select-single>
         <oj-input-text label-hint="Project ID" value="[[ $variables.el_projId ]]" readonly="true" placeholder="Auto"></oj-input-text>
-        <oj-input-text label-hint="Revenue Model" value="[[ $variables.el_model ]]" readonly="true"></oj-input-text>
 
         <oj-select-single label-hint="Currency *" data="[[ $variables.elCurrencyOptionsADP ]]"
                           value="{{ $variables.el_currency }}" item-text="label"
