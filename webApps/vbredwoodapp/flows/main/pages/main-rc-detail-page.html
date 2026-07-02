@@ -1038,6 +1038,23 @@
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy"
+                               on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
+                                 // Copy => pre-fill a NEW labour rate from this row; editingLabourId stays
+                                 // null so the dialog's Add branch pushes a fresh (duplicated) entry.
+                                 $page.variables.editingLabourId = null;
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 document.getElementById('labourRateDialogCM').open();
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-copy"></span>
+                    </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"

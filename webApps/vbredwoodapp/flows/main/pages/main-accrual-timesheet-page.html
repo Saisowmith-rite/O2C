@@ -68,25 +68,32 @@
 
     <!-- Timesheet table -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:12px;">
-        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
-          <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
-        </h2>
-        <span style="font-size:12px; color:var(--rw-slate);"
-              :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
-        <div style="flex:1;"></div>
-        <!-- Period filter — drives the month/year loaded below. The oj-form-layout
-             lives inside a fixed-width block wrapper (NOT directly in the flex row);
-             a form-layout placed straight into a flex row collapses in this build. -->
-        <div style="width:420px; flex:0 0 auto;">
-          <oj-form-layout max-columns="2" direction="row" label-edge="top" style="--oj-form-layout-column-gap:16px;">
-            <oj-select-single label-hint="Month" data="[[ $variables.monthOptionsADP ]]"
-                              value="{{ $variables.tsMonth }}" item-text="label" placeholder="Month"
-                              on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
-            <oj-select-single label-hint="Year" data="[[ $variables.yearOptionsADP ]]"
-                              value="{{ $variables.tsYear }}" item-text="label" placeholder="Year"
-                              on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
-          </oj-form-layout>
+      <!-- Filter row (per design): title + last-synced on the left, Month & Year
+           side-by-side on the right. Each select sits in its own single-column
+           oj-form-layout inside a fixed-width block so they render and align. -->
+      <div style="padding:18px 18px 16px; border-bottom:1px solid var(--rw-border); display:flex; align-items:flex-end; justify-content:space-between; gap:32px; flex-wrap:wrap;">
+        <div style="min-width:220px;">
+          <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+            <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
+          </h2>
+          <div style="margin-top:6px; font-size:12px; color:var(--rw-slate);"
+               :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></div>
+        </div>
+        <div style="display:flex; gap:16px; align-items:flex-end;">
+          <div style="width:190px;">
+            <oj-form-layout label-edge="top">
+              <oj-select-single label-hint="Month" data="[[ $variables.monthOptionsADP ]]"
+                                value="{{ $variables.tsMonth }}" item-text="label" placeholder="Month"
+                                on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+            </oj-form-layout>
+          </div>
+          <div style="width:190px;">
+            <oj-form-layout label-edge="top">
+              <oj-select-single label-hint="Year" data="[[ $variables.yearOptionsADP ]]"
+                                value="{{ $variables.tsYear }}" item-text="label" placeholder="Year"
+                                on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+            </oj-form-layout>
+          </div>
         </div>
       </div>
       <oj-bind-if test="[[ $variables.tsEditHint ]]">
