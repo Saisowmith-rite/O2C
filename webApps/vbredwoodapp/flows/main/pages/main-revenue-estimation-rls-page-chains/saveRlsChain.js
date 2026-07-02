@@ -133,15 +133,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
           });
           if (hcLineId && hcMonths.length) {
-            await Actions.callRest(context, {
-              endpoint:  'oc_estimation/saveRlsMonthly',
-              uriParams: { id: estimationId, line_id: hcLineId },
-              body:      { user: (context.$application.variables.currentEmail || 'system'), months: hcMonths }
+            // RAW fetch (not callRest) so the camelCase body reaches the backend
+            // verbatim — VBCS reshapes callRest bodies to the service schema, which
+            // was stripping periodYear/periodMonth/isOverride and saving nulls.
+            var hcResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + hcLineId + '/monthly/save', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system'), months: hcMonths })
             });
+            if (!hcResp.ok) {
+              var hcErrBody = null; try { hcErrBody = await hcResp.json(); } catch (e) {}
+              console.warn('[saveRls] monthly HC save HTTP ' + hcResp.status, hcErrBody);
+            }
           }
         } catch (hcErr) {
           console.warn('[saveRls] monthly HC override save non-fatal:', hcErr && hcErr.message);
         }
+
+        /* Recompute P&L so the KPI cards (Total Cost / Gross Revenue / Margin) reflect
+           the new headcount overrides — compute_pnl honors is_override='Y'. */
+        try {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system') })
+          });
+        } catch (pnlErr) { console.warn('[saveRls] PNL recompute non-fatal:', pnlErr && pnlErr.message); }
 
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',

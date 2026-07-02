@@ -128,21 +128,31 @@
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
 
-        <!-- Revenue-source selection: the radio choice sets the basis used to confirm
-             revenue (Timesheet = from Time, Milestone = from Milestone). -->
-        <div style="padding:14px 20px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
-          <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
-                       readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
-            <oj-option value="time">Timesheet</oj-option>
-            <oj-option value="milestone">Milestone</oj-option>
-          </oj-radioset>
+        <!-- Timesheet / Milestone are views (tabs); the radio on the right selects
+             which source is actually used to COMPUTE and confirm revenue. -->
+        <div style="display:flex; align-items:center; gap:16px; padding:0 20px; border-bottom:1px solid var(--rw-border); flex-wrap:wrap;">
+          <oj-tab-bar selection="{{ $variables.ad_capTab }}" display="all" edge="top" style="flex:1 1 260px;">
+            <ul>
+              <li id="cap_ts"><a href="#">Timesheet</a></li>
+              <li id="cap_ms"><a href="#">Milestone</a></li>
+            </ul>
+          </oj-tab-bar>
+          <div style="display:flex; align-items:center; gap:12px; padding:8px 0;">
+            <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
+            <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
+                         readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
+              <oj-option value="time">Timesheet</oj-option>
+              <oj-option value="milestone">Milestone</oj-option>
+            </oj-radioset>
+          </div>
         </div>
 
-        <!-- Timesheet tab → Revenue from Time -->
-        <oj-bind-if test="[[ $variables.capRevSource === 'time' ]]">
+        <!-- Timesheet tab → view of the Time-based rows -->
+        <oj-bind-if test="[[ $variables.ad_capTab === 'cap_ts' ]]">
         <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">
-          <span class="chip" style="background:#DCFCE7;color:#166534; margin-right:8px;">Revenue source: Time</span>
+          <span class="chip" :style="[[ $variables.capRevSource === 'time' ? 'background:#DCFCE7;color:#166534;' : 'background:#F1F5F9;color:#64748B;' ]]" style="margin-right:8px;">
+            <oj-bind-text value="[[ $variables.capRevSource === 'time' ? 'Revenue source: Time' : 'View only — not selected as source' ]]"></oj-bind-text>
+          </span>
           Capacity model: revenue = Billable Hrs × Rate. Edit Billable Hrs to recompute.
         </div>
         <div class="tbl-wrap" style="overflow-x:auto;">
@@ -195,11 +205,13 @@
         </div>
         </oj-bind-if>
 
-        <!-- Milestone tab → Revenue from Milestone -->
-        <oj-bind-if test="[[ $variables.capRevSource === 'milestone' ]]">
+        <!-- Milestone tab → view of the milestone rows -->
+        <oj-bind-if test="[[ $variables.ad_capTab === 'cap_ms' ]]">
           <div style="margin:14px 20px 14px;">
             <div style="font-size:12px; color:var(--rw-slate); margin-bottom:8px;">
-              <span class="chip" style="background:#DCFCE7;color:#166534; margin-right:8px;">Revenue source: Milestone</span>
+              <span class="chip" :style="[[ $variables.capRevSource === 'milestone' ? 'background:#DCFCE7;color:#166534;' : 'background:#F1F5F9;color:#64748B;' ]]" style="margin-right:8px;">
+                <oj-bind-text value="[[ $variables.capRevSource === 'milestone' ? 'Revenue source: Milestone' : 'View only — not selected as source' ]]"></oj-bind-text>
+              </span>
               Revenue = milestone amounts due this month.
             </div>
             <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:6px;">Milestones — This Month</div>

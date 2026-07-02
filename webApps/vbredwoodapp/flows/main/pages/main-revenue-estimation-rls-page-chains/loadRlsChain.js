@@ -144,6 +144,29 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.rlsADP.data = items;
 
+        /* Stored monthly-headcount OVERRIDES per line (is_override='Y') so the Monthly
+           Headcount summary reflects manual edits, not just resource_count × alloc%. */
+        var ovrByLine = {};
+        try {
+          var ovrResults = await Promise.all(items.map(function (it) {
+            if (it.line_id == null) return Promise.resolve(null);
+            return Actions.callRest(context, { endpoint: 'oc_estimation/getRlsMonthly', uriParams: { id: estimationId, line_id: it.line_id } })
+              .then(function (r) { return { lineId: it.line_id, resp: r }; })
+              .catch(function () { return null; });
+          }));
+          ovrResults.forEach(function (o) {
+            if (o && o.resp && o.resp.ok) {
+              var map = {};
+              ((o.resp.body && o.resp.body.items) || []).forEach(function (row) {
+                if (String(row.is_override) === 'Y') {
+                  map[Number(row.period_year) + '-' + Number(row.period_month)] = Number(row.headcount) || 0;
+                }
+              });
+              ovrByLine[o.lineId] = map;
+            }
+          });
+        } catch (e) { /* summary falls back to computed HC */ }
+
         /* Smart-search filter options — distinct values pulled straight from the loaded
            rows so each filter's selected value matches the row field exactly. */
         (function buildRlsFilterOptions() {
@@ -253,6 +276,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var oE   = iEnd   < mE ? iEnd   : mE;
             var days = Math.round((oE - oS) / 86400000) + 1;
             var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
+            /* Manual monthly-headcount override wins over the computed value. */
+            var lineOvr = ovrByLine[item.line_id];
+            if (lineOvr && Object.prototype.hasOwnProperty.call(lineOvr, m.year + '-' + m.month)) {
+              hc = Number(lineOvr[m.year + '-' + m.month]) || 0;
+            }
             row[m.field] = Math.round(((Number(row[m.field]) || 0) + hc) * 100) / 100;
           });
         });
