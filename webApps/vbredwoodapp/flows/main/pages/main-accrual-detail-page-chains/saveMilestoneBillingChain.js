@@ -27,8 +27,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!id) return true;
 
       var rows = $page.variables.msMilestones || [];
+      // Billable rows are those due (on/after due date, not yet billed). Already
+      // billed rows are locked and future ones aren't billable, so neither is sent.
       var items = rows
-        .filter(function (r) { return r.confirm_state === 'current' && r.milestone_id != null; })
+        .filter(function (r) { return r.confirm_state === 'due' && r.milestone_id != null; })
         .map(function (r) {
           var checked = !!(r.confirmArr && r.confirmArr.indexOf('yes') >= 0);
           return {

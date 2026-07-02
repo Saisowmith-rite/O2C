@@ -35,6 +35,8 @@
     "ad_accrualId":    { "type": "number", "defaultValue": null, "input": "none" },
     "ad_btgTotal":     { "type": "number", "defaultValue": null },
     "ad_btgToGo":      { "type": "number", "defaultValue": null },
+    "ad_estLiteStatus":   { "type": "string",  "defaultValue": "", "input": "none" },
+    "ad_estLiteApproved": { "type": "boolean", "defaultValue": false, "input": "none" },
 
     "tmRowsADP": {
       "type": "vb/ArrayDataProvider2",

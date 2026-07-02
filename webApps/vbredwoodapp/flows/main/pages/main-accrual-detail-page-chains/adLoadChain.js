@@ -183,11 +183,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       });
 
       // 3. Milestone snapshot (Milestone / Capacity models).
-      //    Each milestone's billing-confirmation is gated by where its DUE DATE
-      //    falls relative to the accrual month (BRD §4.5):
-      //      - due in a PRIOR month   → already billed: checked + locked
-      //      - due in the CURRENT month → open: PM may confirm billing this month
-      //      - due in a FUTURE month  → locked (cannot bill yet)
+      //    A milestone becomes billable ON OR AFTER its due date (i.e. the accrual
+      //    month is >= the due month), whether that due month is past or current.
+      //    Once billed/confirmed it is locked. States:
+      //      - 'billed' → already confirmed: checked + locked
+      //      - 'due'    → on/after due date, not yet billed: PM may confirm this month
+      //      - 'future' → before the due date: shown but locked (cannot bill yet)
       function dueYM(s) {
         if (!s) return null;
         var str = String(s);
@@ -210,15 +211,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var py = Number(header.period_year), pmo = Number(header.period_month);
           var msList = (msRes.body.items || []).map(function (m) {
             var ym = dueYM(m.due_date);
-            var state;
-            if (!ym)                                          state = 'future';
-            else if (ym.y < py || (ym.y === py && ym.m < pmo)) state = 'past';
-            else if (ym.y === py && ym.m === pmo)              state = 'current';
-            else                                               state = 'future';
-            var billed = m.is_billed === 'Y';
-            // Past milestones are treated as already billed; current keeps stored
-            // flag; future cannot be billed yet.
-            var confirmed = state === 'past' ? true : (state === 'current' ? billed : false);
+            // Already billed/confirmed (in this or any prior month) → locked.
+            var billed = (m.is_billed === 'Y') || !!m.billed_on ||
+                         (String(m.accrual_status || '').toLowerCase() === 'billed');
+            // Due reached when the accrual month is on/after the milestone's due month.
+            var dueReached = !!ym && (py > ym.y || (py === ym.y && pmo >= ym.m));
+            var state = billed ? 'billed' : (dueReached ? 'due' : 'future');
             return {
               milestone_id: m.milestone_id,
               name: m.milestone_name,
@@ -227,10 +225,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               amount_num: Number(m.amount) || 0,
               billed: billed ? 'Yes' : 'No',
               confirm_state: state,
-              status_label: state === 'past' ? 'Billed (prior month)' :
-                            state === 'current' ? 'Due this month' : 'Upcoming',
-              confirmArr: confirmed ? ['yes'] : [],
-              // Billing confirmation date (when the milestone was/was is confirmed).
+              status_label: state === 'billed' ? 'Billed' :
+                            state === 'due'    ? 'Due — confirm this month' : 'Upcoming',
+              confirmArr: billed ? ['yes'] : [],
+              // Billing confirmation date (when the milestone was confirmed).
               confirm_date: (m.confirmed_on || m.billed_on || '') ? String(m.confirmed_on || m.billed_on).substring(0, 10) : ''
             };
           });
@@ -253,37 +251,125 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       } catch (e) { /* leave defaults */ }
 
-      // 5. Balance to Go (BTG) table — BRD layout: 5 rows × Total Hours / Cost / Revenue.
-      //    Estimated figures use Corp Rate Master (cost/hr) and the Rate Card (bill rate/hr).
-      //    Only the current month's ACTUAL figures are derivable from the data loaded on this
-      //    page (the per-resource accrual lines). The remaining rows need the estimation's
-      //    monthly schedule and the project's historical/forward timesheets, which are not
-      //    loaded here — they are shown as "—" until that data is wired in.
-      (function buildBtg() {
+      // 5. Balance to Go (BTG) table — 5 rows × Total Hours / Cost / Revenue.
+      //    Estimate rows come from Estimation Lite (month-by-month efforts, cost/hr,
+      //    rate/hr) for the same project, split around the accrual month:
+      //      Estimated till previous month = Σ months before the accrual month
+      //      Current Month-estimate        = the accrual month
+      //      Balance estimate              = Σ months after the accrual month (to-go)
+      //    Actual rows come from timesheet hours (current month from the accrual
+      //    lines, prior months from getAccrualsByProject) costed at the ESTIMATED
+      //    cost/hr & rate/hr (BRD). Actual cells are flagged when they differ from
+      //    the matching estimate so the UI can highlight the variance.
+      {
         const DASH = '—';
         function num(n) {
           if (n === null || n === undefined || n === '') return DASH;
-          return Number(n).toLocaleString('en-US');
+          return Number(Math.round(n)).toLocaleString('en-US');
         }
+        function ne(a, b) { return Math.round(Number(a) || 0) !== Math.round(Number(b) || 0); }
+        var bpy = Number(header.period_year), bpm = Number(header.period_month);
 
-        // Current month ACTUAL: hours from timesheet, revenue from rate-card bill rate.
-        var curActualHrs = 0, curActualRev = 0, haveActual = false;
+        // Current month ACTUAL hours = total timesheet hours from the accrual lines.
+        var curActualHrs = 0, haveActual = false;
         lines.forEach(function (r) {
-          if (r.total_ts_hours != null)     { curActualHrs += Number(r.total_ts_hours) || 0;     haveActual = true; }
-          if (r.calculated_revenue != null) { curActualRev += Number(r.calculated_revenue) || 0; haveActual = true; }
+          if (r.total_ts_hours != null) { curActualHrs += Number(r.total_ts_hours) || 0; haveActual = true; }
         });
 
+        // Prior months' ACTUAL hours = Σ total_hours of this project's accruals for
+        // periods before the accrual month (migrations/62 adds total_hours).
+        var prevActualHrs = 0, haveActualPrev = false;
+        try {
+          if (header.project_id != null) {
+            const byProjRes = await Actions.callRest(context, {
+              endpoint: 'oc_accrual/getAccrualsByProject',
+              uriParams: { projectId: header.project_id }
+            });
+            if (byProjRes.ok) {
+              haveActualPrev = true;
+              ((byProjRes.body && byProjRes.body.items) || []).forEach(function (a) {
+                var y = Number(a.period_year), mo = Number(a.period_month);
+                if (y < bpy || (y === bpy && mo < bpm)) prevActualHrs += Number(a.total_hours) || 0;
+              });
+            }
+          }
+        } catch (e) { /* no prior actuals → row stays blank */ }
+
+        // Estimate rows from Estimation Lite, matched to this project by name.
+        var estPrev = { h: 0, c: 0, r: 0 }, estCur = { h: 0, c: 0, r: 0 }, estBal = { h: 0, c: 0, r: 0 };
+        var curCostPerHr = 0, curRatePerHr = 0;   // estimated rates (same across months)
+        var haveEst = false, estLiteStatus = '';
+        try {
+          var ORDS_BASE = $application && $application.variables && $application.variables.ordsBaseUrl;
+          var projName = String(header.project_name || '').toLowerCase();
+          if (ORDS_BASE && projName) {
+            var listResp = await fetch(ORDS_BASE + '/oc/estlite/estimations?nocache=' + header.accrual_id,
+              { credentials: 'include', headers: { 'Accept': 'application/json' } });
+            if (listResp.ok) {
+              var listBody = await listResp.json();
+              var match = ((listBody && listBody.items) || []).find(function (r) {
+                return String(r.project_name || '').toLowerCase() === projName;
+              });
+              if (match && match.ref) {
+                var detResp = await fetch(ORDS_BASE + '/oc/estlite/estimations/' + encodeURIComponent(match.ref),
+                  { credentials: 'include', headers: { 'Accept': 'application/json' } });
+                if (detResp.ok) {
+                  var detBody = await detResp.json();
+                  estLiteStatus = (detBody.header && detBody.header.status) || '';
+                  ((detBody && detBody.months) || []).forEach(function (mm) {
+                    var y = Number(mm.periodYear), mo = Number(mm.periodMonth);
+                    var eff = Number(mm.efforts) || 0;
+                    var cost = eff * (Number(mm.costPerHr) || 0);
+                    var rev  = eff * (Number(mm.ratePerHr) || 0);
+                    var bucket = (y < bpy || (y === bpy && mo < bpm)) ? estPrev
+                               : (y === bpy && mo === bpm)            ? estCur
+                               :                                        estBal;
+                    bucket.h += eff; bucket.c += cost; bucket.r += rev;
+                    if (y === bpy && mo === bpm) { curCostPerHr = Number(mm.costPerHr) || 0; curRatePerHr = Number(mm.ratePerHr) || 0; }
+                    haveEst = true;
+                  });
+                }
+              }
+            }
+          }
+        } catch (e) { /* leave estimate rows blank on any failure */ }
+
+        // Expose the estimation approval state so Confirm can be gated (BRD).
+        $page.variables.ad_estLiteStatus   = estLiteStatus;
+        $page.variables.ad_estLiteApproved = (String(estLiteStatus).toLowerCase() === 'approved');
+
+        function eH(v) { return haveEst ? num(v) : DASH; }
+        function eM(v) { return haveEst ? money(sym, Math.round(v)) : DASH; }
+
+        // Actual-till-previous & current-actual numeric values (est rates on actual hrs).
+        var apCost = prevActualHrs * curCostPerHr, apRev = prevActualHrs * curRatePerHr;
+        var caCost = curActualHrs * curCostPerHr,  caRev = curActualHrs * curRatePerHr;
+
         $page.variables.btgRowsADP.data = [
-          { label: 'Estimated till previous month', strong: false, hours: DASH, cost: DASH, revenue: DASH },
-          { label: 'Actual till previous month',    strong: false, hours: DASH, cost: DASH, revenue: DASH },
-          { label: 'Current Month-estimate',        strong: false, hours: DASH, cost: DASH, revenue: DASH },
+          { label: 'Estimated till previous month', strong: false,
+            hours: eH(estPrev.h), cost: eM(estPrev.c), revenue: eM(estPrev.r) },
+          { label: 'Actual till previous month',    strong: false,
+            hours:   haveActualPrev ? num(prevActualHrs) : DASH,
+            cost:    (haveActualPrev && curCostPerHr) ? money(sym, Math.round(apCost)) : DASH,
+            revenue: (haveActualPrev && curRatePerHr) ? money(sym, Math.round(apRev)) : DASH,
+            hoursVar: haveActualPrev && haveEst && ne(prevActualHrs, estPrev.h),
+            costVar:  haveActualPrev && haveEst && curCostPerHr && ne(apCost, estPrev.c),
+            revVar:   haveActualPrev && haveEst && curRatePerHr && ne(apRev, estPrev.r) },
+          { label: 'Current Month-estimate',        strong: false,
+            hours: eH(estCur.h), cost: eM(estCur.c), revenue: eM(estCur.r) },
           { label: 'Current Month-actual',          strong: false,
+            // BRD: actual cost = actual hours × estimated cost/hr;
+            //      actual revenue = actual hours × estimated rate/hr.
             hours:   haveActual ? num(curActualHrs) : DASH,
-            cost:    DASH,
-            revenue: haveActual ? money(sym, curActualRev) : DASH },
-          { label: 'Balance estimate',              strong: true,  hours: DASH, cost: DASH, revenue: DASH }
+            cost:    (haveActual && curCostPerHr) ? money(sym, Math.round(caCost)) : DASH,
+            revenue: (haveActual && curRatePerHr) ? money(sym, Math.round(caRev)) : DASH,
+            hoursVar: haveActual && haveEst && ne(curActualHrs, estCur.h),
+            costVar:  haveActual && haveEst && curCostPerHr && ne(caCost, estCur.c),
+            revVar:   haveActual && haveEst && curRatePerHr && ne(caRev, estCur.r) },
+          { label: 'Balance estimate',              strong: true,
+            hours: eH(estBal.h), cost: eM(estBal.c), revenue: eM(estBal.r) }
         ];
-      })();
+      }
 
       await Actions.callChain(context, { chain: 'capRecalcChain' });
 
