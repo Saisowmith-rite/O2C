@@ -77,6 +77,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
 
+      /* Monthly headcount overrides — read the ACTUAL grid inputs (data-month-id) so an
+         edit is captured regardless of any binding/event quirk. A month is an override
+         when its box value differs from the model's auto value. Sent INSIDE the line so
+         the upsert handler stores it in oc_est_rls_monthly (one call, one place). */
+      var hcMonthMeta = {};
+      (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
+        (b.months || []).forEach(function (m) {
+          hcMonthMeta[m.monthId] = {
+            py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
+            value: String(Math.round(Number(m.value) || 0)),
+            ovr: (m.isOverride === 'Y') ? 'Y' : 'N'
+          };
+        });
+      });
+      try {
+        var hcInputs = document.querySelectorAll('input[data-month-id]');
+        for (var qi = 0; qi < hcInputs.length; qi++) {
+          var elx = hcInputs[qi];
+          var mm  = hcMonthMeta[elx.getAttribute('data-month-id')];
+          if (!mm) continue;
+          var dv = Math.round(Number(elx.value));
+          if (isNaN(dv)) continue;
+          if (String(dv) !== mm.value) { mm.value = String(dv); mm.ovr = 'Y'; }
+        }
+      } catch (domErr) { /* fall back to model-flagged overrides */ }
+      var hcMonths = [];
+      Object.keys(hcMonthMeta).forEach(function (mid) {
+        var mm = hcMonthMeta[mid];
+        if (mm.ovr === 'Y' && mm.py && mm.pm) {
+          var vv = Math.round(Number(mm.value)); if (isNaN(vv) || vv < 1) vv = 1;
+          hcMonths.push({ periodYear: mm.py, periodMonth: mm.pm, monthIndex: mm.mi, headcount: vv, isOverride: 'Y' });
+        }
+      });
+
       var body = {
         lines: [line],
         user:  (context.$application.variables.currentEmail || '')
@@ -108,68 +142,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        /* Persist edited monthly headcount OVERRIDES (whole numbers) so they survive
-           reload and feed the P&L — compute_pnl uses stored headcount when is_override='Y'.
-           Only user-edited months are sent as overrides; untouched months stay auto. */
-        try {
-          var hcLineId = isEdit ? editRow.line_id : null;
+        /* Persist monthly headcount overrides via the dedicated saveRlsMonthly
+           endpoint (the original, purpose-built handler → oc_est_rls_monthly).
+           Resolve the line id (known on edit; looked up by line_no for a new line). */
+        if (hcMonths.length) {
+          var hcLineId = isEdit ? (editRow && editRow.line_id) : null;
           if (!hcLineId) {
-            var lr = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
-            if (lr.ok) {
-              var found = ((lr.body && lr.body.items) || []).find(function (l) { return Number(l.line_no) === Number(nextLineNo); });
-              if (found) { hcLineId = found.line_id; }
-            }
+            try {
+              var lr = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
+              if (lr.ok) {
+                var found = ((lr.body && lr.body.items) || []).find(function (l) { return Number(l.line_no) === Number(nextLineNo); });
+                if (found) { hcLineId = found.line_id; }
+              }
+            } catch (lrErr) { /* handled below */ }
           }
-          /* Build the override list. Read the ACTUAL DOM inputs (data-month-id) as the
-             source of truth for the shown year, so an edit is captured even if its
-             change event never reached the model. A month is an override when its DOM
-             value differs from the model's (auto/loaded) value; already-flagged model
-             overrides are kept too. */
-          var monthMeta = {};
-          (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
-            (b.months || []).forEach(function (m) {
-              monthMeta[m.monthId] = {
-                py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
-                value: String(Math.round(Number(m.value) || 0)),
-                ovr: (m.isOverride === 'Y') ? 'Y' : 'N'
-              };
-            });
-          });
-          try {
-            var hcInputs = document.querySelectorAll('input[data-month-id]');
-            for (var qi = 0; qi < hcInputs.length; qi++) {
-              var elx = hcInputs[qi];
-              var midx = elx.getAttribute('data-month-id');
-              var mm = monthMeta[midx];
-              if (!mm) continue;
-              var dv = Math.round(Number(elx.value));
-              if (isNaN(dv)) continue;
-              if (String(dv) !== mm.value) { mm.value = String(dv); mm.ovr = 'Y'; }  // user edit
-            }
-          } catch (domErr) { /* fall back to model-flagged overrides only */ }
-
-          var hcMonths = [];
-          Object.keys(monthMeta).forEach(function (mid) {
-            var mm = monthMeta[mid];
-            if (mm.ovr === 'Y' && mm.py && mm.pm) {
-              var vv = Math.round(Number(mm.value)); if (isNaN(vv) || vv < 1) vv = 1;
-              hcMonths.push({ periodYear: mm.py, periodMonth: mm.pm, monthIndex: mm.mi, headcount: vv, isOverride: 'Y' });
-            }
-          });
           if (!hcLineId) {
             await Actions.fireNotificationEvent(context, {
-              summary: 'Headcount not saved', message: 'Could not resolve the resource line id to save monthly headcount.',
-              type: 'warning', displayMode: 'transient'
-            });
-          } else if (hcMonths.length === 0) {
-            await Actions.fireNotificationEvent(context, {
-              summary: 'No headcount edits', message: 'No edited months to save (edit a month value before saving).',
+              summary: 'Headcount not saved', message: 'Could not resolve the resource line id.',
               type: 'warning', displayMode: 'transient'
             });
           } else {
-            // RAW fetch (not callRest) so the camelCase body reaches the backend
-            // verbatim — VBCS reshapes callRest bodies to the service schema, which
-            // was stripping periodYear/periodMonth/isOverride and saving nulls.
             var hcResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + hcLineId + '/monthly/save', {
               method: 'POST', credentials: 'include',
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -178,21 +170,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             if (!hcResp.ok) {
               var hcErrBody = ''; try { hcErrBody = JSON.stringify(await hcResp.json()); } catch (e) {}
               await Actions.fireNotificationEvent(context, {
-                summary: 'Headcount save failed (' + hcResp.status + ')',
-                message: hcErrBody || ('HTTP ' + hcResp.status),
+                summary: 'Headcount save failed (' + hcResp.status + ')', message: hcErrBody || ('HTTP ' + hcResp.status),
                 type: 'error', displayMode: 'transient'
               });
             }
           }
-        } catch (hcErr) {
-          await Actions.fireNotificationEvent(context, {
-            summary: 'Headcount save error', message: (hcErr && hcErr.message) || 'Unknown error saving monthly headcount.',
-            type: 'error', displayMode: 'transient'
-          });
         }
 
-        /* Recompute P&L so the KPI cards (Total Cost / Gross Revenue / Margin) reflect
-           the new headcount overrides — compute_pnl honors is_override='Y'. */
+        /* Recompute P&L so the KPI cards reflect the new headcount — compute_pnl
+           honors is_override='Y'. */
         try {
           await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',
