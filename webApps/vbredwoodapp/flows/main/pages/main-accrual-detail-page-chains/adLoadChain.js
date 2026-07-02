@@ -267,15 +267,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
         var bpy = Number(header.period_year), bpm = Number(header.period_month);
 
-        // Current month ACTUAL: hours from timesheet, revenue from rate-card bill rate.
-        var curActualHrs = 0, curActualRev = 0, haveActual = false;
+        // Resource Allocation cost rates (per-resource corp cost/hr) — the source
+        // for actual cost, keyed by allocation_id (each accrual line carries one).
+        var allocCost = {};
+        try {
+          if (header.project_id != null) {
+            const resResp = await Actions.callRest(context, {
+              endpoint: 'oc_accrual/getProjectResources',
+              uriParams: { id: header.project_id }
+            });
+            if (resResp.ok) {
+              ((resResp.body && resResp.body.items) || []).forEach(function (a) {
+                if (a.allocation_id != null && a.corp_cost_per_hr != null) {
+                  allocCost[a.allocation_id] = Number(a.corp_cost_per_hr) || 0;
+                }
+              });
+            }
+          }
+        } catch (e) { /* no resource cost → fall back to est-lite cost/hr below */ }
+
+        // Current month ACTUAL: hours & revenue from the accrual lines; cost = each
+        // resource's actual hours × its Resource Allocation corp cost/hr.
+        var curActualHrs = 0, curActualRev = 0, curActualCost = 0;
+        var haveActual = false, haveActualCost = false;
         lines.forEach(function (r) {
-          if (r.total_ts_hours != null)     { curActualHrs += Number(r.total_ts_hours) || 0;     haveActual = true; }
-          if (r.calculated_revenue != null) { curActualRev += Number(r.calculated_revenue) || 0; haveActual = true; }
+          var hrs = Number(r.total_ts_hours) || 0;
+          if (r.total_ts_hours != null)     { curActualHrs += hrs;                                haveActual = true; }
+          if (r.calculated_revenue != null) { curActualRev += Number(r.calculated_revenue) || 0;  haveActual = true; }
+          var rate = allocCost[r.allocation_id];
+          if (rate != null) { curActualCost += hrs * rate; haveActualCost = true; }
         });
 
         // Estimate rows from Estimation Lite, matched to this project by name.
         var estPrev = { h: 0, c: 0, r: 0 }, estCur = { h: 0, c: 0, r: 0 }, estBal = { h: 0, c: 0, r: 0 };
+        var curCostPerHr = 0;  // current-month cost/hr → used to cost the actual hours
         var haveEst = false;
         try {
           var ORDS_BASE = $application && $application.variables && $application.variables.ordsBaseUrl;
@@ -302,6 +327,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                                : (y === bpy && mo === bpm)            ? estCur
                                :                                        estBal;
                     bucket.h += eff; bucket.c += cost; bucket.r += rev;
+                    if (y === bpy && mo === bpm) curCostPerHr = Number(mm.costPerHr) || 0;
                     haveEst = true;
                   });
                 }
@@ -321,7 +347,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             hours: eH(estCur.h), cost: eM(estCur.c), revenue: eM(estCur.r) },
           { label: 'Current Month-actual',          strong: false,
             hours:   haveActual ? num(curActualHrs) : DASH,
-            cost:    DASH,
+            // Actual cost from Resource Allocation (per-resource corp cost/hr × actual
+            // hours). Falls back to the month's est-lite cost/hr only if no allocation
+            // cost is available for any resource.
+            cost:    haveActualCost ? money(sym, Math.round(curActualCost))
+                     : (haveActual && curCostPerHr) ? money(sym, Math.round(curActualHrs * curCostPerHr))
+                     : DASH,
             revenue: haveActual ? money(sym, curActualRev) : DASH },
           { label: 'Balance estimate',              strong: true,
             hours: eH(estBal.h), cost: eM(estBal.c), revenue: eM(estBal.r) }

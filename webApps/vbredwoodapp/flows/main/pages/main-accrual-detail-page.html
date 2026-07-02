@@ -267,11 +267,6 @@
         <!-- Tab: Milestones (billing milestones) -->
         <oj-bind-if test="[[ $variables.ad_msTab === 'milestones' ]]">
           <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billing Milestones</div>
-          <div style="margin:0 20px 8px; font-size:12px; color:var(--rw-slate);">
-            All milestones from the estimate. Confirm billing for any milestone <strong>on or after its due date</strong>;
-            already-billed milestones are locked and future-dated ones are not yet billable. The confirmation date
-            is set automatically when you click <strong>Confirm Revenue</strong>.
-          </div>
           <div class="tbl-wrap" style="margin:0 20px;">
             <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
               columns='[
