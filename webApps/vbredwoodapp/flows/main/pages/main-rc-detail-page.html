@@ -985,16 +985,17 @@
             <oj-table
               id="labourRatesTableCap"
               aria-label="Labour Rates Table"
+              columns-default='{"resizable": {"width": "enabled"}}'
               data="[[ $variables.labourLinesADP ]]"
               columns='[
-                {"headerText": "Client Role",          "field": "clientRole",                                "sortable": "disabled"},
+                {"headerText": "Client Role",          "field": "clientRole",         "width": "240px",      "sortable": "disabled"},
                 {"headerText": "Country",              "field": "country",            "width": "120px",      "sortable": "disabled"},
                 {"headerText": "Effective Start Date", "template": "labourStartTemplate", "width": "160px",   "sortable": "disabled"},
                 {"headerText": "Effective End Date",   "template": "labourEndTemplate",   "width": "160px",   "sortable": "disabled"},
                 {"headerText": "UOM Bill Rate",        "field": "uomBillRate",        "width": "120px",      "sortable": "disabled"},
                 {"headerText": "UOM Billable Hours",   "template": "labourConvHoursTemplate",   "width": "160px", "sortable": "disabled"},
                 {"headerText": "Bill Rate Per Hour",   "template": "labourRatePerHourTemplate", "width": "160px", "sortable": "disabled"},
-                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "120px", "sortable": "disabled"}
+                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "160px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
