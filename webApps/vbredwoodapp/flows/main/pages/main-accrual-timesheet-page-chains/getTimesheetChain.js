@@ -196,14 +196,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                      '. Click View on a row for daily lines.',
             type: 'confirmation', displayMode: 'transient'
           });
+        } else if (!ok && notAllocated.length && !handlerMissing && !networkErr && !otherReasons.length) {
+          // No timesheet data available for any resource this period — Sync Time
+          // already pulls the allocations, so keep the message plain.
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Timesheet',
+            message: 'Resources Timesheet not available',
+            type: 'warning', displayMode: 'transient'
+          });
         } else {
-          // Build a specific, actionable reason instead of a bare failure count.
+          // Mixed / other failures — surface the specific reason(s).
           var parts = [];
-          if (notAllocated.length) {
-            var shown = notAllocated.slice(0, 3).join(', ') + (notAllocated.length > 3 ? ' and ' + (notAllocated.length - 3) + ' more' : '');
-            parts.push(notAllocated.length + ' resource' + (notAllocated.length === 1 ? ' is' : 's are') +
-                       ' not allocated to this project (' + shown + '). Open Resource Allocation → “Get Resources” for this project, then Sync Time again.');
-          }
+          if (notAllocated.length) parts.push('Resources Timesheet not available');
           if (handlerMissing) parts.push('The timesheet import service was not found (endpoint not deployed) — contact your administrator.');
           if (networkErr) parts.push('Could not reach the import service (network / CORS).');
           if (otherReasons.length) parts.push(otherReasons.slice(0, 2).join('; '));
@@ -212,7 +216,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             summary: ok ? 'Synced with issues' : 'Timesheet not synced',
             message: resNote +
                      (ok ? 'Synced time for ' + ok + ' resource' + (ok === 1 ? '' : 's') + '; ' : '') +
-                     fail + ' could not be synced. ' + (parts.join(' ') || 'Unknown error.'),
+                     (parts.join(' ') || 'Unknown error.'),
             type: ok ? 'warning' : 'error', displayMode: ok ? 'transient' : 'persist'
           });
         }
