@@ -140,13 +140,7 @@
 
         <!-- Timesheet tab → view of the Time-based rows -->
         <oj-bind-if test="[[ $variables.ad_capTab === 'cap_ts' ]]">
-        <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">
-          <span class="chip" :style="[[ $variables.capRevSource === 'time' ? 'background:#DCFCE7;color:#166534;' : 'background:#F1F5F9;color:#64748B;' ]]" style="margin-right:8px;">
-            <oj-bind-text value="[[ $variables.capRevSource === 'time' ? 'Revenue source: Time' : 'View only — not selected as source' ]]"></oj-bind-text>
-          </span>
-          Capacity model: revenue = Billable Hrs × Rate. Edit Billable Hrs to recompute.
-        </div>
-        <div class="tbl-wrap" style="overflow-x:auto;">
+        <div class="tbl-wrap" style="overflow-x:auto; margin-top:14px;">
           <oj-table id="capTable" aria-label="Capacity Accrual" data="[[ $variables.capRowsADP ]]" style="width:100%; min-width:1480px;"
             columns='[
               {"headerText":"Emp ID","field":"emp_id","width":"90px"},
@@ -156,12 +150,12 @@
               {"headerText":"Cap Type","field":"cap_type","width":"100px"},
               {"headerText":"Cap Hrs","field":"cap_hrs","width":"90px"},
               {"headerText":"Total TS Hrs","field":"total_ts","width":"110px"},
-              {"headerText":"Billable Hrs (editable)","template":"billTmpl","width":"170px","sortable":"disabled"},
-              {"headerText":"Non-Billable Hrs (editable)","template":"nonbillTmpl","width":"190px","sortable":"disabled"},
+              {"headerText":"Billable Hrs","template":"billTmpl","width":"170px","sortable":"disabled"},
+              {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"190px","sortable":"disabled"},
               {"headerText":"Calculated Revenue","template":"revTmpl","width":"150px","sortable":"disabled"}
             ]'>
             <template slot="billTmpl" data-oj-as="cell">
-              <oj-input-number value="{{ $variables.capRows[cell.index].billable }}" min="0" step="1" style="max-width:110px;"
+              <oj-input-text value="{{ $variables.capRows[cell.index].billable }}" style="max-width:110px;"
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
@@ -173,10 +167,10 @@
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;
-                               } ]]"></oj-input-number>
+                               } ]]"></oj-input-text>
             </template>
             <template slot="nonbillTmpl" data-oj-as="cell">
-              <oj-input-number value="{{ $variables.capRows[cell.index].nonbill }}" min="0" step="1" style="max-width:110px;"
+              <oj-input-text value="{{ $variables.capRows[cell.index].nonbill }}" style="max-width:110px;"
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
@@ -188,7 +182,7 @@
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;
-                               } ]]"></oj-input-number>
+                               } ]]"></oj-input-text>
             </template>
             <template slot="rateTmpl" data-oj-as="cell"><oj-bind-text value="[[ '$' + cell.row.rate ]]"></oj-bind-text></template>
             <template slot="revTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ $page.functions.fmtMoney('$', ($variables.capRows[cell.index].billable||0) * ($variables.capRows[cell.index].rate||0)) ]]"></oj-bind-text></strong></template>
@@ -199,12 +193,6 @@
         <!-- Milestone tab → view of the milestone rows -->
         <oj-bind-if test="[[ $variables.ad_capTab === 'cap_ms' ]]">
           <div style="margin:14px 20px 14px;">
-            <div style="font-size:12px; color:var(--rw-slate); margin-bottom:8px;">
-              <span class="chip" :style="[[ $variables.capRevSource === 'milestone' ? 'background:#DCFCE7;color:#166534;' : 'background:#F1F5F9;color:#64748B;' ]]" style="margin-right:8px;">
-                <oj-bind-text value="[[ $variables.capRevSource === 'milestone' ? 'Revenue source: Milestone' : 'View only — not selected as source' ]]"></oj-bind-text>
-              </span>
-              Revenue = milestone amounts due this month.
-            </div>
             <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate); margin-bottom:6px;">Milestones — This Month</div>
             <div class="tbl-wrap">
               <oj-table id="capMileTable" aria-label="Milestones this month" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
