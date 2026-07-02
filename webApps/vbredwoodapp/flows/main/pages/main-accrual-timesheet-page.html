@@ -11,18 +11,6 @@
     <!-- Toolbar -->
     <div class="rw-page-toolbar" style="padding-top:32px; align-items:flex-end; gap:12px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
-      <div style="min-width:130px;">
-        <oj-select-single label-hint="Month" label-edge="top" data="[[ $variables.monthOptionsADP ]]"
-                          value="{{ $variables.tsMonth }}" item-text="label"
-                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
-      </div>
-      <div style="min-width:120px;">
-        <!-- Year is limited to the project's start–end years; Month options are
-             constrained per selected year in tsSelectProjectChain. -->
-        <oj-select-single label-hint="Year" label-edge="top" data="[[ $variables.yearOptionsADP ]]"
-                          value="{{ $variables.tsYear }}" item-text="label"
-                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
-      </div>
       <div style="flex:1;"></div>
       <!-- Sync Time: only while the period is editable (Draft, or Submitted + reopened for resubmit). -->
       <oj-bind-if test="[[ $variables.tsEditMode ]]">
@@ -80,13 +68,26 @@
 
     <!-- Timesheet table -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:12px;">
-        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:flex-end; gap:12px;">
+        <h2 style="margin:0 0 6px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
           <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
         </h2>
-        <div style="flex:1;"></div>
-        <span style="font-size:12px; color:var(--rw-slate);"
+        <span style="font-size:12px; color:var(--rw-slate); margin-bottom:8px;"
               :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
+        <div style="flex:1;"></div>
+        <!-- Period filter — drives the month/year loaded below. Month options are
+             constrained per selected year, Year to the project's start–end years
+             (built in tsSelectProjectChain). -->
+        <div style="min-width:130px;">
+          <oj-select-single label-hint="Month" label-edge="top" data="[[ $variables.monthOptionsADP ]]"
+                            value="{{ $variables.tsMonth }}" item-text="label"
+                            on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+        </div>
+        <div style="min-width:100px;">
+          <oj-select-single label-hint="Year" label-edge="top" data="[[ $variables.yearOptionsADP ]]"
+                            value="{{ $variables.tsYear }}" item-text="label"
+                            on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+        </div>
       </div>
       <oj-bind-if test="[[ $variables.tsEditHint ]]">
         <div style="padding:8px 18px; font-size:12px; color:var(--rw-slate); background:var(--rw-oyster); border-bottom:1px solid var(--rw-border);">

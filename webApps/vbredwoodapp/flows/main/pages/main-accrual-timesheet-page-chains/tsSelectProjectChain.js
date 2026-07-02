@@ -90,7 +90,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
-      $page.variables.tsToolbarTitle = 'Timesheet — ' + MON[mo - 1] + ' ' + yr + ' · ' + name;
+      // Month/year now live in the header filter, so the title only carries the project.
+      $page.variables.tsToolbarTitle = 'Timesheet · ' + name;
 
       try {
         const response = await Actions.callRest(context, {

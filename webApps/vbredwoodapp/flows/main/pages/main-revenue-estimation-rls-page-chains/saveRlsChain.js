@@ -77,38 +77,39 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
 
-      /* Monthly headcount overrides — read the ACTUAL grid inputs (data-month-id) so an
-         edit is captured regardless of any binding/event quirk. A month is an override
-         when its box value differs from the model's auto value. Sent INSIDE the line so
-         the upsert handler stores it in oc_est_rls_monthly (one call, one place). */
-      var hcMonthMeta = {};
+      /* Monthly headcount to persist. Read the ACTUAL grid <input> boxes BY POSITION
+         (they render in newRls_hcView order) — this captures exactly what is on screen
+         at save time, with no dependency on data-attributes or change events. The shown
+         year's boxes are sent as overrides; any previously-saved overrides for OTHER
+         (non-visible) years are preserved from the model. */
+      var hcCap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      var hcByKey = {};
       (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
         (b.months || []).forEach(function (m) {
-          hcMonthMeta[m.monthId] = {
-            py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
-            value: String(Math.round(Number(m.value) || 0)),
-            ovr: (m.isOverride === 'Y') ? 'Y' : 'N'
-          };
+          if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
+            hcByKey[m.periodYear + '-' + m.periodMonth] = {
+              py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
+              hc: Math.round(Number(m.value) || 0)
+            };
+          }
         });
       });
       try {
-        var hcInputs = document.querySelectorAll('input[data-month-id]');
-        for (var qi = 0; qi < hcInputs.length; qi++) {
-          var elx = hcInputs[qi];
-          var mm  = hcMonthMeta[elx.getAttribute('data-month-id')];
-          if (!mm) continue;
-          var dv = Math.round(Number(elx.value));
-          if (isNaN(dv)) continue;
-          if (String(dv) !== mm.value) { mm.value = String(dv); mm.ovr = 'Y'; }
+        var hcView = $page.variables.newRls_hcView || [];
+        var hcBoxes = document.querySelectorAll('input.hc-cell-input');
+        for (var bi = 0; bi < hcBoxes.length && bi < hcView.length; bi++) {
+          var vm = hcView[bi];
+          if (!vm || !vm.periodYear || !vm.periodMonth) continue;
+          var hv = Math.round(Number(hcBoxes[bi].value));
+          if (isNaN(hv) || hv < 1) hv = 1; if (hv > hcCap) hv = hcCap;
+          hcByKey[vm.periodYear + '-' + vm.periodMonth] = {
+            py: vm.periodYear, pm: vm.periodMonth, mi: vm.monthIndex || 1, hc: hv
+          };
         }
-      } catch (domErr) { /* fall back to model-flagged overrides */ }
-      var hcMonths = [];
-      Object.keys(hcMonthMeta).forEach(function (mid) {
-        var mm = hcMonthMeta[mid];
-        if (mm.ovr === 'Y' && mm.py && mm.pm) {
-          var vv = Math.round(Number(mm.value)); if (isNaN(vv) || vv < 1) vv = 1;
-          hcMonths.push({ periodYear: mm.py, periodMonth: mm.pm, monthIndex: mm.mi, headcount: vv, isOverride: 'Y' });
-        }
+      } catch (domErr) { /* fall back to model overrides only */ }
+      var hcMonths = Object.keys(hcByKey).map(function (k) {
+        var o = hcByKey[k];
+        return { periodYear: o.py, periodMonth: o.pm, monthIndex: o.mi, headcount: o.hc, isOverride: 'Y' };
       });
 
       var body = {
