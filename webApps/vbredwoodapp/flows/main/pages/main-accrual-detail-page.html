@@ -244,7 +244,6 @@
 
         <!-- Tab: Timesheet (per-resource P×Q) -->
         <oj-bind-if test="[[ $variables.ad_msTab === 'timesheet' ]]">
-          <div style="padding:14px 20px 6px; font-size:12px; color:var(--rw-slate);">Milestone model: revenue is computed as P×Q from milestones achieved.</div>
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table id="msTable" aria-label="Milestone Accrual" data="[[ $variables.msRowsADP ]]" style="width:100%; min-width:1530px;"
               columns='[
@@ -331,9 +330,6 @@
                       :title="[[ cell.row.revVar ? 'Actual differs from estimated revenue' : '' ]]"><oj-bind-text value="[[ cell.row.revenue ]]"></oj-bind-text></span>
               </template>
             </oj-table>
-          </div>
-          <div style="margin:6px 20px 0; font-size:11px; color:#94A3B8;">
-            <span style="color:#DC2626; font-weight:700;">Red</span> = actual differs from the estimate for that row.
           </div>
           <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
             <label class="form-label">PM Confirmation</label>
