@@ -120,19 +120,53 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               if (found) { hcLineId = found.line_id; }
             }
           }
-          var hcMonths = [];
+          /* Build the override list. Read the ACTUAL DOM inputs (data-month-id) as the
+             source of truth for the shown year, so an edit is captured even if its
+             change event never reached the model. A month is an override when its DOM
+             value differs from the model's (auto/loaded) value; already-flagged model
+             overrides are kept too. */
+          var monthMeta = {};
           (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
             (b.months || []).forEach(function (m) {
-              if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
-                hcMonths.push({
-                  periodYear:  m.periodYear, periodMonth: m.periodMonth,
-                  monthIndex:  m.monthIndex || 1,
-                  headcount:   Math.round(Number(m.value) || 0), isOverride: 'Y'
-                });
-              }
+              monthMeta[m.monthId] = {
+                py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
+                value: String(Math.round(Number(m.value) || 0)),
+                ovr: (m.isOverride === 'Y') ? 'Y' : 'N'
+              };
             });
           });
-          if (hcLineId && hcMonths.length) {
+          try {
+            var hcInputs = document.querySelectorAll('input[data-month-id]');
+            for (var qi = 0; qi < hcInputs.length; qi++) {
+              var elx = hcInputs[qi];
+              var midx = elx.getAttribute('data-month-id');
+              var mm = monthMeta[midx];
+              if (!mm) continue;
+              var dv = Math.round(Number(elx.value));
+              if (isNaN(dv)) continue;
+              if (String(dv) !== mm.value) { mm.value = String(dv); mm.ovr = 'Y'; }  // user edit
+            }
+          } catch (domErr) { /* fall back to model-flagged overrides only */ }
+
+          var hcMonths = [];
+          Object.keys(monthMeta).forEach(function (mid) {
+            var mm = monthMeta[mid];
+            if (mm.ovr === 'Y' && mm.py && mm.pm) {
+              var vv = Math.round(Number(mm.value)); if (isNaN(vv) || vv < 1) vv = 1;
+              hcMonths.push({ periodYear: mm.py, periodMonth: mm.pm, monthIndex: mm.mi, headcount: vv, isOverride: 'Y' });
+            }
+          });
+          if (!hcLineId) {
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Headcount not saved', message: 'Could not resolve the resource line id to save monthly headcount.',
+              type: 'warning', displayMode: 'transient'
+            });
+          } else if (hcMonths.length === 0) {
+            await Actions.fireNotificationEvent(context, {
+              summary: 'No headcount edits', message: 'No edited months to save (edit a month value before saving).',
+              type: 'warning', displayMode: 'transient'
+            });
+          } else {
             // RAW fetch (not callRest) so the camelCase body reaches the backend
             // verbatim — VBCS reshapes callRest bodies to the service schema, which
             // was stripping periodYear/periodMonth/isOverride and saving nulls.
@@ -142,12 +176,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system'), months: hcMonths })
             });
             if (!hcResp.ok) {
-              var hcErrBody = null; try { hcErrBody = await hcResp.json(); } catch (e) {}
-              console.warn('[saveRls] monthly HC save HTTP ' + hcResp.status, hcErrBody);
+              var hcErrBody = ''; try { hcErrBody = JSON.stringify(await hcResp.json()); } catch (e) {}
+              await Actions.fireNotificationEvent(context, {
+                summary: 'Headcount save failed (' + hcResp.status + ')',
+                message: hcErrBody || ('HTTP ' + hcResp.status),
+                type: 'error', displayMode: 'transient'
+              });
             }
           }
         } catch (hcErr) {
-          console.warn('[saveRls] monthly HC override save non-fatal:', hcErr && hcErr.message);
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Headcount save error', message: (hcErr && hcErr.message) || 'Unknown error saving monthly headcount.',
+            type: 'error', displayMode: 'transient'
+          });
         }
 
         /* Recompute P&L so the KPI cards (Total Cost / Gross Revenue / Margin) reflect
