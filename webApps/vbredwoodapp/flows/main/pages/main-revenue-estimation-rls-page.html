@@ -476,17 +476,16 @@
                       <oj-bind-text value="[[ $current.data.label ]]"></oj-bind-text>
                     </div>
                     <div style="height:44px; display:flex; align-items:center; justify-content:center; padding:0 6px;">
-                      <oj-input-text value="[[ $current.data.value ]]" style="width:66px;"
+                      <!-- TWO-WAY binding so the input holds & writes back its own value
+                           (a one-way binding makes JET re-assert the old value = revert). -->
+                      <oj-input-text value="{{ $current.data.value }}" style="width:66px;"
                                      on-value-changed="[[ function(ev){
-                                       if (!ev || !ev.detail || ev.detail.value == null || ev.detail.value === ev.detail.previousValue) return;
+                                       if (!ev || !ev.detail || ev.detail.value === ev.detail.previousValue) return;
                                        var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                                       var raw = Math.round(Number(ev.detail.value));
-                                       var v = raw; if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
-                                       $current.data.value = String(v);
+                                       var v = Math.round(Number(ev.detail.value));
+                                       if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                                       if (String(v) !== String(ev.detail.value)) { $current.data.value = String(v); }
                                        $current.data.isOverride = 'Y';
-                                       // Re-render only when the entry had to be corrected, so a
-                                       // valid in-range edit is never reverted.
-                                       if (v !== raw) { $page.variables.newRls_headcountYears = ($page.variables.newRls_headcountYears || []).slice(); }
                                        $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
                                      } ]]"></oj-input-text>
                     </div>
