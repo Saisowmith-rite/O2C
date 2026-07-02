@@ -34,6 +34,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // before locking the accrual, so the confirmed milestones feed the
         // milestone revenue roll-up.
         if ($page.variables.ad_modelKey === 'milestone') {
+          // Auto-populate the Confirmation Date (today) for any billable milestone
+          // ticked "Bill this month" that doesn't already carry a date.
+          var today = new Date();
+          var todayStr = today.getFullYear() + '-' +
+            ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+          var ms = ($page.variables.msMilestones || []).slice();
+          var touched = false;
+          ms.forEach(function (m) {
+            var checked = !!(m.confirmArr && m.confirmArr.indexOf('yes') >= 0);
+            if (m.confirm_state === 'due' && checked && !m.confirm_date) {
+              m.confirm_date = todayStr; touched = true;
+            }
+          });
+          if (touched) {
+            $page.variables.msMilestones = ms;
+            $page.variables.msMilestonesADP.data = ms;
+          }
+
           const msOk = await Actions.callChain(context, { chain: 'saveMilestoneBillingChain' });
           if (msOk === false) return;  // saveMilestoneBillingChain already surfaced the error
         }

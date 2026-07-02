@@ -213,8 +213,8 @@
                 ]'>
                 <template slot="capStatusTmpl" data-oj-as="cell">
                   <span class="chip"
-                        :style="[[ cell.row.confirm_state === 'past' ? 'background:#F0FDF4;color:#166534;'
-                                 : cell.row.confirm_state === 'current' ? 'background:#FEF9C3;color:#854D0E;'
+                        :style="[[ cell.row.confirm_state === 'billed' ? 'background:#F0FDF4;color:#166534;'
+                                 : cell.row.confirm_state === 'due' ? 'background:#FEF9C3;color:#854D0E;'
                                  : 'background:#F1F5F9;color:#64748B;' ]]">
                     <oj-bind-text value="[[ cell.row.status_label ]]"></oj-bind-text>
                   </span>
@@ -268,8 +268,9 @@
         <oj-bind-if test="[[ $variables.ad_msTab === 'milestones' ]]">
           <div style="margin:14px 20px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Billing Milestones</div>
           <div style="margin:0 20px 8px; font-size:12px; color:var(--rw-slate);">
-            All milestones from the estimate. Confirm billing only for milestones <strong>due this month</strong>;
-            prior-month milestones are already billed (locked) and future ones are not yet billable.
+            All milestones from the estimate. Confirm billing for any milestone <strong>on or after its due date</strong>;
+            already-billed milestones are locked and future-dated ones are not yet billable. The confirmation date
+            is set automatically when you click <strong>Confirm Revenue</strong>.
           </div>
           <div class="tbl-wrap" style="margin:0 20px;">
             <oj-table id="msMileTable" aria-label="Billing Milestones" data="[[ $variables.msMilestonesADP ]]" layout="fixed" style="width:100%;"
@@ -283,8 +284,8 @@
               ]'>
               <template slot="statusTmpl" data-oj-as="cell">
                 <span class="chip"
-                      :style="[[ cell.row.confirm_state === 'past' ? 'background:#F0FDF4;color:#166534;'
-                               : cell.row.confirm_state === 'current' ? 'background:#FEF9C3;color:#854D0E;'
+                      :style="[[ cell.row.confirm_state === 'billed' ? 'background:#F0FDF4;color:#166534;'
+                               : cell.row.confirm_state === 'due' ? 'background:#FEF9C3;color:#854D0E;'
                                : 'background:#F1F5F9;color:#64748B;' ]]">
                   <oj-bind-text value="[[ cell.row.status_label ]]"></oj-bind-text>
                 </span>
@@ -293,14 +294,14 @@
                 <!-- Editable only for milestones due in the current accrual month;
                      past (billed) and future milestones are locked. -->
                 <oj-checkboxset value="{{ $variables.msMilestones[cell.index].confirmArr }}"
-                                disabled="[[ cell.row.confirm_state !== 'current' || $variables.ad_status === 'Confirmed' ]]">
+                                disabled="[[ cell.row.confirm_state !== 'due' || $variables.ad_status === 'Confirmed' ]]">
                   <oj-option value="yes">Confirm</oj-option>
                 </oj-checkboxset>
               </template>
               <template slot="confirmDateTmpl" data-oj-as="cell">
                 <!-- Billing confirmation date — editable for current-month milestones. -->
                 <oj-input-date value="{{ $variables.msMilestones[cell.index].confirm_date }}"
-                               readonly="[[ cell.row.confirm_state !== 'current' || $variables.ad_status === 'Confirmed' ]]"
+                               readonly="[[ cell.row.confirm_state !== 'due' || $variables.ad_status === 'Confirmed' ]]"
                                placeholder="dd-mm-yyyy" style="max-width:150px;"></oj-input-date>
               </template>
             </oj-table>
