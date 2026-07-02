@@ -61,7 +61,23 @@
       </oj-form-layout>
     </div>
 
-    <!-- Filter bar -->
+    <!-- Period — the whole month carried from the monthly timesheet page.
+         The Date-Range filter below stays wired up but hidden (tsdShowFilter=false);
+         flip the flag to bring back preset / custom ranges. -->
+    <oj-bind-if test="[[ !$variables.tsdShowFilter ]]">
+      <div class="detail-section" style="margin-top:14px;">
+        <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Period</h2>
+        <oj-form-layout max-columns="3" direction="row" label-edge="top">
+          <oj-label-value>
+            <span slot="label" class="form-label">Month</span>
+            <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdRangeLabel ]]"></oj-bind-text></span>
+          </oj-label-value>
+        </oj-form-layout>
+      </div>
+    </oj-bind-if>
+
+    <!-- Filter bar (hidden for now) -->
+    <oj-bind-if test="[[ $variables.tsdShowFilter ]]">
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
       <oj-form-layout max-columns="3" label-edge="top">
@@ -78,6 +94,7 @@
         </div>
       </oj-bind-if>
     </div>
+    </oj-bind-if>
 
     <!-- Summary cards -->
     <div style="display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;">
