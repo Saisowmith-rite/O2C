@@ -88,23 +88,10 @@
 
     <!-- Active model tab indicator -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:0 20px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:0;">
+      <div style="padding:0 20px; border-bottom:1px solid var(--rw-border); display:flex; gap:0;">
         <div style="padding:12px 16px; font-weight:700; color:var(--rw-coal); border-bottom:2px solid var(--rw-red);">
           <oj-bind-text value="[[ $variables.ad_model ]]"></oj-bind-text>
         </div>
-        <div style="flex:1;"></div>
-        <!-- Revenue-source selector lives at the header level (Capacity only);
-             it selects which source is used to COMPUTE and confirm revenue. -->
-        <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
-            <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
-                         readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
-              <oj-option value="time">Timesheet</oj-option>
-              <oj-option value="milestone">Milestone</oj-option>
-            </oj-radioset>
-          </div>
-        </oj-bind-if>
       </div>
 
       <!-- ── T&M tab ── -->
@@ -239,7 +226,16 @@
             </div>
           </div>
         </oj-bind-if>
-        <div style="padding:12px 20px; display:flex; justify-content:flex-end; gap:14px; border-top:1px solid var(--rw-border);">
+        <div style="padding:12px 20px; display:flex; align-items:center; gap:14px; border-top:1px solid var(--rw-border); flex-wrap:wrap;">
+          <!-- Revenue-source selector sits in the footer beside the total;
+               it selects which source is used to COMPUTE and confirm revenue. -->
+          <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
+          <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
+                       readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
+            <oj-option value="time">Timesheet</oj-option>
+            <oj-option value="milestone">Milestone</oj-option>
+          </oj-radioset>
+          <div style="flex:1;"></div>
           <span style="font-size:13px; color:var(--rw-slate);">Total Calculated Revenue</span>
           <strong style="font-size:15px;"><oj-bind-text value="[[ $variables.capTotalDisplay ]]"></oj-bind-text></strong>
         </div>
