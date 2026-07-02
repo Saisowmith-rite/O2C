@@ -57,11 +57,11 @@
           ]'>
           <template slot="modelTmpl" data-oj-as="cell">
             <span class="chip"
-                  :style="[[ cell.row.revenue_model === 'T&M' ? 'background:#E0F2FE;color:#0369A1;'
+                  :style="[[ (cell.row.revenue_model === 'T&M' || cell.row.revenue_model === 'Labor / T&M') ? 'background:#E0F2FE;color:#0369A1;'
                           : cell.row.revenue_model === 'Capacity' ? 'background:#F0FDF4;color:#166534;'
                           : cell.row.revenue_model === 'Milestone' ? 'background:#FFF7ED;color:#9A3412;'
                           : 'background:#F3E8FF;color:#6B21A8;' ]]">
-              <oj-bind-text value="[[ cell.row.revenue_model ]]"></oj-bind-text>
+              <oj-bind-text value="[[ cell.row.revenue_model === 'T&M' ? 'Labor / T&M' : cell.row.revenue_model ]]"></oj-bind-text>
             </span>
           </template>
           <template slot="startTmpl" data-oj-as="cell">

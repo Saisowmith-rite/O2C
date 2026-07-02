@@ -136,7 +136,7 @@
   },
   "types": {
     "tmRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "country": "string", "rate_disp": "string", "calc_rev": "string" },
-    "capRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "total": "number", "role": "string", "rate": "number" },
+    "capRowType": { "line_id": "number", "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "total": "number", "role": "string", "rate": "number" },
     "msRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "rate_disp": "string", "pq_rev": "string" },
     "msMileType": { "milestone_id": "number", "name": "string", "due": "string", "amount": "string", "amount_num": "number", "billed": "string", "confirm_state": "string", "status_label": "string", "confirmArr": "any", "confirm_date": "string" },
     "volRowType": { "emp_id": "string", "emp": "string", "total_ts": "number", "billable": "number", "role": "string", "tier": "string", "eff_rate": "string", "vol_rev": "string" },
@@ -168,6 +168,8 @@
       "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
   }

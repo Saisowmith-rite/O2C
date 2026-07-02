@@ -13,6 +13,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page, $application } = context;
       $application.variables.activeNav = 'main-accrual-timesheet';
+      $application.variables.tsBackOrigin = 'accrual';   // Back → this Accrual Detail page
+      $application.variables.tsBackAccrualId = $page.variables.accrualId;  // which accrual to return to
       await Actions.navigateToPage(context, {
         page: 'main-accrual-timesheet',
         params: {

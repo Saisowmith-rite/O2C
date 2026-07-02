@@ -81,7 +81,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var model = p.model || '';
         var isCapacity = (model === 'Capacity');
         $page.variables.tsCapacityModel = isCapacity;
-        $page.variables.tsBillableEditable = isCapacity && !periodSubmitted;
+        // Rule: editable while Draft (until submitted) or after the approver rejects
+        // it (Rejected). Submitted and Approved are locked.
+        $page.variables.tsBillableEditable = isCapacity && (status === 'Draft' || status === 'Rejected');
         $page.variables.tsEditHint =
           model === 'T&M'       ? 'T&M: hours are synced from Rite Pulse and adjusted at day level — use “View” on a row. The monthly total is read-only.' :
           isCapacity            ? 'Capacity: edit Billable Hrs at the month level. Non-Billable Hrs auto-adjust so the total stays fixed.' :
@@ -96,6 +98,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             status:   r.status,
             emp:      r.employee_name,
             emp_id:   r.employee_id,
+            // Resource's billing status from the allocation (carried on the header).
+            billing:  r.billing_status,
             role:     r.client_role,
             rate_num: r.bill_rate_per_hr,
             cap:      r.cap_hours,

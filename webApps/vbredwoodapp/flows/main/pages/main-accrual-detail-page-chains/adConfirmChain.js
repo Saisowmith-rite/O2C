@@ -30,10 +30,33 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       try {
+        // Milestone model: persist the PM's "Bill This Month" confirmations
+        // before locking the accrual, so the confirmed milestones feed the
+        // milestone revenue roll-up.
+        if ($page.variables.ad_modelKey === 'milestone') {
+          const msOk = await Actions.callChain(context, { chain: 'saveMilestoneBillingChain' });
+          if (msOk === false) return;  // saveMilestoneBillingChain already surfaced the error
+        }
+
+        // Capacity model: persist the PM's Billable / Non-Billable hour split
+        // before locking, so the confirmed revenue uses the adjusted billable hrs.
+        if ($page.variables.ad_modelKey === 'capacity') {
+          const capOk = await Actions.callChain(context, { chain: 'saveCapacityAdjustChain' });
+          if (capOk === false) return;  // saveCapacityAdjustChain already surfaced the error
+        }
+
+        // For Capacity, pass the PM's revenue-source choice so the server
+        // recomputes the confirmed total on the right basis (Time vs Milestone)
+        // even if Save Draft wasn't clicked first.
+        var confirmBody = { confirmedBy: actor };
+        if ($page.variables.ad_modelKey === 'capacity') {
+          confirmBody.revenueSource = ($page.variables.capRevSource === 'milestone') ? 'MILESTONE' : 'TIME';
+        }
+
         const resp = await Actions.callRest(context, {
           endpoint: 'oc_accrual/confirmAccrual',
           uriParams: { id: id },
-          body: { confirmedBy: actor }
+          body: confirmBody
         });
         if (!resp.ok) {
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);

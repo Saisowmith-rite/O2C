@@ -47,19 +47,43 @@
       </div>
     </div>
 
-    <!-- Project Information -->
+    <!-- Project Header -->
     <div class="detail-section" style="margin-top:14px;">
-      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Information</h2>
-      <div class="grid-4">
-        <div><div class="form-label">Project Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projName ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Project Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projNum ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Contract Number</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_contract ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Opportunity Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_opp ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Customer Name</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_client ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Functional Currency</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_currency ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Month</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_month ]]"></oj-bind-text></div></div>
-        <div><div class="form-label">Status</div><div style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text></div></div>
-      </div>
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
+      <oj-form-layout max-columns="4" direction="row" label-edge="top">
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_projNum ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Contract Number</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_contract ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Opportunity Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_opp ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Customer Name</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_client ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Functional Currency</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_currency ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Month</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_month ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Status</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ad_status ]]"></oj-bind-text></span>
+        </oj-label-value>
+      </oj-form-layout>
     </div>
 
     <!-- Active model tab indicator -->
@@ -104,15 +128,16 @@
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
 
-        <!-- Sub-navigation IS the revenue-source selection: choosing a tab sets the
-             basis used to confirm revenue (Timesheet = from Time, Milestone = from Milestone). -->
-        <oj-tab-bar selection="{{ $variables.capRevSource }}" display="all" edge="top"
-                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
-          <ul>
-            <li id="time"><a href="#">Timesheet</a></li>
-            <li id="milestone"><a href="#">Milestone</a></li>
-          </ul>
-        </oj-tab-bar>
+        <!-- Revenue-source selection: the radio choice sets the basis used to confirm
+             revenue (Timesheet = from Time, Milestone = from Milestone). -->
+        <div style="padding:14px 20px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
+          <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
+                       readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
+            <oj-option value="time">Timesheet</oj-option>
+            <oj-option value="milestone">Milestone</oj-option>
+          </oj-radioset>
+        </div>
 
         <!-- Timesheet tab → Revenue from Time -->
         <oj-bind-if test="[[ $variables.capRevSource === 'time' ]]">
@@ -139,9 +164,11 @@
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
-                                 var t = Number(r.total) || 0;
+                                 /* Total TS Hrs is fixed — Billable + Non-Billable must equal it. */
+                                 var t = Number(r.total_ts); if (!t && t !== 0) { t = (Number(r.billable)||0) + (Number(r.nonbill)||0); }
                                  var b = Math.max(0, Math.min(t, Number(r.billable) || 0));
-                                 r.billable = b; r.nonbill = t - b;   /* keep total fixed */
+                                 /* Replace the row object so the sibling Non-Billable cell re-renders. */
+                                 rows[cell.index] = Object.assign({}, r, { billable: b, nonbill: t - b });
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;
@@ -152,9 +179,11 @@
                                readonly="[[ $variables.ad_status === 'Confirmed' ]]"
                                on-value-changed="[[ function(){
                                  var rows = $page.variables.capRows; var r = rows[cell.index];
-                                 var t = Number(r.total) || 0;
+                                 /* Total TS Hrs is fixed — Billable + Non-Billable must equal it. */
+                                 var t = Number(r.total_ts); if (!t && t !== 0) { t = (Number(r.billable)||0) + (Number(r.nonbill)||0); }
                                  var nb = Math.max(0, Math.min(t, Number(r.nonbill) || 0));
-                                 r.nonbill = nb; r.billable = t - nb;  /* keep total fixed */
+                                 /* Replace the row object so the sibling Billable cell re-renders. */
+                                 rows[cell.index] = Object.assign({}, r, { nonbill: nb, billable: t - nb });
                                  $page.variables.capRows = rows.slice();
                                  $page.variables.capRowsADP.data = $page.variables.capRows;
                                  $page.variables.capRecalcTrigger = ($page.variables.capRecalcTrigger||0)+1;

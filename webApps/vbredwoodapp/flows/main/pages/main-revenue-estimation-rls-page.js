@@ -171,6 +171,16 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       const band = (Array.isArray(years) ? years : []).filter(b => b.groupId === filter)[0];
       return band ? band.revenue : (grandTotal || '—');
     }
+
+    /* Monthly Headcount & Cost / Revenue Summary — narrow the month columns down
+       to a single year (each column carries a numeric `year`, set in loadRlsChain.js).
+       The Role column (no `year`) always stays; 'all'/empty keeps every column. */
+    filterMonthlySummaryColumns(allColumns, yearFilter) {
+      const cols = Array.isArray(allColumns) ? allColumns : [];
+      if (!yearFilter || yearFilter === 'all') return cols;
+      const year = Number(yearFilter);
+      return cols.filter(c => c.year == null || c.year === year);
+    }
   }
 
   return MainRevenueEstimationRlsPage;

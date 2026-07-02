@@ -39,6 +39,7 @@
         "Anita Kumar":    { "emp_id": "EMP-004", "org_desig": "Associate Consultant" }
       }
     },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "selectedProjectName": {
       "type": "string",
       "defaultValue": "",
@@ -134,7 +135,7 @@
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadRaProjectsChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "accrualNavChain" }] },
+    "goBack": { "chains": [{ "parameters": { "page": "main-resalloc-list", "nav": "main-resalloc-list" }, "chain": "accrualNavChain" }] },
     "openAddResource": { "chains": [{ "chain": "openAddResourceChain" }] },
     "saveResource": { "chains": [{ "chain": "saveResourceChain" }] },
     "getResources": { "chains": [{ "chain": "getResourcesChain" }] }

@@ -117,6 +117,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var lrEnd   = lr.effective_end_date   || '9999-12-31';
               if (today >= lrStart && today <= lrEnd) { liveMatch = lr; break; }
             }
+            /* Fallback: match by role_name when role_id was saved from oc_role_catalogue
+               (wrong ID space) and the primary match found nothing. */
+            if (!liveMatch && item.role_name) {
+              for (var lri2 = 0; lri2 < liveRates.length; lri2++) {
+                var lr2 = liveRates[lri2];
+                if (!lr2.role_name || lr2.role_name !== item.role_name) continue;
+                if (lr2.country_id != item.country_id)                  continue;
+                if (rlsCurrency && lr2.currency_code !== rlsCurrency)    continue;
+                var lr2Start = lr2.effective_start_date || '0000-01-01';
+                var lr2End   = lr2.effective_end_date   || '9999-12-31';
+                if (today >= lr2Start && today <= lr2End) { liveMatch = lr2; break; }
+              }
+            }
             if (liveMatch) {
               if (liveMatch.cost_per_hr    != null) item.corp_rate_per_hr    = Math.round(liveMatch.cost_per_hr    * 100) / 100;
               if (liveMatch.cost_per_month != null) item.live_cost_per_month = Math.round(liveMatch.cost_per_month * 100) / 100;
@@ -253,10 +266,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var cols = [{ headerText: 'Role', field: 'row_label', width: '200px', frozenEdge: 'start' }];
         monthCols.forEach(function(m) {
-          cols.push({ headerText: m.label, field: m.field, width: '90px' });
+          cols.push({ headerText: m.label, field: m.field, width: '90px', year: m.year });
         });
         $page.variables.monthlySummaryColumns = cols;
         $page.variables.monthlySummaryADP.data = monthly;
+
+        /* Year filter dropdown for the summary table — lets the user narrow the
+           (potentially many-month, multi-year) column list down to one year at a time
+           instead of scrolling through every month. */
+        var summaryYears = [], seenSummaryYears = {};
+        monthCols.forEach(function(m) {
+          if (!seenSummaryYears[m.year]) { seenSummaryYears[m.year] = true; summaryYears.push(m.year); }
+        });
+        summaryYears.sort();
+        var summaryYearOpts = [{ value: 'all', label: 'All Years' }];
+        summaryYears.forEach(function(y) { summaryYearOpts.push({ value: String(y), label: String(y) }); });
+        $page.variables.monthlySummaryYearOptions.data = summaryYearOpts;
+        if (summaryYears.length > 0 &&
+            $page.variables.monthlySummaryYearFilter !== 'all' &&
+            summaryYears.indexOf(Number($page.variables.monthlySummaryYearFilter)) < 0) {
+          $page.variables.monthlySummaryYearFilter = 'all';
+        }
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

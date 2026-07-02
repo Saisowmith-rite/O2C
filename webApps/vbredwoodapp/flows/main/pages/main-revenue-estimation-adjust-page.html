@@ -98,8 +98,8 @@
 
         <!-- Row 1: read-only current figures -->
         <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-          <oj-input-text label-hint="Total Cost"    value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"    readonly="true"></oj-input-text>
           <oj-input-text label-hint="Total Revenue" value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]" readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Total Cost"    value="[[ $page.functions.formatCurrency($variables.totalCost, $variables.currencyCode) ]]"    readonly="true"></oj-input-text>
           <oj-input-text label-hint="Margin %"      value="[[ ($variables.grossMarginPct || 0).toFixed(2) + '%' ]]"                                  readonly="true"></oj-input-text>
         </oj-form-layout>
 
@@ -109,11 +109,11 @@
             value="{{ $variables.adjustedRevenue }}"
             readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
             min="0" placeholder="Enter desired revenue"></oj-input-number>
-          <oj-input-text label-hint="Adjusted Margin %"
-            value="[[ $page.functions.adjustedMarginPct($variables.adjustedRevenue, $variables.totalCost) ]]"
-            readonly="true"></oj-input-text>
           <oj-input-text label-hint="Discount %"
             value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"
+            readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Adjusted Margin %"
+            value="[[ $page.functions.adjustedMarginPct($variables.adjustedRevenue, $variables.totalCost) ]]"
             readonly="true"></oj-input-text>
         </oj-form-layout>
 

@@ -86,10 +86,14 @@ CREATE OR REPLACE PACKAGE pkg_oc_estimation AS
   -- Clone an estimation as a new Draft.
   -- Source is locked (IS_LATEST='N').
   -- New version = next minor of source (e.g. V0.001 → V0.002).
+  -- p_new_model (optional) changes the revenue model on the copy. Allowed only
+  -- when no contract is tied to the source; when the model changes the linked
+  -- rate card is dropped (must be re-linked) and model-specific lines are skipped.
   -- Returns the new ESTIMATION_ID.
   FUNCTION copy_estimation(
     p_estimation_id IN NUMBER,
-    p_user          IN VARCHAR2
+    p_user          IN VARCHAR2,
+    p_new_model     IN VARCHAR2 DEFAULT NULL
   ) RETURN NUMBER;
 
 END pkg_oc_estimation;
@@ -176,10 +180,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
   -- ================================================================
   PROCEDURE guard_editable(p_estimation_id IN NUMBER) IS
     v_status oc_estimation.status%TYPE;
+    v_latest oc_estimation.is_latest%TYPE;
   BEGIN
-    SELECT status INTO v_status
+    SELECT status, is_latest INTO v_status, v_latest
       FROM oc_estimation
      WHERE estimation_id = p_estimation_id;
+    -- A superseded version (a newer copy exists) is locked regardless of status.
+    IF v_latest = 'N' THEN
+      RAISE_APPLICATION_ERROR(-20105,
+        'Estimation ' || p_estimation_id ||
+        ' is a superseded version — locked. Edit the latest version instead.');
+    END IF;
     IF v_status NOT IN ('Draft','PendingL1','PendingL2') THEN
       RAISE_APPLICATION_ERROR(-20101,
         'Estimation ' || p_estimation_id || ' is ' || v_status || ' — cannot modify.');
@@ -680,11 +691,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
   ) IS
     v_status    oc_estimation.status%TYPE;
     v_model     oc_estimation.model%TYPE;
+    v_latest    oc_estimation.is_latest%TYPE;
     v_adj_rev   NUMBER;
     v_gross_rev NUMBER;
   BEGIN
-    SELECT status, model INTO v_status, v_model
+    SELECT status, model, is_latest INTO v_status, v_model, v_latest
       FROM oc_estimation WHERE estimation_id = p_estimation_id;
+
+    -- Only the latest version may be submitted for approval.
+    IF v_latest = 'N' THEN
+      RAISE_APPLICATION_ERROR(-20111,
+        'Cannot submit: this is a superseded version. Only the latest version can be submitted.');
+    END IF;
 
     IF v_status != 'Draft' THEN
       RAISE_APPLICATION_ERROR(-20102, 'Cannot submit: estimation is ' || v_status || ', not Draft.');
@@ -904,11 +922,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
   -- ================================================================
   FUNCTION copy_estimation(
     p_estimation_id IN NUMBER,
-    p_user          IN VARCHAR2
+    p_user          IN VARCHAR2,
+    p_new_model     IN VARCHAR2 DEFAULT NULL
   ) RETURN NUMBER IS
     v_src        oc_estimation%ROWTYPE;
     v_new_id     NUMBER;
     v_new_ver    VARCHAR2(10);
+    v_model      oc_estimation.model%TYPE;
 
     -- ID maps: old child id → new child id
     TYPE t_id_map IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
@@ -924,7 +944,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     SELECT * INTO v_src FROM oc_estimation WHERE estimation_id = p_estimation_id;
     v_new_ver := next_draft_ver(v_src.version_no);
 
+    -- Effective revenue model for the copy. Changing it is allowed only when no
+    -- contract is tied to the source estimation.
+    v_model := NVL(p_new_model, v_src.model);
+    IF v_model != v_src.model AND v_src.contract_number IS NOT NULL THEN
+      RAISE_APPLICATION_ERROR(-20112,
+        'Revenue model cannot be changed: a contract (' || v_src.contract_number ||
+        ') is already tied to this estimation.');
+    END IF;
+
     -- ---- Copy header ------------------------------------------
+    -- When the model changes, drop the linked rate card (it is model-specific and
+    -- must be re-linked to a rate card of the new model).
     INSERT INTO oc_estimation (
       estimation_name, client_id, opportunity_name, opportunity_id,
       contract_number, project_id, model, currency_code, rate_card_id,
@@ -933,7 +964,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
       notes, created_by
     ) VALUES (
       v_src.estimation_name, v_src.client_id, v_src.opportunity_name, v_src.opportunity_id,
-      v_src.contract_number, v_src.project_id, v_src.model, v_src.currency_code, v_src.rate_card_id,
+      v_src.contract_number, v_src.project_id, v_model, v_src.currency_code,
+      CASE WHEN v_model != v_src.model THEN NULL ELSE v_src.rate_card_id END,
       v_src.start_date, v_src.end_date, v_src.transition_end_date,
       v_new_ver, 'Y', p_estimation_id, 'Draft',
       v_src.notes, p_user
@@ -1007,7 +1039,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     END LOOP;
 
     -- ---- Copy Volume lines (Volume model only) ----------------
-    IF v_src.model = 'Volume' THEN
+    -- Keyed off the effective (possibly changed) model, and only when the source
+    -- was Volume too — a model change away from Volume drops these lines.
+    IF v_model = 'Volume' AND v_src.model = 'Volume' THEN
       FOR src IN (SELECT * FROM oc_est_vol_line
                    WHERE estimation_id = p_estimation_id ORDER BY line_no) LOOP
         INSERT INTO oc_est_vol_line (

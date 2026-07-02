@@ -577,7 +577,7 @@
 
       "CreateAccrualPayload": { "type": "object", "properties": { "projectId": { "type": "integer" }, "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "createdBy": { "type": "string" } } },
       "SaveAccrualPayload": { "type": "object", "properties": { "revenueSource": { "type": "string" }, "totalCalcRevenue": { "type": "number" }, "totalMilestoneRevenue": { "type": "number" }, "totalResources": { "type": "integer" }, "updatedBy": { "type": "string" } } },
-      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" } } },
+      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" }, "revenueSource": { "type": "string" } } },
       "ReconfirmAccrualPayload": { "type": "object", "properties": { "reopenedBy": { "type": "string" } } },
       "AccrualVersionItem": {
         "type": "object",

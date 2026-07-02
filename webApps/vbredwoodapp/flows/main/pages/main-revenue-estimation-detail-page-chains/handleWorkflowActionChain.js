@@ -132,8 +132,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // ── Save Draft ────────────────────────────────────────────────────────
-      // Header fields on this page are read-only; calling updateEstimation
-      // with the current values confirms the save and refreshes calculated totals.
+      // Persists the editable header fields (project Start/End/Transition dates)
+      // via updateEstimation, then recomputes PNL and reloads. Duration is derived
+      // from Start/End on reload (getEstimationById returns no stored duration).
       if (action === 'saveDraft') {
         try {
           var saveResp = await Actions.callRest(context, {
@@ -184,9 +185,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // ── Copy ─────────────────────────────────────────────────────────────
       if (action === 'copy') {
         try {
+          // Pass the (possibly changed) revenue model. The server keeps the source
+          // model when newModel is null/equal, and rejects a change when a contract
+          // is tied to the estimation.
           var copyResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/copyEstimation',
-            uriParams: { id: estimationId }
+            uriParams: { id: estimationId },
+            body: {
+              user:     actor,
+              newModel: $page.variables.copyNewModel || null
+            }
           });
           if (!copyResp.ok) {
             throw new Error((copyResp.body && copyResp.body.error) || 'HTTP ' + copyResp.status);

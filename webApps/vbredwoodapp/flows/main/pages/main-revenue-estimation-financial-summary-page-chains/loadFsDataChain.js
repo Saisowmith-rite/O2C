@@ -223,6 +223,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var MN = ['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
         var momMonthList = [];
         var monthlyPnl  = {};
+        var yidxByYm = {};
         rows.forEach(function(r) {
           var py = Number(r.period_year), pm = Number(r.period_month);
           var ym = py + '_' + pm;
@@ -233,6 +234,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
           monthlyPnl[ym].headCount = Number(r.headcount_total) || 0;
           FIELDS.forEach(function(f) { monthlyPnl[ym][f[0]] = Number(r[f[1]]) || 0; });
+          yidxByYm[ym] = r._yidx;
         });
         momMonthList.sort(function(a, b) {
           var ap = a.ym.split('_'), bp = b.ym.split('_');
@@ -240,6 +242,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         pnl._monthlyPnl   = monthlyPnl;
         pnl._momMonthList = momMonthList;
+
+        /* Year-on-Year column sub-headers: actual "Mon YY – Mon YY" span covered by
+           the Year 0 (transition) and Year 1+ (everything after transition, combined)
+           groups — derived from the real P&L months instead of a fixed calendar year. */
+        function rangeLabel(months) {
+          if (months.length === 0) return '';
+          var first = months[0].label, last = months[months.length - 1].label;
+          return first === last ? first : (first + ' – ' + last);
+        }
+        var y0Months = momMonthList.filter(function(m) { return yidxByYm[m.ym] === 0; });
+        var y1Months = momMonthList.filter(function(m) { return yidxByYm[m.ym] >= 1; });
+        pnl._yearRanges = { y0: rangeLabel(y0Months), y1: rangeLabel(y1Months) };
 
         /* CY year list for dynamic Calendar Year columns */
         var distinctYears = [];

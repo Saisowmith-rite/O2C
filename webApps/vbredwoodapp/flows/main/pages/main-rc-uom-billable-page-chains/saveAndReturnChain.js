@@ -77,6 +77,31 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           return;
         }
+
+        /* Recompute bill_rate_per_hour in oc_rc_labor_line using the new billable
+           hours, then push the updated rates to all linked RLS lines.
+           Both calls are non-fatal — a failure here must not block navigation. */
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+        var rcUser    = (context.$application && context.$application.variables &&
+                        (context.$application.variables.currentEmail || context.$application.variables.userName)) || 'system';
+        try {
+          await fetch(ORDS_BASE + '/oc/ratecards/' + $page.variables.rateCardId + '/recompute-labor-rates', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: rcUser })
+          });
+        } catch (recomputeErr) {
+          console.warn('[saveAndReturnChain] recompute-labor-rates non-fatal:', recomputeErr && recomputeErr.message);
+        }
+        try {
+          await fetch(ORDS_BASE + '/oc/ratecards/' + $page.variables.rateCardId + '/sync-rls-bill-rates', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: rcUser })
+          });
+        } catch (syncErr) {
+          console.warn('[saveAndReturnChain] sync-rls-bill-rates non-fatal:', syncErr && syncErr.message);
+        }
       }
 
       await Actions.fireNotificationEvent(context, {
