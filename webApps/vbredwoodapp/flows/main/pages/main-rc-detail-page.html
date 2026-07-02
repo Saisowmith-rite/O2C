@@ -1535,9 +1535,9 @@
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Milestone / Capacity: free-text Milestone Name (full width) -->
-    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
-      <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      <!-- Milestone Name: pairs with Target Date so Milestone/Capacity render 2 fields per row -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
         <oj-input-text
           label-hint="Milestone Name *"
           value="{{ $variables.currentLine.itemName }}"
@@ -1547,10 +1547,7 @@
           placeholder="e.g. Phase 1"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
-      </oj-form-layout>
-    </oj-bind-if>
-
-    <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      </oj-bind-if>
       <!-- Start Date: hidden for Milestone and Capacity (only Target Date needed) -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
         <oj-input-date
