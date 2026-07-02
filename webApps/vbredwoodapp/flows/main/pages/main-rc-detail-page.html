@@ -1505,6 +1505,33 @@
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </oj-bind-if>
+        <!-- Rate / Fixed Amount sits BESIDE Rate Type (Volume only). Slab types render no field here (slab table below). -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' && $variables.currentLine.rateType === 'Flat' ]]">
+          <oj-input-number
+            label-hint="Rate *"
+            value="{{ $variables.currentLine.rate }}"
+            required
+            translations.required.message-detail="Rate is required."
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
+            placeholder="e.g. 25.50"
+            step="0.01"
+            min="0"
+            on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+          </oj-input-number>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
+          <oj-input-number
+            label-hint="Fixed Amount *"
+            value="{{ $variables.currentLine.fixedAmount }}"
+            required
+            translations.required.message-detail="Fixed Amount is required."
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
+            placeholder="e.g. 5000.00"
+            step="0.01"
+            min="0"
+            on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+          </oj-input-number>
+        </oj-bind-if>
       </oj-form-layout>
     </oj-bind-if>
 
@@ -1603,8 +1630,8 @@
       </div>
     </oj-bind-if>
 
-    <!-- Rate: Flat only (Volume / L/T&M only) -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
+    <!-- Rate: Flat only — Labor/T&M only (Volume Rate now renders beside Rate Type above) -->
+    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
@@ -1654,22 +1681,7 @@
       </oj-bind-if>
     </oj-bind-if>
 
-    <!-- Fixed Amount: Volume / non-milestone models with Fixed Amount rate type only -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
-      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
-        <oj-input-number
-          label-hint="Fixed Amount *"
-          value="{{ $variables.currentLine.fixedAmount }}"
-          required
-          translations.required.message-detail="Fixed Amount is required."
-          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
-          placeholder="e.g. 5000.00"
-          step="0.01"
-          min="0"
-          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
-        </oj-input-number>
-      </oj-form-layout>
-    </oj-bind-if>
+    <!-- Fixed Amount (Volume) now renders beside Rate Type above; no separate grid needed. -->
 
     <!-- Sign Off: Milestone (FPP) only -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
