@@ -78,8 +78,8 @@
         <!-- Period filter — drives the month/year loaded below. The oj-form-layout
              lives inside a fixed-width block wrapper (NOT directly in the flex row);
              a form-layout placed straight into a flex row collapses in this build. -->
-        <div style="width:280px; flex:0 0 auto;">
-          <oj-form-layout max-columns="2" label-edge="top">
+        <div style="width:420px; flex:0 0 auto;">
+          <oj-form-layout max-columns="2" direction="row" label-edge="top" style="--oj-form-layout-column-gap:16px;">
             <oj-select-single label-hint="Month" data="[[ $variables.monthOptionsADP ]]"
                               value="{{ $variables.tsMonth }}" item-text="label" placeholder="Month"
                               on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
