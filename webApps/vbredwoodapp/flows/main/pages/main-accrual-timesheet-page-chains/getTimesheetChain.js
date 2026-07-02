@@ -7,8 +7,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
 
   /**
-   * "Get Timesheet" — pulls the project's timesheet detail from RitePulse and
-   * upserts one OC_TIMESHEET_HEADER per employee for the selected month.
+   * "Sync Time" — a two-step sync, run one after the other:
+   *   Step 1: pull the project's resource allocations from RitePulse and upsert
+   *           them into OC_RESOURCE_ALLOCATION (same as Resource Allocation's
+   *           "Get Resources"). The timesheet import below needs these.
+   *   Step 2: pull the project's timesheet detail from RitePulse and upsert one
+   *           OC_TIMESHEET_HEADER per employee for the selected month.
    * Daily lines are pulled per-employee on View (tsViewChain).
    *
    *   RitePulse: GET /api/revenue/multiple?filter=timesheet_date_filter
@@ -26,6 +30,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var RP_BASE   = 'https://ritepulse-dev.rite.digital/api/revenue/multiple';
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'RITEPULSE';
 
+      // Once the month is Submitted or Approved it is locked: no re-sync, no
+      // value changes. (The button is also hidden in that state; this is a
+      // hard guard so Sync Time can never overwrite a submitted period.)
+      var lockedStatus = $page.variables.tsPeriodStatus;
+      if (lockedStatus === 'Submitted' || lockedStatus === 'Approved') {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Timesheet locked',
+          message: 'This month is ' + lockedStatus + ' — Sync Time is disabled and hours cannot be changed.',
+          type: 'warning', displayMode: 'transient'
+        });
+        return;
+      }
+
       var projPk   = $page.variables.ts_projPk;
       var projCode = $page.variables.ts_projId;
       if (!$page.variables.selectedProjectName || !projPk || !projCode) {
@@ -37,6 +54,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      // ── Step 1: pull & allocate the project's resources first ──────────────
+      // RitePulse resource_allocation_line_item → oc_resource_allocation. The
+      // timesheet import (Step 2) needs these allocations (it resolves each
+      // employee's allocation_id), so Sync Time always syncs resources first,
+      // then the time — one after the other.
+      var resOk = 0, resFail = 0;
+      try {
+        var raUrl = RP_BASE + '?filter=resource_allocation_line_item&project_code=' + encodeURIComponent(projCode);
+        var raResp = await fetch(raUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        if (raResp.ok) {
+          var raRows = await raResp.json();
+          if (Array.isArray(raRows)) {
+            for (var ri = 0; ri < raRows.length; ri++) {
+              var rr = raRows[ri];
+              var rBody = {
+                employeeName: rr.employee_name, employeeId: rr.employee_id,
+                roleName: rr.role_name, clientRole: rr.client_role, grade: rr.grade, skill: rr.skill,
+                country: rr.country, currency: rr.rate_card_currency, billingStatus: rr.billing_status,
+                resourceType: rr.resource_type, allocationStart: rr.allocation_start_date,
+                allocationEnd: rr.allocation_end_date, billableHrsPerDay: rr.billable_hours_per_day,
+                allocationPct: rr.allocation_pct, corpCostApi: rr.corporate_cost_per_hr, createdBy: actor
+              };
+              try {
+                var rImp = await fetch(ORDS_BASE + '/oc/accrual/projects/' + projPk + '/resources/import', {
+                  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rBody)
+                });
+                if (rImp.ok) { resOk++; } else { resFail++; }
+              } catch (re) { resFail++; }
+            }
+          }
+        }
+      } catch (rex) { /* resource pull failed; Step 2 will still run and report if it can't proceed */ }
+
+      // ── Step 2: pull the time for those resources ──────────────────────────
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
       // Entire project to date: from project start up to TODAY (not project end,
@@ -95,6 +146,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         var ids = Object.keys(emp), ok = 0, fail = 0;
+        var notAllocated = [];      // employee names the DB has no allocation for
+        var otherReasons = [];      // any other unique error text from the handler
+        var handlerMissing = false; // 404 — import endpoint not deployed
+        var networkErr = false;     // fetch threw (network / CORS)
         for (var i = 0; i < ids.length; i++) {
           var e = emp[ids[i]];
           var body = {
@@ -108,8 +163,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(body)
             });
-            if (ir.ok) { ok++; } else { fail++; }
-          } catch (x) { fail++; }
+            if (ir.ok) { ok++; continue; }
+            fail++;
+            if (ir.status === 404) { handlerMissing = true; continue; }
+            // Surface the handler's own error text (e.g. "No resource allocation…").
+            var errMsg = '';
+            try { var ej = await ir.json(); errMsg = (ej && ej.error) ? String(ej.error) : ''; } catch (pe) { errMsg = ''; }
+            if (/no resource allocation/i.test(errMsg)) {
+              notAllocated.push(e.employeeName || e.employeeId);
+            } else {
+              var reason = errMsg || ('HTTP ' + ir.status);
+              if (otherReasons.indexOf(reason) === -1) otherReasons.push(reason);
+            }
+          } catch (x) { fail++; networkErr = true; }
         }
 
         // Stamp the last-sync time shown on the timesheet header.
@@ -120,12 +186,36 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                                        ' ' + _p(_n.getHours()) + ':' + _p(_n.getMinutes());
 
         await Actions.callChain(context, { chain: 'tsSelectProjectChain' });
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Sync Time',
-          message: 'Imported ' + ok + ' timesheet header(s)' + (fail ? ', ' + fail + ' failed.' : '.') +
-                   ' Click View on a row for daily lines.',
-          type: fail ? 'warning' : 'confirmation', displayMode: 'transient'
-        });
+
+        var periodLabel = MON[mo - 1] + ' ' + yr;
+        var resNote = resOk ? ('Allocated ' + resOk + ' resource' + (resOk === 1 ? '' : 's') + '. ') : '';
+        if (fail === 0) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Timesheet synced',
+            message: resNote + 'Synced time for ' + ok + ' resource' + (ok === 1 ? '' : 's') + ' for ' + periodLabel +
+                     '. Click View on a row for daily lines.',
+            type: 'confirmation', displayMode: 'transient'
+          });
+        } else {
+          // Build a specific, actionable reason instead of a bare failure count.
+          var parts = [];
+          if (notAllocated.length) {
+            var shown = notAllocated.slice(0, 3).join(', ') + (notAllocated.length > 3 ? ' and ' + (notAllocated.length - 3) + ' more' : '');
+            parts.push(notAllocated.length + ' resource' + (notAllocated.length === 1 ? ' is' : 's are') +
+                       ' not allocated to this project (' + shown + '). Open Resource Allocation → “Get Resources” for this project, then Sync Time again.');
+          }
+          if (handlerMissing) parts.push('The timesheet import service was not found (endpoint not deployed) — contact your administrator.');
+          if (networkErr) parts.push('Could not reach the import service (network / CORS).');
+          if (otherReasons.length) parts.push(otherReasons.slice(0, 2).join('; '));
+
+          await Actions.fireNotificationEvent(context, {
+            summary: ok ? 'Synced with issues' : 'Timesheet not synced',
+            message: resNote +
+                     (ok ? 'Synced time for ' + ok + ' resource' + (ok === 1 ? '' : 's') + '; ' : '') +
+                     fail + ' could not be synced. ' + (parts.join(' ') || 'Unknown error.'),
+            type: ok ? 'warning' : 'error', displayMode: ok ? 'transient' : 'persist'
+          });
+        }
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Get Timesheet failed',
