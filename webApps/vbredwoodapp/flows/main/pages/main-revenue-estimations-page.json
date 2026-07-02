@@ -453,7 +453,9 @@
       "client_id": "number",
       "client_name": "string",
       "status": "string",
-      "rate_card_id": "number"
+      "rate_card_id": "number",
+      "opportunity_start_date": "string",
+      "opportunity_end_date": "string"
     },
     "oppRcOptionType": {
       "rate_card_id": "number",
