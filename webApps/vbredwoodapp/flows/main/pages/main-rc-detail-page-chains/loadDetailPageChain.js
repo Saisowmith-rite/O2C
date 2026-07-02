@@ -255,6 +255,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (labErr) {
             console.warn('Could not load labour lines:', labErr.message);
           }
+
+          /* volumeActiveTab defaults to 'labourRates' — onValueChanged (which
+             normally loads the Client Role dropdown) does not fire for a
+             variable's initial/default value, only on a later actual change.
+             Call it directly so the dropdown is populated even when the user
+             never navigates away from the default tab. */
+          await Actions.callChain(context, { chain: 'loadLabourRolesChain' });
         }
 
         /* volumeActiveTab defaults to 'labourRates' — onValueChanged (which
