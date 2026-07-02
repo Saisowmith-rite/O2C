@@ -88,10 +88,23 @@
 
     <!-- Active model tab indicator -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:0 20px; border-bottom:1px solid var(--rw-border); display:flex; gap:0;">
+      <div style="padding:0 20px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:0;">
         <div style="padding:12px 16px; font-weight:700; color:var(--rw-coal); border-bottom:2px solid var(--rw-red);">
           <oj-bind-text value="[[ $variables.ad_model ]]"></oj-bind-text>
         </div>
+        <div style="flex:1;"></div>
+        <!-- Revenue-source selector lives at the header level (Capacity only);
+             it selects which source is used to COMPUTE and confirm revenue. -->
+        <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
+            <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
+                         readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
+              <oj-option value="time">Timesheet</oj-option>
+              <oj-option value="milestone">Milestone</oj-option>
+            </oj-radioset>
+          </div>
+        </oj-bind-if>
       </div>
 
       <!-- ── T&M tab ── -->
@@ -128,24 +141,15 @@
       <!-- ── Capacity tab ── -->
       <oj-bind-if test="[[ $variables.ad_modelKey === 'capacity' ]]">
 
-        <!-- Timesheet / Milestone are views (tabs); the radio on the right selects
-             which source is actually used to COMPUTE and confirm revenue. -->
-        <div style="display:flex; align-items:center; gap:16px; padding:0 20px; border-bottom:1px solid var(--rw-border); flex-wrap:wrap;">
-          <oj-tab-bar selection="{{ $variables.ad_capTab }}" display="all" edge="top" style="flex:1 1 260px;">
-            <ul>
-              <li id="cap_ts"><a href="#">Timesheet</a></li>
-              <li id="cap_ms"><a href="#">Milestone</a></li>
-            </ul>
-          </oj-tab-bar>
-          <div style="display:flex; align-items:center; gap:12px; padding:8px 0;">
-            <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Revenue Based On</span>
-            <oj-radioset value="{{ $variables.capRevSource }}" label-hint="Revenue Source" label-edge="none"
-                         readonly="[[ $variables.ad_status === 'Confirmed' ]]" class="oj-choice-direction-row">
-              <oj-option value="time">Timesheet</oj-option>
-              <oj-option value="milestone">Milestone</oj-option>
-            </oj-radioset>
-          </div>
-        </div>
+        <!-- Timesheet / Milestone are views (tabs). The revenue-source radio lives at
+             the model-header level above and selects which source computes revenue. -->
+        <oj-tab-bar selection="{{ $variables.ad_capTab }}" display="all" edge="top"
+                    style="padding:0 20px; width:100%; border-bottom:1px solid var(--rw-border);">
+          <ul>
+            <li id="cap_ts"><a href="#">Timesheet</a></li>
+            <li id="cap_ms"><a href="#">Milestone</a></li>
+          </ul>
+        </oj-tab-bar>
 
         <!-- Timesheet tab → view of the Time-based rows -->
         <oj-bind-if test="[[ $variables.ad_capTab === 'cap_ts' ]]">
