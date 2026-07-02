@@ -143,16 +143,20 @@
                            style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
-            <oj-button label="View tasks" chroming="borderless" display="icons"
-                       title="View tasks for this day"
-                       on-oj-action="[[ function(){
-                         $page.variables.tsdDayLabel = cell.row.entry_date;
-                         $page.variables.tsdDayTasks = cell.row.tasks || [];
-                         $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
-                         document.getElementById('tsdTasksDialog').open();
-                       } ]]">
-              <span slot="startIcon" class="oj-ux-ico-information"></span>
-            </oj-button>
+            <!-- Task-level detail is hidden for now (tsdShowTasks=false); the button,
+                 dialog and load logic remain so it can be re-enabled by flipping the flag. -->
+            <oj-bind-if test="[[ $variables.tsdShowTasks ]]">
+              <oj-button label="View tasks" chroming="borderless" display="icons"
+                         title="View tasks for this day"
+                         on-oj-action="[[ function(){
+                           $page.variables.tsdDayLabel = cell.row.entry_date;
+                           $page.variables.tsdDayTasks = cell.row.tasks || [];
+                           $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
+                           document.getElementById('tsdTasksDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-information"></span>
+              </oj-button>
+            </oj-bind-if>
           </template>
         </oj-table>
       </div>

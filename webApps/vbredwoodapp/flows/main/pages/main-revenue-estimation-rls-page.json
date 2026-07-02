@@ -221,8 +221,10 @@
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_headcountYears": { "type": "any", "defaultValue": [], "input": "none" },
+    "newRls_hcView":         { "type": "any", "defaultValue": [], "input": "none" },
     "newRls_hcYearOptions":  { "type": "any", "defaultValue": [], "input": "none" },
-    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "" },
+    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildHcViewChain" }] } },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",

@@ -19,6 +19,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       function clear() {
         $page.variables.newRls_headcountYears    = [];
+        $page.variables.newRls_hcView            = [];
         $page.variables.newRls_hcYearOptions     = [];
         $page.variables.newRls_hcYearFilter      = '';
         $page.variables.newRls_hasHeadcount      = false;
@@ -218,6 +219,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.newRls_totalCost    = fmt(totalCost);
         $page.variables.newRls_totalRevenue = fmt(totalRevenue);
+
+        /* Build the editable view (page-variable array) for the selected year. */
+        await Actions.callChain(context, { chain: 'buildHcViewChain' });
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
