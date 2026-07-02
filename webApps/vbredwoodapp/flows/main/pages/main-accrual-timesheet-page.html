@@ -16,10 +16,12 @@
                           value="{{ $variables.tsMonth }}" item-text="label"
                           on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
       </div>
-      <div style="max-width:110px;">
-        <oj-input-number label-hint="Year" label-edge="top" value="{{ $variables.tsYear }}"
-                         min="2020" max="2035" step="1"
-                         on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-input-number>
+      <div style="min-width:120px;">
+        <!-- Year is limited to the project's start–end years; Month options are
+             constrained per selected year in tsSelectProjectChain. -->
+        <oj-select-single label-hint="Year" label-edge="top" data="[[ $variables.yearOptionsADP ]]"
+                          value="{{ $variables.tsYear }}" item-text="label"
+                          on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
       </div>
       <div style="flex:1;"></div>
       <!-- Sync Time: only while the period is editable (Draft, or Submitted + reopened for resubmit). -->
