@@ -77,6 +77,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
 
+      /* Monthly headcount to persist. Read the ACTUAL grid <input> boxes BY POSITION
+         (they render in newRls_hcView order) — this captures exactly what is on screen
+         at save time, with no dependency on data-attributes or change events. The shown
+         year's boxes are sent as overrides; any previously-saved overrides for OTHER
+         (non-visible) years are preserved from the model. */
+      var hcCap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      var hcByKey = {};
+      (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
+        (b.months || []).forEach(function (m) {
+          if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
+            hcByKey[m.periodYear + '-' + m.periodMonth] = {
+              py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
+              hc: Math.round(Number(m.value) || 0)
+            };
+          }
+        });
+      });
+      try {
+        var hcView = $page.variables.newRls_hcView || [];
+        var hcBoxes = document.querySelectorAll('input.hc-cell-input');
+        for (var bi = 0; bi < hcBoxes.length && bi < hcView.length; bi++) {
+          var vm = hcView[bi];
+          if (!vm || !vm.periodYear || !vm.periodMonth) continue;
+          var hv = Math.round(Number(hcBoxes[bi].value));
+          if (isNaN(hv) || hv < 1) hv = 1; if (hv > hcCap) hv = hcCap;
+          hcByKey[vm.periodYear + '-' + vm.periodMonth] = {
+            py: vm.periodYear, pm: vm.periodMonth, mi: vm.monthIndex || 1, hc: hv
+          };
+        }
+      } catch (domErr) { /* fall back to model overrides only */ }
+      var hcMonths = Object.keys(hcByKey).map(function (k) {
+        var o = hcByKey[k];
+        return { periodYear: o.py, periodMonth: o.pm, monthIndex: o.mi, headcount: o.hc, isOverride: 'Y' };
+      });
+
       var body = {
         lines: [line],
         user:  (context.$application.variables.currentEmail || '')
@@ -108,6 +143,51 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        /* Persist monthly headcount overrides via the dedicated saveRlsMonthly
+           endpoint (the original, purpose-built handler → oc_est_rls_monthly).
+           Resolve the line id (known on edit; looked up by line_no for a new line). */
+        if (hcMonths.length) {
+          var hcLineId = isEdit ? (editRow && editRow.line_id) : null;
+          if (!hcLineId) {
+            try {
+              var lr = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
+              if (lr.ok) {
+                var found = ((lr.body && lr.body.items) || []).find(function (l) { return Number(l.line_no) === Number(nextLineNo); });
+                if (found) { hcLineId = found.line_id; }
+              }
+            } catch (lrErr) { /* handled below */ }
+          }
+          if (!hcLineId) {
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Headcount not saved', message: 'Could not resolve the resource line id.',
+              type: 'warning', displayMode: 'transient'
+            });
+          } else {
+            var hcResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + hcLineId + '/monthly/save', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system'), months: hcMonths })
+            });
+            if (!hcResp.ok) {
+              var hcErrBody = ''; try { hcErrBody = JSON.stringify(await hcResp.json()); } catch (e) {}
+              await Actions.fireNotificationEvent(context, {
+                summary: 'Headcount save failed (' + hcResp.status + ')', message: hcErrBody || ('HTTP ' + hcResp.status),
+                type: 'error', displayMode: 'transient'
+              });
+            }
+          }
+        }
+
+        /* Recompute P&L so the KPI cards reflect the new headcount — compute_pnl
+           honors is_override='Y'. */
+        try {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system') })
+          });
+        } catch (pnlErr) { console.warn('[saveRls] PNL recompute non-fatal:', pnlErr && pnlErr.message); }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
           message: isEdit ? 'Resource updated.' : 'Resource added.',
@@ -115,7 +195,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
-        $page.variables.editRlsRow = null;
+        $page.variables.editRlsRow      = null;
+        $page.variables.newRls_ovrLineId = null;   // force override reload on next edit
         await Actions.callChain(context, { chain: 'loadRlsChain' });
 
       } catch (err) {

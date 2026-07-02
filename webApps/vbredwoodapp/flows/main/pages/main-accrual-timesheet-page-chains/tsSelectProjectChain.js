@@ -5,6 +5,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   const SYM = { USD: '$', INR: '₹', GBP: '£', EUR: '€' };
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTH_LABELS = ['January','February','March','April','May','June',
+    'July','August','September','October','November','December'];
+
+  /** Parse a project start/end date into { y, m } (m = 1-12). Handles ISO
+   *  (2026-06-01) and dd-Mon-yyyy (01-Jun-2026); falls back to Date parsing. */
+  function parseYM(s) {
+    if (!s) return null;
+    var str = String(s).trim();
+    var iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return { y: parseInt(iso[1], 10), m: parseInt(iso[2], 10) };
+    var dmy = str.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
+    if (dmy) {
+      var key = dmy[2].charAt(0).toUpperCase() + dmy[2].substring(1, 3).toLowerCase();
+      var mi = MON.indexOf(key);
+      if (mi >= 0) return { y: parseInt(dmy[3], 10), m: mi + 1 };
+    }
+    var d = new Date(str);
+    return isNaN(d.getTime()) ? null : { y: d.getFullYear(), m: d.getMonth() + 1 };
+  }
 
   /**
    * Sets the timesheet header from the live project lookup and loads the
@@ -38,9 +57,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.ts_end = p.end;
       $page.variables.tsCurrencySym = SYM[p.currency] || '';
 
+      // ----- Constrain the Month / Year filters to the project's start–end -----
+      // Year options span [startYear .. endYear]; month options are limited to the
+      // valid months for the selected year (so you can't pick a period outside the
+      // project). The current selection is clamped into range before it's used.
+      var startYM = parseYM($page.variables.ts_start);
+      var endYM   = parseYM($page.variables.ts_end);
+      if (startYM && endYM && (endYM.y > startYM.y || (endYM.y === startYM.y && endYM.m >= startYM.m))) {
+        var selYear = $page.variables.tsYear;
+        if (selYear < startYM.y) selYear = startYM.y;
+        if (selYear > endYM.y) selYear = endYM.y;
+
+        var years = [];
+        for (var yy = startYM.y; yy <= endYM.y; yy++) years.push({ value: yy, label: String(yy) });
+        $page.variables.yearOptionsADP.data = years;
+
+        var loM = (selYear === startYM.y) ? startYM.m : 1;
+        var hiM = (selYear === endYM.y)   ? endYM.m   : 12;
+        var months = [];
+        for (var mm = loM; mm <= hiM; mm++) months.push({ value: mm, label: MONTH_LABELS[mm - 1] });
+        $page.variables.monthOptionsADP.data = months;
+
+        var selMonth = $page.variables.tsMonth;
+        if (selMonth < loM) selMonth = loM;
+        if (selMonth > hiM) selMonth = hiM;
+
+        // Assigned programmatically (updatedFrom !== 'internal') so this does not
+        // re-fire tsReloadTrigger — no reload loop.
+        $page.variables.tsYear = selYear;
+        $page.variables.tsMonth = selMonth;
+      }
+
       var yr = $page.variables.tsYear;
       var mo = $page.variables.tsMonth;
-      $page.variables.tsToolbarTitle = 'Timesheet — ' + MON[mo - 1] + ' ' + yr + ' · ' + name;
+      // Month/year now live in the header filter, so the title only carries the project.
+      $page.variables.tsToolbarTitle = 'Timesheet · ' + name;
 
       try {
         const response = await Actions.callRest(context, {

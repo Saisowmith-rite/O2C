@@ -311,6 +311,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lines = JSON.parse(JSON.stringify($page.variables.linesArray || []));
       var editNo = $page.variables.editingLineNo;
+      // A copied line is a brand-new pending line (editingLineNo points at the placeholder
+      // row the copy added so the in-place replace below works, NOT an existing DB record).
+      // Capture the flag before it is reset so we can treat it as an "add" for both the
+      // reminder wording and the deferred-save branch further down.
+      var wasCopiedLine = $page.variables.isCopiedLine;
 
       if (editNo) {
         for (var i = 0; i < lines.length; i++) {
@@ -330,12 +335,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       $page.variables.isDirty = true;
 
-      if ($page.variables.rateCardId && $page.variables.isEditMode) {
+      // A copied line is a new addition and must stay local until the user explicitly
+      // commits via Save as Draft / Submit for Approval — never auto-persist it, even on
+      // an existing rate card (which otherwise auto-saves each line edit straight to DB).
+      if ($page.variables.rateCardId && $page.variables.isEditMode && !wasCopiedLine) {
         await Actions.callChain(context, { chain: 'saveRateCardChain' });
       } else {
-        $page.variables.lineSavedMessage = editNo
-          ? 'Line ' + editNo + ' updated — click “Save as Draft” to commit changes.'
-          : 'Line ' + lineObj.lineNo + ' added — click “Save as Draft” to commit changes.';
+        var rm     = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || '';
+        var entity = rm === 'Labor / T&M' ? 'Labor Rate' : ((rm === 'Milestone' || rm === 'Capacity') ? 'Milestone' : 'Line');
+        $page.variables.lineSavedMessage = (editNo && !wasCopiedLine)
+          ? entity + ' ' + editNo + ' updated — click “Save as Draft” or “Submit for Approval” to commit changes.'
+          : entity + ' ' + lineObj.lineNo + ' added — click “Save as Draft” or “Submit for Approval” to commit changes.';
         document.getElementById('lineSavedDialog').open();
       }
     }

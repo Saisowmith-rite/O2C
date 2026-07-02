@@ -41,6 +41,8 @@
       "defaultValue": { "itemType": "tsdLineType", "keyAttributes": "rowKey", "data": [] }
     },
 
+    "tsdShowTasks": { "type": "boolean", "defaultValue": false },
+    "tsdShowFilter": { "type": "boolean", "defaultValue": false },
     "tsdDayLabel": { "type": "string", "defaultValue": "" },
     "tsdDayTasks": { "type": "any", "defaultValue": [] },
     "tsdDayTasksADP": {
