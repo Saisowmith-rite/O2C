@@ -441,7 +441,8 @@
                 <oj-button label="Add Labour Rate" chroming="outlined"
                            on-oj-action="[[ function(){
                              $page.variables.editingLabourId = null;
-                             $page.variables.newLabourRate = { clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.newLabourRate = { roleCatalogueId: null, clientRole:'', country:'', effStart:'', effEnd:'', uomBillRate:null };
+                             $page.variables.labourDialogError = '';
                              document.getElementById('labourRateDialog').open();
                            } ]]">
                   <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -636,6 +637,12 @@
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:760px;">
           <div slot="body">
+            <oj-bind-if test="[[ $variables.labourDialogError !== '' ]]">
+              <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
+                <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
+                <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.labourDialogError ]]"></oj-bind-text></span>
+              </div>
+            </oj-bind-if>
             <oj-validation-group id="labourTracker" valid="{{ $variables.labourGroupValid }}">
             <!-- 2-column dialog body. oj-form-layout decides its column count as
                  min(max-columns, floor(width / column-min-width)); the 760px dialog plus a 16rem
@@ -723,9 +730,13 @@
             <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
                          on-oj-action="[[ function(){
+                           $page.variables.labourDialogError = '';
                            if (!$page.functions.checkValidationGroup('labourTracker')) return;
                            var rec = $page.variables.newLabourRate || {};
-                           if (!rec.roleCatalogueId) return;
+                           if (!rec.roleCatalogueId) {
+                             $page.variables.labourDialogError = 'Client Role is required. Please select a role from the dropdown list (not just typed text).';
+                             return;
+                           }
                            // Resolve display label from the role options ADP
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
@@ -1280,6 +1291,12 @@
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
                    cancel-behavior="icon" style="min-width:640px;">
           <div slot="body">
+            <oj-bind-if test="[[ $variables.labourDialogError !== '' ]]">
+              <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
+                <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
+                <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.labourDialogError ]]"></oj-bind-text></span>
+              </div>
+            </oj-bind-if>
             <oj-validation-group id="labourTrackerCM" valid="{{ $variables.labourGroupValidCM }}">
             <oj-form-layout max-columns="2" label-edge="top">
               <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="item_name" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
@@ -1307,9 +1324,13 @@
             <oj-bind-if test="[[ $variables.canEdit ]]">
               <oj-button label="[[ $variables.editingLabourId != null ? 'Save Changes' : 'Add' ]]" chroming="solid"
                          on-oj-action="[[ function(){
+                           $page.variables.labourDialogError = '';
                            if (!$page.functions.checkValidationGroup('labourTrackerCM')) return;
                            var rec = $page.variables.newLabourRate || {};
-                           if (!rec.roleCatalogueId) return;
+                           if (!rec.roleCatalogueId) {
+                             $page.variables.labourDialogError = 'Client Role is required. Please select a role from the dropdown list (not just typed text).';
+                             return;
+                           }
                            // Resolve display label from role options (same pattern as Volume dialog)
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
@@ -1329,6 +1350,11 @@
                            $page.variables.labourRatesLoaded = true;
                            $page.variables.isDirty = true;
                            document.getElementById('labourRateDialogCM').close();
+                           // Persist immediately if the Rate Card already exists, instead of
+                           // staying staged until the next full "Save as Draft" click.
+                           if ($page.variables.rateCardId) {
+                             $page.variables.labourRateSaveTrigger = ($page.variables.labourRateSaveTrigger || 0) + 1;
+                           }
                          } ]]"></oj-button>
             </oj-bind-if>
           </div>

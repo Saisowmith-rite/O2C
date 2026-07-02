@@ -212,6 +212,11 @@
       "type": "string",
       "defaultValue": ""
     },
+    "labourDialogError": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
+    },
     "lineSlabError": {
       "type": "string",
       "defaultValue": "",
