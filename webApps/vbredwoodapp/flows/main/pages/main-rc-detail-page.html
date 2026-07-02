@@ -1745,14 +1745,13 @@
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
       <div style="margin-top:20px;">
         <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
+        <!-- MBG Applicable and MBG Amount share one form-layout so they sit side by side (2 per row) -->
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-select-single label-hint="MBG Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.mbgApplicable }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
-        </oj-form-layout>
-        <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
-          <oj-form-layout max-columns="2" label-edge="top">
+          <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
             <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required translations.required.message-detail="MBG Amount is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
-          </oj-form-layout>
-        </oj-bind-if>
+          </oj-bind-if>
+        </oj-form-layout>
       </div>
     </oj-bind-if>
 
