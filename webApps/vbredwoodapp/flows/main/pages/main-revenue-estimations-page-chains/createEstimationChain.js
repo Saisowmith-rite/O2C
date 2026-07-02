@@ -38,12 +38,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
             return;
           }
+          // Persist the Project Start / End dates as the new opportunity's own
+          // effective start / end dates (YYYY-MM-DD), so a typed opportunity is
+          // created complete — matching the Opportunity Master create flow.
+          var d10 = function(v) { return v ? String(v).substring(0, 10) : null; };
           var oppCreateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/createOpportunity',
             body: {
               opportunityName: opportunity.trim(),
               clientId: Number(clientRecord.customer_id),
               status: 'Open',
+              opportunityStartDate: d10(startDate),
+              opportunityEndDate:   d10(endDate),
               createdBy: $application.variables.currentEmail || $application.variables.userName || ''
             }
           });
