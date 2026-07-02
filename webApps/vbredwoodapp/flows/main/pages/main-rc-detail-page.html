@@ -605,6 +605,10 @@
                                  $page.variables.labourRatesData = arr;
                                  $page.variables.labourLinesADP.data = arr;
                                  $page.variables.isDirty = true;
+                                 // Persist the deletion immediately, same as Add/Edit.
+                                 if ($page.variables.rateCardId) {
+                                   $page.variables.labourRateSaveTrigger = ($page.variables.labourRateSaveTrigger || 0) + 1;
+                                 }
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
@@ -741,6 +745,11 @@
                            $page.variables.labourRatesLoaded = true;
                            $page.variables.isDirty = true;
                            document.getElementById('labourRateDialog').close();
+                           // Persist immediately if the Rate Card already exists, instead of
+                           // staying staged until the next full "Save as Draft" click.
+                           if ($page.variables.rateCardId) {
+                             $page.variables.labourRateSaveTrigger = ($page.variables.labourRateSaveTrigger || 0) + 1;
+                           }
                          } ]]"></oj-button>
             </oj-bind-if>
           </div>
@@ -1030,6 +1039,10 @@
                                  $page.variables.labourRatesData = arr;
                                  $page.variables.labourLinesADP.data = arr;
                                  $page.variables.isDirty = true;
+                                 // Persist the deletion immediately, same as Add/Edit.
+                                 if ($page.variables.rateCardId) {
+                                   $page.variables.labourRateSaveTrigger = ($page.variables.labourRateSaveTrigger || 0) + 1;
+                                 }
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
@@ -1234,6 +1247,10 @@
                                  $page.variables.labourRatesData = arr;
                                  $page.variables.labourLinesADP.data = arr;
                                  $page.variables.isDirty = true;
+                                 // Persist the deletion immediately, same as Add/Edit.
+                                 if ($page.variables.rateCardId) {
+                                   $page.variables.labourRateSaveTrigger = ($page.variables.labourRateSaveTrigger || 0) + 1;
+                                 }
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>

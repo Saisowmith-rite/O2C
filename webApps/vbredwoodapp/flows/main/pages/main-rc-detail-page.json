@@ -500,6 +500,18 @@
         ]
       }
     },
+    "labourRateSaveTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "chain": "saveLabourRateChain"
+          }
+        ]
+      }
+    },
     "submitFromDetailTrigger": {
       "type": "number",
       "defaultValue": 0,
