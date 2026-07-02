@@ -455,28 +455,33 @@
             </oj-select-single>
           </div>
 
-          <!-- Editable whole-number headcount per month (plain inputs, capped at
-               Resource Count). Bound directly to the month object so edits persist
-               and recompute cost/revenue live. Enter a number; min 1, max = Resource Count. -->
-          <div style="display:flex; gap:10px; overflow-x:auto; padding:4px 0;">
-            <oj-bind-for-each data="[[ $page.functions.getHcMonthsArray($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]">
-              <template>
-                <div style="display:flex; flex-direction:column; gap:4px; flex:0 0 auto; width:84px;">
-                  <span style="font-size:11px; font-weight:600; color:#64748B; text-align:center; white-space:nowrap;"><oj-bind-text value="[[ $current.data.label ]]"></oj-bind-text></span>
-                  <oj-input-text value="[[ $current.data.value ]]"
-                                 style="width:84px;"
+          <div style="overflow-x:auto;">
+            <oj-table
+              id="rlsHcTable"
+              data="[[ $page.functions.getRlsHcDP($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
+              columns="[[ $page.functions.getRlsHcColumns($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
+              horizontal-grid-visible="enabled"
+              vertical-grid-visible="disabled"
+              selection-mode='{"row": "none", "column": "none"}'
+              style="width:100%; font-size:12px;">
+              <!-- Editable whole-number headcount per month, capped at Resource Count.
+                   On change: write back to the month + recompute cost/revenue live. -->
+              <template slot="hcCellTmpl" data-oj-as="cell">
+                <oj-input-number value="[[ cell.data ]]"
+                                 min="1" max="[[ $variables.newRls_resCountNum ]]" step="1"
+                                 style="width:80px;"
                                  on-value-changed="[[ function(ev){
                                    if (!ev || !ev.detail || ev.detail.value == null || ev.detail.value === ev.detail.previousValue) return;
                                    var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                                   var v = Math.round(Number(ev.detail.value));
-                                   if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
-                                   $current.data.value = String(v);
-                                   $current.data.isOverride = 'Y';
+                                   var v = Math.round(Number(ev.detail.value) || 0);
+                                   if (v > cap) v = cap; if (v < 1) v = 1;
+                                   var mid = cell.columnKey;
+                                   var years = $page.variables.newRls_headcountYears || [];
+                                   years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
                                    $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
-                                 } ]]"></oj-input-text>
-                </div>
+                                 } ]]"></oj-input-number>
               </template>
-            </oj-bind-for-each>
+            </oj-table>
           </div>
 
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
