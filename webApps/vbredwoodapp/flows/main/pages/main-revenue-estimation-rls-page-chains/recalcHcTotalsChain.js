@@ -28,10 +28,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         grandHC += bandHC;
       });
 
-      // Reassign so the HC table (function-built ADP) and totals re-render.
-      $page.variables.newRls_headcountYears = years.slice();
-      $page.variables.newRls_totalCost      = fmt(grandHC * billHrs * workDays * corpRate);
-      $page.variables.newRls_totalRevenue   = fmt(grandHC * billHrs * workDays * billRate);
+      // Do NOT reassign newRls_headcountYears — that regenerates the HC table's data
+      // provider and tears down the cell being edited (which reverts the typed value).
+      // The band cost/revenue are mutated in place above; setting the total vars below
+      // re-evaluates the totals line, which reads those updated band values.
+      $page.variables.newRls_totalCost    = fmt(grandHC * billHrs * workDays * corpRate);
+      $page.variables.newRls_totalRevenue = fmt(grandHC * billHrs * workDays * billRate);
     }
   }
 
