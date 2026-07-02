@@ -212,11 +212,6 @@
       "type": "string",
       "defaultValue": ""
     },
-    "labourDialogError": {
-      "type": "string",
-      "defaultValue": "",
-      "input": "none"
-    },
     "lineSlabError": {
       "type": "string",
       "defaultValue": "",
@@ -501,18 +496,6 @@
         "chains": [
           {
             "chain": "saveRateCardChain"
-          }
-        ]
-      }
-    },
-    "labourRateSaveTrigger": {
-      "type": "number",
-      "defaultValue": 0,
-      "input": "none",
-      "onValueChanged": {
-        "chains": [
-          {
-            "chain": "saveLabourRateChain"
           }
         ]
       }
