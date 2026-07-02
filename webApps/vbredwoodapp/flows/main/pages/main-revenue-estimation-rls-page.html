@@ -468,10 +468,8 @@
                 <div style="height:44px; display:flex; align-items:center; padding:0 12px; color:#374151; white-space:nowrap;">Headcount</div>
               </div>
 
-              <!-- One column per month. Bound to the PAGE-VARIABLE array newRls_hcView
-                   and two-way bound BY INDEX ($variables.newRls_hcView[$current.index].value)
-                   — the same writable-observable pattern the accrual capacity grid uses.
-                   Edits are synced back to newRls_headcountYears (Save/totals source). -->
+              <!-- One column per month, bound to the PAGE-VARIABLE array newRls_hcView.
+                   Edits are written back into newRls_headcountYears (Save/totals source). -->
               <oj-bind-for-each data="[[ $variables.newRls_hcView ]]">
                 <template>
                   <div style="display:flex; flex-direction:column; flex:0 0 auto; border-right:1px solid #F1F5F9;">
@@ -479,28 +477,41 @@
                       <oj-bind-text value="[[ $current.data.label ]]"></oj-bind-text>
                     </div>
                     <div style="height:44px; display:flex; align-items:center; justify-content:center; padding:0 6px;">
-                      <!-- Native input = uncontrolled by the browser, so it CANNOT revert.
-                           The month id is stamped on a data-attribute and read back off the
-                           DOM element on change — no reliance on $current at event time. -->
-                      <input type="text" inputmode="numeric"
-                             class="hc-cell-input"
-                             :value="[[ $current.data.value ]]"
-                             :data-month-id="[[ $current.data.monthId ]]"
-                             style="width:56px; padding:5px 6px; border:1px solid #CBD5E1; border-radius:4px; text-align:center; font-size:12px; box-sizing:border-box;"
-                             on-change="[[ function(ev){
-                               var el  = ev.target || ev.currentTarget;
-                               var mid = el.getAttribute('data-month-id');
-                               var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                               var v = Math.round(Number(el.value));
-                               if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
-                               el.value = String(v);
-                               // Sync into the source of truth (Save + totals) AND the view, by monthId.
-                               var years = $page.variables.newRls_headcountYears || [];
-                               years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
-                               var view = $page.variables.newRls_hcView || [];
-                               view.forEach(function(it){ if (it.monthId === mid) { it.value = String(v); it.isOverride = 'Y'; } });
-                               $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
-                             } ]]" />
+                      <!-- Editable head-count cell. oj-input-text (a real JET component) with a
+                           ONE-WAY value binding + an explicit write-back — this is what makes both
+                           halves work where the old native <input> failed:
+                             • AUTO-POPULATE: value="[[ $current.data.value ]]" is a property binding,
+                               so when Resource Count / dates / allocation change and buildHcViewChain
+                               reassigns newRls_hcView, the component re-reflects the new value. A native
+                               input could not — its value attribute stops updating once dirtied.
+                             • EDIT CAPTURE: on-value-changed writes the typed value straight into
+                               newRls_headcountYears + newRls_hcView by monthId, read off the data
+                               attribute (NOT $current, which is unreliable inside oj-bind-for-each
+                               event handlers). Clamped to 1..Resource Count; edited months are flagged
+                               is_override='Y'. Save + compute_pnl read those bands. -->
+                      <oj-input-text
+                          value="[[ $current.data.value ]]"
+                          :data-month-id="[[ $current.data.monthId ]]"
+                          style="width:74px;"
+                          on-value-changed="[[ function(ev){
+                            if (!ev || !ev.detail || ev.detail.value === ev.detail.previousValue) return;
+                            var host = ev.target || ev.currentTarget;
+                            var mid  = host && host.getAttribute ? host.getAttribute('data-month-id') : null;
+                            if (!mid) return;
+                            var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+                            var v = Math.round(Number(ev.detail.value));
+                            if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                            var years = $page.variables.newRls_headcountYears || [];
+                            years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
+                            var view = $page.variables.newRls_hcView || [];
+                            view.forEach(function(it){ if (it.monthId === mid) { it.value = String(v); it.isOverride = 'Y'; } });
+                            // Rebuild the view (which refreshes the boxes) ONLY when we had to clamp the
+                            // entry — a valid in-range edit is left untouched so it can never revert.
+                            if (String(v) !== String(ev.detail.value)) {
+                              $page.variables.newRls_hcView = view.map(function(x){ return Object.assign({}, x); });
+                            }
+                            $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
+                          } ]]"></oj-input-text>
                     </div>
                   </div>
                 </template>
@@ -529,11 +540,10 @@
       <oj-button label="Save Resource" chroming="outlined"
                  on-oj-action="[[ function(){
                    if (!$page.functions.checkValidationGroup('rlsTracker')) return;
-                   // Commit any half-typed head-count cell BEFORE the dialog unmounts.
-                   // Blurring the active input fires its on-change synchronously, which
-                   // writes the edit (capped, isOverride='Y') into newRls_headcountYears —
-                   // the source saveRlsChain reads. Without this, a value typed but not yet
-                   // blurred would be lost once addResourceDialogOpen=false tears the grid down.
+                   // Commit any half-typed head-count cell first: blurring the active
+                   // oj-input-text makes it write its value back into newRls_hcView (a page
+                   // variable, so it survives the dialog unmount). saveRlsChain then flushes
+                   // newRls_hcView into the year bands and persists the overrides.
                    try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (e) {}
                    $page.variables.addResourceDialogOpen = false;
                    $page.variables.saveRlsTrigger = ($page.variables.saveRlsTrigger || 0) + 1;

@@ -77,21 +77,33 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
 
-      /* Monthly headcount to persist — read from the MODEL (newRls_headcountYears),
-         never the live DOM. Two reasons:
-           1. The Save handler unmounts the whole dialog (addResourceDialogOpen=false)
-              in the same tick it fires this chain, so a querySelectorAll('input.hc-cell-input')
-              here races the teardown and can find nothing (#1). The Save handler blurs
-              the focused cell first, so its on-change has already committed the edit
-              (capped, isOverride='Y') into newRls_headcountYears before we get here.
-           2. Only genuinely-edited (or previously-saved) months carry isOverride='Y',
-              so untouched auto months are NOT written as overrides — they stay on
-              compute_pnl's day-count proration instead of being frozen to a rounded
-              whole number (#3).
-         Cap each value at the Resource Count as a final guard. */
-      var hcCap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      /* Monthly headcount to persist. The editable cells are oj-input-text two-way
+         bound into newRls_hcView, so that page-variable array always holds what the user
+         typed — it survives the dialog unmount, so there is no DOM scraping and no race
+         with the teardown (#1). Flush those values into the year bands here (independent
+         of whether recalcHcTotalsChain has run yet): clamp to 1..Resource Count, and mark
+         a month is_override='Y' only when its typed value differs from the band value —
+         so untouched auto months are left to compute_pnl's day-count proration (#3). */
+      var hcCap  = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      var hcYears = $page.variables.newRls_headcountYears || [];
+      var hcById = {};
+      ($page.variables.newRls_hcView || []).forEach(function (it) {
+        var n = Math.round(Number(it.value));
+        if (isNaN(n) || n < 1) n = 1;
+        if (n > hcCap) n = hcCap;
+        hcById[it.monthId] = String(n);
+      });
+      hcYears.forEach(function (b) {
+        (b.months || []).forEach(function (m) {
+          if (Object.prototype.hasOwnProperty.call(hcById, m.monthId) && hcById[m.monthId] !== String(m.value)) {
+            m.value = hcById[m.monthId];
+            m.isOverride = 'Y';
+          }
+        });
+      });
+      /* Send only the overridden months (genuine edits + previously-saved overrides). */
       var hcByKey = {};
-      (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
+      hcYears.forEach(function (b) {
         (b.months || []).forEach(function (m) {
           if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
             var hv = Math.round(Number(m.value) || 0);
