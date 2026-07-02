@@ -139,7 +139,7 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       const cols = [
         { headerText: 'Metric', field: 'metric', width: 110, sortable: 'disabled', resizable: 'disabled', frozenEdge: 'start' },
       ];
-      months.forEach(m => cols.push({ headerText: m.label, field: m.monthId, width: 88, ...VAL }));
+      months.forEach(m => cols.push({ headerText: m.label, field: m.monthId, width: 96, ...VAL, template: 'hcCellTmpl' }));
       cols.push({ headerText: 'Avg', field: '_avg', width: 80, ...VAL, frozenEdge: 'end' });
       return cols;
     }
@@ -150,7 +150,7 @@ define(['ojs/ojarraydataprovider', 'ojs/ojcontext'], (ArrayDataProvider, Context
       const sum = months.reduce((s, m) => s + (parseFloat(m.value) || 0), 0);
       const avg = months.length ? sum / months.length : 0;
       const row = { _id: 'hc', metric: 'Headcount', _avg: avg.toFixed(2) };
-      months.forEach(m => { row[m.monthId] = m.value; });
+      months.forEach(m => { row[m.monthId] = parseInt(m.value, 10) || 0; });
       return new ArrayDataProvider([row], { keyAttributes: '_id' });
     }
 

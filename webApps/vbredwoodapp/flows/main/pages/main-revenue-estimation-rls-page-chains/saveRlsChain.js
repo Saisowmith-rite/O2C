@@ -108,6 +108,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        /* Persist edited monthly headcount OVERRIDES (whole numbers) so they survive
+           reload and feed the P&L — compute_pnl uses stored headcount when is_override='Y'.
+           Only user-edited months are sent as overrides; untouched months stay auto. */
+        try {
+          var hcLineId = isEdit ? editRow.line_id : null;
+          if (!hcLineId) {
+            var lr = await Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } });
+            if (lr.ok) {
+              var found = ((lr.body && lr.body.items) || []).find(function (l) { return Number(l.line_no) === Number(nextLineNo); });
+              if (found) { hcLineId = found.line_id; }
+            }
+          }
+          var hcMonths = [];
+          (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
+            (b.months || []).forEach(function (m) {
+              if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
+                hcMonths.push({
+                  periodYear:  m.periodYear, periodMonth: m.periodMonth,
+                  monthIndex:  m.monthIndex || 1,
+                  headcount:   Math.round(Number(m.value) || 0), isOverride: 'Y'
+                });
+              }
+            });
+          });
+          if (hcLineId && hcMonths.length) {
+            await Actions.callRest(context, {
+              endpoint:  'oc_estimation/saveRlsMonthly',
+              uriParams: { id: estimationId, line_id: hcLineId },
+              body:      { user: (context.$application.variables.currentEmail || 'system'), months: hcMonths }
+            });
+          }
+        } catch (hcErr) {
+          console.warn('[saveRls] monthly HC override save non-fatal:', hcErr && hcErr.message);
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
           message: isEdit ? 'Resource updated.' : 'Resource added.',
@@ -115,7 +150,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           displayMode: 'transient'
         });
 
-        $page.variables.editRlsRow = null;
+        $page.variables.editRlsRow      = null;
+        $page.variables.newRls_ovrLineId = null;   // force override reload on next edit
         await Actions.callChain(context, { chain: 'loadRlsChain' });
 
       } catch (err) {

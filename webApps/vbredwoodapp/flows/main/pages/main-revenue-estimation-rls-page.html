@@ -439,7 +439,7 @@
       <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
-          <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
+          <span style="font-size:11px; color:#64748B; font-style:italic;">Editable — whole numbers, capped at Resource Count (auto = Resource Count × Allocation%)</span>
         </div>
 
         <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
@@ -464,6 +464,23 @@
               vertical-grid-visible="disabled"
               selection-mode='{"row": "none", "column": "none"}'
               style="width:100%; font-size:12px;">
+              <!-- Editable whole-number headcount per month, capped at Resource Count.
+                   On change: write back to the month + recompute cost/revenue live. -->
+              <template slot="hcCellTmpl" data-oj-as="cell">
+                <oj-input-number value="[[ cell.data ]]"
+                                 min="1" max="[[ $variables.newRls_resCountNum ]]" step="1"
+                                 style="width:80px;"
+                                 on-value-changed="[[ function(ev){
+                                   if (!ev || !ev.detail || ev.detail.value == null || ev.detail.value === ev.detail.previousValue) return;
+                                   var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+                                   var v = Math.round(Number(ev.detail.value) || 0);
+                                   if (v > cap) v = cap; if (v < 1) v = 1;
+                                   var mid = cell.columnKey;
+                                   var years = $page.variables.newRls_headcountYears || [];
+                                   years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
+                                   $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
+                                 } ]]"></oj-input-number>
+              </template>
             </oj-table>
           </div>
 

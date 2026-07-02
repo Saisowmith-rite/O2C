@@ -58,9 +58,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           clear(); return;
         }
 
-        /* Build flat list of all months */
+        /* Build flat list of all months. Headcount is a WHOLE number capped at the
+           Resource Count (auto = round(resCount × alloc%), editable per month). */
         var months = [];
-        var cy = start.year, cm = start.month;
+        var cy = start.year, cm = start.month, mIdx = 0;
+        var capHc = Math.round(resCount);
+        $page.variables.newRls_resCountNum = capHc;   // cap for the editable HC inputs
 
         while (cy < end.year || (cy === end.year && cm <= end.month)) {
           var dim = daysInMonth(cy, cm);
@@ -76,15 +79,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             hc = resCount * (allocPct / 100);
           }
 
-          hc = Math.round(hc * 100) / 100;
+          hc = Math.round(hc);
+          if (hc > capHc) hc = capHc;
+          if (hc < 1) hc = 1;
+          mIdx++;
           var lbl = monthLabel(cy, cm);
 
           months.push({
             label:        lbl,
             field:        fieldName(lbl),
             year:         cy,
+            periodYear:   cy,
+            periodMonth:  cm,
+            monthIndex:   mIdx,
             value:        String(hc),
             hcRaw:        hc,
+            isOverride:   'N',
             isTransition: transEnd
               ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
               : false
@@ -95,6 +105,43 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (months.length === 0) { clear(); return; }
+
+        /* Overlay stored monthly-headcount overrides (is_override='Y') when editing an
+           existing line, so persisted values survive reload. Fetched once per line and
+           cached in newRls_ovrLineId / newRls_ovrMap. */
+        var editRow    = $page.variables.editRlsRow;
+        var editLineId = editRow && editRow.line_id;
+        if (editLineId) {
+          if ($page.variables.newRls_ovrLineId !== editLineId) {
+            var ovr = {};
+            try {
+              var mResp = await Actions.callRest(context, {
+                endpoint: 'oc_estimation/getRlsMonthly',
+                uriParams: { id: $page.variables.estimationId, line_id: editLineId }
+              });
+              if (mResp.ok) {
+                ((mResp.body && mResp.body.items) || []).forEach(function (row) {
+                  if (String(row.is_override) === 'Y') {
+                    ovr[Number(row.period_year) + '-' + Number(row.period_month)] = Number(row.headcount) || 0;
+                  }
+                });
+              }
+            } catch (e) { /* no overrides available */ }
+            $page.variables.newRls_ovrMap    = ovr;
+            $page.variables.newRls_ovrLineId = editLineId;
+          }
+          var ovrMap = $page.variables.newRls_ovrMap || {};
+          months.forEach(function (m) {
+            var k = m.periodYear + '-' + m.periodMonth;
+            if (Object.prototype.hasOwnProperty.call(ovrMap, k)) {
+              var v = Math.round(ovrMap[k]); if (v > capHc) v = capHc; if (v < 1) v = 1;
+              m.value = String(v); m.hcRaw = v; m.isOverride = 'Y';
+            }
+          });
+        } else {
+          $page.variables.newRls_ovrLineId = null;
+          $page.variables.newRls_ovrMap    = {};
+        }
 
         /* Group into year bands */
         var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition;  }) : [];
@@ -147,7 +194,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             revenue:      fmt(bandRev),
             firstOpen:    gi === 0,
             months: yg.months.map(function(m, mi) {
-              return { monthId: groupId + '_m' + mi, label: m.label, value: m.value };
+              return { monthId: groupId + '_m' + mi, label: m.label, value: m.value,
+                       periodYear: m.periodYear, periodMonth: m.periodMonth,
+                       monthIndex: m.monthIndex, isOverride: m.isOverride || 'N' };
             })
           };
         });
