@@ -16,10 +16,11 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
       $page.variables.isFetching = true;
 
       try {
-        var [response, rlsCountResp, ocrCountResp] = await Promise.all([
+        var [response, rlsCountResp, ocrCountResp, oppsResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',       uriParams: { id: estimationId } }),
-          Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } })
+          Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' })
         ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
@@ -215,6 +216,25 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estTotalCost         = tcost;
         $page.variables.estGrossRevenue      = grev;
         $page.variables.estGrossMarginPct    = gmPct;
+
+        // Opportunity date range — bounds the editable project dates (input min/max)
+        // and backs the Save/Submit validation that estimation dates stay within the
+        // opportunity period. opportunity_name is globally unique, so match by name.
+        // (Requires the LOV to expose opportunity_start_date/opportunity_end_date —
+        // migration 63. Absent/older opportunities simply leave the range blank.)
+        try {
+          var oppsBody = (oppsResp && oppsResp.ok) ? (oppsResp.body || {}) : {};
+          if (typeof oppsBody === 'string') { try { oppsBody = JSON.parse(oppsBody); } catch (e) { oppsBody = {}; } }
+          var oppRows = Array.isArray(oppsBody.items) ? oppsBody.items
+                      : (Array.isArray(oppsBody) ? oppsBody : []);
+          var oppName = $page.variables.estOpportunityName || '';
+          var oppRow  = oppRows.find(function (o) { return (o.opportunity_name || '') === oppName; });
+          var d10     = function (v) { return v ? String(v).substring(0, 10) : ''; };
+          $page.variables.estOppStartDate = oppRow ? d10(oppRow.opportunity_start_date) : '';
+          $page.variables.estOppEndDate   = oppRow ? d10(oppRow.opportunity_end_date)   : '';
+        } catch (oppErr) {
+          console.warn('[detailChain] opportunity date lookup non-fatal:', oppErr && oppErr.message);
+        }
 
         // ── TYPED VARIABLE (deep KO sub-observables; isolated so any failure
         //    here cannot roll back the flat-variable assignments above) ─────────
