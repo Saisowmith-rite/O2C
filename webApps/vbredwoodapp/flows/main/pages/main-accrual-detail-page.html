@@ -310,14 +310,30 @@
             <oj-table id="btgTable" aria-label="Balance to Go" data="[[ $variables.btgRowsADP ]]" style="width:100%;"
               columns='[
                 {"headerText":"","field":"label","width":"34%","sortable":"disabled","template":"btgLabelTmpl"},
-                {"headerText":"Total Hours","field":"hours","width":"22%","sortable":"disabled"},
-                {"headerText":"Total Cost","field":"cost","width":"22%","sortable":"disabled"},
-                {"headerText":"Total Revenue","field":"revenue","width":"22%","sortable":"disabled"}
+                {"headerText":"Total Hours","field":"hours","width":"22%","sortable":"disabled","template":"btgHoursTmpl"},
+                {"headerText":"Total Cost","field":"cost","width":"22%","sortable":"disabled","template":"btgCostTmpl"},
+                {"headerText":"Total Revenue","field":"revenue","width":"22%","sortable":"disabled","template":"btgRevTmpl"}
               ]'>
               <template slot="btgLabelTmpl" data-oj-as="cell">
                 <span :style="[[ cell.row.strong ? 'font-weight:700;' : 'font-weight:600;' ]]"><oj-bind-text value="[[ cell.row.label ]]"></oj-bind-text></span>
               </template>
+              <!-- Actual cells turn red when they differ from the matching estimate (BRD). -->
+              <template slot="btgHoursTmpl" data-oj-as="cell">
+                <span :style="[[ cell.row.hoursVar ? 'color:#DC2626; font-weight:700;' : '' ]]"
+                      :title="[[ cell.row.hoursVar ? 'Actual differs from estimated hours' : '' ]]"><oj-bind-text value="[[ cell.row.hours ]]"></oj-bind-text></span>
+              </template>
+              <template slot="btgCostTmpl" data-oj-as="cell">
+                <span :style="[[ cell.row.costVar ? 'color:#DC2626; font-weight:700;' : '' ]]"
+                      :title="[[ cell.row.costVar ? 'Actual differs from estimated cost' : '' ]]"><oj-bind-text value="[[ cell.row.cost ]]"></oj-bind-text></span>
+              </template>
+              <template slot="btgRevTmpl" data-oj-as="cell">
+                <span :style="[[ cell.row.revVar ? 'color:#DC2626; font-weight:700;' : '' ]]"
+                      :title="[[ cell.row.revVar ? 'Actual differs from estimated revenue' : '' ]]"><oj-bind-text value="[[ cell.row.revenue ]]"></oj-bind-text></span>
+              </template>
             </oj-table>
+          </div>
+          <div style="margin:6px 20px 0; font-size:11px; color:#94A3B8;">
+            <span style="color:#DC2626; font-weight:700;">Red</span> = actual differs from the estimate for that row.
           </div>
           <div style="margin:14px 20px; border:1px solid var(--rw-border); border-radius:8px; padding:14px 18px; background:var(--rw-oyster);">
             <label class="form-label">PM Confirmation</label>

@@ -257,51 +257,48 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       //      Estimated till previous month = Σ months before the accrual month
       //      Current Month-estimate        = the accrual month
       //      Balance estimate              = Σ months after the accrual month (to-go)
-      //    Current-month actual comes from the accrual lines. "Actual till previous
-      //    month" needs historical accruals (not in est-lite) and is left blank.
+      //    Actual rows come from timesheet hours (current month from the accrual
+      //    lines, prior months from getAccrualsByProject) costed at the ESTIMATED
+      //    cost/hr & rate/hr (BRD). Actual cells are flagged when they differ from
+      //    the matching estimate so the UI can highlight the variance.
       {
         const DASH = '—';
         function num(n) {
           if (n === null || n === undefined || n === '') return DASH;
           return Number(Math.round(n)).toLocaleString('en-US');
         }
+        function ne(a, b) { return Math.round(Number(a) || 0) !== Math.round(Number(b) || 0); }
         var bpy = Number(header.period_year), bpm = Number(header.period_month);
 
-        // Resource Allocation cost rates (per-resource corp cost/hr) — the source
-        // for actual cost, keyed by allocation_id (each accrual line carries one).
-        var allocCost = {};
+        // Current month ACTUAL hours = total timesheet hours from the accrual lines.
+        var curActualHrs = 0, haveActual = false;
+        lines.forEach(function (r) {
+          if (r.total_ts_hours != null) { curActualHrs += Number(r.total_ts_hours) || 0; haveActual = true; }
+        });
+
+        // Prior months' ACTUAL hours = Σ total_hours of this project's accruals for
+        // periods before the accrual month (migrations/62 adds total_hours).
+        var prevActualHrs = 0, haveActualPrev = false;
         try {
           if (header.project_id != null) {
-            const resResp = await Actions.callRest(context, {
-              endpoint: 'oc_accrual/getProjectResources',
-              uriParams: { id: header.project_id }
+            const byProjRes = await Actions.callRest(context, {
+              endpoint: 'oc_accrual/getAccrualsByProject',
+              uriParams: { projectId: header.project_id }
             });
-            if (resResp.ok) {
-              ((resResp.body && resResp.body.items) || []).forEach(function (a) {
-                if (a.allocation_id != null && a.corp_cost_per_hr != null) {
-                  allocCost[a.allocation_id] = Number(a.corp_cost_per_hr) || 0;
-                }
+            if (byProjRes.ok) {
+              haveActualPrev = true;
+              ((byProjRes.body && byProjRes.body.items) || []).forEach(function (a) {
+                var y = Number(a.period_year), mo = Number(a.period_month);
+                if (y < bpy || (y === bpy && mo < bpm)) prevActualHrs += Number(a.total_hours) || 0;
               });
             }
           }
-        } catch (e) { /* no resource cost → fall back to est-lite cost/hr below */ }
-
-        // Current month ACTUAL: hours & revenue from the accrual lines; cost = each
-        // resource's actual hours × its Resource Allocation corp cost/hr.
-        var curActualHrs = 0, curActualRev = 0, curActualCost = 0;
-        var haveActual = false, haveActualCost = false;
-        lines.forEach(function (r) {
-          var hrs = Number(r.total_ts_hours) || 0;
-          if (r.total_ts_hours != null)     { curActualHrs += hrs;                                haveActual = true; }
-          if (r.calculated_revenue != null) { curActualRev += Number(r.calculated_revenue) || 0;  haveActual = true; }
-          var rate = allocCost[r.allocation_id];
-          if (rate != null) { curActualCost += hrs * rate; haveActualCost = true; }
-        });
+        } catch (e) { /* no prior actuals → row stays blank */ }
 
         // Estimate rows from Estimation Lite, matched to this project by name.
         var estPrev = { h: 0, c: 0, r: 0 }, estCur = { h: 0, c: 0, r: 0 }, estBal = { h: 0, c: 0, r: 0 };
-        var curCostPerHr = 0;  // current-month cost/hr → used to cost the actual hours
-        var haveEst = false;
+        var curCostPerHr = 0, curRatePerHr = 0;   // estimated rates (same across months)
+        var haveEst = false, estLiteStatus = '';
         try {
           var ORDS_BASE = $application && $application.variables && $application.variables.ordsBaseUrl;
           var projName = String(header.project_name || '').toLowerCase();
@@ -318,6 +315,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   { credentials: 'include', headers: { 'Accept': 'application/json' } });
                 if (detResp.ok) {
                   var detBody = await detResp.json();
+                  estLiteStatus = (detBody.header && detBody.header.status) || '';
                   ((detBody && detBody.months) || []).forEach(function (mm) {
                     var y = Number(mm.periodYear), mo = Number(mm.periodMonth);
                     var eff = Number(mm.efforts) || 0;
@@ -327,7 +325,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                                : (y === bpy && mo === bpm)            ? estCur
                                :                                        estBal;
                     bucket.h += eff; bucket.c += cost; bucket.r += rev;
-                    if (y === bpy && mo === bpm) curCostPerHr = Number(mm.costPerHr) || 0;
+                    if (y === bpy && mo === bpm) { curCostPerHr = Number(mm.costPerHr) || 0; curRatePerHr = Number(mm.ratePerHr) || 0; }
                     haveEst = true;
                   });
                 }
@@ -336,24 +334,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         } catch (e) { /* leave estimate rows blank on any failure */ }
 
+        // Expose the estimation approval state so Confirm can be gated (BRD).
+        $page.variables.ad_estLiteStatus   = estLiteStatus;
+        $page.variables.ad_estLiteApproved = (String(estLiteStatus).toLowerCase() === 'approved');
+
         function eH(v) { return haveEst ? num(v) : DASH; }
         function eM(v) { return haveEst ? money(sym, Math.round(v)) : DASH; }
+
+        // Actual-till-previous & current-actual numeric values (est rates on actual hrs).
+        var apCost = prevActualHrs * curCostPerHr, apRev = prevActualHrs * curRatePerHr;
+        var caCost = curActualHrs * curCostPerHr,  caRev = curActualHrs * curRatePerHr;
 
         $page.variables.btgRowsADP.data = [
           { label: 'Estimated till previous month', strong: false,
             hours: eH(estPrev.h), cost: eM(estPrev.c), revenue: eM(estPrev.r) },
-          { label: 'Actual till previous month',    strong: false, hours: DASH, cost: DASH, revenue: DASH },
+          { label: 'Actual till previous month',    strong: false,
+            hours:   haveActualPrev ? num(prevActualHrs) : DASH,
+            cost:    (haveActualPrev && curCostPerHr) ? money(sym, Math.round(apCost)) : DASH,
+            revenue: (haveActualPrev && curRatePerHr) ? money(sym, Math.round(apRev)) : DASH,
+            hoursVar: haveActualPrev && haveEst && ne(prevActualHrs, estPrev.h),
+            costVar:  haveActualPrev && haveEst && curCostPerHr && ne(apCost, estPrev.c),
+            revVar:   haveActualPrev && haveEst && curRatePerHr && ne(apRev, estPrev.r) },
           { label: 'Current Month-estimate',        strong: false,
             hours: eH(estCur.h), cost: eM(estCur.c), revenue: eM(estCur.r) },
           { label: 'Current Month-actual',          strong: false,
+            // BRD: actual cost = actual hours × estimated cost/hr;
+            //      actual revenue = actual hours × estimated rate/hr.
             hours:   haveActual ? num(curActualHrs) : DASH,
-            // Actual cost from Resource Allocation (per-resource corp cost/hr × actual
-            // hours). Falls back to the month's est-lite cost/hr only if no allocation
-            // cost is available for any resource.
-            cost:    haveActualCost ? money(sym, Math.round(curActualCost))
-                     : (haveActual && curCostPerHr) ? money(sym, Math.round(curActualHrs * curCostPerHr))
-                     : DASH,
-            revenue: haveActual ? money(sym, curActualRev) : DASH },
+            cost:    (haveActual && curCostPerHr) ? money(sym, Math.round(caCost)) : DASH,
+            revenue: (haveActual && curRatePerHr) ? money(sym, Math.round(caRev)) : DASH,
+            hoursVar: haveActual && haveEst && ne(curActualHrs, estCur.h),
+            costVar:  haveActual && haveEst && curCostPerHr && ne(caCost, estCur.c),
+            revVar:   haveActual && haveEst && curRatePerHr && ne(caRev, estCur.r) },
           { label: 'Balance estimate',              strong: true,
             hours: eH(estBal.h), cost: eM(estBal.c), revenue: eM(estBal.r) }
         ];

@@ -29,6 +29,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      // BRD: Balance to Go can be confirmed only once the latest estimation version
+      // is approved. Gate the Milestone model when an estimation exists but isn't
+      // approved (no estimation on record → nothing to gate against).
+      if ($page.variables.ad_modelKey === 'milestone'
+          && $page.variables.ad_estLiteStatus
+          && !$page.variables.ad_estLiteApproved) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Estimation not approved',
+          message: 'The latest estimation for this project is "' + $page.variables.ad_estLiteStatus +
+                   '". Revenue can be confirmed only after the estimation is approved.',
+          type: 'error', displayMode: 'transient'
+        });
+        return;
+      }
+
       try {
         // Milestone model: persist the PM's "Bill This Month" confirmations
         // before locking the accrual, so the confirmed milestones feed the
