@@ -452,6 +452,11 @@
 
           <!-- Tab 1: Rate Card Lines (existing table, unchanged) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
+          <!-- Volume frequency note — volumes entered on these lines are always treated as monthly -->
+          <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin:4px 0 12px; font-size:12px; color:#1E40AF;">
+            <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+            <span>All volumes are to be considered for monthly frequency.</span>
+          </div>
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table
               id="linesTable"
@@ -1432,6 +1437,14 @@
       <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
         <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
         <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+      </div>
+    </oj-bind-if>
+
+    <!-- Volume frequency note — volumes entered on this line are always treated as monthly -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+      <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-bottom:12px; font-size:12px; color:#1E40AF;">
+        <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+        <span>All volumes are to be considered for monthly frequency.</span>
       </div>
     </oj-bind-if>
 
