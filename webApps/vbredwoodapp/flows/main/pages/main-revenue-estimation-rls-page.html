@@ -529,6 +529,12 @@
       <oj-button label="Save Resource" chroming="outlined"
                  on-oj-action="[[ function(){
                    if (!$page.functions.checkValidationGroup('rlsTracker')) return;
+                   // Commit any half-typed head-count cell BEFORE the dialog unmounts.
+                   // Blurring the active input fires its on-change synchronously, which
+                   // writes the edit (capped, isOverride='Y') into newRls_headcountYears —
+                   // the source saveRlsChain reads. Without this, a value typed but not yet
+                   // blurred would be lost once addResourceDialogOpen=false tears the grid down.
+                   try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (e) {}
                    $page.variables.addResourceDialogOpen = false;
                    $page.variables.saveRlsTrigger = ($page.variables.saveRlsTrigger || 0) + 1;
                  } ]]"></oj-button>

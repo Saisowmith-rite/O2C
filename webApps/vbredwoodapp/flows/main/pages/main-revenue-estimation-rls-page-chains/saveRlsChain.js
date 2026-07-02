@@ -77,36 +77,32 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effEndDate:          $page.variables.newRls_effEnd                        || null
       };
 
-      /* Monthly headcount to persist. Read the ACTUAL grid <input> boxes BY POSITION
-         (they render in newRls_hcView order) — this captures exactly what is on screen
-         at save time, with no dependency on data-attributes or change events. The shown
-         year's boxes are sent as overrides; any previously-saved overrides for OTHER
-         (non-visible) years are preserved from the model. */
+      /* Monthly headcount to persist — read from the MODEL (newRls_headcountYears),
+         never the live DOM. Two reasons:
+           1. The Save handler unmounts the whole dialog (addResourceDialogOpen=false)
+              in the same tick it fires this chain, so a querySelectorAll('input.hc-cell-input')
+              here races the teardown and can find nothing (#1). The Save handler blurs
+              the focused cell first, so its on-change has already committed the edit
+              (capped, isOverride='Y') into newRls_headcountYears before we get here.
+           2. Only genuinely-edited (or previously-saved) months carry isOverride='Y',
+              so untouched auto months are NOT written as overrides — they stay on
+              compute_pnl's day-count proration instead of being frozen to a rounded
+              whole number (#3).
+         Cap each value at the Resource Count as a final guard. */
       var hcCap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
       var hcByKey = {};
       (($page.variables.newRls_headcountYears) || []).forEach(function (b) {
         (b.months || []).forEach(function (m) {
           if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
+            var hv = Math.round(Number(m.value) || 0);
+            if (isNaN(hv) || hv < 1) hv = 1;
+            if (hv > hcCap) hv = hcCap;
             hcByKey[m.periodYear + '-' + m.periodMonth] = {
-              py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1,
-              hc: Math.round(Number(m.value) || 0)
+              py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1, hc: hv
             };
           }
         });
       });
-      try {
-        var hcView = $page.variables.newRls_hcView || [];
-        var hcBoxes = document.querySelectorAll('input.hc-cell-input');
-        for (var bi = 0; bi < hcBoxes.length && bi < hcView.length; bi++) {
-          var vm = hcView[bi];
-          if (!vm || !vm.periodYear || !vm.periodMonth) continue;
-          var hv = Math.round(Number(hcBoxes[bi].value));
-          if (isNaN(hv) || hv < 1) hv = 1; if (hv > hcCap) hv = hcCap;
-          hcByKey[vm.periodYear + '-' + vm.periodMonth] = {
-            py: vm.periodYear, pm: vm.periodMonth, mi: vm.monthIndex || 1, hc: hv
-          };
-        }
-      } catch (domErr) { /* fall back to model overrides only */ }
       var hcMonths = Object.keys(hcByKey).map(function (k) {
         var o = hcByKey[k];
         return { periodYear: o.py, periodMonth: o.pm, monthIndex: o.mi, headcount: o.hc, isOverride: 'Y' };
