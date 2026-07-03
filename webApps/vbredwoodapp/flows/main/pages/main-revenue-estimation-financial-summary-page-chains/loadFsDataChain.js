@@ -285,6 +285,35 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         pnl._cyData = cyData;
 
+        /* Per-CONTRACT-YEAR (year_index) aggregates for the Year-on-Year tab — one
+           column per contract year (Year 1, Year 2, Year 3, …) instead of collapsing
+           everything after the transition into a single "Year 1". Mirrors _cyData but
+           groups by r._yidx, and labels each year with the real "Mon YY – Mon YY" span. */
+        var yoyGroupData = {};
+        yidxList.forEach(function (yi) {
+          var yiRows = rows.filter(function (r) { return r._yidx === yi; });
+          var agg = { headCount: 0, billedHours: 0, workingHours: 0 };
+          FIELDS.forEach(function (f) { agg[f[0]] = 0; });
+          var hcSum = 0, mc = 0;
+          yiRows.forEach(function (r) {
+            mc++;
+            hcSum += Number(r.headcount_total) || 0;
+            FIELDS.forEach(function (f) { agg[f[0]] += Number(r[f[1]]) || 0; });
+          });
+          agg.headCount = mc > 0 ? Math.round(hcSum / mc * 100) / 100 : 0;
+          yoyGroupData[yi] = agg;
+        });
+        pnl._yoyGroupData = yoyGroupData;
+        pnl._yoyYearList  = yidxList.map(function (yi) {
+          var yiMonths = momMonthList.filter(function (m) { return yidxByYm[m.ym] === yi; });
+          return {
+            yidx:  yi,
+            field: 'y' + yi,
+            label: yi === 0 ? 'Year 0 (Transition)' : ('Year ' + yi),
+            range: rangeLabel(yiMonths)
+          };
+        });
+
         /* Update yearOptions dropdown */
         var yearOptData = [{ value: 'all', label: 'All Years' }];
         distinctYears.forEach(function(y) { yearOptData.push({ value: y, label: y }); });

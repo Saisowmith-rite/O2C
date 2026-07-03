@@ -403,6 +403,102 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       return new ArrayDataProvider(rows, { keyAttributes: '_id' });
     }
 
+    /* ================= Year-on-Year (per contract year index) ================= */
+
+    /* P&L value for one contract year (year_index). Mirrors cy() but reads the
+       _yoyGroupData buckets keyed by year_index instead of _cyData by calendar year. */
+    yoyIdx(key, yidx, currency, _v) {
+      const data = this._yoyData(key);
+      if (yidx === 'total' || yidx == null) {
+        const row = data[key];
+        return row ? this._fmt(key, row[0] || 0, currency) : '—';
+      }
+      const gd = data._yoyGroupData;
+      if (!gd || !gd[yidx]) return '—';
+      const yd = gd[yidx];
+      if (key === 'headCount') return (yd.headCount || 0).toFixed(2);
+      if (key === 'totalOtherCosts') {
+        return this._money((yd.travel || 0) + (yd.contingency || 0) + (yd.commission || 0) + (yd.innovationFund || 0), currency);
+      }
+      if (PCT_KEYS.has(key)) {
+        const nr = yd.netRevenue || 0;
+        const numKey = key === 'directGrossMarginPct' ? 'directGrossMargin'
+                     : key === 'grossMarginPct'       ? 'grossMargin'
+                                                      : 'operatingMargin';
+        return nr !== 0 ? (Math.round((yd[numKey] || 0) / nr * 10000) / 100).toFixed(2) + '%' : '0.00%';
+      }
+      return this._money(yd[key] || 0, currency);
+    }
+
+    /* Resource-statistics value for one contract year. Mirrors rsCyDyn(). */
+    rsYoyIdx(key, yidx, currency, _v) {
+      const data = this._yoyData(key);
+      if (yidx === 'total' || yidx == null) {
+        const row = data[key];
+        return row ? this._rsVal(key, row[0] || 0, currency) : '—';
+      }
+      const gd = data._yoyGroupData;
+      if (!gd || !gd[yidx]) return '—';
+      const yd = gd[yidx];
+      if (key === 'billedHours')  return (yd.billedHours  || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (key === 'workingHours') return (yd.workingHours || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const bh = yd.billedHours || 0, wh = yd.workingHours || 0;
+      const rate = (num, hrs) => hrs > 0 ? Math.round(num / hrs * 100) / 100 : 0;
+      let val = 0;
+      if      (key === 'grossBillRate')      val = rate(yd.grossRevenue     || 0, bh);
+      else if (key === 'netBillRate')        val = rate(yd.netRevenue       || 0, bh);
+      else if (key === 'totalDirectCostWH')  val = rate(yd.totalDirectCosts || 0, wh);
+      else if (key === 'totalDirectCostBH')  val = rate(yd.totalDirectCosts || 0, bh);
+      else if (key === 'laborCostWH')        val = rate(yd.resourceCosts    || 0, wh);
+      else if (key === 'laborCostBH')        val = rate(yd.resourceCosts    || 0, bh);
+      return this._rsVal(key, val, currency);
+    }
+
+    getYoyPnlColumns(_v) {
+      const years = (_dynamicData && _dynamicData._yoyYearList) || [];
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerClassName: 'pnl-val-hdr', className: 'pnl-val-cell' };
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'pnlMetricTpl', width: 220, sortable: 'disabled', resizable: 'disabled', frozenEdge: 'start' },
+        { headerText: 'Total',  field: '_total',  template: 'pnlValueTpl', width: 130, frozenEdge: 'start', ...VAL },
+      ];
+      years.forEach(y => cols.push({ headerText: y.label + (y.range ? ' (' + y.range + ')' : ''), field: y.field, template: 'pnlValueTpl', width: 150, ...VAL }));
+      return cols;
+    }
+
+    getYoyPnlDP(_v, currency, revenueModel) {
+      const years = (_dynamicData && _dynamicData._yoyYearList) || [];
+      let rows = MOM_PNL_ROWS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: row.bold, _indent: row.indent,
+                      _total: this.momDyn(row.key, 'total', currency, _v) };
+        years.forEach(y => { obj[y.field] = this.yoyIdx(row.key, y.yidx, currency, _v); });
+        return obj;
+      });
+      if (revenueModel === 'Volume') rows = rows.filter(r => r._id !== 'headCount' && r._id !== 'laborRevenue');
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
+    }
+
+    getYoyRsColumns(_v) {
+      const years = (_dynamicData && _dynamicData._yoyYearList) || [];
+      const VAL = { sortable: 'disabled', resizable: 'disabled', headerClassName: 'pnl-val-hdr', className: 'pnl-val-cell' };
+      const cols = [
+        { headerText: 'Metric', field: 'metric', template: 'rsMetricTpl', width: 260, sortable: 'disabled', resizable: 'disabled', frozenEdge: 'start' },
+        { headerText: 'Total',  field: '_total',  template: 'rsValueTpl', width: 140, frozenEdge: 'start', ...VAL },
+      ];
+      years.forEach(y => cols.push({ headerText: y.label + (y.range ? ' (' + y.range + ')' : ''), field: y.field, template: 'rsValueTpl', width: 150, ...VAL }));
+      return cols;
+    }
+
+    getYoyRsDP(_v, currency) {
+      const years = (_dynamicData && _dynamicData._yoyYearList) || [];
+      const rows = RS_ROW_DEFS.map(row => {
+        const obj = { _id: row.key, metric: row.label, _bold: false,
+                      _total: this.rsYoyIdx(row.key, 'total', currency, _v) };
+        years.forEach(y => { obj[y.field] = this.rsYoyIdx(row.key, y.yidx, currency, _v); });
+        return obj;
+      });
+      return new ArrayDataProvider(rows, { keyAttributes: '_id' });
+    }
+
     /*
      * formatCurrency — used by KPI cards.
      * amount:          raw value in sourceCurrency (estimation's rate card currency)
