@@ -152,13 +152,13 @@
 </oj-sp-smart-search-page>
 
 <!-- INVITE USER DIALOG -->
-<oj-dialog drag-affordance="title-bar" id="inviteUserDialog" dialog-title="Invite New User" style="min-width:500px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="inviteUserDialog" dialog-title="Invite New User" style="min-width:600px;" cancel-behavior="icon">
   <div slot="body">
     <p style="color:var(--rw-slate); font-size:13px; margin:0 0 16px 0;">
       Enter the user's details below. They will receive an invite token to set their own password.
     </p>
     <oj-validation-group id="inviteTracker" valid="{{ $variables.inviteTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label-hint="Full Name *" value="{{ $variables.inviteRecord.full_name }}"
                      placeholder="e.g. John Smith" required
                      translations.required.message-detail="Full Name is required."></oj-input-text>
@@ -230,10 +230,10 @@
 </oj-dialog>
 
 <!-- EDIT USER DIALOG -->
-<oj-dialog drag-affordance="title-bar" id="editUserDialog" dialog-title="Edit User" style="min-width:480px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="editUserDialog" dialog-title="Edit User" style="min-width:600px;" cancel-behavior="icon">
   <div slot="body">
     <oj-validation-group id="editTracker" valid="{{ $variables.editTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label="Full Name" value="{{ $variables.editRecord.full_name }}"
                      placeholder="Enter full name" required
                      translations.required.message-detail="Full Name is required."></oj-input-text>
