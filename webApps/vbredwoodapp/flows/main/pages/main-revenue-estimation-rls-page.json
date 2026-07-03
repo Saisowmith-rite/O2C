@@ -129,6 +129,12 @@
     "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
     "editRlsRow":            { "type": "any",     "defaultValue": null,  "input": "none" },
     "rlsTrackerValid":       { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_ovrLineId":      { "type": "any",     "defaultValue": null,  "input": "none" },
+    "newRls_ovrMap":         { "type": "object",  "defaultValue": {},    "input": "none" },
+    "hcEditTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "recalcHcTotalsChain" }] }
+    },
 
     "pendingDeleteRlsId": { "type": "any", "defaultValue": null, "input": "none" },
     "deleteTrigger": {
@@ -210,12 +216,15 @@
     "corpRateMasterRaw":  { "type": "any[]", "defaultValue": [], "input": "none" },
     "rcClientRolesRaw":   { "type": "any[]", "defaultValue": [], "input": "none" },
 
+    "newRls_resCountNum":   { "type": "number",  "defaultValue": 1,     "input": "none" },
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_headcountYears": { "type": "any", "defaultValue": [], "input": "none" },
+    "newRls_hcView":         { "type": "any", "defaultValue": [], "input": "none" },
     "newRls_hcYearOptions":  { "type": "any", "defaultValue": [], "input": "none" },
-    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "" },
+    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildHcViewChain" }] } },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -268,6 +277,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-text-area":            { "path": "ojs/ojinputtext" },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },

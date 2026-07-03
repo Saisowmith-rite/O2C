@@ -42,7 +42,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.resourcesADP.data = [];
 
       try {
-        const calls = [
+        const [resResponse, corpRatesResponse] = await Promise.all([
           Actions.callRest(context, {
             endpoint: 'oc_accrual/getProjectResources',
             uriParams: { id: p.projPk },
@@ -50,14 +50,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }),
           // Corporate Rate Master — source for the auto-populated Corp Cost/hr.
           Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
-        ];
-        if (p.rcId) {
-          calls.push(Actions.callRest(context, {
-            endpoint: 'oc_ratecard/getLabourLines',
-            uriParams: { id: p.rcId }
-          }));
+        ]);
+
+        // Resolve the rate card: prefer the project FK, but project.rate_card_id is
+        // often null, so fall back to matching by client + opportunity (the same rule
+        // the estimation/volume pages use). Without this the labour lines — and hence
+        // the Client Role dropdown — never load.
+        var resolvedRcId = p.rcId;
+        if (!resolvedRcId) {
+          try {
+            var listResp = await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/listRateCards', uriParams: {},
+              parameters: { client_name: p.client }
+            });
+            if (listResp.ok) {
+              var lb = listResp.body; if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch (e) { lb = {}; } }
+              var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
+              var clientL = (p.client || '').toLowerCase();
+              var oppL    = (p.opp || '').toLowerCase();
+              var byOpp = oppL ? allRc.filter(function (rc) {
+                return (rc.client_name || '').toLowerCase() === clientL &&
+                       (rc.opportunity_name || '').toLowerCase() === oppL;
+              }) : [];
+              var matched = byOpp.length ? byOpp[0]
+                : allRc.filter(function (rc) { return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL; })[0]
+                || allRc.filter(function (rc) { return rc.status === 'Approved'; })[0]
+                || (allRc.length ? allRc[0] : null);
+              if (matched) resolvedRcId = matched.rate_card_id;
+            }
+          } catch (re) { /* leave resolvedRcId null; the empty-list branch below handles it */ }
         }
-        const [resResponse, corpRatesResponse, labourResponse] = await Promise.all(calls);
+
+        var labourResponse = resolvedRcId ? await Actions.callRest(context, {
+          endpoint: 'oc_ratecard/getLabourLines',
+          uriParams: { id: resolvedRcId }
+        }) : null;
 
         // Stash Corporate Rate Master rows for Corp Cost lookup in the Add dialog.
         $page.variables.raCorpRatesRaw = (corpRatesResponse && corpRatesResponse.ok)

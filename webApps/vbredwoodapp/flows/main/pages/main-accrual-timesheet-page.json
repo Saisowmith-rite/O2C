@@ -77,6 +77,10 @@
         ]
       }
     },
+    "yearOptionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "yearOptType", "keyAttributes": "value", "data": [] }
+    },
     "ts_projPk":   { "type": "number", "defaultValue": null },
     "ts_projId":   { "type": "string", "defaultValue": "" },
     "ts_client":   { "type": "string", "defaultValue": "" },
@@ -128,7 +132,8 @@
       "is_leave": "string", "remarks": "string"
     },
     "lovOptionType": { "value": "string", "label": "string" },
-    "monthOptType": { "value": "number", "label": "string" }
+    "monthOptType": { "value": "number", "label": "string" },
+    "yearOptType": { "value": "number", "label": "string" }
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "loadTsProjectsChain" }] },

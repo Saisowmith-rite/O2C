@@ -455,6 +455,11 @@
 
           <!-- Tab 1: Rate Card Lines (existing table, unchanged) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
+          <!-- Volume frequency note — volumes entered on these lines are always treated as monthly -->
+          <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin:4px 0 12px; font-size:12px; color:#1E40AF;">
+            <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+            <span>All volumes are to be considered for monthly frequency.</span>
+          </div>
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table
               id="linesTable"
@@ -983,16 +988,17 @@
             <oj-table
               id="labourRatesTableCap"
               aria-label="Labour Rates Table"
+              columns-default='{"resizable": {"width": "enabled"}}'
               data="[[ $variables.labourLinesADP ]]"
               columns='[
-                {"headerText": "Client Role",          "field": "clientRole",                                "sortable": "disabled"},
+                {"headerText": "Client Role",          "field": "clientRole",         "width": "240px",      "sortable": "disabled"},
                 {"headerText": "Country",              "field": "country",            "width": "120px",      "sortable": "disabled"},
                 {"headerText": "Effective Start Date", "template": "labourStartTemplate", "width": "160px",   "sortable": "disabled"},
                 {"headerText": "Effective End Date",   "template": "labourEndTemplate",   "width": "160px",   "sortable": "disabled"},
                 {"headerText": "UOM Bill Rate",        "field": "uomBillRate",        "width": "120px",      "sortable": "disabled"},
                 {"headerText": "UOM Billable Hours",   "template": "labourConvHoursTemplate",   "width": "160px", "sortable": "disabled"},
                 {"headerText": "Bill Rate Per Hour",   "template": "labourRatePerHourTemplate", "width": "160px", "sortable": "disabled"},
-                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "120px", "sortable": "disabled"}
+                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "160px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -1035,6 +1041,23 @@
                                  $page.variables.isDirty = true;
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
+                    </oj-button>
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy"
+                               on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
+                                 // Copy => pre-fill a NEW labour rate from this row; editingLabourId stays
+                                 // null so the dialog's Add branch pushes a fresh (duplicated) entry.
+                                 $page.variables.editingLabourId = null;
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 document.getElementById('labourRateDialogCM').open();
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-copy"></span>
                     </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
@@ -1415,7 +1438,7 @@
 
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
-           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
+           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
            cancel-behavior="icon" style="min-width:990px;"
            on-oj-close="[[ function(){
              if ($page.variables.isCopiedLine) {
@@ -1435,6 +1458,14 @@
       <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
         <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
         <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+      </div>
+    </oj-bind-if>
+
+    <!-- Volume frequency note — volumes entered on this line are always treated as monthly -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+      <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-bottom:12px; font-size:12px; color:#1E40AF;">
+        <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+        <span>All volumes are to be considered for monthly frequency.</span>
       </div>
     </oj-bind-if>
 
@@ -1860,7 +1891,7 @@
     </oj-button>
     <oj-bind-if test="[[ $variables.canEdit ]]">
       <oj-button
-        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
+        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Update ' + e : 'Add ' + e; })() ]]"
         chroming="outlined"
         on-oj-action="[[$listeners.saveLine]]">
       </oj-button>

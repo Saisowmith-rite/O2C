@@ -58,10 +58,20 @@
           <span slot="label" class="form-label">Billing Status</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdResBillStatus ]]"></oj-bind-text></span>
         </oj-label-value>
+        <!-- Period (the whole month carried from the monthly timesheet page).
+             Shown here in the Resource header; the Date-Range filter stays wired
+             up but hidden (tsdShowFilter=false). -->
+        <oj-bind-if test="[[ !$variables.tsdShowFilter ]]">
+          <oj-label-value>
+            <span slot="label" class="form-label">Month</span>
+            <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.tsdRangeLabel ]]"></oj-bind-text></span>
+          </oj-label-value>
+        </oj-bind-if>
       </oj-form-layout>
     </div>
 
-    <!-- Filter bar -->
+    <!-- Filter bar (hidden for now) -->
+    <oj-bind-if test="[[ $variables.tsdShowFilter ]]">
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
       <oj-form-layout max-columns="3" label-edge="top">
@@ -78,6 +88,7 @@
         </div>
       </oj-bind-if>
     </div>
+    </oj-bind-if>
 
     <!-- Summary cards -->
     <div style="display:flex; gap:14px; margin-top:14px; flex-wrap:wrap;">
@@ -143,16 +154,20 @@
                            style="max-width:100px;" readonly="[[ !($variables.revenueModel === 'T&M' && $variables.editable) ]]"></oj-input-text>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
-            <oj-button label="View tasks" chroming="borderless" display="icons"
-                       title="View tasks for this day"
-                       on-oj-action="[[ function(){
-                         $page.variables.tsdDayLabel = cell.row.entry_date;
-                         $page.variables.tsdDayTasks = cell.row.tasks || [];
-                         $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
-                         document.getElementById('tsdTasksDialog').open();
-                       } ]]">
-              <span slot="startIcon" class="oj-ux-ico-information"></span>
-            </oj-button>
+            <!-- Task-level detail is hidden for now (tsdShowTasks=false); the button,
+                 dialog and load logic remain so it can be re-enabled by flipping the flag. -->
+            <oj-bind-if test="[[ $variables.tsdShowTasks ]]">
+              <oj-button label="View tasks" chroming="borderless" display="icons"
+                         title="View tasks for this day"
+                         on-oj-action="[[ function(){
+                           $page.variables.tsdDayLabel = cell.row.entry_date;
+                           $page.variables.tsdDayTasks = cell.row.tasks || [];
+                           $page.variables.tsdDayTasksADP.data = cell.row.tasks || [];
+                           document.getElementById('tsdTasksDialog').open();
+                         } ]]">
+                <span slot="startIcon" class="oj-ux-ico-information"></span>
+              </oj-button>
+            </oj-bind-if>
           </template>
         </oj-table>
       </div>

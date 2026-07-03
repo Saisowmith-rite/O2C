@@ -17,6 +17,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
+      /* Persist the "Back to Estimation" context so the button survives sub-page
+         round trips (Role Catalogue, Additional Info, UOM Billable) that reload the
+         RC page without the returnEstimationId param — loadDetailPageChain restores
+         it from here. Mirrors navigateToCreateRcChain; cleared by the rate-cards
+         list / new-card / return-to-estimation chains. */
+      try {
+        sessionStorage.setItem('rcReturnEstimation', JSON.stringify({
+          id:     $page.variables.estimationId,
+          number: $page.variables.estimationNumber
+        }));
+      } catch (e) { /* non-fatal */ }
+
       /* Navigate to RC detail so the user can fix the estimated_revenue mismatch.
          For T&M: update the estimated_revenue field in the RC header.
          For Capacity/Milestone: update milestone amounts, then save. */

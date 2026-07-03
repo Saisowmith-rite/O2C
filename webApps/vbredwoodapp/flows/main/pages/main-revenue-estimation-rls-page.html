@@ -439,7 +439,7 @@
       <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
-          <span style="font-size:11px; color:#64748B; font-style:italic;">Auto-populated from Resource Count × Allocation%</span>
+          <span style="font-size:11px; color:#64748B; font-style:italic;">Editable — whole numbers, capped at Resource Count (auto = Resource Count × Allocation%)</span>
         </div>
 
         <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
@@ -455,16 +455,58 @@
             </oj-select-single>
           </div>
 
-          <div style="overflow-x:auto;">
-            <oj-table
-              id="rlsHcTable"
-              data="[[ $page.functions.getRlsHcDP($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
-              columns="[[ $page.functions.getRlsHcColumns($variables.newRls_headcountYears, $variables.newRls_hcYearFilter) ]]"
-              horizontal-grid-visible="enabled"
-              vertical-grid-visible="disabled"
-              selection-mode='{"row": "none", "column": "none"}'
-              style="width:100%; font-size:12px;">
-            </oj-table>
+          <!-- Head Count grid — looks like the table (Metric header row + Headcount
+               row, months as columns, Avg at the end) but each cell binds directly to
+               its month object ($current.data) so edits persist reliably. Whole numbers,
+               1..Resource Count. -->
+          <div style="overflow-x:auto; border:1px solid #E2E8F0; border-radius:6px;">
+            <div style="display:flex; min-width:max-content; font-size:12px;">
+
+              <!-- Row-label column -->
+              <div style="display:flex; flex-direction:column; flex:0 0 auto; border-right:1px solid #E2E8F0;">
+                <div style="height:32px; display:flex; align-items:center; padding:0 12px; font-weight:700; color:#374151; background:#F8FAFC; border-bottom:1px solid #E2E8F0; white-space:nowrap;">Metric</div>
+                <div style="height:44px; display:flex; align-items:center; padding:0 12px; color:#374151; white-space:nowrap;">Headcount</div>
+              </div>
+
+              <!-- One column per month. Bound to the PAGE-VARIABLE array newRls_hcView
+                   and two-way bound BY INDEX ($variables.newRls_hcView[$current.index].value)
+                   — the same writable-observable pattern the accrual capacity grid uses.
+                   Edits are synced back to newRls_headcountYears (Save/totals source). -->
+              <oj-bind-for-each data="[[ $variables.newRls_hcView ]]">
+                <template>
+                  <div style="display:flex; flex-direction:column; flex:0 0 auto; border-right:1px solid #F1F5F9;">
+                    <div style="height:32px; display:flex; align-items:center; justify-content:center; padding:0 8px; font-weight:700; color:#374151; background:#F8FAFC; border-bottom:1px solid #E2E8F0; white-space:nowrap;">
+                      <oj-bind-text value="[[ $current.data.label ]]"></oj-bind-text>
+                    </div>
+                    <div style="height:44px; display:flex; align-items:center; justify-content:center; padding:0 6px;">
+                      <!-- Native input = uncontrolled by the browser, so it CANNOT revert.
+                           The month id is stamped on a data-attribute and read back off the
+                           DOM element on change — no reliance on $current at event time. -->
+                      <input type="text" inputmode="numeric"
+                             class="hc-cell-input"
+                             :value="[[ $current.data.value ]]"
+                             :data-month-id="[[ $current.data.monthId ]]"
+                             style="width:56px; padding:5px 6px; border:1px solid #CBD5E1; border-radius:4px; text-align:center; font-size:12px; box-sizing:border-box;"
+                             on-change="[[ function(ev){
+                               var el  = ev.target || ev.currentTarget;
+                               var mid = el.getAttribute('data-month-id');
+                               var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+                               var v = Math.round(Number(el.value));
+                               if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                               el.value = String(v);
+                               // Sync into the source of truth (Save + totals) AND the view, by monthId.
+                               var years = $page.variables.newRls_headcountYears || [];
+                               years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
+                               var view = $page.variables.newRls_hcView || [];
+                               view.forEach(function(it){ if (it.monthId === mid) { it.value = String(v); it.isOverride = 'Y'; } });
+                               $page.variables.hcEditTrigger = ($page.variables.hcEditTrigger || 0) + 1;
+                             } ]]" />
+                    </div>
+                  </div>
+                </template>
+              </oj-bind-for-each>
+
+            </div>
           </div>
 
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">

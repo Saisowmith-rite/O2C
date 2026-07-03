@@ -747,10 +747,11 @@
           "months": { "type": "array", "items": {
             "type": "object",
             "properties": {
-              "period_year":  { "type": "integer" },
-              "period_month": { "type": "integer" },
-              "headcount":    { "type": "number" },
-              "is_override":  { "type": "string" }
+              "periodYear":  { "type": "integer" },
+              "periodMonth": { "type": "integer" },
+              "monthIndex":  { "type": "integer" },
+              "headcount":   { "type": "number" },
+              "isOverride":  { "type": "string" }
             }
           }},
           "user": { "type": "string" }
