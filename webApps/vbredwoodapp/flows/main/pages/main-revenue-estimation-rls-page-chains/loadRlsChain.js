@@ -226,8 +226,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var kPct  = totalRevenue > 0 ? Math.round(((totalRevenue - totalCost) / totalRevenue * 100) * 100) / 100 : 0;
 
         try {
+          /* Cache-busted like the RLS + monthly fetches above. Without ?nocache= the
+             browser served a stale P&L right after a save, so the KPI cards (Total Cost /
+             Gross Revenue / Gross Margin) kept the pre-edit numbers and only refreshed
+             after navigating away and back. compute_pnl has already run by now (saveRls
+             awaits saveEstimation before calling this chain), so a fresh read is correct. */
           var pnlFetch = await fetch(
-            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
+            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl?nocache=' + Date.now(),
             { credentials: 'include', headers: { 'Accept': 'application/json' } }
           );
           if (pnlFetch.ok) {
