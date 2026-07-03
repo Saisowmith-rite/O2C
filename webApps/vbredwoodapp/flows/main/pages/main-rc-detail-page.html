@@ -141,28 +141,6 @@
            oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
       <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form">
 
-        <!-- Revenue Model -->
-        <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model <span style="color:#C74634;">*</span>
-          </div>
-          <div slot="value">
-          <oj-select-single
-            label-hint="Revenue Model"
-            label-edge="none"
-            data="[[ $variables.revenueModelsADP ]]"
-            value="{{ $variables.headerRecord.revenueModel }}"
-            item-text="display_name"
-            required
-            translations.required.message-detail="Revenue Model is required."
-            readonly="[[ $variables.isEditMode ]]"
-            placeholder="Select a revenue model"
-            on-oj-value-action="[[$listeners.revenueModelChanged]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
-        </div>
-        </oj-label-value>
-
         <!-- Client Name -->
         <oj-label-value>
           <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
@@ -256,6 +234,31 @@
                 $page.variables.isDirty = true;
               } ]]">← Select existing</div>
           </oj-bind-if>
+        </div>
+        </oj-label-value>
+
+        <!-- Revenue Model (placed after Client + Opportunity to match the header order
+             used on the New Estimation dialog and Estimation Lite: Client → Opportunity
+             → Revenue Model. Position is cosmetic — the revenueModelChanged listener and
+             the Rate Card Lines gating below are unaffected.) -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Model <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-select-single
+            label-hint="Revenue Model"
+            label-edge="none"
+            data="[[ $variables.revenueModelsADP ]]"
+            value="{{ $variables.headerRecord.revenueModel }}"
+            item-text="display_name"
+            required
+            translations.required.message-detail="Revenue Model is required."
+            readonly="[[ $variables.isEditMode ]]"
+            placeholder="Select a revenue model"
+            on-oj-value-action="[[$listeners.revenueModelChanged]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-select-single>
         </div>
         </oj-label-value>
 
