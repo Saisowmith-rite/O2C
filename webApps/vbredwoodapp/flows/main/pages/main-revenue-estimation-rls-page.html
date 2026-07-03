@@ -169,6 +169,7 @@
                    $page.variables.newRls_allocPct = '100';
                    $page.variables.newRls_billHrsDay = '8';
                    $page.variables.newRls_utilizationPct = '100';
+                   $page.variables.newRls_hcWarning = '';
                    $page.variables.addResourceDialogOpen = true;
                  } ]]">
         <span slot="startIcon" class="oj-ux-ico-plus"></span>
@@ -248,6 +249,7 @@
                              $page.variables.newRls_allocPct        = String(r.allocation_pct || 100);
                              $page.variables.newRls_billHrsDay      = String(r.billable_hrs_per_day || 8);
                              $page.variables.newRls_utilizationPct  = String(r.utilization_pct || 100);
+                             $page.variables.newRls_hcWarning       = '';
                              $page.variables.editRlsRow             = r;
                              $page.variables.addResourceDialogOpen  = true;
                            } ]]">
@@ -499,8 +501,14 @@
                             var mid  = host && host.getAttribute ? host.getAttribute('data-month-id') : null;
                             if (!mid) return;
                             var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                            var v = Math.round(Number(ev.detail.value));
+                            var raw = Math.round(Number(ev.detail.value));
+                            var v = raw;
                             if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                            // Surface a message when the entry is above the Resource Count
+                            // (the value is still clamped down to the cap). Cleared on a valid entry.
+                            $page.variables.newRls_hcWarning = (!isNaN(raw) && raw > cap)
+                              ? ('Monthly Head count cannot exceed Resource count (' + cap + ').')
+                              : '';
                             var years = $page.variables.newRls_headcountYears || [];
                             years.forEach(function(b){ (b.months||[]).forEach(function(m){ if (m.monthId === mid) { m.value = String(v); m.isOverride = 'Y'; } }); });
                             var view = $page.variables.newRls_hcView || [];
@@ -519,6 +527,14 @@
 
             </div>
           </div>
+
+          <!-- Cap warning: shown when a month's entry exceeds Resource Count (value is clamped). -->
+          <oj-bind-if test="[[ $variables.newRls_hcWarning ]]">
+            <div style="margin-top:10px; display:flex; align-items:center; gap:6px; font-size:12px; color:#DC2626;">
+              <span class="oj-ux-ico-warning" style="font-size:14px;"></span>
+              <oj-bind-text value="[[ $variables.newRls_hcWarning ]]"></oj-bind-text>
+            </div>
+          </oj-bind-if>
 
           <div style="border-top:1px solid #E2E8F0; padding-top:10px; margin-top:10px; display:flex; gap:32px; flex-wrap:wrap;">
             <span style="font-size:12px; color:#374151;">Total Resource Cost:&nbsp;<strong style="color:#DC2626;"><oj-bind-text value="[[ $page.functions.hcSelectedCost($variables.newRls_headcountYears, $variables.newRls_totalCost, $variables.newRls_hcYearFilter) ]]"></oj-bind-text></strong></span>
