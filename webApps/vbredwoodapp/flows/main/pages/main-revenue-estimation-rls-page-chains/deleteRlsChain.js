@@ -38,6 +38,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        /* Recompute P&L so the KPI cards + Monthly Summary drop the removed resource.
+           Native fetch to /save: saveEstimation is NOT in the callRest catalog (callRest
+           would silently no-op), and there is no DB trigger that recomputes P&L on a line
+           change — without this the cards keep the pre-delete totals until the next
+           navigation. loadRlsChain then reads the fresh (cache-busted) P&L. */
+        try {
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system') })
+          });
+        } catch (pnlErr) { console.warn('[deleteRls] PNL recompute non-fatal:', pnlErr && pnlErr.message); }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Deleted',
           message: 'Resource removed from loading sheet.',
