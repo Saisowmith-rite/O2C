@@ -142,10 +142,10 @@
 <!-- Add / Edit Opportunity Dialog -->
 <oj-dialog drag-affordance="title-bar" id="addOpportunityDialog"
            dialog-title="[[ $variables.editingOpportunityId ? 'Edit Opportunity' : 'Add Opportunity' ]]"
-           cancel-behavior="icon" style="min-width:500px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="oppTracker" valid="{{ $variables.oppTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label-hint="Opportunity Name *"
                      value="{{ $variables.newOppRecord.opportunity_name }}"
                      required

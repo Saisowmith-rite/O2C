@@ -159,6 +159,14 @@ oj-sp-smart-search-page [class*="content-container"] {
   width: 100%;
 }
 
+/* Master-data Add/Edit dialogs — uniform two-column field grid so fields sit
+   two-per-row. Pair with max-columns="2" direction="row" on the oj-form-layout
+   and an inline min-width on the oj-dialog for a consistent, professional width. */
+.rw-dlg-form {
+  --oj-form-layout-column-gap: 28px;
+  --oj-form-layout-column-min-width: 14rem;
+}
+
 /* Editable hour cells in the Timesheet / Resource Timesheet grids — show a
    clear box border so they read as editable text fields. */
 .ts-edit-box .oj-text-field-container {

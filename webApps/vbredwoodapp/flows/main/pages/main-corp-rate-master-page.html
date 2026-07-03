@@ -173,11 +173,11 @@
 <!-- Add / Edit Corp Rate Dialog -->
 <oj-dialog drag-affordance="title-bar" id="addCorpRateDialog"
            dialog-title="[[ $variables.editingRateId ? 'Edit Corporate Rate' : 'Add Corporate Rate' ]]"
-           cancel-behavior="icon" style="min-width:540px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
 
     <oj-validation-group id="rateTracker" valid="{{ $variables.rateTrackerValid }}">
-    <oj-form-layout max-columns="2" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Role *"
                         data="[[ $variables.corpRolesLovADP ]]"
                         value="{{ $variables.newRateRecord.role_id }}"
@@ -192,7 +192,7 @@
                      placeholder="Auto from Role"></oj-input-text>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
       <oj-select-single label-hint="Country *"
                         data="[[ $variables.countriesLovADP ]]"
                         value="{{ $variables.newRateRecord.country_id }}"
@@ -205,7 +205,7 @@
                      required translations.required.message-detail="Currency Code is required." placeholder="e.g. INR" maxlength="10"></oj-input-text>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
       <oj-input-number label-hint="Cost Rate / Month *"
                        value="{{ $variables.newRateRecord.cost_per_month }}"
                        required min="0"
@@ -218,7 +218,7 @@
                        placeholder="costPerMonth ÷ 168"></oj-input-number>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
       <oj-input-number label-hint="Margin %"
                        value="{{ $variables.newRateRecord.margin_pct }}"
                        min="0" max="100"
@@ -230,7 +230,7 @@
                        placeholder="costPerHr × (1 + margin%)"></oj-input-number>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
       <oj-input-date label-hint="Effective Start Date"
                      value="{{ $variables.newRateRecord.effective_start_date }}"
                      required translations.required.message-detail="Effective Start Date is required." placeholder="YYYY-MM-DD"></oj-input-date>
