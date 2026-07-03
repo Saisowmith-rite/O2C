@@ -542,10 +542,12 @@
                    if (!$page.functions.checkValidationGroup('rlsTracker')) return;
                    // Commit any half-typed head-count cell first: blurring the active
                    // oj-input-text makes it write its value back into newRls_hcView (a page
-                   // variable, so it survives the dialog unmount). saveRlsChain then flushes
-                   // newRls_hcView into the year bands and persists the overrides.
+                   // variable, so it survives the dialog unmount).
+                   // NOTE: do NOT close the dialog here. Closing fires on-oj-close which
+                   // resets newRls_headcountYears = [], and that used to happen BEFORE
+                   // saveRlsChain read the head counts — so nothing was persisted. The
+                   // chain now dismisses the dialog itself, after it has captured the data.
                    try { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } } catch (e) {}
-                   $page.variables.addResourceDialogOpen = false;
                    $page.variables.saveRlsTrigger = ($page.variables.saveRlsTrigger || 0) + 1;
                  } ]]"></oj-button>
     </div>

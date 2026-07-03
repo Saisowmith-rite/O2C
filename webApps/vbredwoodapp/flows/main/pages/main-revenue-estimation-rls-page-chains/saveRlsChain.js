@@ -86,8 +86,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          so untouched auto months are left to compute_pnl's day-count proration (#3). */
       var hcCap  = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
       var hcYears = $page.variables.newRls_headcountYears || [];
+      var hcView  = $page.variables.newRls_hcView || [];
+
+      /* Flush the editable view into the year bands too (harmless when the bands are
+         still alive; keeps them consistent as the totals source). */
       var hcById = {};
-      ($page.variables.newRls_hcView || []).forEach(function (it) {
+      hcView.forEach(function (it) {
         var n = Math.round(Number(it.value));
         if (isNaN(n) || n < 1) n = 1;
         if (n > hcCap) n = hcCap;
@@ -101,11 +105,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         });
       });
-      /* Send only the overridden months (genuine edits + previously-saved overrides). */
+
+      /* Collect the overridden months to persist. THE FIX FOR THE REVERT BUG:
+         the dialog's on-oj-close resets newRls_headcountYears = [] the moment the
+         Save button unmounts the dialog, so a collection that reads only the year
+         bands finds nothing and the whole monthly-save is skipped (hcMonths.length
+         === 0) — which is why the head count never reached the DB and reopen showed
+         the auto value again. newRls_hcView is a plain page variable that is NOT
+         cleared on close and the cells' on-value-changed writes the user's typed
+         value + isOverride='Y' straight into it, so it always holds the real edit.
+         Read from BOTH sources (bands cover every year when still alive; the view
+         guarantees the edited/visible year survives teardown) and merge by period. */
       var hcByKey = {};
-      hcYears.forEach(function (b) {
-        (b.months || []).forEach(function (m) {
-          if (m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
+      function collectOverrides(list) {
+        (list || []).forEach(function (m) {
+          if (m && m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
             var hv = Math.round(Number(m.value) || 0);
             if (isNaN(hv) || hv < 1) hv = 1;
             if (hv > hcCap) hv = hcCap;
@@ -114,11 +128,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             };
           }
         });
-      });
+      }
+      hcYears.forEach(function (b) { collectOverrides(b.months); });
+      collectOverrides(hcView);
+
       var hcMonths = Object.keys(hcByKey).map(function (k) {
         var o = hcByKey[k];
         return { periodYear: o.py, periodMonth: o.pm, monthIndex: o.mi, headcount: o.hc, isOverride: 'Y' };
       });
+
+      /* Every page-variable read the save needs (the line + hcMonths) is done, so it
+         is now safe to dismiss the dialog. The Save button used to close it BEFORE
+         this chain ran, letting on-oj-close wipe newRls_headcountYears out from under
+         the collection above — close here instead so the bands stay intact while read. */
+      $page.variables.addResourceDialogOpen = false;
 
       var body = {
         lines: [line],
