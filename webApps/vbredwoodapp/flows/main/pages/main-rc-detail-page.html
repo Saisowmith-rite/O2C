@@ -1439,7 +1439,7 @@
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
            dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
-           cancel-behavior="icon" :style="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'min-width:760px;' : 'min-width:990px;' ]]"
+           cancel-behavior="icon" style="min-width:990px;" :class="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'rc-line-dlg-labor' : '' ]]"
            on-oj-close="[[ function(){
              if ($page.variables.isCopiedLine) {
                var copiedNo = $page.variables.copiedLineNo;
