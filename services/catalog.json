@@ -12,7 +12,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC Revenue Accrual & Confirmation module"
+          "description": "ORDS — OC Revenue Accrual & Confirmation module",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -20,7 +23,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC auto-REST tables + master data CRUD"
+          "description": "ORDS — OC auto-REST tables + master data CRUD",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -28,7 +34,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC LOV endpoints"
+          "description": "ORDS — OC LOV endpoints",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -36,7 +45,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC Rate Card module"
+          "description": "ORDS — OC Rate Card module",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -44,7 +56,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC Revenue Calculation module"
+          "description": "ORDS — OC Revenue Calculation module",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -52,7 +67,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC Revenue Estimation module"
+          "description": "ORDS — OC Revenue Estimation module",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     },
@@ -68,7 +86,10 @@
       "servers": [
         {
           "url": "https://ords-sit.rite.digital/ords/o2c_uat",
-          "description": "ORDS — OC Corporate Role & Rate master data"
+          "description": "ORDS — OC Corporate Role & Rate master data",
+          "x-vb": {
+            "anonymousAccess": true
+          }
         }
       ]
     }
