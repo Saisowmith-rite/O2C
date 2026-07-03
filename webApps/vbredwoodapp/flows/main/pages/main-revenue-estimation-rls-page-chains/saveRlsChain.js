@@ -219,14 +219,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
-        /* Recompute P&L so the KPI cards + Monthly Summary reflect the new headcount —
-           compute_pnl honors is_override='Y'. Routed through the proxied service (not a
-           raw cross-origin fetch) for the same auth/CORS reason as the head-count save. */
+        /* Recompute P&L so the KPI cards + Monthly Summary reflect the edit —
+           compute_pnl honors is_override='Y'. MUST be a native fetch: the /save
+           (saveEstimation) operation is NOT in the callRest design-time catalog, so
+           Actions.callRest silently no-ops and compute_pnl never runs — which is why
+           the KPI cards stopped refreshing after a save. Every other chain in this app
+           recomputes P&L with this same raw fetch to /save. */
         try {
-          await Actions.callRest(context, {
-            endpoint:  'oc_estimation/saveEstimation',
-            uriParams: { id: estimationId },
-            body:      { user: (context.$application.variables.currentEmail || 'system') }
+          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system') })
           });
         } catch (pnlErr) { console.warn('[saveRls] PNL recompute non-fatal:', pnlErr && pnlErr.message); }
 
