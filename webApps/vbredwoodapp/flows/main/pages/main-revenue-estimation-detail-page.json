@@ -124,6 +124,8 @@
     "estProjectNumber":     { "type": "string",  "defaultValue": "", "input": "none" },
     "estStartDate":         { "type": "string",  "defaultValue": "", "input": "none" },
     "estEndDate":           { "type": "string",  "defaultValue": "", "input": "none" },
+    "estOppStartDate":      { "type": "string",  "defaultValue": "", "input": "none" },
+    "estOppEndDate":        { "type": "string",  "defaultValue": "", "input": "none" },
     "estTransitionEndDate": { "type": "string",  "defaultValue": "", "input": "none" },
     "estDurationMonths":    { "type": "number",  "defaultValue": 0,  "input": "none" },
     "estStatus":            { "type": "string",  "defaultValue": "", "input": "none" },

@@ -259,6 +259,7 @@
             <div slot="value">
               <oj-input-date label-hint="Project Start Date" label-edge="none"
                              value="{{ $variables.estStartDate }}"
+                             min="[[ $variables.estOppStartDate || null ]]"
                              max="[[ $variables.estEndDate || null ]]"
                              readonly="[[ !$variables.estIsLatest || !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
                              on-value-changed="[[ function(){
@@ -281,6 +282,7 @@
               <oj-input-date label-hint="Project End Date" label-edge="none"
                              value="{{ $variables.estEndDate }}"
                              min="[[ $variables.estStartDate || null ]]"
+                             max="[[ $variables.estOppEndDate || null ]]"
                              readonly="[[ !$variables.estIsLatest || !(!$variables.estStatus || $variables.estStatus === 'Draft' || $variables.estStatus === 'Not Yet Submitted') ]]"
                              on-value-changed="[[ function(){
                                var s = $page.variables.estStartDate, e = $page.variables.estEndDate;

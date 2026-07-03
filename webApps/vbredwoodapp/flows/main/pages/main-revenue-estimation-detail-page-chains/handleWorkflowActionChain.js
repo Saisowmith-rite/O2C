@@ -14,11 +14,35 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var actor = $application.variables.currentEmail || $application.variables.userName || 'system';
 
-      // ── Revenue alignment gate (saveDraft + submit) ───────────────────────
-      // Block save/submit if the estimation's gross revenue does not match the
-      // linked Rate Card's estimated_revenue. The user must update the Rate Card
-      // (adjust milestone amounts or the estimated_revenue field) before saving.
+      // ── Project dates within the Opportunity date range (saveDraft + submit) ─
+      // The estimation's project period must stay within the opportunity's own
+      // start/end dates. Enforced whenever the estimation is persisted. The range
+      // is loaded in loadEstimationDetailChain; blank (older opportunities with no
+      // dates) means no constraint. YYYY-MM-DD strings compare chronologically.
       if (action === 'saveDraft' || action === 'submit') {
+        var d10  = function(v) { return v ? String(v).substring(0, 10) : ''; };
+        var oppS = d10($page.variables.estOppStartDate);
+        var oppE = d10($page.variables.estOppEndDate);
+        var estS = d10($page.variables.estStartDate);
+        var estE = d10($page.variables.estEndDate);
+        if ((oppS && estS && estS < oppS) || (oppE && estE && estE > oppE)) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Dates Outside Opportunity Range',
+            message: 'Project dates must fall within the opportunity period (' +
+                     (oppS || '—') + ' to ' + (oppE || '—') + ').',
+            type: 'error', displayMode: 'transient'
+          });
+          return;
+        }
+      }
+
+      // ── Revenue alignment gate (SUBMIT only) ──────────────────────────────
+      // Block submission if the estimation's gross revenue does not match the
+      // linked Rate Card's estimated_revenue. The user must update the Rate Card
+      // (adjust milestone amounts or the estimated_revenue field) before submitting.
+      // NOT enforced on Save Draft — a draft may be saved (e.g. after editing the
+      // project dates) while revenue is still being aligned.
+      if (action === 'submit') {
         var rcId    = $page.variables.estRateCardId;
         var model   = $page.variables.estRevenueModel || '';
         var modelsToCheck = ['Labor / T&M', 'Capacity', 'Milestone'];
@@ -36,9 +60,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };
                 await Actions.fireNotificationEvent(context, {
-                  summary: 'Revenue Mismatch — Cannot Save',
+                  summary: 'Revenue Mismatch — Cannot Submit',
                   message: 'Estimation gross revenue (' + fmt(grossRev) + ') does not match the Rate Card estimated revenue (' + fmt(rcEstRev) + '). ' +
-                           'Update the Rate Card to match before saving.',
+                           'Update the Rate Card to match before submitting.',
                   type: 'error', displayMode: 'transient'
                 });
                 return;
@@ -51,11 +75,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // ── Volume model: Resource Revenue vs Volume Revenue alignment gate ─────
+      // (SUBMIT only — a Volume draft may be saved while the two revenue figures
+      // are still being aligned, e.g. after a project-date edit.)
       // labor_revenue (RLS bill-rate revenue) must equal volume_revenue (volume-
       // line revenue) within REVENUE_TOLERANCE. Floating-point rounding across
       // monthly volumes and rates can produce sub-unit drift — 1.0 covers that
       // without hiding real mismatches.
-      if (action === 'saveDraft' || action === 'submit') {
+      if (action === 'submit') {
         var volModel = $page.variables.estRevenueModel || '';
         if (volModel === 'Volume') {
           try {
@@ -79,10 +105,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };
                 await Actions.fireNotificationEvent(context, {
-                  summary: 'Revenue Mismatch — Cannot Save',
+                  summary: 'Revenue Mismatch — Cannot Submit',
                   message: 'Resource Revenue (' + fmtVol(totalLaborRev) + ') does not match Volume Revenue (' +
                            fmtVol(totalVolumeRev) + '). ' +
-                           'Align resource bill rates or volume line rates before saving.',
+                           'Align resource bill rates or volume line rates before submitting.',
                   type: 'error', displayMode: 'transient'
                 });
                 return;

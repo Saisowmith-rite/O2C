@@ -141,28 +141,6 @@
            oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
       <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form">
 
-        <!-- Revenue Model -->
-        <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model <span style="color:#C74634;">*</span>
-          </div>
-          <div slot="value">
-          <oj-select-single
-            label-hint="Revenue Model"
-            label-edge="none"
-            data="[[ $variables.revenueModelsADP ]]"
-            value="{{ $variables.headerRecord.revenueModel }}"
-            item-text="display_name"
-            required
-            translations.required.message-detail="Revenue Model is required."
-            readonly="[[ $variables.isEditMode ]]"
-            placeholder="Select a revenue model"
-            on-oj-value-action="[[$listeners.revenueModelChanged]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
-        </div>
-        </oj-label-value>
-
         <!-- Client Name -->
         <oj-label-value>
           <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
@@ -256,6 +234,31 @@
                 $page.variables.isDirty = true;
               } ]]">← Select existing</div>
           </oj-bind-if>
+        </div>
+        </oj-label-value>
+
+        <!-- Revenue Model (placed after Client + Opportunity to match the header order
+             used on the New Estimation dialog and Estimation Lite: Client → Opportunity
+             → Revenue Model. Position is cosmetic — the revenueModelChanged listener and
+             the Rate Card Lines gating below are unaffected.) -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Model <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-select-single
+            label-hint="Revenue Model"
+            label-edge="none"
+            data="[[ $variables.revenueModelsADP ]]"
+            value="{{ $variables.headerRecord.revenueModel }}"
+            item-text="display_name"
+            required
+            translations.required.message-detail="Revenue Model is required."
+            readonly="[[ $variables.isEditMode ]]"
+            placeholder="Select a revenue model"
+            on-oj-value-action="[[$listeners.revenueModelChanged]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-select-single>
         </div>
         </oj-label-value>
 
@@ -1436,7 +1439,7 @@
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
            dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
-           cancel-behavior="icon" style="min-width:990px;"
+           cancel-behavior="icon" style="min-width:990px;" :class="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'rc-line-dlg-labor' : '' ]]"
            on-oj-close="[[ function(){
              if ($page.variables.isCopiedLine) {
                var copiedNo = $page.variables.copiedLineNo;
@@ -1449,7 +1452,7 @@
                $page.variables.editingLineNo = null;
              }
            } ]]" drag-affordance="title-bar">
-  <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px;">
+  <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px; --oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
 
     <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
       <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
@@ -1897,7 +1900,7 @@
 </oj-dialog>
 
 <!-- Delete Slab Confirm Dialog -->
-<oj-dialog drag-affordance="title-bar" id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:440px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Slab #<oj-bind-text value="[[ $variables.pendingDeleteSlabNo ]]"></oj-bind-text></strong>?</p>
     <oj-bind-if test="[[ $variables.slabDeleteError ]]">
@@ -1924,7 +1927,7 @@
 </oj-dialog>
 
 <!-- Delete Line Confirm Dialog -->
-<oj-dialog drag-affordance="title-bar" id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Line <oj-bind-text value="[[ $variables.pendingDeleteLineNo ]]"></oj-bind-text></strong>? This will save the rate card immediately.</p>
   </div>
@@ -1936,7 +1939,7 @@
 </oj-dialog>
 
 <!-- UOM Change Warning Dialog -->
-<oj-dialog drag-affordance="title-bar" id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Please revisit the rate line items and UOM billable hours to ensure that the bill rate/hr is populated accurately.</p>
   </div>
@@ -2001,7 +2004,7 @@
 </oj-dialog>
 
 <!-- Line Saved Dialog -->
-<oj-dialog drag-affordance="title-bar" id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
@@ -2043,7 +2046,7 @@
 </oj-dialog>
 
 <!-- Submit Validation Error Dialog -->
-<oj-dialog drag-affordance="title-bar" id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:440px;">
   <div slot="body" style="padding:16px;">
     <div style="display:flex; align-items:flex-start; gap:12px;">
       <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:24px; flex-shrink:0; margin-top:2px;"></span>
@@ -2064,7 +2067,7 @@
 </oj-dialog>
 
 <!-- Reject Rate Card Dialog -->
-<oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:440px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 16px;">
     <oj-validation-group id="rejectTracker" valid="{{ $variables.rejectGroupValid }}">
     <oj-form-layout max-columns="1" label-edge="top">
