@@ -171,28 +171,39 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               type: 'warning', displayMode: 'transient'
             });
           } else {
-            var hcResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + hcLineId + '/monthly/save', {
-              method: 'POST', credentials: 'include',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system'), months: hcMonths })
+            /* Persist through the VBCS service connection (proxied + authenticated),
+               NOT a raw cross-origin fetch. The app is served from *.oraclecloud.com
+               while ORDS lives on ords-sit.rite.digital: a direct `fetch` POST there
+               (a) has no valid session cookie for that origin even with
+               credentials:'include', and (b) triggers a CORS preflight that the
+               gateway does not answer for this path — so the write was silently
+               dropped and the override never reached oc_est_rls_monthly, making the
+               dialog revert to the auto headcount on reopen. callRest goes through
+               the same channel as upsertRlsLines (which is why line edits persisted
+               but the head-count did not). */
+            var hcResp = await Actions.callRest(context, {
+              endpoint:  'oc_estimation/saveRlsMonthly',
+              uriParams: { id: estimationId, line_id: hcLineId },
+              body:      { user: (context.$application.variables.currentEmail || 'system'), months: hcMonths }
             });
             if (!hcResp.ok) {
-              var hcErrBody = ''; try { hcErrBody = JSON.stringify(await hcResp.json()); } catch (e) {}
+              var hcErrMsg = (hcResp.body && (hcResp.body.error || JSON.stringify(hcResp.body))) || ('HTTP ' + hcResp.status);
               await Actions.fireNotificationEvent(context, {
-                summary: 'Headcount save failed (' + hcResp.status + ')', message: hcErrBody || ('HTTP ' + hcResp.status),
+                summary: 'Headcount save failed (' + hcResp.status + ')', message: hcErrMsg,
                 type: 'error', displayMode: 'transient'
               });
             }
           }
         }
 
-        /* Recompute P&L so the KPI cards reflect the new headcount — compute_pnl
-           honors is_override='Y'. */
+        /* Recompute P&L so the KPI cards + Monthly Summary reflect the new headcount —
+           compute_pnl honors is_override='Y'. Routed through the proxied service (not a
+           raw cross-origin fetch) for the same auth/CORS reason as the head-count save. */
         try {
-          await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
-            method: 'POST', credentials: 'include',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ user: (context.$application.variables.currentEmail || 'system') })
+          await Actions.callRest(context, {
+            endpoint:  'oc_estimation/saveEstimation',
+            uriParams: { id: estimationId },
+            body:      { user: (context.$application.variables.currentEmail || 'system') }
           });
         } catch (pnlErr) { console.warn('[saveRls] PNL recompute non-fatal:', pnlErr && pnlErr.message); }
 

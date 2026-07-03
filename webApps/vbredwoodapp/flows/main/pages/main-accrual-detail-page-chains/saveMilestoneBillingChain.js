@@ -5,8 +5,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   /**
    * Persists the Milestone billing-confirmation ticks for the CURRENT accrual
-   * period. Only milestones due this month (confirm_state === 'current') are
-   * billable/editable, so only those are sent; past ones are already billed and
+   * period. Only milestones billable this month (confirm_state === 'due') are
+   * editable, so only those are sent; already-billed ones are locked and
    * future ones are not yet billable. POSTs to the accrual milestones/confirm
    * endpoint (migration 60) via the ORDS base URL — the handler updates
    * oc_rc_milestone.accrual_status / billed_on / billed_by, scoped to the
