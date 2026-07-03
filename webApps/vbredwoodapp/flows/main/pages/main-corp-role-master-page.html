@@ -141,10 +141,10 @@
 <!-- Add / Edit Corp Role Dialog -->
 <oj-dialog drag-affordance="title-bar" id="addCorpRoleDialog"
            dialog-title="[[ $variables.editingRoleId ? 'Edit Corporate Role' : 'Add Corporate Role' ]]"
-           cancel-behavior="icon" style="min-width:480px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="roleTracker" valid="{{ $variables.roleTrackerValid }}">
-    <oj-form-layout max-columns="2" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label-hint="Role Code *"
                      value="{{ $variables.newRoleRecord.role_code }}"
                      :disabled="[[ !!$variables.editingRoleId ]]"
@@ -153,7 +153,7 @@
                      value="{{ $variables.newRoleRecord.grade }}"
                      required translations.required.message-detail="Grade is required." placeholder="e.g. G3" maxlength="50"></oj-input-text>
     </oj-form-layout>
-    <oj-form-layout max-columns="1" label-edge="top" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
       <oj-input-text label-hint="Role Name *"
                      value="{{ $variables.newRoleRecord.role_name }}"
                      required translations.required.message-detail="Role Name is required." placeholder="e.g. Java Developer" maxlength="200"></oj-input-text>
@@ -162,6 +162,8 @@
                         value="{{ $variables.newRoleRecord.skill_complexity }}"
                         item-text="label"
                         placeholder="Select complexity…"></oj-select-single>
+    </oj-form-layout>
+    <oj-form-layout max-columns="1" label-edge="top" style="margin-top:4px;">
       <oj-text-area label-hint="Skills"
                     value="{{ $variables.newRoleRecord.skills }}"
                     rows="3"

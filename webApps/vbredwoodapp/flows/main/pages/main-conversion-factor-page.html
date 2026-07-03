@@ -135,10 +135,10 @@
 
 <!-- Conversion Factor Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addCFDialog" dialog-title="[[ $variables.editingCFId ? 'Edit Conversion Factor' : 'Add Conversion Factor' ]]"
-           cancel-behavior="icon" style="min-width:450px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="cfTracker" valid="{{ $variables.cfTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Currency From *"
                         data="[[ $variables.currencyFromOptionsADP ]]"
                         item-text="label"

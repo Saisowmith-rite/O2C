@@ -160,10 +160,10 @@
 
 <!-- Customer Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addCustomerDialog" dialog-title="[[ $variables.editingCustomerId ? 'Edit Customer' : 'Add Customer' ]]"
-           cancel-behavior="icon" style="min-width:400px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="customerTracker" valid="{{ $variables.customerTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Group *" data="[[ $variables.customerGroupsLovADP ]]"
                         value="{{ $variables.newCustomerRecord.group_id }}"
                         item-text="group_name" required translations.required.message-detail="Group is required." placeholder="Select a group"></oj-select-single>

@@ -77,10 +77,10 @@
 </oj-sp-smart-search-page>
 
 <!-- Add Calendar Entry -->
-<oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
+<oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="calTracker" valid="{{ $variables.calTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newCalEntry.client }}" item-text="label" required></oj-select-single>
       <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
@@ -106,9 +106,9 @@
 <!-- Set Day (per-day working/holiday + holiday type) -->
 <oj-dialog drag-affordance="title-bar" id="setDayDialog"
            dialog-title="[[ 'Set Day — ' + ($variables.setDayRecord.dateLabel || '') ]]"
-           cancel-behavior="icon" style="min-width:460px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Working Day? *" data="[[ $variables.workdayOptionsADP ]]"
                         value="{{ $variables.setDayRecord.workday }}" item-text="label" required></oj-select-single>
       <oj-input-text label-hint="Holiday Type" value="{{ $variables.setDayRecord.description }}"
