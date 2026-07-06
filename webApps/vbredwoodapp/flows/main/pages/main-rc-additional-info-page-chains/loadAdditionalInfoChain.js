@@ -31,7 +31,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (acErr) { /* no-op */ }
         }
 
-        $page.variables.colaCountriesADP.data = ctryItems.map(function(c) {
+        $page.variables.colaCountriesADP.data = ctryItems.map(function (c) {
           return { value: c.country_name, label: c.country_name };
         });
       } catch (e) { /* no-op */ }
@@ -43,14 +43,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var byKey = {}, order = [], out = [], no = 1;
         (entries || []).forEach(function (e) {
           var ctys = [];
-          if (Array.isArray(e.countries))    ctys = e.countries.slice();
-          else if (Array.isArray(e.country))  ctys = e.country.slice();
+          if (Array.isArray(e.countries)) ctys = e.countries.slice();
+          else if (Array.isArray(e.country)) ctys = e.country.slice();
           else if (typeof e.country === 'string' && e.country.trim()) ctys = [e.country.trim()];
-          var pct  = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
+          var pct = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
           var desc = e.description || '';
           var from = e.fromDate || '';
-          var to   = e.toDate   || '';
-          var key  = [pct, desc, from, to].join('||');
+          var to = e.toDate || '';
+          var key = [pct, desc, from, to].join('||');
           if (!byKey[key]) {
             byKey[key] = { entryNo: no++, countries: [], colaPercent: pct, description: desc, fromDate: from, toDate: to };
             order.push(key);
@@ -70,23 +70,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (pending) {
           // Wrap in try-catch: pending values may be VB reactive proxies if deep-copy failed
           try {
-            $page.variables.flatDiscountOnsite     = pending.flatDiscountOnsite     !== undefined ? pending.flatDiscountOnsite     : null;
-            $page.variables.flatDiscountOffshore   = pending.flatDiscountOffshore   !== undefined ? pending.flatDiscountOffshore   : null;
-            $page.variables.volDiscountType        = pending.volDiscountType        || 'Flat Rate';
-            $page.variables.volFlatDiscount        = pending.volFlatDiscount        !== undefined ? pending.volFlatDiscount        : null;
-            $page.variables.cappedHoursOnsite      = pending.cappedHoursOnsite      !== undefined ? pending.cappedHoursOnsite      : null;
-            $page.variables.cappedHoursOffshore    = pending.cappedHoursOffshore    !== undefined ? pending.cappedHoursOffshore    : null;
-            $page.variables.billingCapPeriod       = pending.billingCapPeriod       || 'Month';
-            $page.variables.billingCapDayAmt       = pending.billingCapDayAmt       !== undefined ? pending.billingCapDayAmt       : null;
-            $page.variables.billingCapWeekAmt      = pending.billingCapWeekAmt      !== undefined ? pending.billingCapWeekAmt      : null;
+            $page.variables.flatDiscountOnsite = pending.flatDiscountOnsite !== undefined ? pending.flatDiscountOnsite : null;
+            $page.variables.flatDiscountOffshore = pending.flatDiscountOffshore !== undefined ? pending.flatDiscountOffshore : null;
+            $page.variables.volDiscountType = pending.volDiscountType || 'Flat Rate';
+            $page.variables.volFlatDiscount = pending.volFlatDiscount !== undefined ? pending.volFlatDiscount : null;
+            $page.variables.cappedHoursOnsite = pending.cappedHoursOnsite !== undefined ? pending.cappedHoursOnsite : null;
+            $page.variables.cappedHoursOffshore = pending.cappedHoursOffshore !== undefined ? pending.cappedHoursOffshore : null;
+            $page.variables.billingCapPeriod = pending.billingCapPeriod || 'Month';
+            $page.variables.billingCapDayAmt = pending.billingCapDayAmt !== undefined ? pending.billingCapDayAmt : null;
+            $page.variables.billingCapWeekAmt = pending.billingCapWeekAmt !== undefined ? pending.billingCapWeekAmt : null;
             $page.variables.billingCapFortnightAmt = pending.billingCapFortnightAmt !== undefined ? pending.billingCapFortnightAmt : null;
-            $page.variables.billingCapMonthAmt     = pending.billingCapMonthAmt     !== undefined ? pending.billingCapMonthAmt     : null;
-            $page.variables.billingCapYearAmt      = pending.billingCapYearAmt      !== undefined ? pending.billingCapYearAmt      : null;
-            $page.variables.volDiscountApplicable  = pending.volDiscountApplicable  || 'No';
-            $page.variables.discountFrequency      = pending.discountFrequency      || 'Quarterly';
-            $page.variables.overtimeApplicable     = pending.overtimeApplicable     || 'No';
-            $page.variables.shiftApplicable        = pending.shiftApplicable        || 'No';
-            $page.variables.leaveLossCoverage      = pending.leaveLossCoverage      || 'No';
+            $page.variables.billingCapMonthAmt = pending.billingCapMonthAmt !== undefined ? pending.billingCapMonthAmt : null;
+            $page.variables.billingCapYearAmt = pending.billingCapYearAmt !== undefined ? pending.billingCapYearAmt : null;
+            $page.variables.volDiscountApplicable = pending.volDiscountApplicable || 'No';
+            $page.variables.discountFrequency = pending.discountFrequency || 'Quarterly';
+            $page.variables.overtimeApplicable = pending.overtimeApplicable || 'No';
+            $page.variables.shiftApplicable = pending.shiftApplicable || 'No';
+            $page.variables.leaveLossCoverage = pending.leaveLossCoverage || 'No';
             if (pending.volSlabEntries && pending.volSlabEntries.length > 0) {
               $page.variables.volSlabEntries = pending.volSlabEntries;
             }
@@ -95,7 +95,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.colaEntries = grpPending;
               $page.variables.colaEntriesADP.data = grpPending;
             }
-          } catch(e) {
+          } catch (e) {
             console.warn('[loadAdditionalInfoChain] Error restoring pending data:', e.message);
           }
         }
@@ -114,27 +114,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var d = response.body;
         if (typeof d === 'string') {
-          try { d = JSON.parse(d); } catch(e) { d = {}; }
+          try { d = JSON.parse(d); } catch (e) { d = {}; }
         }
         d = d || {};
 
-        $page.variables.flatDiscountOnsite     = d.flatDiscountOnsite     !== undefined ? d.flatDiscountOnsite     : null;
-        $page.variables.flatDiscountOffshore   = d.flatDiscountOffshore   !== undefined ? d.flatDiscountOffshore   : null;
-        $page.variables.volDiscountType        = d.volDiscountType        || 'Flat Rate';
-        $page.variables.volFlatDiscount        = d.volFlatDiscount        !== undefined ? d.volFlatDiscount        : null;
-        $page.variables.cappedHoursOnsite      = d.cappedHoursOnsite      !== undefined ? d.cappedHoursOnsite      : null;
-        $page.variables.cappedHoursOffshore    = d.cappedHoursOffshore    !== undefined ? d.cappedHoursOffshore    : null;
-        $page.variables.billingCapPeriod       = d.billingCapPeriod       || 'Month';
-        $page.variables.billingCapDayAmt       = d.billingCapDayAmt       !== undefined ? d.billingCapDayAmt       : null;
-        $page.variables.billingCapWeekAmt      = d.billingCapWeekAmt      !== undefined ? d.billingCapWeekAmt      : null;
+        $page.variables.flatDiscountOnsite = d.flatDiscountOnsite !== undefined ? d.flatDiscountOnsite : null;
+        $page.variables.flatDiscountOffshore = d.flatDiscountOffshore !== undefined ? d.flatDiscountOffshore : null;
+        $page.variables.volDiscountType = d.volDiscountType || 'Flat Rate';
+        $page.variables.volFlatDiscount = d.volFlatDiscount !== undefined ? d.volFlatDiscount : null;
+        $page.variables.cappedHoursOnsite = d.cappedHoursOnsite !== undefined ? d.cappedHoursOnsite : null;
+        $page.variables.cappedHoursOffshore = d.cappedHoursOffshore !== undefined ? d.cappedHoursOffshore : null;
+        $page.variables.billingCapPeriod = d.billingCapPeriod || 'Month';
+        $page.variables.billingCapDayAmt = d.billingCapDayAmt !== undefined ? d.billingCapDayAmt : null;
+        $page.variables.billingCapWeekAmt = d.billingCapWeekAmt !== undefined ? d.billingCapWeekAmt : null;
         $page.variables.billingCapFortnightAmt = d.billingCapFortnightAmt !== undefined ? d.billingCapFortnightAmt : null;
-        $page.variables.billingCapMonthAmt     = d.billingCapMonthAmt     !== undefined ? d.billingCapMonthAmt     : null;
-        $page.variables.billingCapYearAmt      = d.billingCapYearAmt      !== undefined ? d.billingCapYearAmt      : null;
-        $page.variables.volDiscountApplicable  = d.volDiscountApplicable  || 'No';
-        $page.variables.discountFrequency      = d.discountFrequency      || 'Quarterly';
-        $page.variables.overtimeApplicable     = d.overtimeApplicable     || 'No';
-        $page.variables.shiftApplicable        = d.shiftApplicable        || 'No';
-        $page.variables.leaveLossCoverage      = d.leaveLossCoverage      || 'No';
+        $page.variables.billingCapMonthAmt = d.billingCapMonthAmt !== undefined ? d.billingCapMonthAmt : null;
+        $page.variables.billingCapYearAmt = d.billingCapYearAmt !== undefined ? d.billingCapYearAmt : null;
+        $page.variables.volDiscountApplicable = d.volDiscountApplicable || 'No';
+        $page.variables.discountFrequency = d.discountFrequency || 'Quarterly';
+        $page.variables.overtimeApplicable = d.overtimeApplicable || 'No';
+        $page.variables.shiftApplicable = d.shiftApplicable || 'No';
+        $page.variables.leaveLossCoverage = d.leaveLossCoverage || 'No';
 
         // Arrays: use returned values if non-empty, otherwise keep defaults
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
@@ -145,7 +145,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.colaEntries = grpEntries;
           $page.variables.colaEntriesADP.data = grpEntries;
           // Cache the raw per-country rows; groupColaEntries re-groups them on the next load.
-          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch (e) { }
         } else {
           try {
             var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);
@@ -159,7 +159,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 $page.variables.colaEntriesADP.data = grpParsed;
               }
             }
-          } catch(e) {}
+          } catch (e) { }
         }
 
       } catch (err) {
