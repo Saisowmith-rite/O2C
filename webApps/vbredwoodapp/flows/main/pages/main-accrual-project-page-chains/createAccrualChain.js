@@ -16,6 +16,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
       var pk = $page.variables.ap_projPk;
 
+      // Required fields — inline via the dialog's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('caTracker')) {
+        return;
+      }
+
       // Period comes from the Month + Year dropdowns.
       var yr = parseInt($page.variables.caYear, 10);
       var mo = parseInt($page.variables.caMonth, 10);

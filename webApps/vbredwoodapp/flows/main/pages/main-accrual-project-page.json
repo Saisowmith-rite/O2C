@@ -23,6 +23,7 @@
     "caDate": { "type": "string", "defaultValue": "2026-06-01" },
     "caMonth": { "type": "number", "defaultValue": null },
     "caYear":  { "type": "number", "defaultValue": null },
+    "caTrackerValid": { "type": "string", "defaultValue": "" },
     "caMonthOptions": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -74,6 +75,7 @@
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
