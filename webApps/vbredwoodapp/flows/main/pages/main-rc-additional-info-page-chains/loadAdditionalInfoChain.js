@@ -9,17 +9,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       /* COLA country dropdown = the countries entered in THIS rate card's Labour Rates
-         (distinct oc_rc_labor_line.country). Uses the SAME raw /labor-lines fetch the
-         rate-card detail page uses — getLabourLines is NOT in the callRest design-time
-         catalog, so Actions.callRest throws and the dropdown ends up empty. Falls back to
-         all active countries only when the card has no labour lines yet. */
+         (distinct oc_rc_labor_line.country). BOTH calls use raw fetch against the app's
+         configured ORDS base ($application.variables.ordsBaseUrl — repointed per env),
+         which is the channel the RLS + rate-card-detail pages use reliably. getLabourLines
+         and lovActiveCountries are unreliable via Actions.callRest here (not in the
+         design-time catalog / silent failures). Falls back to all active countries only
+         when the card has no labour lines yet. */
       try {
         var names = [], seen = {};
+        var ordsBase = (context.$application.variables && context.$application.variables.ordsBaseUrl)
+                       || 'https://ords-sit.rite.digital/ords/o2c_uat';
         var rcIdForCtry = $page.variables.rateCardId;
         if (rcIdForCtry) {
           try {
             var labourResp = await fetch(
-              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcIdForCtry + '/labor-lines?nocache=' + Date.now(),
+              ordsBase + '/oc/ratecards/' + rcIdForCtry + '/labor-lines?nocache=' + Date.now(),
               { credentials: 'include', headers: { 'Accept': 'application/json' } }
             );
             if (labourResp.ok) {
@@ -33,9 +37,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
         if (!names.length) {
           try {
-            var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
-            if (cResp && cResp.ok && cResp.body) {
-              (cResp.body.items || []).forEach(function (c) {
+            var acResp = await fetch(
+              ordsBase + '/oc/lov/active-countries?nocache=' + Date.now(),
+              { credentials: 'include', headers: { 'Accept': 'application/json' } }
+            );
+            if (acResp.ok) {
+              var acBody = await acResp.json();
+              ((acBody && acBody.items) || []).forEach(function (c) {
                 var n = c && c.country_name;
                 if (n && !seen[n]) { seen[n] = true; names.push(n); }
               });
