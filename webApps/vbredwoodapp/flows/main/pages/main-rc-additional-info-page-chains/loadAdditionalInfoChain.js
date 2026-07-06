@@ -9,23 +9,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       /* COLA country dropdown = the countries entered in THIS rate card's Labour Rates
-         (distinct oc_rc_labor_line.country, via the existing getLabourLines op). Fall back
-         to all active countries only when the card has no labour lines yet, so the dropdown
-         is never empty. */
+         (distinct oc_rc_labor_line.country). Uses the SAME raw /labor-lines fetch the
+         rate-card detail page uses — getLabourLines is NOT in the callRest design-time
+         catalog, so Actions.callRest throws and the dropdown ends up empty. Falls back to
+         all active countries only when the card has no labour lines yet. */
       try {
         var names = [], seen = {};
         var rcIdForCtry = $page.variables.rateCardId;
         if (rcIdForCtry) {
           try {
-            var llResp = await Actions.callRest(context, {
-              endpoint: 'oc_ratecard/getLabourLines', uriParams: { id: rcIdForCtry }
-            });
-            var llBody = (llResp && llResp.ok) ? llResp.body : null;
-            if (typeof llBody === 'string') { try { llBody = JSON.parse(llBody); } catch (e) { llBody = null; } }
-            ((llBody && llBody.items) || []).forEach(function (l) {
-              var c = (l && typeof l.country === 'string') ? l.country.trim() : '';
-              if (c && !seen[c]) { seen[c] = true; names.push(c); }
-            });
+            var labourResp = await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcIdForCtry + '/labor-lines?nocache=' + Date.now(),
+              { credentials: 'include', headers: { 'Accept': 'application/json' } }
+            );
+            if (labourResp.ok) {
+              var labourBody = await labourResp.json();
+              ((labourBody && labourBody.items) || []).forEach(function (l) {
+                var c = (l && typeof l.country === 'string') ? l.country.trim() : '';
+                if (c && !seen[c]) { seen[c] = true; names.push(c); }
+              });
+            }
           } catch (llErr) { /* fall back below */ }
         }
         if (!names.length) {
