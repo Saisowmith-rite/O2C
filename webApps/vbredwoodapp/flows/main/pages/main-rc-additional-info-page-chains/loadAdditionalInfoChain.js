@@ -8,14 +8,51 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      /* COLA country dropdown = only countries that have a rate card (distinct countries
+         across every rate card's rate lines). Fall back to all active countries when no
+         rate card defines a country yet, so the dropdown is never empty on a fresh system. */
       try {
-        var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
-        if (cResp.ok) {
-          $page.variables.colaCountriesADP.data = (cResp.body.items || []).map(function(c) {
-            return { value: c.country_name, label: c.country_name };
-          });
+        var ctryItems = [];
+        var rcCtry = await Actions.callRest(context, { endpoint: 'oc_lov/lovRateCardCountries' });
+        if (rcCtry.ok && rcCtry.body && Array.isArray(rcCtry.body.items)) {
+          ctryItems = rcCtry.body.items;
         }
+        if (!ctryItems.length) {
+          var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
+          if (cResp.ok && cResp.body) ctryItems = cResp.body.items || [];
+        }
+        $page.variables.colaCountriesADP.data = ctryItems.map(function(c) {
+          return { value: c.country_name, label: c.country_name };
+        });
       } catch (e) { /* no-op */ }
+
+      /* Group per-country COLA rows (the DB stores one row per country) into one editable
+         entry per (%, dates, description), each carrying a countries[] array for the
+         multi-select. Idempotent — an entry already holding countries[] folds in cleanly. */
+      function groupColaEntries(entries) {
+        var byKey = {}, order = [], out = [], no = 1;
+        (entries || []).forEach(function (e) {
+          var ctys = [];
+          if (Array.isArray(e.countries))    ctys = e.countries.slice();
+          else if (Array.isArray(e.country))  ctys = e.country.slice();
+          else if (typeof e.country === 'string' && e.country.trim()) ctys = [e.country.trim()];
+          var pct  = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
+          var desc = e.description || '';
+          var from = e.fromDate || '';
+          var to   = e.toDate   || '';
+          var key  = [pct, desc, from, to].join('||');
+          if (!byKey[key]) {
+            byKey[key] = { entryNo: no++, countries: [], colaPercent: pct, description: desc, fromDate: from, toDate: to };
+            order.push(key);
+          }
+          ctys.forEach(function (c) {
+            c = (typeof c === 'string') ? c.trim() : c;
+            if (c && byKey[key].countries.indexOf(c) < 0) byKey[key].countries.push(c);
+          });
+        });
+        order.forEach(function (k) { out.push(byKey[k]); });
+        return out;
+      }
 
       var rcId = $page.variables.rateCardId;
       if (!rcId) {
@@ -44,8 +81,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.volSlabEntries = pending.volSlabEntries;
             }
             if (pending.colaEntries && pending.colaEntries.length > 0) {
-              $page.variables.colaEntries = pending.colaEntries;
-              $page.variables.colaEntriesADP.data = pending.colaEntries;
+              var grpPending = groupColaEntries(pending.colaEntries);
+              $page.variables.colaEntries = grpPending;
+              $page.variables.colaEntriesADP.data = grpPending;
             }
           } catch(e) {
             console.warn('[loadAdditionalInfoChain] Error restoring pending data:', e.message);
@@ -92,26 +130,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (d.volSlabEntries && Array.isArray(d.volSlabEntries) && d.volSlabEntries.length > 0) {
           $page.variables.volSlabEntries = d.volSlabEntries;
         }
-        // Normalise COLA entries: DB stores country as a plain string; oj-select-single needs a string value
-        function normaliseColaCountry(entries) {
-          return (entries || []).map(function(e) {
-            var country = e.country;
-            if (Array.isArray(country)) {
-              country = country.length > 0 ? country[0] : null;
-            } else if (typeof country === 'string') {
-              country = country.trim() || null;
-            } else {
-              country = null;
-            }
-            return Object.assign({}, e, { country: country });
-          });
-        }
-
         if (d.colaEntries && Array.isArray(d.colaEntries) && d.colaEntries.length > 0) {
-          var normEntries = normaliseColaCountry(d.colaEntries);
-          $page.variables.colaEntries = normEntries;
-          $page.variables.colaEntriesADP.data = normEntries;
-          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(normEntries)); } catch(e) {}
+          var grpEntries = groupColaEntries(d.colaEntries);
+          $page.variables.colaEntries = grpEntries;
+          $page.variables.colaEntriesADP.data = grpEntries;
+          // Cache the raw per-country rows; groupColaEntries re-groups them on the next load.
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
         } else {
           try {
             var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);
@@ -119,10 +143,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var stored = storedSS || storedLS;
             if (stored !== null) {
               var parsed = JSON.parse(stored);
-              var normParsed = normaliseColaCountry(Array.isArray(parsed) ? parsed : []);
-              if (normParsed.length > 0) {
-                $page.variables.colaEntries = normParsed;
-                $page.variables.colaEntriesADP.data = normParsed;
+              var grpParsed = groupColaEntries(Array.isArray(parsed) ? parsed : []);
+              if (grpParsed.length > 0) {
+                $page.variables.colaEntries = grpParsed;
+                $page.variables.colaEntriesADP.data = grpParsed;
               }
             }
           } catch(e) {}
