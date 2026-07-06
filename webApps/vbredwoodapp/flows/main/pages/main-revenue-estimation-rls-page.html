@@ -441,7 +441,7 @@
       <div style="border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1E293B;">Head Count</span>
-          <span style="font-size:11px; color:#64748B; font-style:italic;">Editable — whole numbers, capped at Resource Count (auto = Resource Count × Allocation%)</span>
+          <span style="font-size:11px; color:#64748B; font-style:italic;">Editable — up to 2 decimals, 0 to Resource Count (auto = Resource Count × Allocation%)</span>
         </div>
 
         <oj-bind-if test="[[ $variables.newRls_hasHeadcount ]]">
@@ -500,10 +500,10 @@
                             var host = ev.target || ev.currentTarget;
                             var mid  = host && host.getAttribute ? host.getAttribute('data-month-id') : null;
                             if (!mid) return;
-                            var cap = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
-                            var raw = Math.round(Number(ev.detail.value));
+                            var cap = parseFloat($page.variables.newRls_resCount) || 1;
+                            var raw = Math.round(Number(ev.detail.value) * 100) / 100;   // manual entry: up to 2 decimals
                             var v = raw;
-                            if (isNaN(v) || v < 1) v = 1; if (v > cap) v = cap;
+                            if (isNaN(v) || v < 0) v = 0; if (v > cap) v = cap;           // allow 0; cap at Resource Count
                             // Surface a message when the entry is above the Resource Count
                             // (the value is still clamped down to the cap). Cleared on a valid entry.
                             $page.variables.newRls_hcWarning = (!isNaN(raw) && raw > cap)
