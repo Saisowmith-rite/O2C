@@ -50,7 +50,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             }
           } catch (acErr) { /* no-op */ }
         }
-        $page.variables.colaCountriesADP.data = names.map(function (n) { return { value: n, label: n }; });
+        $page.variables.colaCountryList = names.map(function (n) { return { value: n, label: n }; });
       } catch (e) { /* no-op */ }
 
       /* Group per-country COLA rows (the DB stores one row per country) into one editable
