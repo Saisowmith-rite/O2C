@@ -51,7 +51,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           } catch (acErr) { /* no-op */ }
         }
         $page.variables.colaCountryList = names.map(function (n) { return { value: n, label: n }; });
-      } catch (e) { /* no-op */ }
+        try { console.log('[COLA] rcId=' + rcIdForCtry + ' countries=' + JSON.stringify(names) + ' listLen=' + (($page.variables.colaCountryList || []).length)); } catch (lg) {}
+      } catch (e) { try { console.log('[COLA] country-load ERROR:', (e && e.message) || e); } catch (lg) {} }
 
       /* Group per-country COLA rows (the DB stores one row per country) into one editable
          entry per (%, dates, description), each carrying a countries[] array for the
