@@ -149,7 +149,7 @@
                         item-text="label"
                         value="{{ $variables.newCFRecord.currency_to }}"
                         required translations.required.message-detail="Currency To is required." placeholder="Select currency"></oj-select-single>
-      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCFRecord.effective_start_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                      converter-hint="none" user-assistance-density="reflow" required="true"
