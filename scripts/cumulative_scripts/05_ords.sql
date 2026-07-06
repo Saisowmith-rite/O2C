@@ -226,30 +226,6 @@ BEGIN
 END;
 /
 
-PROMPT -- rate-card-countries  (distinct countries that appear in ANY rate card's rate lines)
-BEGIN
-  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'rate-card-countries');
-  ORDS.DEFINE_HANDLER(
-    p_module_name => 'oc.lov', p_pattern => 'rate-card-countries',
-    p_method => 'GET', p_source_type => ORDS.source_type_collection_feed,
-    p_source => q'[
-      SELECT country_name
-        FROM (
-          SELECT DISTINCT TRIM(country) AS country_name
-            FROM oc_rc_labor_line
-           WHERE country IS NOT NULL
-          UNION
-          SELECT DISTINCT ct.country_name
-            FROM oc_rc_vol_line_location loc
-            JOIN oc_country ct ON ct.country_id = loc.country_id
-        )
-       WHERE country_name IS NOT NULL
-       ORDER BY UPPER(country_name)
-    ]');
-  COMMIT;
-END;
-/
-
 PROMPT -- active-currencies
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.lov', p_pattern=>'active-currencies');
