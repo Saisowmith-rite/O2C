@@ -105,7 +105,7 @@
         <oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text>. It pulls the submitted timesheets for the chosen month.
       </div>
       <oj-validation-group id="caTracker" valid="{{ $variables.caTrackerValid }}">
-      <oj-form-layout max-columns="2" label-edge="top">
+      <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
         <oj-select-single label-hint="Month *"
                           data="[[ $variables.caMonthOptions ]]"
                           value="{{ $variables.caMonth }}"
