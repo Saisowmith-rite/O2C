@@ -1,12 +1,20 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojarraydataprovider'], (DateTimeConverter, ArrayDataProvider) => {
   'use strict';
 
   class MainRcAdditionalInfoPage {
 
     getDateConverter(appDateFormat) {
       return new DateTimeConverter.IntlDateTimeConverter({ pattern: appDateFormat || 'yyyy-MM-dd' });
+    }
+
+    /* Build the COLA country dropdown's data provider from a plain array variable.
+       Returning a NEW ArrayDataProvider whenever colaCountryList changes forces the
+       bound oj-select-many to re-read its options — mutating an ArrayDataProvider2's
+       .data in place after an async load did not reliably refresh the component. */
+    colaCountryDP(list) {
+      return new ArrayDataProvider(Array.isArray(list) ? list : [], { keyAttributes: 'value' });
     }
 
     // Called by on-oj-value-changed on each COLA field.
