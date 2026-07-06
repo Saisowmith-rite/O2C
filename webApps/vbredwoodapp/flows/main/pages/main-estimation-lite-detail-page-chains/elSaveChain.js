@@ -11,6 +11,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page, $application } = context;
 
+      // Required fields — inline via the header's oj-validation-group.
+      if (!$page.functions.checkValidationGroup('elTracker')) {
+        return { saved: false };
+      }
+
       if (!$page.variables.el_client || !$page.variables.el_opp || !$page.variables.el_project
           || !$page.variables.el_currency || !$page.variables.el_start || !$page.variables.el_end) {
         await Actions.fireNotificationEvent(context, {
