@@ -13,24 +13,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          rate card defines a country yet, so the dropdown is never empty on a fresh system. */
       try {
         var ctryItems = [];
-        // Primary: countries that have a rate card. Wrapped in its OWN try so that if the
-        // op isn't resolvable yet (app not republished with the new oc_lov descriptor) or
-        // the ORDS handler isn't deployed, callRest throwing does NOT skip the fallback
-        // below — otherwise the dropdown ends up empty ("No matches found").
-        try {
-          var rcCtry = await Actions.callRest(context, { endpoint: 'oc_lov/lovRateCardCountries' });
-          if (rcCtry && rcCtry.ok && rcCtry.body && Array.isArray(rcCtry.body.items)) {
-            ctryItems = rcCtry.body.items;
-          }
-        } catch (rcErr) { /* LOV not available yet — fall back to all active countries */ }
-
-        if (!ctryItems.length) {
-          try {
-            var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
-            if (cResp && cResp.ok && cResp.body) ctryItems = cResp.body.items || [];
-          } catch (acErr) { /* no-op */ }
+        var rcCtry = await Actions.callRest(context, { endpoint: 'oc_lov/lovRateCardCountries' });
+        if (rcCtry.ok && rcCtry.body && Array.isArray(rcCtry.body.items)) {
+          ctryItems = rcCtry.body.items;
         }
-
+        if (!ctryItems.length) {
+          var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
+          if (cResp.ok && cResp.body) ctryItems = cResp.body.items || [];
+        }
         $page.variables.colaCountriesADP.data = ctryItems.map(function(c) {
           return { value: c.country_name, label: c.country_name };
         });
