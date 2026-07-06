@@ -2,11 +2,11 @@
 
 <div class="login-wrap">
 
-  <!-- Top-left logo bar -->
+  <!-- Brand lockup (single logo placement — blue mark #1) -->
   <div class="login-topbar">
     <div class="login-brand-mark">
       <img :src="[[ $application.path + 'resources/images/image (1).png' ]]"
-           alt="Rite Digital Logo" width="38" height="38"
+           alt="Rite Digital Logo" width="34" height="34"
            style="display:block; border-radius:50%; object-fit:cover;" />
     </div>
     <div class="login-brand-texts">
@@ -18,19 +18,16 @@
   <!-- Split layout -->
   <div class="login-split">
 
-    <!-- Left: Brand panel -->
+    <!-- Left: brand / hero copy -->
     <div class="login-hero">
       <div class="login-hero-inner">
 
-        <div class="login-hero-icon">
-          <img :src="[[ $application.path + 'resources/images/image (1).png' ]]"
-               alt="Rite Digital Logo" width="80" height="80"
-               style="display:block; border-radius:50%; object-fit:cover;" />
-        </div>
+        <span class="login-eyebrow">Revenue Management</span>
 
-        <h1 class="login-hero-title">Revenue Management</h1>
+        <h1 class="login-hero-title">Run your order&#8209;to&#8209;cash cycle with confidence.</h1>
+
         <p class="login-hero-sub">
-          Manage rate cards, multi-level approvals, and billing cycles — all in one unified platform.
+          Rate cards, multi-level approvals, and billing cycles &mdash; unified in one enterprise platform.
         </p>
 
         <div class="login-hero-features">
@@ -55,21 +52,16 @@
       </div>
     </div>
 
-    <!-- Right: Form panel -->
+    <!-- Right: form -->
     <div class="login-form-panel">
       <div class="login-card">
 
+        <!-- The single hairline blue accent (#2) -->
+        <span class="login-accent" aria-hidden="true"></span>
+
         <div class="login-form-header">
-          <div class="login-form-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2C9.24 2 7 4.24 7 7s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"
-                    fill="#1565C0"/>
-            </svg>
-          </div>
-          <div>
-            <div class="login-logo">Welcome back</div>
-            <div class="login-sub">Sign in to your account</div>
-          </div>
+          <h2 class="login-logo">Welcome back</h2>
+          <div class="login-sub">Sign in to continue to your workspace</div>
         </div>
 
         <!-- Hidden trigger: always in DOM so VB listener is always attached -->
@@ -84,7 +76,7 @@
         </div>
 
         <div class="login-field">
-          <label class="form-label">Email Address <span class="required">*</span></label>
+          <label class="form-label" for="loginEmail">Email Address <span class="required">*</span></label>
           <oj-input-text id="loginEmail"
             value="{{ $variables.email }}"
             placeholder="you@company.com">
@@ -92,7 +84,7 @@
         </div>
 
         <div class="login-field" style="margin-bottom:24px;">
-          <label class="form-label">Password <span class="required">*</span></label>
+          <label class="form-label" for="loginPassword">Password <span class="required">*</span></label>
           <oj-input-password id="loginPassword"
             value="{{ $variables.password }}"
             placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
@@ -101,6 +93,7 @@
 
         <oj-bind-if test="[[ $variables.isLoggingIn ]]">
           <button class="btn-login" style="width:100%;" disabled>
+            <span class="btn-login-spinner" aria-hidden="true"></span>
             Signing in&hellip;
           </button>
         </oj-bind-if>
@@ -111,9 +104,9 @@
           </button>
         </oj-bind-if>
 
-        <div style="margin-top:20px; text-align:center; font-size:13px; color:var(--rw-slate);">
+        <div class="login-setpw">
           Received an invite?
-          <span style="color:#1565C0; font-weight:600; cursor:pointer;"
+          <span class="login-setpw-link" role="button" tabindex="0"
                 on-click="[[$listeners.goToSetPassword]]">Set your password</span>
         </div>
 
