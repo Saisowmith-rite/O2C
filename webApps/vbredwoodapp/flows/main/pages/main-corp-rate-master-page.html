@@ -219,9 +219,10 @@
     </oj-form-layout>
 
     <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
-      <oj-input-number label-hint="Margin %"
+      <oj-input-number label-hint="Margin % *"
                        value="{{ $variables.newRateRecord.margin_pct }}"
-                       min="0" max="100"
+                       required min="0" max="100"
+                       translations.required.message-detail="Margin % is required."
                        on-value-changed="[[$listeners.onMarginChanged]]"
                        placeholder="e.g. 30"></oj-input-number>
       <oj-input-number label-hint="Revenue Rate / hr (auto)"

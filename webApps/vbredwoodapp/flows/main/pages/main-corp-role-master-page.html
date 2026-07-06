@@ -157,16 +157,18 @@
       <oj-input-text label-hint="Role Name *"
                      value="{{ $variables.newRoleRecord.role_name }}"
                      required translations.required.message-detail="Role Name is required." placeholder="e.g. Java Developer" maxlength="200"></oj-input-text>
-      <oj-select-single label-hint="Skill Complexity"
+      <oj-select-single label-hint="Skill Complexity *"
                         data="[[ $variables.skillComplexityOptionsADP ]]"
                         value="{{ $variables.newRoleRecord.skill_complexity }}"
                         item-text="label"
+                        required translations.required.message-detail="Skill Complexity is required."
                         placeholder="Select complexity…"></oj-select-single>
     </oj-form-layout>
     <oj-form-layout max-columns="1" label-edge="top" style="margin-top:4px;">
-      <oj-text-area label-hint="Skills"
+      <oj-text-area label-hint="Skills *"
                     value="{{ $variables.newRoleRecord.skills }}"
                     rows="3"
+                    required translations.required.message-detail="Skills are required."
                     placeholder="e.g. Core Java, Spring Boot, Microservices"
                     maxlength="500"></oj-text-area>
     </oj-form-layout>
