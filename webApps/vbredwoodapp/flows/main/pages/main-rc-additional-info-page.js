@@ -32,18 +32,35 @@ define(['ojs/ojconverter-datetime'], (DateTimeConverter) => {
     }
 
     // Called by saveAndReturnChain to get the definitive COLA rows.
-    // Reads colaEntries (kept current by captureColaField) then overlays _colaLive
-    // as a safety net in case any field change missed the primary update.
+    // Reads colaEntries (kept current by the cells' two-way bindings) then overlays
+    // _colaLive as a safety net. Each editable entry may target MULTIPLE countries
+    // (countries[]) — fan it out into one row per country so it matches the backend's
+    // per-country oc_rc_cola model (the save handler inserts one row per array element).
     getColaRowsForSave(page) {
       try {
         var base = JSON.parse(JSON.stringify(page.variables.colaEntries || []));
         var live = window._colaLive || {};
-        var rows = base.map(function(e) {
+        var rows = [];
+        base.forEach(function(e) {
           var patch = live[Number(e.entryNo)];
           var merged = patch ? Object.assign({}, e, patch) : e;
-          var c = merged.country;
-          merged.country = typeof c === 'string' ? c.trim() : '';
-          return merged;
+          // Normalise the selected countries to a clean array of names.
+          var ctys = [];
+          if (Array.isArray(merged.countries))      ctys = merged.countries;
+          else if (Array.isArray(merged.country))    ctys = merged.country;
+          else if (typeof merged.country === 'string' && merged.country.trim()) ctys = [merged.country.trim()];
+          ctys = ctys.map(function(c) { return typeof c === 'string' ? c.trim() : c; })
+                     .filter(function(c) { return c; });
+          // Fan out: one persisted row per country, all sharing %/description/dates.
+          ctys.forEach(function(c) {
+            rows.push({
+              country:     c,
+              colaPercent: merged.colaPercent,
+              description: merged.description,
+              fromDate:    merged.fromDate,
+              toDate:      merged.toDate
+            });
+          });
         });
         window._colaLive = null;
         return rows;
