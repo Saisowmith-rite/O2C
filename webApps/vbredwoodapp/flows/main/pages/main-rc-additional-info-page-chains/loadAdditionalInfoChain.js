@@ -8,32 +8,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
-      /* COLA country dropdown = only countries that have a rate card (distinct countries
-         across every rate card's rate lines). Fall back to all active countries when no
-         rate card defines a country yet, so the dropdown is never empty on a fresh system. */
+      /* COLA country dropdown = the countries entered in THIS rate card's Labour Rates
+         (distinct oc_rc_labor_line.country, via the existing getLabourLines op). Fall back
+         to all active countries only when the card has no labour lines yet, so the dropdown
+         is never empty. */
       try {
-        var ctryItems = [];
-        // Primary: countries that have a rate card. Wrapped in its OWN try so that if the
-        // op isn't resolvable yet (app not republished with the new oc_lov descriptor) or
-        // the ORDS handler isn't deployed, callRest throwing does NOT skip the fallback
-        // below — otherwise the dropdown ends up empty ("No matches found").
-        try {
-          var rcCtry = await Actions.callRest(context, { endpoint: 'oc_lov/lovRateCardCountries' });
-          if (rcCtry && rcCtry.ok && rcCtry.body && Array.isArray(rcCtry.body.items)) {
-            ctryItems = rcCtry.body.items;
-          }
-        } catch (rcErr) { /* LOV not available yet — fall back to all active countries */ }
-
-        if (!ctryItems.length) {
+        var names = [], seen = {};
+        var rcIdForCtry = $page.variables.rateCardId;
+        if (rcIdForCtry) {
+          try {
+            var llResp = await Actions.callRest(context, {
+              endpoint: 'oc_ratecard/getLabourLines', uriParams: { id: rcIdForCtry }
+            });
+            var llBody = (llResp && llResp.ok) ? llResp.body : null;
+            if (typeof llBody === 'string') { try { llBody = JSON.parse(llBody); } catch (e) { llBody = null; } }
+            ((llBody && llBody.items) || []).forEach(function (l) {
+              var c = (l && typeof l.country === 'string') ? l.country.trim() : '';
+              if (c && !seen[c]) { seen[c] = true; names.push(c); }
+            });
+          } catch (llErr) { /* fall back below */ }
+        }
+        if (!names.length) {
           try {
             var cResp = await Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCountries' });
-            if (cResp && cResp.ok && cResp.body) ctryItems = cResp.body.items || [];
+            if (cResp && cResp.ok && cResp.body) {
+              (cResp.body.items || []).forEach(function (c) {
+                var n = c && c.country_name;
+                if (n && !seen[n]) { seen[n] = true; names.push(n); }
+              });
+            }
           } catch (acErr) { /* no-op */ }
         }
-
-        $page.variables.colaCountriesADP.data = ctryItems.map(function (c) {
-          return { value: c.country_name, label: c.country_name };
-        });
+        $page.variables.colaCountriesADP.data = names.map(function (n) { return { value: n, label: n }; });
       } catch (e) { /* no-op */ }
 
       /* Group per-country COLA rows (the DB stores one row per country) into one editable

@@ -70,24 +70,6 @@
       }
     },
 
-    "/oc/lov/rate-card-countries": {
-      "get": {
-        "operationId": "lovRateCardCountries",
-        "summary": "Distinct countries that appear in any rate card's rate lines",
-        "x-vb": { "actionHint": "getMany" },
-        "responses": {
-          "200": {
-            "description": "Rate-card countries",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/LovCountryCollection" }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/oc/lov/active-currencies": {
       "get": {
         "operationId": "lovActiveCurrencies",
