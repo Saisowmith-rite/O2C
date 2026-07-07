@@ -15,7 +15,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
-        var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
+        var [response, rolesResp, rcRolesJson, ratesResp, cfResp] = await Promise.all([
           /* Read RLS lines via a cache-busted direct fetch. Actions.callRest goes through VB
              offline-persistence, which returns a STALE 304 right after a save — so the reloaded
              table + monthly summary would show the pre-edit numbers ("reload shows old value").
@@ -31,8 +31,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             { credentials: 'include', headers: { 'Accept': 'application/json' } })
             .then(function(r) { return r.ok ? r.json() : null; })
             .catch(function() { return null; }),
-          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
+          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' }),
+          /* Conversion rates for Corp Rate Master → Rate Card currency conversion in
+             the Add Resource modal — same table the Conversion Factor admin page uses. */
+          Actions.callRest(context, { endpoint: 'oc_masters/getConversionFactors' })
         ]);
+
+        $page.variables.conversionFactorsRaw = (cfResp.ok && cfResp.body && cfResp.body.items) || [];
 
         var roleMap = {};
         if (rolesResp.ok) {
