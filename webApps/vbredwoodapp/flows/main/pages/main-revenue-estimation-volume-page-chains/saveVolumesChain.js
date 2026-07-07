@@ -122,7 +122,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         // ── Step 4: Recompute P&L via direct fetch (same as loadCalcBreakdownChain)
         // Actions.callRest is not used here because computePnl is not in the VBCS
         // service catalog — direct fetch mirrors the pattern that is confirmed to work.
-        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
         try {
           await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',
