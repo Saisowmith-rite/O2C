@@ -5,6 +5,7 @@
     "el_version":  { "type": "string", "defaultValue": "v0.1", "input": "none" },
     "el_status":   { "type": "string", "defaultValue": "Draft", "input": "none" },
     "el_model":    { "type": "string", "defaultValue": "Milestone", "input": "none" },
+    "elTrackerValid": { "type": "string", "defaultValue": "" },
 
     "el_client":   { "type": "string", "defaultValue": "", "onValueChanged": { "chains": [{ "chain": "elClientChangedChain" }] } },
     "el_clientId": { "type": "number", "defaultValue": null, "input": "none" },
@@ -58,6 +59,7 @@
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-bind-if": { "path": "ojs/ojbindif" },

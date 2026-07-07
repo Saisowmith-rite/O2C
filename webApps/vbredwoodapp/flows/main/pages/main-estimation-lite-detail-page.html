@@ -29,6 +29,7 @@
     <!-- Estimation Header -->
     <div class="detail-section" style="margin-top:14px;">
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Estimation Header</h2>
+      <oj-validation-group id="elTracker" valid="{{ $variables.elTrackerValid }}">
       <oj-form-layout max-columns="3" label-edge="top">
         <oj-select-single label-hint="Client Name *" data="[[ $variables.elClientOptionsADP ]]"
                           value="{{ $variables.el_client }}" item-text="label"
@@ -56,6 +57,7 @@
                        required translations.required.message-detail="End date is required." placeholder="dd-mm-yyyy"
                        date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       </oj-form-layout>
+      </oj-validation-group>
     </div>
 
     <!-- Monthly Estimation -->

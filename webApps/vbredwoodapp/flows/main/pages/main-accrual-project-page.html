@@ -25,31 +25,31 @@
       <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
       <oj-form-layout max-columns="4" direction="row" label-edge="top">
         <oj-label-value>
-          <span slot="label" class="form-label">Project Name</span>
+          <span slot="label" class="form-label">Project Name *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projName ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Project Number</span>
+          <span slot="label" class="form-label">Project Number *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Contract Number</span>
+          <span slot="label" class="form-label">Contract Number *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_contract ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Opportunity Name</span>
+          <span slot="label" class="form-label">Opportunity Name *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_opp ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Customer Name</span>
+          <span slot="label" class="form-label">Customer Name *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_client ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Revenue Model</span>
+          <span slot="label" class="form-label">Revenue Model *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
-          <span slot="label" class="form-label">Currency</span>
+          <span slot="label" class="form-label">Currency *</span>
           <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text></span>
         </oj-label-value>
         <oj-label-value>
@@ -104,18 +104,22 @@
         (<oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text>) — <oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text>,
         <oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text>. It pulls the submitted timesheets for the chosen month.
       </div>
-      <oj-form-layout max-columns="2" label-edge="top">
-        <oj-select-single label-hint="Month"
+      <oj-validation-group id="caTracker" valid="{{ $variables.caTrackerValid }}">
+      <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+        <oj-select-single label-hint="Month *"
                           data="[[ $variables.caMonthOptions ]]"
                           value="{{ $variables.caMonth }}"
                           item-text="label"
+                          required translations.required.message-detail="Month is required."
                           placeholder="Select month"></oj-select-single>
-        <oj-select-single label-hint="Year"
+        <oj-select-single label-hint="Year *"
                           data="[[ $variables.caYearOptions ]]"
                           value="{{ $variables.caYear }}"
                           item-text="label"
+                          required translations.required.message-detail="Year is required."
                           placeholder="Select year"></oj-select-single>
       </oj-form-layout>
+      </oj-validation-group>
     </div>
     <div slot="footer">
       <oj-button label="Cancel" chroming="outlined"

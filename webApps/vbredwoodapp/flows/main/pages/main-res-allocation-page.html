@@ -127,14 +127,14 @@
                           var m = $page.variables.EMP_MASTER[e.detail.value];
                           if (m) $page.variables.newResourceRecord = Object.assign({}, $page.variables.newResourceRecord, { emp_id: m.emp_id });
                         } ]]"></oj-select-single>
-      <oj-input-text label-hint="Employee ID" value="[[ $variables.newResourceRecord.emp_id ]]" readonly="true" placeholder="Auto"></oj-input-text>
-      <oj-input-date label-hint="Allocation Start Date" value="{{ $variables.newResourceRecord.alloc_start }}" required
+      <oj-input-text label-hint="Employee ID *" value="[[ $variables.newResourceRecord.emp_id ]]" readonly="true" placeholder="Auto"></oj-input-text>
+      <oj-input-date label-hint="Allocation Start Date *" value="{{ $variables.newResourceRecord.alloc_start }}" required
                      translations.required.message-detail="Allocation Start Date is required."
                      min="[[ $variables.ra_start || null ]]" max="[[ $variables.ra_end || null ]]"
                      help.instruction="Must be within the project dates."
                      on-value-changed="[[ function(){ $page.variables.raRoleFilterTrigger = ($page.variables.raRoleFilterTrigger || 0) + 1; } ]]"
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Allocation End Date" value="{{ $variables.newResourceRecord.alloc_end }}" required
+      <oj-input-date label-hint="Allocation End Date *" value="{{ $variables.newResourceRecord.alloc_end }}" required
                      translations.required.message-detail="Allocation End Date is required."
                      min="[[ $variables.ra_start || null ]]" max="[[ $variables.ra_end || null ]]"
                      help.instruction="Must be within the project dates."
@@ -155,10 +155,10 @@
                         translations.required.message-detail="Client Role is required." placeholder="Select role…"
                         help.instruction="Filtered by Country and Allocation dates."
                         on-value-changed="[[ function(){ $page.variables.raResolveRatesTrigger = ($page.variables.raResolveRatesTrigger || 0) + 1; } ]]"></oj-select-single>
-      <oj-input-text label-hint="Grade" value="{{ $variables.newResourceRecord.grade }}" placeholder="e.g. L4"></oj-input-text>
-      <oj-input-text label-hint="Corp Cost/hr" value="[[ $variables.newResourceRecord.corp_cost ]]" readonly="true"
+      <oj-input-text label-hint="Grade *" value="{{ $variables.newResourceRecord.grade }}" required translations.required.message-detail="Grade is required." placeholder="e.g. L4"></oj-input-text>
+      <oj-input-text label-hint="Corp Cost/hr *" value="[[ $variables.newResourceRecord.corp_cost ]]" readonly="true"
                      placeholder="Auto from Corporate Rate Master"></oj-input-text>
-      <oj-input-text label-hint="Bill Rate/hr" value="[[ $variables.newResourceRecord.bill_rate ]]" readonly="true"
+      <oj-input-text label-hint="Bill Rate/hr *" value="[[ $variables.newResourceRecord.bill_rate ]]" readonly="true"
                      placeholder="Auto from Rate Card"></oj-input-text>
       <oj-input-number label-hint="Billable Hours/Day *" value="{{ $variables.newResourceRecord.hrs_day }}" min="0" max="24" step="1"
                        required translations.required.message-detail="Billable Hours/Day is required."></oj-input-number>
