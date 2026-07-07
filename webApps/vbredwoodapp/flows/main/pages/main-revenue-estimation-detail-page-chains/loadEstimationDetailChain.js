@@ -4,7 +4,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
        (ActionChain, Actions, ArrayDataProvider2) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   class loadEstimationDetailChain extends ActionChain {
 

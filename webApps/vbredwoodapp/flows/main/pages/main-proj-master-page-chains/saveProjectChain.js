@@ -45,7 +45,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var orderId = rec.order_id || '';
       if (!orderId && opportunityId != null) {
         try {
-          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
           var ordResp = await fetch(ORDS_BASE + '/oc/masters/opportunities/' + opportunityId + '/order-id', {
             method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },

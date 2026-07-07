@@ -3,7 +3,7 @@
     "oc_auth": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Auth module"
         }
       ]
@@ -11,7 +11,7 @@
     "oc_accrual": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Revenue Accrual & Confirmation module"
         }
       ]
@@ -19,7 +19,7 @@
     "oc_masters": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC auto-REST tables + master data CRUD"
         }
       ]
@@ -27,7 +27,7 @@
     "oc_lov": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC LOV endpoints"
         }
       ]
@@ -35,7 +35,7 @@
     "oc_ratecard": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Rate Card module"
         }
       ]
@@ -43,7 +43,7 @@
     "oc_revenuecalc": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Revenue Calculation module"
         }
       ]
@@ -51,7 +51,7 @@
     "oc_estimation": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Revenue Estimation module"
         }
       ]
@@ -59,7 +59,7 @@
     "oc_date_format": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Date Format module"
         }
       ]
@@ -67,7 +67,7 @@
     "oc_corp_master": {
       "servers": [
         {
-          "url": "https://ords-sit.rite.digital/ords/o2c_uat",
+          "url": "https://ords-sit.rite.digital/ords/o2c_dev",
           "description": "ORDS — OC Corporate Role & Rate master data"
         }
       ]
