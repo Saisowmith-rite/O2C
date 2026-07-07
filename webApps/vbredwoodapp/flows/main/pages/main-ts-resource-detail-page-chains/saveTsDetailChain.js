@@ -15,7 +15,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page, $application } = context;
-      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS_USER';
 
       var headerId = $page.variables.employeeHeaderId;

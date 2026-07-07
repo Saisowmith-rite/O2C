@@ -13,7 +13,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       /* --- Bill Rate: look up from RC labour line by client role name + country --- */
       if (clientRole && countryId) {
         try {
-          var ORDS_BASE    = 'https://ords-sit.rite.digital/ords/o2c_dev';
+          var ORDS_BASE    = 'https://ords-sit.rite.digital/ords/o2c_uat';
           var estimationId = $page.variables.estimationId;
           /* clientRole may be a role_name string or numeric id — pass as-is;
              the endpoint searches by role_name or role_catalogue_id. */

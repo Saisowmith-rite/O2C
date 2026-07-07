@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
   class deleteOcrChain extends ActionChain {
 
