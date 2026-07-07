@@ -43,7 +43,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         } catch (dErr) { /* fall through to fetch */ }
 
         // 2) Fetch labour lines from the same ORDS base the detail page reads reliably.
-        var ordsBase = 'https://ords-sit.rite.digital/ords/o2c_uat';
+        var ordsBase = 'https://ords-sit.rite.digital/ords/o2c_dev';
         if (!names.length && rcIdForCtry) {
           try {
             var labourResp = await fetch(

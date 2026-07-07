@@ -120,7 +120,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               /* Cache-busted direct fetch — Actions.callRest returns a stale 304 from VB
                  offline-persistence after a save, so reopening the dialog would show the
                  pre-edit overrides. A unique ?nocache= forces a fresh read. */
-              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
               var mFetch = await fetch(ORDS_BASE + '/oc/estimations/' + $page.variables.estimationId + '/rls/' + editLineId + '/monthly?nocache=' + Date.now(),
                 { credentials: 'include', headers: { 'Accept': 'application/json' } });
               var mBody = mFetch.ok ? await mFetch.json() : null;
