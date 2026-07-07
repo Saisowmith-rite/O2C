@@ -10,7 +10,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
    * service.json which is not served from webApps/vbredwoodapp/, so they are unreachable
    * via Actions.callRest. We use native fetch with the catalog base URL instead.
    */
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   /* Replicates pkg_oc_estimation.get_year_index — pure month arithmetic, no Date objects */
   function getYearIndex(periodYear, periodMonth, startDateStr, transEndDateStr) {

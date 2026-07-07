@@ -55,7 +55,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Refresh KPI cards from oc_est_pnl_monthly */
         try {
-          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+          var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
           var pnlResp = await fetch(
             ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl',
             { credentials: 'include', headers: { 'Accept': 'application/json' } }
