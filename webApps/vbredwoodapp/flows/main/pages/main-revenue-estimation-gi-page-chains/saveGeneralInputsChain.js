@@ -68,7 +68,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         /* Recompute P&L and refresh KPI cards */
-        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
         try {
           await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/save', {
             method: 'POST', credentials: 'include',

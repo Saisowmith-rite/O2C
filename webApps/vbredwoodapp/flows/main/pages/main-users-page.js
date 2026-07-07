@@ -3,7 +3,7 @@
 define(['ojs/ojcontext'], (Context) => {
   'use strict';
 
-  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_dev';
+  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
   class MainUsersPage {
 

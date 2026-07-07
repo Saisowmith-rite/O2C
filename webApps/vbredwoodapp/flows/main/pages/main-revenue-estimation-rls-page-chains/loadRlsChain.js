@@ -13,7 +13,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
         var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
           /* Read RLS lines via a cache-busted direct fetch. Actions.callRest goes through VB

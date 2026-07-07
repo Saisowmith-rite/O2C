@@ -59,7 +59,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               if (rcId) {
                 try {
                   var draftLabourResp = await fetch(
-                    'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/labor-lines',
+                    'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcId + '/labor-lines',
                     { credentials: 'include', headers: { 'Accept': 'application/json' } }
                   );
                   if (draftLabourResp.ok) {
@@ -225,7 +225,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
           try {
             var labourResp = await fetch(
-              'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/labor-lines',
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + rcId + '/labor-lines',
               { credentials: 'include', headers: { 'Accept': 'application/json' } }
             );
             if (labourResp.ok) {
