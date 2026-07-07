@@ -8,7 +8,7 @@
   "servers": [
     {
       "url": "vb-catalog://backends/oc_estimation",
-      "description": "ORDS o2c_uat schema (resolved via VBCS catalog)"
+      "description": "ORDS o2c_dev schema (resolved via VBCS catalog)"
     }
   ],
   "paths": {
