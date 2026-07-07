@@ -191,7 +191,7 @@
 <!-- Add / Edit Dialog -->
 <oj-bind-if test="[[ $variables.addLineDialogOpen ]]">
   <oj-dialog drag-affordance="title-bar" id="addOcrDialog" initial-visibility="show"
-             style="min-width:580px; max-width:700px;"
+             style="min-width:680px; max-width:720px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; $page.variables.editOcrId = null; } ]]">
     <div slot="header">
@@ -199,7 +199,7 @@
         <oj-bind-text value="[[ $variables.editOcrId ? 'Edit Other Cost / Revenue Line' : 'Add Other Cost / Revenue Line' ]]"></oj-bind-text>
       </h4>
     </div>
-    <div slot="body" style="padding:8px 16px; min-width:540px;">
+    <div slot="body" style="padding:8px 16px; min-width:640px;">
       <oj-validation-group id="ocrTracker" valid="{{ $variables.ocrTrackerValid }}">
 
       <!-- Row 1: Category | Cost/Revenue Type -->

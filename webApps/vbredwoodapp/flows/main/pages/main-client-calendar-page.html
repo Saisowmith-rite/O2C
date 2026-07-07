@@ -86,7 +86,7 @@
       <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
                         value="{{ $variables.newCalEntry.location }}" item-text="label" required
                         translations.required.message-detail="Location is required."></oj-select-single>
-      <oj-input-date label-hint="Date" value="{{ $variables.newCalEntry.date }}" required
+      <oj-input-date label-hint="Date *" value="{{ $variables.newCalEntry.date }}" required
                      translations.required.message-detail="Date is required."
                      date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
       <oj-select-single label-hint="Workday? *" data="[[ $variables.workdayOptionsADP ]]"
