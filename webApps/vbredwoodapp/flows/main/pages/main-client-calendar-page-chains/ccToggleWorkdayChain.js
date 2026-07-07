@@ -29,7 +29,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           body: {
             customerId: custId, countryId: ctryId,
             calDate: d, isWorkday: newWork ? 'Y' : 'N',
-            description: newWork ? 'Working Day' : 'Holiday',
+            description: newWork ? '' : 'Holiday',
             updatedBy: actor
           }
         });

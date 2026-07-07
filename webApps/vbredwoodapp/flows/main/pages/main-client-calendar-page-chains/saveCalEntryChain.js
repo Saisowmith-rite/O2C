@@ -84,7 +84,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var isWorkday = rec.workday === 'Yes' ? 'Y' : 'N';
       var description = (rec.description && String(rec.description).trim())
         ? String(rec.description).trim()
-        : (rec.workday === 'Yes' ? 'Working Day' : 'Holiday');
+        : (rec.workday === 'Yes' ? '' : 'Holiday');
 
       var ok = 0;
       var failed = [];
