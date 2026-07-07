@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_dev';
+  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
   class checkSessionChain extends ActionChain {
 
