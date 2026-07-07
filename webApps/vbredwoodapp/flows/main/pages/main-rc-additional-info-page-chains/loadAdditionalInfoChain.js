@@ -9,18 +9,42 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
 
       /* COLA country dropdown = the countries entered in THIS rate card's Labour Rates
-         (distinct oc_rc_labor_line.country). BOTH calls use raw fetch against the app's
-         configured ORDS base ($application.variables.ordsBaseUrl — repointed per env),
-         which is the channel the RLS + rate-card-detail pages use reliably. getLabourLines
-         and lovActiveCountries are unreliable via Actions.callRest here (not in the
-         design-time catalog / silent failures). Falls back to all active countries only
-         when the card has no labour lines yet. */
+         (distinct oc_rc_labor_line.country). Sources, in order of reliability:
+           1. rcDetailDraft.labourRatesData in sessionStorage — the EXACT rows the detail
+              page just displayed (set by navigateToAdditionalInfoChain before navigating).
+              Env-independent: it is whatever the user sees under "Labour Rates".
+           2. Raw fetch of the labour lines. The detail page reads these from the hardcoded
+              o2c_uat ORDS base and does so reliably, so match that base here rather than
+              $application.variables.ordsBaseUrl — the deploy patch repoints ordsBaseUrl per
+              env (UAT->dev), which can point at a schema where this card has no lines and
+              leaves the dropdown empty ("No matches found") even though Labour Rates shows
+              countries. See navigateToAdditionalInfoChain / loadDetailPageChain.
+           3. All active countries — only when the card has no labour lines yet.
+         getLabourLines / lovActiveCountries are unreliable via Actions.callRest here
+         (not in the design-time catalog / silent failures), hence raw fetch. */
       try {
         var names = [], seen = {};
-        var ordsBase = (context.$application.variables && context.$application.variables.ordsBaseUrl)
-                       || 'https://ords-sit.rite.digital/ords/o2c_uat';
         var rcIdForCtry = $page.variables.rateCardId;
-        if (rcIdForCtry) {
+
+        // 1) Countries from the on-screen Labour Rates the detail page handed off.
+        try {
+          var draftRaw = sessionStorage.getItem('rcDetailDraft');
+          if (draftRaw) {
+            var draftObj = JSON.parse(draftRaw);
+            var draftMatches = !rcIdForCtry || !draftObj.rateCardId
+                               || String(draftObj.rateCardId) === String(rcIdForCtry);
+            if (draftMatches && Array.isArray(draftObj.labourRatesData)) {
+              draftObj.labourRatesData.forEach(function (l) {
+                var c = (l && typeof l.country === 'string') ? l.country.trim() : '';
+                if (c && !seen[c]) { seen[c] = true; names.push(c); }
+              });
+            }
+          }
+        } catch (dErr) { /* fall through to fetch */ }
+
+        // 2) Fetch labour lines from the same ORDS base the detail page reads reliably.
+        var ordsBase = 'https://ords-sit.rite.digital/ords/o2c_uat';
+        if (!names.length && rcIdForCtry) {
           try {
             var labourResp = await fetch(
               ordsBase + '/oc/ratecards/' + rcIdForCtry + '/labor-lines?nocache=' + Date.now(),
