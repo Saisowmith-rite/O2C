@@ -422,12 +422,20 @@ define([], () => {
         return mbg(r2(line.fixedAmount || 0));
       }
 
-      /* ── Fixed Amount + Flat deadband ── */
+      /* ── Fixed Amount + Flat deadband ──
+         ARC/RRC Unit Rate are reductions off the plain Rate (same as
+         Flat+Flat), and revenue_calc_from switches the reference point
+         (matches pkg_oc_calc.compute_fixed_flat_db). */
       if (rt === 'Fixed Amount' && dt === 'Flat') {
+        var useBLVol5 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp5 = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo5 = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var adj5 = v > vUp5 ?  r2((v - vUp5) * (line.arcRate || 0))
-                 : v < vLo5 ? -r2((vLo5 - v) * (line.rrcRate || 0)) : 0;
+        var refArc5 = useBLVol5 ? (line.baseline || 0) : vUp5;
+        var refRrc5 = useBLVol5 ? (line.baseline || 0) : vLo5;
+        var effArc5 = (line.rate || 0) - (line.arcRate || 0);
+        var effRrc5 = (line.rate || 0) - (line.rrcRate || 0);
+        var adj5 = v > vUp5 ?  r2((v - refArc5) * effArc5)
+                 : v < vLo5 ? -r2((refRrc5 - v) * effRrc5) : 0;
         return mbg(r2((line.fixedAmount || 0) + adj5));
       }
 

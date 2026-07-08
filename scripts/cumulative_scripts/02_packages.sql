@@ -87,6 +87,11 @@ CREATE OR REPLACE PACKAGE pkg_oc_calc AS
     p_mbg_applicable VARCHAR2 DEFAULT 'No', p_mbg NUMBER DEFAULT NULL
   ) RETURN t_result;
 
+  -- p_rate is appended (not inserted positionally) and defaults to NULL so
+  -- that any caller not yet updated to pass it -- e.g. pkg_oc_estimation or
+  -- oc_rc_vol_line_revenue, which live outside this pkg_oc_calc-only
+  -- migration -- keeps compiling and running unchanged (falls back to the
+  -- pre-fix, un-netted behavior) rather than erroring on wrong arg count.
   FUNCTION compute_fixed_flat_db(
     p_volume            NUMBER,
     p_fixed             NUMBER,
@@ -97,7 +102,8 @@ CREATE OR REPLACE PACKAGE pkg_oc_calc AS
     p_rrc_rate          NUMBER,
     p_revenue_calc_from VARCHAR2 DEFAULT 'Deadband',
     p_mbg_applicable    VARCHAR2 DEFAULT 'No',
-    p_mbg               NUMBER   DEFAULT NULL
+    p_mbg               NUMBER   DEFAULT NULL,
+    p_rate              NUMBER   DEFAULT NULL
   ) RETURN t_result;
 
   FUNCTION compute_fixed_tier_db(
@@ -228,6 +234,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
   -- p_revenue_calc_from controls adjustment reference point:
   --   DBVol: ARC adj from vUp,      RRC adj from vLo
   --   BLVol: ARC adj from baseline, RRC adj from baseline
+  --
+  -- FIX: ARC/RRC Unit Rate are reductions off the plain Rate, not the
+  -- excess/shortfall rate itself (spec: "rate will be 39 (50-11)"), same
+  -- issue and same fix as compute_flat_flat_db. p_rate is appended (not
+  -- inserted positionally) and defaults to NULL so any caller not yet
+  -- updated to pass it -- pkg_oc_estimation, oc_rc_vol_line_revenue, both
+  -- outside this pkg_oc_calc-only migration -- keeps compiling and running
+  -- unchanged (falls back to the pre-fix, un-netted rate) instead of
+  -- erroring on a signature mismatch.
   FUNCTION compute_fixed_flat_db(
     p_volume            NUMBER,
     p_fixed             NUMBER,
@@ -238,13 +253,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     p_rrc_rate          NUMBER,
     p_revenue_calc_from VARCHAR2 DEFAULT 'Deadband',
     p_mbg_applicable    VARCHAR2 DEFAULT 'No',
-    p_mbg               NUMBER   DEFAULT NULL
+    p_mbg               NUMBER   DEFAULT NULL,
+    p_rate              NUMBER   DEFAULT NULL
   ) RETURN t_result IS
     r         t_result;
     v_up      NUMBER := p_baseline * (1 + NVL(p_up_pct,0)/100);
     v_lo      NUMBER := p_baseline * (1 - NVL(p_dn_pct,0)/100);
     v_ref_arc NUMBER;
     v_ref_rrc NUMBER;
+    v_eff_arc NUMBER := CASE WHEN p_rate IS NULL THEN NVL(p_arc_rate,0) ELSE NVL(p_rate,0) - NVL(p_arc_rate,0) END;
+    v_eff_rrc NUMBER := CASE WHEN p_rate IS NULL THEN NVL(p_rrc_rate,0) ELSE NVL(p_rate,0) - NVL(p_rrc_rate,0) END;
     v_adj     NUMBER := 0;
   BEGIN
     v_ref_arc := CASE WHEN p_revenue_calc_from IN ('Baseline','Baseline Volume')
@@ -252,13 +270,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     v_ref_rrc := CASE WHEN p_revenue_calc_from IN ('Baseline','Baseline Volume')
                       THEN p_baseline ELSE v_lo END;
     IF p_volume > v_up THEN
-      v_adj        := ROUND((p_volume - v_ref_arc) * NVL(p_arc_rate,0), 2);
+      v_adj        := ROUND((p_volume - v_ref_arc) * v_eff_arc, 2);
       r.zone_label := 'ARC';
-      r.breakdown  := 'Fixed '||p_fixed||' + ARC('||(p_volume-v_ref_arc)||' x '||p_arc_rate||')='||v_adj;
+      r.breakdown  := 'Fixed '||p_fixed||' + ARC('||(p_volume-v_ref_arc)||' x '||v_eff_arc||')='||v_adj;
     ELSIF p_volume < v_lo THEN
-      v_adj        := -ROUND((v_ref_rrc - p_volume) * NVL(p_rrc_rate,0), 2);
+      v_adj        := -ROUND((v_ref_rrc - p_volume) * v_eff_rrc, 2);
       r.zone_label := 'RRC';
-      r.breakdown  := 'Fixed '||p_fixed||' - RRC('||(v_ref_rrc-p_volume)||' x '||p_rrc_rate||')='||ABS(v_adj);
+      r.breakdown  := 'Fixed '||p_fixed||' - RRC('||(v_ref_rrc-p_volume)||' x '||v_eff_rrc||')='||ABS(v_adj);
     ELSE
       r.zone_label := 'Within Band';
       r.breakdown  := 'Within deadband ['||v_lo||', '||v_up||'] => fixed';
@@ -786,7 +804,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
           NVL(v_rc_line.revenue_calc_from, 'Deadband'),
-          v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
+          v_rc_line.mbg_applicable, v_rc_line.mbg_amount,
+          p_rate => v_rc_line.rate);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
                          unit_rate_change_pct, tier_unit_rate, tier_amount
@@ -896,17 +915,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- Bug 1 fix: compute_fixed_flat_db BLVol ----');
 
-    v_r := compute_fixed_flat_db(4600, 15000, 4000, 10, 5, 11, 12, 'Deadband');
-    assert_eq('fixed_flat_db DBVol ARC: 15000+(4600-4400)x11', v_r.final_billing_amount, 17200);
+    -- NOTE: expected values recomputed for the Case 4b fix (ARC/RRC Unit
+    -- Rate netted against the new Rate parameter; Rate=50 matches the spec).
+    -- Old values (17200/21600) used the raw arc_rate=11 directly; correct
+    -- effective rate is 50-11=39.
+    v_r := compute_fixed_flat_db(4600, 15000, 4000, 10, 5, 11, 12, 'Deadband', p_rate => 50);
+    assert_eq('fixed_flat_db DBVol ARC: 15000+(4600-4400)x39=22800', v_r.final_billing_amount, 22800);
 
-    v_r := compute_fixed_flat_db(4600, 15000, 4000, 10, 5, 11, 12, 'Baseline Volume');
-    assert_eq('fixed_flat_db BLVol ARC: 15000+(4600-4000)x11', v_r.final_billing_amount, 21600);
+    v_r := compute_fixed_flat_db(4600, 15000, 4000, 10, 5, 11, 12, 'Baseline Volume', p_rate => 50);
+    assert_eq('fixed_flat_db BLVol ARC: 15000+(4600-4000)x39=38400', v_r.final_billing_amount, 38400);
 
-    v_r := compute_fixed_flat_db(3500, 15000, 4000, 10, 5, 11, 12, 'Deadband', 'Yes', 12000);
+    v_r := compute_fixed_flat_db(3500, 15000, 4000, 10, 5, 11, 12, 'Deadband', 'Yes', 12000, 50);
     assert_eq('fixed_flat_db DBVol RRC: MBG applies',           v_r.final_billing_amount, 12000);
 
-    v_r := compute_fixed_flat_db(3500, 15000, 4000, 10, 5, 11, 12, 'Baseline Volume', 'Yes', 12000);
-    assert_eq('fixed_flat_db BLVol RRC: 15000-6000=9000 MBG',  v_r.final_billing_amount, 12000);
+    v_r := compute_fixed_flat_db(3500, 15000, 4000, 10, 5, 11, 12, 'Baseline Volume', 'Yes', 12000, 50);
+    assert_eq('fixed_flat_db BLVol RRC: 15000-19000=-4000 MBG',  v_r.final_billing_amount, 12000);
+
+    -- Backward-compat check: caller that doesn't pass p_rate at all still
+    -- compiles/runs (falls back to pre-fix un-netted rate, not a crash).
+    v_r := compute_fixed_flat_db(4600, 15000, 4000, 10, 5, 11, 12, 'Deadband');
+    assert_eq('fixed_flat_db no p_rate (back-compat): 15000+200x11=17200', v_r.final_billing_amount, 17200);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- Bug 2 fix: compute_fixed_tier_db absolute matching --');
@@ -1019,6 +1047,56 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     -- V=3500 BLVol: base=200000 - gap(200x50=10000) - Tier1(200x47.5=9500) - Tier2(100x45=4500) = 176000
     v_r := compute_flat_tier_db(3500, 50, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume');
     assert_eq('Case 5a BLVol V=3500: 200000-200x50-200x47.5-100x45=176000', v_r.final_billing_amount, 176000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 5c real config: Flat + Tier Range Based, Deadband basis.');
+    DBMS_OUTPUT.PUT_LINE('-- Bulk match -- whichever tier vol falls in pays its flat amount');
+    DBMS_OUTPUT.PUT_LINE('-- (not per-unit). Same tier-band derivation as Case 5a, already');
+    DBMS_OUTPUT.PUT_LINE('-- fixed -- these assertions confirm no further change is needed');
+    DBMS_OUTPUT.PUT_LINE('-- for the Deadband-basis case.');
+    v_tiers.DELETE; v_i := 0;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_amount:=500;         v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_amount:=1800;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=30;
+      v_tiers(v_i).tier_amount:=3000;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=5;
+      v_tiers(v_i).tier_amount:=500;         v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_amount:=1800;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=15;
+      v_tiers(v_i).tier_amount:=3000;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+
+    -- V=4600: falls in ARC Tier1's band [4401,4800] -> flat amount 500
+    v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=4600: 200000+500=200500',         v_r.final_billing_amount, 200500);
+
+    -- V=4900: falls in ARC Tier2's band [4801,5200] -> flat amount 1800
+    v_r := compute_flat_tier_db(4900, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=4900: 200000+1800=201800',        v_r.final_billing_amount, 201800);
+
+    -- V=6000: falls in ARC Tier3's band [5201,+inf) -> flat amount 3000
+    v_r := compute_flat_tier_db(6000, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=6000: 200000+3000=203000',        v_r.final_billing_amount, 203000);
+
+    -- V=3700: falls in RRC Tier1's band [3601,3800] -> credit 500
+    v_r := compute_flat_tier_db(3700, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=3700: 200000-500=199500',         v_r.final_billing_amount, 199500);
+
+    -- V=3500: falls in RRC Tier2's band [3401,3600] -> credit 1800
+    v_r := compute_flat_tier_db(3500, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=3500: 200000-1800=198200',        v_r.final_billing_amount, 198200);
+
+    -- V=3000: falls in RRC Tier3's band (-inf,3400] -> credit 3000
+    v_r := compute_flat_tier_db(3000, 50, 4000, 10, 5, v_tiers, 'Y', 'Deadband');
+    assert_eq('Case 5c DBVol V=3000: 200000-3000=197000',        v_r.final_billing_amount, 197000);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- Case 4a real config: Fixed Amount + Tier Based, same 3 ARC +');
@@ -1373,7 +1451,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           v_eval_vol, v_rc_line.fixed_amount, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
-          v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
+          NVL(v_rc_line.revenue_calc_from, 'Deadband'),
+          v_rc_line.mbg_applicable, v_rc_line.mbg_amount,
+          p_rate => v_rc_line.rate);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
                          unit_rate_change_pct, tier_unit_rate, tier_amount
@@ -2188,7 +2268,9 @@ BEGIN
                  p_volume, v_rc_line.fixed_amount, v_rc_line.baseline_volume,
                  v_rc_line.upside_pct, v_rc_line.downside_pct,
                  v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
-                 v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
+                 NVL(v_rc_line.revenue_calc_from, 'Deadband'),
+                 v_rc_line.mbg_applicable, v_rc_line.mbg_amount,
+                 p_rate => v_rc_line.rate);
     ELSE
       FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
                        unit_rate_change_pct, tier_unit_rate, tier_amount
