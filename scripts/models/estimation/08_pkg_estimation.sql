@@ -963,13 +963,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     -- ---- Copy header ------------------------------------------
     -- When the model changes, drop the linked rate card (it is model-specific and
     -- must be re-linked to a rate card of the new model).
+    -- Carry the source estimation_number forward: all versions of one estimation
+    -- share the same human-facing number (EST-YYYY-NNNNNN); only version_no differs.
+    -- Passing it explicitly stops trg_oc_est_number from minting a new number.
     INSERT INTO oc_estimation (
+      estimation_number,
       estimation_name, client_id, opportunity_name, opportunity_id,
       contract_number, project_id, model, currency_code, rate_card_id,
       start_date, end_date, transition_end_date,
       version_no, is_latest, parent_estimation_id, status,
       notes, created_by
     ) VALUES (
+      v_src.estimation_number,
       v_src.estimation_name, v_src.client_id, v_src.opportunity_name, v_src.opportunity_id,
       v_src.contract_number, v_src.project_id, v_model, v_src.currency_code,
       CASE WHEN v_model != v_src.model THEN NULL ELSE v_src.rate_card_id END,

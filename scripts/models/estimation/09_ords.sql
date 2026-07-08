@@ -528,6 +528,37 @@ END;
 
 
 -- ================================================================
+-- VERSIONS  GET /oc/estimations/:id/versions
+--   All version rows that share this estimation's number (the full
+--   version chain V0.001, V0.002, …). Feeds the Version History dialog.
+--   Ordered oldest → newest by row id (creation order).
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/versions');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/versions', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT e.estimation_id,
+             e.estimation_number,
+             e.version_no,
+             e.is_latest,
+             e.status,
+             e.created_by,
+             TO_CHAR(e.created_on,   'YYYY-MM-DD HH24:MI') AS created_on,
+             e.l2_approved_by,
+             TO_CHAR(e.l2_approved_on,'YYYY-MM-DD HH24:MI') AS l2_approved_on
+        FROM oc_estimation e
+       WHERE e.estimation_number = (
+               SELECT estimation_number FROM oc_estimation WHERE estimation_id = :id)
+       ORDER BY e.estimation_id
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
 -- P&L  GET /oc/estimations/:id/pnl
 -- ================================================================
 BEGIN

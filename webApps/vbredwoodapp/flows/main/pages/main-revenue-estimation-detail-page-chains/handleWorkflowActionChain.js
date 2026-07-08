@@ -225,14 +225,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (!copyResp.ok) {
             throw new Error((copyResp.body && copyResp.body.error) || 'HTTP ' + copyResp.status);
           }
-          var newNum = (copyResp.body && copyResp.body.estimation_number) || '';
+          // The copy keeps the same estimation NUMBER; only version_no differs.
+          // Open the new (latest, editable) version so the user is not left on the
+          // now-superseded source. newEstimationId is the new version's row id.
+          var newId = copyResp.body && copyResp.body.newEstimationId;
           await Actions.fireNotificationEvent(context, {
             summary: 'Copied',
-            message: 'New draft created' + (newNum ? ': ' + newNum : '.'),
+            message: 'New draft version created.',
             type: 'confirmation',
             displayMode: 'transient'
           });
-          await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+          if (newId) {
+            await Actions.navigateToPage(context, {
+              page: 'main-revenue-estimation-detail',
+              params: { estimationId: newId }
+            });
+          } else {
+            await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+          }
         } catch (err) {
           await Actions.fireNotificationEvent(context, {
             summary: 'Copy Failed',

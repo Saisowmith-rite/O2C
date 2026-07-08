@@ -26,7 +26,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
         }
 
-        var items = response.body.items || [];
+        // Show only the latest version of each estimation. Superseded versions
+        // (is_latest='N') are historical snapshots reachable via the detail page's
+        // Version History — they must not clutter the main list. Rows with no
+        // is_latest flag (legacy/pre-versioning data) are treated as latest.
+        var items = (response.body.items || []).filter(function (e) {
+          return e.is_latest === undefined || e.is_latest === null || e.is_latest === 'Y';
+        });
 
         $page.variables.allEstimations      = items;
         $page.variables.estimationsADP.data = items;
