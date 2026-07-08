@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
   var MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }

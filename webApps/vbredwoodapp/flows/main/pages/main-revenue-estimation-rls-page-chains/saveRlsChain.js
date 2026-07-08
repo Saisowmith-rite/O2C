@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   class saveRlsChain extends ActionChain {
 
@@ -84,16 +84,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          of whether recalcHcTotalsChain has run yet): clamp to 1..Resource Count, and mark
          a month is_override='Y' only when its typed value differs from the band value —
          so untouched auto months are left to compute_pnl's day-count proration (#3). */
-      var hcCap  = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      var hcCap  = parseFloat($page.variables.newRls_resCount) || 1;
       var hcYears = $page.variables.newRls_headcountYears || [];
       var hcView  = $page.variables.newRls_hcView || [];
 
       /* Flush the editable view into the year bands too (harmless when the bands are
-         still alive; keeps them consistent as the totals source). */
+         still alive; keeps them consistent as the totals source). Manual head count may
+         be a decimal (2 dp) and may be 0 — clamp to 0..cap, do not round to a whole. */
       var hcById = {};
       hcView.forEach(function (it) {
-        var n = Math.round(Number(it.value));
-        if (isNaN(n) || n < 1) n = 1;
+        var n = Math.round(Number(it.value) * 100) / 100;
+        if (isNaN(n) || n < 0) n = 0;
         if (n > hcCap) n = hcCap;
         hcById[it.monthId] = String(n);
       });
@@ -120,8 +121,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       function collectOverrides(list) {
         (list || []).forEach(function (m) {
           if (m && m.isOverride === 'Y' && m.periodYear && m.periodMonth) {
-            var hv = Math.round(Number(m.value) || 0);
-            if (isNaN(hv) || hv < 1) hv = 1;
+            var hv = Math.round((Number(m.value) || 0) * 100) / 100;
+            if (isNaN(hv) || hv < 0) hv = 0;
             if (hv > hcCap) hv = hcCap;
             hcByKey[m.periodYear + '-' + m.periodMonth] = {
               py: m.periodYear, pm: m.periodMonth, mi: m.monthIndex || 1, hc: hv

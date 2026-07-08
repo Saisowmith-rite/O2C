@@ -25,7 +25,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page, $application } = context;
-      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
       var RP_BASE   = 'https://ritepulse-dev.rite.digital/api/revenue/multiple';
       var actor = ($application && $application.variables && $application.variables.currentEmail) || 'RITEPULSE';
 

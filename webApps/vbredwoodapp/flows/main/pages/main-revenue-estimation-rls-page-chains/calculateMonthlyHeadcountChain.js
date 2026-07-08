@@ -59,11 +59,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           clear(); return;
         }
 
-        /* Build flat list of all months. Headcount is a WHOLE number capped at the
-           Resource Count (auto = round(resCount × alloc%), editable per month). */
+        /* Build flat list of all months. The AUTO headcount is a whole number
+           (round(resCount × alloc% × proration)); a manual per-month override may be a
+           decimal (2 dp) and may be 0 — the override paths clamp to 0..cap below. */
         var months = [];
         var cy = start.year, cm = start.month, mIdx = 0;
-        var capHc = Math.round(resCount);
+        var capHc = resCount;   // cap = Resource Count (a manual override may go up to it)
         $page.variables.newRls_resCountNum = capHc;   // cap for the editable HC inputs
 
         while (cy < end.year || (cy === end.year && cm <= end.month)) {
@@ -119,7 +120,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               /* Cache-busted direct fetch — Actions.callRest returns a stale 304 from VB
                  offline-persistence after a save, so reopening the dialog would show the
                  pre-edit overrides. A unique ?nocache= forces a fresh read. */
-              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
               var mFetch = await fetch(ORDS_BASE + '/oc/estimations/' + $page.variables.estimationId + '/rls/' + editLineId + '/monthly?nocache=' + Date.now(),
                 { credentials: 'include', headers: { 'Accept': 'application/json' } });
               var mBody = mFetch.ok ? await mFetch.json() : null;
@@ -138,7 +139,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           months.forEach(function (m) {
             var k = m.periodYear + '-' + m.periodMonth;
             if (Object.prototype.hasOwnProperty.call(ovrMap, k)) {
-              var v = Math.round(ovrMap[k]); if (v > capHc) v = capHc; if (v < 1) v = 1;
+              var v = Math.round(ovrMap[k] * 100) / 100; if (v > capHc) v = capHc; if (v < 0) v = 0;
               m.value = String(v); m.hcRaw = v; m.isOverride = 'Y';
             }
           });
