@@ -57,10 +57,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var dow = new Date(yr, mo - 1, d).getDay();
         var isWeekend = (dow === 0 || dow === 6);
         var work = !isWeekend;
-        var desc = isWeekend ? 'Weekend' : 'Working Day';
+        var desc = isWeekend ? 'Weekend' : '';
         if (dbMap[iso]) {
           work = dbMap[iso].work;
-          desc = dbMap[iso].desc || (work ? 'Working Day' : 'Holiday');
+          desc = dbMap[iso].desc || (work ? '' : 'Holiday');
         }
         rows.push({
           rowKey:   iso,

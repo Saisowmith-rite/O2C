@@ -22,16 +22,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var corpRate = parseFloat($page.variables.newRls_corpRate)   || 0;
       var billRate = parseFloat($page.variables.newRls_billRate)   || 0;
       var billHrs  = parseFloat($page.variables.newRls_billHrsDay) || 8;
-      var cap      = Math.round(parseFloat($page.variables.newRls_resCount) || 1);
+      var cap      = parseFloat($page.variables.newRls_resCount) || 1;
       var workDays = 21;
 
       function fmt(n) { return n > 0 ? n.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—'; }
 
-      /* 1) Flush view -> bands (clamp to 1..cap, flag genuine edits as overrides). */
+      /* 1) Flush view -> bands (clamp to 0..cap, 2 dp; flag genuine edits as overrides). */
       var byId = {}, clamped = false;
       view.forEach(function (it) {
-        var n = Math.round(Number(it.value));
-        if (isNaN(n) || n < 1) n = 1;
+        var n = Math.round(Number(it.value) * 100) / 100;
+        if (isNaN(n) || n < 0) n = 0;
         if (n > cap) n = cap;
         if (String(n) !== String(it.value)) { it.value = String(n); clamped = true; }
         byId[it.monthId] = String(n);
