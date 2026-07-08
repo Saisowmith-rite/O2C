@@ -596,7 +596,7 @@
               </div>
               <div style="padding:6px 12px; text-align:center;">
                 <oj-bind-if test="[[ !ver.data.isCurrent ]]">
-                  <oj-button chroming="borderless" display="icons" label="Open"
+                  <oj-button chroming="borderless" display="all" label="Open"
                              on-oj-action="[[ function(){
                                $page.variables.openVersionId = ver.data.estimation_id;
                                $page.variables.openVersionTrigger = ($page.variables.openVersionTrigger||0)+1;

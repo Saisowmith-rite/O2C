@@ -27,10 +27,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var body = await resp.json();
           rows = (body && body.items) || [];
         }
-        // Mark the row currently open so the dialog can flag it and disable its Open.
-        // Sort newest first for display.
+        // Mark the row currently displayed so the dialog flags it (VIEWING) and
+        // hides its Open button. Key off the LOADED estimation's id — not the
+        // estimationId page var, which can drift out of sync after a copy — so
+        // the VIEWING badge always matches the banner version.
+        var est = $page.variables.estimation || {};
+        var currentId = est.estimation_id || estimationId;
         rows.forEach(function (r) {
-          r.isCurrent = String(r.estimation_id) === String(estimationId);
+          r.isCurrent = String(r.estimation_id) === String(currentId);
         });
         rows.sort(function (a, b) { return (b.estimation_id || 0) - (a.estimation_id || 0); });
         $page.variables.estVersions = rows;
