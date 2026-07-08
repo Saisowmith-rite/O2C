@@ -468,7 +468,8 @@
             <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
           </oj-bind-if>
           <oj-button label="Save" chroming="callToAction"
-                     disabled="[[ $variables.isSaving || !$variables.estIsLatest ]]"
+                     disabled="[[ $variables.isSaving ]]"
+                     :style.display="[[ $variables.estIsLatest ? '' : 'none' ]]"
                      on-oj-action="[[ function(){ $page.variables.gi_saveTrigger = ($page.variables.gi_saveTrigger || 0) + 1; } ]]">
           </oj-button>
         </div>
