@@ -423,26 +423,34 @@ define([], () => {
         return mbg(r2((line.fixedAmount || 0) + adj5));
       }
 
-      /* ── Fixed Amount + Tier deadband ── */
+      /* ── Fixed Amount + Tier deadband ──
+         Tier bands are derived from % Change since Volume From/To are never
+         captured by the Rate Card screen (see deriveTierBands above). No
+         Baseline-Volume gap synthesis here -- Fixed Amount has no per-unit
+         Rate to bill that zone at (see compute_fixed_tier_db comment). */
       if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
-        var rcf6  = line.revenueCalcFrom || 'Deadband';
         var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo6  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
         if (v >= vLo6 && v <= vUp6) return mbg(r2(line.fixedAmount || 0));
         var isArc6 = v > vUp6;
-        var ref6   = isArc6 ? (rcf6 === 'Baseline' ? (line.baseline || 0) : vUp6)
-                             : (rcf6 === 'Baseline' ? (line.baseline || 0) : vLo6);
-        var off6   = isArc6 ? v - ref6 : ref6 - v;
         var adj6   = 0;
         var range6 = dt === 'Tier Range Based';
-        (line.tiers || []).forEach(function (t) {
+        var bands6 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, vUp6, vLo6);
+        bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
-          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off6 : t.to;
-          if (off6 < fr) return;
-          var u = Math.min(off6, to) - fr + 1;
-          if (u <= 0) return;
-          var tr = range6 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
-          adj6 += isArc6 ? tr : -tr;
+          if (t.from == null) return;
+          if (isArc6) {
+            var effTo6 = t.to != null ? t.to : v;
+            if (v < t.from) return;
+            var u6 = Math.min(v, effTo6) - t.from + 1;
+            if (u6 <= 0) return;
+            adj6 += range6 ? r2(t.amount || 0) : r2(u6 * (t.unitRate || 0));
+          } else {
+            var effToR6 = t.to != null ? t.to : vLo6;
+            var uR6 = Math.min(effToR6, vLo6) - Math.max(v, t.from - 1);
+            if (uR6 <= 0) return;
+            adj6 -= range6 ? r2(t.amount || 0) : r2(uR6 * (t.unitRate || 0));
+          }
         });
         return mbg(r2((line.fixedAmount || 0) + adj6));
       }
