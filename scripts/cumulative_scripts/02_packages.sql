@@ -443,6 +443,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     v_base    NUMBER;
     i         PLS_INTEGER;
     v_is_arc  BOOLEAN;
+    v_tiers        t_tier_tab;
+    v_max_arc_pct  NUMBER;
+    v_max_rrc_pct  NUMBER;
+    v_width        NUMBER;
+    v_n            NUMBER;
   BEGIN
     v_base := ROUND(p_baseline * p_rate, 2);
 
@@ -465,58 +470,138 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     v_ref_rrc := CASE WHEN p_revenue_calc_from IN ('Baseline','Baseline Volume')
                       THEN p_baseline ELSE v_lo END;
 
-    i := p_tiers.FIRST;
+    -- Derive each tier's volume band from its % Change, since the UI never
+    -- captures an explicit Volume From/To for ARC/RRC tiers (volume_from/
+    -- volume_to always arrive NULL). % Change is validated at save time to be
+    -- a whole multiple of Upside %/Downside %, so tier N covers the Nth
+    -- baseline-width band beyond the deadband boundary:
+    --   ARC tier N (pct = N x up_pct):  [v_up + (N-1)xwidth + 1, v_up + Nxwidth]
+    --   RRC tier N (pct = N x dn_pct):  [v_lo - Nxwidth + 1,      v_lo - (N-1)xwidth]
+    -- The highest-pct tier in each direction is left open-ended on its outer
+    -- side (ARC: no upper cap; RRC: sentinel lower bound of 1, i.e. no floor)
+    -- so volume beyond the last configured tier still bills at that tier's rate.
+    v_tiers := p_tiers;
+    i := v_tiers.FIRST;
     WHILE i IS NOT NULL LOOP
-      IF v_is_arc AND p_tiers(i).direction = 'ARC' THEN
-        IF p_range_based = 'Y' THEN
-          IF p_volume >= p_tiers(i).volume_from AND
-             (p_tiers(i).volume_to IS NULL OR p_volume <= p_tiers(i).volume_to) THEN
-            v_tier_rev := ROUND(p_tiers(i).tier_amount, 2);
-            v_adj := v_adj + v_tier_rev;
-            v_bd  := v_bd||p_tiers(i).tier_label||': range match => +'||v_tier_rev||CHR(10);
-          END IF;
-        ELSE
-          IF p_tiers(i).volume_from IS NULL THEN
-            v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
-            v_units    := LEAST(p_volume, v_eff_to) - v_ref_arc;
-            IF v_units > 0 THEN
-              v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
-              v_adj := v_adj + v_tier_rev;
-              v_bd  := v_bd||p_tiers(i).tier_label||': '||v_units||' x '||p_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
-            END IF;
-          ELSIF p_tiers(i).volume_from >= v_ref_arc AND p_volume >= p_tiers(i).volume_from THEN
-            v_eff_to   := NVL(p_tiers(i).volume_to, p_volume);
-            v_units    := LEAST(p_volume, v_eff_to) - p_tiers(i).volume_from + 1;
-            IF v_units > 0 THEN
-              v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
-              v_adj := v_adj + v_tier_rev;
-              v_bd  := v_bd||p_tiers(i).tier_label||': '||v_units||' x '||p_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
-            END IF;
-          END IF;
+      IF v_tiers(i).volume_from IS NULL AND v_tiers(i).unit_rate_change_pct IS NOT NULL THEN
+        IF v_tiers(i).direction = 'ARC' THEN
+          v_max_arc_pct := GREATEST(NVL(v_max_arc_pct,0), v_tiers(i).unit_rate_change_pct);
+        ELSIF v_tiers(i).direction = 'RRC' THEN
+          v_max_rrc_pct := GREATEST(NVL(v_max_rrc_pct,0), v_tiers(i).unit_rate_change_pct);
         END IF;
-      ELSIF NOT v_is_arc AND p_tiers(i).direction = 'RRC' THEN
-        IF p_range_based = 'Y' THEN
-          IF p_volume >= p_tiers(i).volume_from AND
-             (p_tiers(i).volume_to IS NULL OR p_volume <= p_tiers(i).volume_to) THEN
-            v_tier_rev := ROUND(p_tiers(i).tier_amount, 2);
-            v_adj := v_adj - v_tier_rev;
-            v_bd  := v_bd||p_tiers(i).tier_label||': range match => -'||v_tier_rev||CHR(10);
+      END IF;
+      i := v_tiers.NEXT(i);
+    END LOOP;
+
+    i := v_tiers.FIRST;
+    WHILE i IS NOT NULL LOOP
+      IF v_tiers(i).volume_from IS NULL AND v_tiers(i).unit_rate_change_pct IS NOT NULL THEN
+        IF v_tiers(i).direction = 'ARC' AND NVL(p_up_pct,0) > 0 THEN
+          v_width := p_baseline * p_up_pct / 100;
+          v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_up_pct);
+          IF v_n >= 1 THEN
+            v_tiers(i).volume_from := v_up + (v_n - 1) * v_width + 1;
+            IF v_tiers(i).unit_rate_change_pct != v_max_arc_pct THEN
+              v_tiers(i).volume_to := v_up + v_n * v_width;
+            END IF;
           END IF;
-        ELSE
-          IF p_tiers(i).volume_from IS NULL THEN
-            v_units := v_ref_rrc - p_volume;
-          ELSE
-            v_units := LEAST(NVL(p_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
-                       - GREATEST(p_volume, p_tiers(i).volume_from - 1);
-          END IF;
-          IF v_units > 0 THEN
-            v_tier_rev := ROUND(v_units * p_tiers(i).tier_unit_rate, 2);
-            v_adj := v_adj - v_tier_rev;
-            v_bd  := v_bd||p_tiers(i).tier_label||': '||v_units||' x '||p_tiers(i).tier_unit_rate||' = -'||v_tier_rev||CHR(10);
+        ELSIF v_tiers(i).direction = 'RRC' AND NVL(p_dn_pct,0) > 0 THEN
+          v_width := p_baseline * p_dn_pct / 100;
+          v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_dn_pct);
+          IF v_n >= 1 THEN
+            v_tiers(i).volume_to := v_lo - (v_n - 1) * v_width;
+            IF v_tiers(i).unit_rate_change_pct = v_max_rrc_pct THEN
+              v_tiers(i).volume_from := 1;
+            ELSE
+              v_tiers(i).volume_from := v_lo - v_n * v_width + 1;
+            END IF;
           END IF;
         END IF;
       END IF;
-      i := p_tiers.NEXT(i);
+      i := v_tiers.NEXT(i);
+    END LOOP;
+
+    -- When counting from Baseline Volume (rather than the deadband boundary),
+    -- the zone between baseline and the boundary itself -- normally "free"
+    -- inside the deadband -- must now be billed/credited at the plain Rate,
+    -- since v_base only covers the baseline units, not the units between
+    -- baseline and the boundary. Synthesize it as an extra tier so the
+    -- existing matching loop below picks it up like any other tier.
+    IF p_revenue_calc_from IN ('Baseline','Baseline Volume') THEN
+      DECLARE
+        v_next PLS_INTEGER := NVL(v_tiers.LAST, 0) + 1;
+      BEGIN
+        v_tiers(v_next).direction      := 'ARC';
+        v_tiers(v_next).tier_no        := 0;
+        v_tiers(v_next).tier_label     := 'Baseline Gap (ARC)';
+        v_tiers(v_next).volume_from    := p_baseline + 1;
+        v_tiers(v_next).volume_to      := v_up;
+        v_tiers(v_next).tier_unit_rate := p_rate;
+        v_tiers(v_next).tier_amount    := ROUND((v_up - p_baseline) * p_rate, 2);
+
+        v_next := v_next + 1;
+        v_tiers(v_next).direction      := 'RRC';
+        v_tiers(v_next).tier_no        := 0;
+        v_tiers(v_next).tier_label     := 'Baseline Gap (RRC)';
+        v_tiers(v_next).volume_from    := v_lo + 1;
+        v_tiers(v_next).volume_to      := p_baseline;
+        v_tiers(v_next).tier_unit_rate := p_rate;
+        v_tiers(v_next).tier_amount    := ROUND((p_baseline - v_lo) * p_rate, 2);
+      END;
+    END IF;
+
+    i := v_tiers.FIRST;
+    WHILE i IS NOT NULL LOOP
+      IF v_is_arc AND v_tiers(i).direction = 'ARC' THEN
+        IF p_range_based = 'Y' THEN
+          IF p_volume >= v_tiers(i).volume_from AND
+             (v_tiers(i).volume_to IS NULL OR p_volume <= v_tiers(i).volume_to) THEN
+            v_tier_rev := ROUND(v_tiers(i).tier_amount, 2);
+            v_adj := v_adj + v_tier_rev;
+            v_bd  := v_bd||v_tiers(i).tier_label||': range match => +'||v_tier_rev||CHR(10);
+          END IF;
+        ELSE
+          IF v_tiers(i).volume_from IS NULL THEN
+            v_eff_to   := NVL(v_tiers(i).volume_to, p_volume);
+            v_units    := LEAST(p_volume, v_eff_to) - v_ref_arc;
+            IF v_units > 0 THEN
+              v_tier_rev := ROUND(v_units * v_tiers(i).tier_unit_rate, 2);
+              v_adj := v_adj + v_tier_rev;
+              v_bd  := v_bd||v_tiers(i).tier_label||': '||v_units||' x '||v_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
+            END IF;
+          ELSIF v_tiers(i).volume_from >= v_ref_arc AND p_volume >= v_tiers(i).volume_from THEN
+            v_eff_to   := NVL(v_tiers(i).volume_to, p_volume);
+            v_units    := LEAST(p_volume, v_eff_to) - v_tiers(i).volume_from + 1;
+            IF v_units > 0 THEN
+              v_tier_rev := ROUND(v_units * v_tiers(i).tier_unit_rate, 2);
+              v_adj := v_adj + v_tier_rev;
+              v_bd  := v_bd||v_tiers(i).tier_label||': '||v_units||' x '||v_tiers(i).tier_unit_rate||' = +'||v_tier_rev||CHR(10);
+            END IF;
+          END IF;
+        END IF;
+      ELSIF NOT v_is_arc AND v_tiers(i).direction = 'RRC' THEN
+        IF p_range_based = 'Y' THEN
+          IF p_volume >= v_tiers(i).volume_from AND
+             (v_tiers(i).volume_to IS NULL OR p_volume <= v_tiers(i).volume_to) THEN
+            v_tier_rev := ROUND(v_tiers(i).tier_amount, 2);
+            v_adj := v_adj - v_tier_rev;
+            v_bd  := v_bd||v_tiers(i).tier_label||': range match => -'||v_tier_rev||CHR(10);
+          END IF;
+        ELSE
+          IF v_tiers(i).volume_from IS NULL THEN
+            v_units := v_ref_rrc - p_volume;
+          ELSE
+            v_units := LEAST(NVL(v_tiers(i).volume_to, v_ref_rrc), v_ref_rrc)
+                       - GREATEST(p_volume, v_tiers(i).volume_from - 1);
+          END IF;
+          IF v_units > 0 THEN
+            v_tier_rev := ROUND(v_units * v_tiers(i).tier_unit_rate, 2);
+            v_adj := v_adj - v_tier_rev;
+            v_bd  := v_bd||v_tiers(i).tier_label||': '||v_units||' x '||v_tiers(i).tier_unit_rate||' = -'||v_tier_rev||CHR(10);
+          END IF;
+        END IF;
+      END IF;
+      i := v_tiers.NEXT(i);
     END LOOP;
 
     r.calculated_revenue := ROUND(v_base + v_adj, 2);
@@ -739,9 +824,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
     assert_eq('flat_tier_db DBVol ARC: 4000x50+200x45=209000', v_r.final_billing_amount, 209000);
 
-    -- BLVol: base=4000×50=200000; Tier0(400×50=20000)+Tier1(200×45=9000) → 229000
-    v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume');
-    assert_eq('flat_tier_db BLVol ARC: 4000x50+20000+9000=229000',v_r.final_billing_amount, 229000);
+    -- NOTE: the old "BLVol" case for compute_flat_tier_db that used to live here
+    -- relied on this v_tiers array's hand-crafted 'ARC T0' (4001-4400) to model
+    -- the baseline-to-boundary gap. compute_flat_tier_db now synthesizes that
+    -- gap automatically, so reusing a manual T0 here would double-count it.
+    -- See the "Case 5a, Revenue Calc From = Baseline Volume" block below for
+    -- the equivalent, correctly-superseding assertion.
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- NULL volume_from: tiers without volume boundaries --');
@@ -770,6 +858,58 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     -- fixed: Vol=3500 < v_lo=3800; v_units=300; 15000-300x40=3000
     v_r := compute_fixed_tier_db(3500, 15000, 4000, 10, 5, v_tiers, 'N', 'Deadband');
     assert_eq('fixed_tier_db NULL vf RRC: 15000-300x40=3000',     v_r.final_billing_amount, 3000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 5a real config: 3 ARC + 3 RRC tiers, only % Change');
+    DBMS_OUTPUT.PUT_LINE('-- set (Volume From/To NULL) -- exactly what the Rate Card');
+    DBMS_OUTPUT.PUT_LINE('-- screen actually saves. Expected values are the spec sheet''s.');
+    v_tiers.DELETE; v_i := 0;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_unit_rate:=40;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=30;
+      v_tiers(v_i).tier_unit_rate:=35;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=5;
+      v_tiers(v_i).tier_unit_rate:=47.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=15;
+      v_tiers(v_i).tier_unit_rate:=42.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+
+    -- V=4600: 200 units into ARC Tier 1 only -> 200000 + 200x45 = 209000
+    v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('Case 5a V=4600: 200000+200x45=209000',            v_r.final_billing_amount, 209000);
+
+    -- V=4900: 400 units in Tier1 + 100 in Tier2 -> 200000 + 400x45 + 100x40 = 222000
+    v_r := compute_flat_tier_db(4900, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('Case 5a V=4900: 200000+400x45+100x40=222000',     v_r.final_billing_amount, 222000);
+
+    -- V=3700: 100 units short into RRC Tier 1 only -> 200000 - 100x47.5 = 195250
+    v_r := compute_flat_tier_db(3700, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('Case 5a V=3700: 200000-100x47.5=195250',          v_r.final_billing_amount, 195250);
+
+    -- V=3500: 200 units in RRC Tier1 + 100 in RRC Tier2 -> 200000 - 200x47.5 - 100x45 = 186000
+    v_r := compute_flat_tier_db(3500, 50, 4000, 10, 5, v_tiers, 'N', 'Deadband');
+    assert_eq('Case 5a V=3500: 200000-200x47.5-100x45=186000',   v_r.final_billing_amount, 186000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 5a, Revenue Calc From = Baseline Volume: baseline-to-');
+    DBMS_OUTPUT.PUT_LINE('-- boundary gap now billed/credited at Rate (synthetic tier).');
+
+    -- V=4600 BLVol: base=200000 + gap(400x50=20000) + Tier1 portion(200x45=9000) = 229000
+    v_r := compute_flat_tier_db(4600, 50, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume');
+    assert_eq('Case 5a BLVol V=4600: 200000+400x50+200x45=229000', v_r.final_billing_amount, 229000);
+
+    -- V=3500 BLVol: base=200000 - gap(200x50=10000) - Tier1(200x47.5=9500) - Tier2(100x45=4500) = 176000
+    v_r := compute_flat_tier_db(3500, 50, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume');
+    assert_eq('Case 5a BLVol V=3500: 200000-200x50-200x47.5-100x45=176000', v_r.final_billing_amount, 176000);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('======================================================');

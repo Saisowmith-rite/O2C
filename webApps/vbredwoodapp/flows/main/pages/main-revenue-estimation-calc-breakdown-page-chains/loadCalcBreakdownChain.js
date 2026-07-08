@@ -92,6 +92,52 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     return months;
   }
 
+  /* Derive each ARC/RRC tier's volume band from its % Change, since the Rate
+     Card screen never captures an explicit Volume From/To for tiers (from/to
+     always arrive null here). % Change is validated at save time to be a
+     whole multiple of Upside %/Downside %, so tier N covers the Nth
+     baseline-width band beyond the deadband boundary. Mirrors
+     pkg_oc_calc.compute_flat_tier_db in scripts/cumulative_scripts/02_packages.sql —
+     keep both in sync if this changes. */
+  function deriveTierBands(tiers, baseline, upPct, dnPct, vUp, vLo, useBLVol, rate) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var maxArcPct = null, maxRrcPct = null;
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC') maxArcPct = (maxArcPct == null) ? t.pct : Math.max(maxArcPct, t.pct);
+      else if (dir === 'RRC') maxRrcPct = (maxRrcPct == null) ? t.pct : Math.max(maxRrcPct, t.pct);
+    });
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC' && upPct > 0) {
+        var width = baseline * upPct / 100;
+        var n = Math.round(t.pct / upPct);
+        if (n >= 1) {
+          t.from = vUp + (n - 1) * width + 1;
+          if (t.pct !== maxArcPct) t.to = vUp + n * width;
+        }
+      } else if (dir === 'RRC' && dnPct > 0) {
+        var widthR = baseline * dnPct / 100;
+        var nR = Math.round(t.pct / dnPct);
+        if (nR >= 1) {
+          t.to = vLo - (nR - 1) * widthR;
+          t.from = (t.pct === maxRrcPct) ? 1 : (vLo - nR * widthR + 1);
+        }
+      }
+    });
+    /* When counting from Baseline Volume, the zone between baseline and the
+       boundary itself -- normally "free" inside the deadband -- must now be
+       billed/credited at the plain Rate. Synthesize it as an extra tier. */
+    if (useBLVol) {
+      var gapArcWidth = vUp - baseline, gapRrcWidth = baseline - vLo;
+      list.push({ direction: 'ARC', from: baseline + 1, to: vUp, unitRate: rate, amount: rnd(gapArcWidth * rate) });
+      list.push({ direction: 'RRC', from: vLo + 1, to: baseline, unitRate: rate, amount: rnd(gapRrcWidth * rate) });
+    }
+    return list;
+  }
+
   /* Extended billing engine — covers all 18 rate-type × deadband scenarios */
   function computeVolDetail(line, volume) {
     var rateType = (line.rateType || 'Flat').trim();
@@ -168,6 +214,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       /* Adjustment start points differ by calc basis */
       var arcStart = useBLVol ? baseline : vup; // ARC: from baseline (BLVol) or from vUp (DBVol)
       var rrcStart = useBLVol ? baseline : vlo; // RRC: from baseline (BLVol) or from vLo (DBVol)
+      var derivedTiers = deriveTierBands(line.tiers, baseline, line.upPct || 0, line.dnPct || 0, vup, vlo, useBLVol, line.rate || 0);
 
       if (zone === 'ARC') {
         var excess = rnd(vol - arcStart);
@@ -178,26 +225,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           adj_formula = '(' + fmt(vol) + ' − ' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vUp(' + fmt(vup) + ')') + ') × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
 
         } else if (dbType === 'Tier Based') {
-          /* Incremental: walk ARC tiers from closest to arcStart outward, cumulative buckets */
-          var arcTiers = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
-          arcTiers.sort(function(a, b) { return a.from - b.from; });
-          var remEx = excess, parts = [];
+          /* Each tier covers its own absolute volume band — only the units of
+             `vol` that actually fall inside that band are billed at its rate. */
+          var arcTiers = derivedTiers.filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
+          var parts = [];
           arcTiers.forEach(function(t) {
-            if (remEx <= 0) return;
-            var cap = t.to != null ? rnd(t.to - t.from) : remEx;
-            var u   = Math.min(remEx, cap);
-            if (u > 0) { adj += rnd(u * t.unitRate); parts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = ' + fmt(rnd(u * t.unitRate))); remEx -= u; }
+            if (t.from == null || vol < t.from) return;
+            var effTo = t.to != null ? t.to : vol;
+            var u = Math.min(vol, effTo) - t.from + 1;
+            if (u > 0) { adj += rnd(u * t.unitRate); parts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = ' + fmt(rnd(u * t.unitRate))); }
           });
           adj_formula = basisLbl + ' excess=' + fmt(excess) + ' → ' + (parts.join(' + ') || '0');
 
         } else if (dbType === 'Tier Range Based') {
           /* Bulk: all excess units at the rate of whichever tier vol falls in */
-          var arcTiersR = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
+          var arcTiersR = derivedTiers.filter(function(t) { return (t.direction || '').toUpperCase() === 'ARC'; });
           var mT = null;
-          arcTiersR.forEach(function(t) { if (vol >= t.from && (t.to == null || vol <= t.to)) mT = t; });
+          arcTiersR.forEach(function(t) { if (t.from != null && vol >= t.from && (t.to == null || vol <= t.to)) mT = t; });
           if (mT) {
-            adj = rnd(excess * mT.unitRate);
-            adj_formula = basisLbl + ' excess=' + fmt(excess) + ' × ARC tier rate ' + fmt(mT.unitRate) + ' = +' + fmt(adj);
+            adj = rnd(mT.amount);
+            adj_formula = basisLbl + ' excess=' + fmt(excess) + ' → ARC tier amount ' + fmt(mT.amount) + ' = +' + fmt(adj);
           } else {
             adj_formula = 'ARC: no matching tier for vol=' + fmt(vol);
           }
@@ -212,26 +259,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           adj_formula = '(' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vLo(' + fmt(vlo) + ')') + ' − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
 
         } else if (dbType === 'Tier Based') {
-          /* Incremental: walk RRC tiers from closest to rrcStart outward, cumulative buckets */
-          var rrcTiers = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
-          rrcTiers.sort(function(a, b) { return b.from - a.from; }); // DESC — highest `from` is closest to rrcStart
-          var remDef = deficit, rparts = [];
+          /* Each tier covers its own absolute volume band — only the units of
+             `vol`'s shortfall that fall inside that band are credited at its rate. */
+          var rrcTiers = derivedTiers.filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
+          var rparts = [];
           rrcTiers.forEach(function(t) {
-            if (remDef <= 0) return;
-            var cap = t.to != null ? rnd(t.to - t.from) : remDef;
-            var u   = Math.min(remDef, cap);
-            if (u > 0) { adj -= rnd(u * t.unitRate); rparts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = −' + fmt(rnd(u * t.unitRate))); remDef -= u; }
+            if (t.from == null) return;
+            var effTo = t.to != null ? t.to : rrcStart;
+            var u = Math.min(effTo, rrcStart) - Math.max(vol, t.from - 1);
+            if (u > 0) { adj -= rnd(u * t.unitRate); rparts.push(fmt(u) + ' @ ' + fmt(t.unitRate) + ' = −' + fmt(rnd(u * t.unitRate))); }
           });
           adj_formula = basisLblR + ' deficit=' + fmt(deficit) + ' → ' + (rparts.join(' + ') || '0');
 
         } else if (dbType === 'Tier Range Based') {
           /* Bulk: all deficit units at the rate of whichever tier vol falls in */
-          var rrcTiersR = (line.tiers || []).filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
+          var rrcTiersR = derivedTiers.filter(function(t) { return (t.direction || '').toUpperCase() === 'RRC'; });
           var mR = null;
-          rrcTiersR.forEach(function(t) { if (vol >= t.from && (t.to == null || vol <= t.to)) mR = t; });
+          rrcTiersR.forEach(function(t) { if (t.from != null && vol >= t.from && (t.to == null || vol <= t.to)) mR = t; });
           if (mR) {
-            adj = -rnd(deficit * mR.unitRate);
-            adj_formula = basisLblR + ' deficit=' + fmt(deficit) + ' × RRC tier rate ' + fmt(mR.unitRate) + ' = ' + fmt(adj);
+            adj = -rnd(mR.amount);
+            adj_formula = basisLblR + ' deficit=' + fmt(deficit) + ' → RRC tier amount ' + fmt(mR.amount) + ' = ' + fmt(adj);
           } else {
             adj_formula = 'RRC: no matching tier for vol=' + fmt(vol);
           }
@@ -667,7 +714,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 mbgApplicable:      ln.mbgApplicable || 'No',
                 mbg:                num(ln.mbgAmount),
                 slabs:              (ln.slabs || []).map(function(s) { return { from: num(s.volumeFrom), to: s.volumeTo != null ? Number(s.volumeTo) : null, rate: num(s.slabRate) }; }),
-                tiers:              (ln.tiers || []).map(function(t) { return { direction: t.direction, from: num(t.volumeFrom), to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount) }; })
+                tiers:              (ln.tiers || []).map(function(t) { return { direction: t.direction, from: t.volumeFrom != null ? Number(t.volumeFrom) : null, to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount), pct: t.unitRateChangePct != null ? Number(t.unitRateChangePct) : null }; })
               };
               var savedLine = saved[lineId] || {};
               var itemTotal = 0;
