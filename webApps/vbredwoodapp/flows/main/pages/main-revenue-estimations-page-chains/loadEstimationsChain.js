@@ -18,7 +18,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           Actions.callRest(context, { endpoint: 'oc_estimation/listEstimations' }),
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCustomers' }),
           Actions.callRest(context, { endpoint: 'oc_lov/lovActiveCurrencies' }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' }),
+          Actions.callRest(context, { endpoint: 'oc_masters/listOpportunities' }),
           Actions.callRest(context, { endpoint: 'oc_ratecard/listRateCards' })
         ]);
 
@@ -64,9 +64,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.clientOptionsForNew.data = clientOpts;
 
         if (oppsResp.ok) {
-          // Master opportunity list — used by the Edit dialog and to resolve a
-          // rate card's opportunity_name back to its canonical opportunity_id.
-          $page.variables.opportunityOptionsForNew.data = oppsResp.body.items || [];
+          // Master opportunity list — used by the Edit dialog, to resolve a rate
+          // card's opportunity_name back to its canonical opportunity_id, and to
+          // default the New Estimation Project Start / End dates from the selected
+          // opportunity (filterModelsByOpportunityChain).
+          //
+          // Sourced from oc_masters/listOpportunities (NOT oc_lov/lovOpportunities):
+          // the master feed is the one that carries the opportunity's own
+          // start / end dates. It returns client_id (client_name may be absent), so
+          // resolve client_name from the master customer list, and exclude
+          // Cancelled / Lost to match the LOV's active-only behaviour.
+          var custNameById = {};
+          ($page.variables.masterCustomersRaw || []).forEach(function(c) {
+            custNameById[c.customer_id] = c.customer_name;
+          });
+          var masterOpps = (oppsResp.body.items || [])
+            .filter(function(o) { return o.status !== 'Cancelled' && o.status !== 'Lost'; })
+            .map(function(o) {
+              return Object.assign({}, o, {
+                client_name: o.client_name || custNameById[o.client_id] || ''
+              });
+            });
+          $page.variables.opportunityOptionsForNew.data = masterOpps;
         }
 
         // Seed the New dialog's Opportunity options (rate-card sourced). With no
