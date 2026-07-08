@@ -45,26 +45,42 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var otherMatch = candidates[0];
       if (!otherMatch || otherMatch.cost_per_hr == null) return;
 
+      function latest(rows) {
+        var sorted = rows.slice().sort(function (a, b) {
+          return String(b.effective_start_date).localeCompare(String(a.effective_start_date));
+        });
+        return sorted[0];
+      }
+
       var cfRows = $page.variables.conversionFactorsRaw || [];
-      var cfCandidates = cfRows.filter(function (f) {
+      /* Conversion factors are commonly maintained in one direction only — prefer a
+         direct row (source → rate card currency), but fall back to the inverse row
+         (rate card currency → source) and invert the rate, rather than reporting
+         "no conversion found" when the data to compute one already exists. */
+      var directFactor = latest(cfRows.filter(function (f) {
         return f.currency_from === otherMatch.currency_code &&
                f.currency_to   === rateCardCurrency &&
                f.status        === 'Active';
-      });
-      cfCandidates.sort(function (a, b) {
-        return String(b.effective_start_date).localeCompare(String(a.effective_start_date));
-      });
-      var factor = cfCandidates[0];
+      }));
+      var inverseFactor = latest(cfRows.filter(function (f) {
+        return f.currency_from === rateCardCurrency &&
+               f.currency_to   === otherMatch.currency_code &&
+               f.status        === 'Active';
+      }));
 
-      if (factor) {
+      if (directFactor || inverseFactor) {
+        var factor    = directFactor || inverseFactor;
         var multiplier = Number(factor.multiplier_rate);
         var divisor    = Number(factor.divisor) || 1;
-        var converted  = Math.round((otherMatch.cost_per_hr * multiplier / divisor) * 100) / 100;
+        var converted  = directFactor
+          ? Math.round((otherMatch.cost_per_hr * multiplier / divisor) * 100) / 100
+          : Math.round((otherMatch.cost_per_hr * divisor / multiplier) * 100) / 100;
         $page.variables.newRls_corpRate = String(converted);
         await Actions.fireNotificationEvent(context, {
           summary: 'Corporate cost converted',
           message: 'Converted from ' + otherMatch.currency_code + ' to ' + rateCardCurrency +
-                    ' using rate ' + multiplier + '/' + divisor + '.',
+                    ' using ' + factor.currency_from + '→' + factor.currency_to +
+                    ' rate ' + multiplier + '/' + divisor + '.',
           type: 'info',
           displayMode: 'transient'
         });
