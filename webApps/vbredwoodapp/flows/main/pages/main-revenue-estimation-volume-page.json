@@ -70,7 +70,7 @@
     },
     "volItemClicked": {
       "chains": [{
-        "parameters": { "lineIdx": "{{ cell.row.line_idx }}" },
+        "parameters": { "lineIdx": "{{ $current.row.line_idx }}" },
         "chain": "openLineDetailChain"
       }]
     },
@@ -78,7 +78,7 @@
       "chains": [{
         "parameters": {
           "value":   "{{ $event.detail.value }}",
-          "lineIdx": "{{ cell.row.line_idx }}"
+          "lineIdx": "{{ $current.row.line_idx }}"
         },
         "chain": "uniformVolumeChangedChain"
       }]
@@ -93,7 +93,7 @@
       "chains": [{
         "parameters": {
           "value":    "{{ $event.detail.value }}",
-          "monthKey": "{{ cell.row.rowKey }}"
+          "monthKey": "{{ $current.row.rowKey }}"
         },
         "chain": "monthVolumeChangedChain"
       }]
