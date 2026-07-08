@@ -998,18 +998,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     -- ---- Copy RLS lines ---------------------------------------
     FOR src IN (SELECT * FROM oc_est_rls_line
                  WHERE estimation_id = p_estimation_id ORDER BY line_no) LOOP
+      -- Copy every data column. role_name is NOT NULL, and grade/description/
+      -- client_role_name/city/base_bill_rate_per_hr were added to the table by
+      -- later features — omitting any of them either violates NOT NULL
+      -- (ORA-01400 on role_name) or silently drops data on the copy.
       INSERT INTO oc_est_rls_line (
-        estimation_id, line_no, role_id, client_role_id, resource_type,
-        client_interview, billing_status, country_id,
+        estimation_id, line_no, role_id, role_name, grade, description,
+        client_role_id, client_role_name, resource_type,
+        client_interview, billing_status, country_id, city,
         resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
-        bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
+        bill_rate_per_hr, base_bill_rate_per_hr,
+        corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
         eff_start_date, transition_end_date, eff_end_date,
         rc_labor_line_id, is_active, created_by
       ) VALUES (
-        v_new_id, src.line_no, src.role_id, src.client_role_id, src.resource_type,
-        src.client_interview, src.billing_status, src.country_id,
+        v_new_id, src.line_no, src.role_id, src.role_name, src.grade, src.description,
+        src.client_role_id, src.client_role_name, src.resource_type,
+        src.client_interview, src.billing_status, src.country_id, src.city,
         src.resource_count, src.allocation_pct, src.billable_hrs_per_day, src.utilization_pct,
-        src.bill_rate_per_hr, src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
+        src.bill_rate_per_hr, src.base_bill_rate_per_hr,
+        src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
         src.eff_start_date, src.transition_end_date, src.eff_end_date,
         src.rc_labor_line_id, src.is_active, p_user
       ) RETURNING line_id INTO v_new_line_id;
