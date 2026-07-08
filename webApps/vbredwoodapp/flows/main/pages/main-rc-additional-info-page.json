@@ -16,6 +16,11 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
+    "labourCountries": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
     "returnEstimationId": {
       "type": "any",
       "defaultValue": null,

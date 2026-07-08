@@ -28,6 +28,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var names = [], seen = {};
         var rcIdForCtry = $page.variables.rateCardId;
 
+        // 0) Countries handed off directly as a nav param by navigateToAdditionalInfoChain.
+        //    Most reliable path: it is exactly what the detail page's Labour Rates show,
+        //    including rows added-but-not-yet-saved that a DB fetch cannot see.
+        try {
+          var paramRaw = $page.variables.labourCountries;
+          if (paramRaw) {
+            var paramArr = JSON.parse(paramRaw);
+            if (Array.isArray(paramArr)) {
+              paramArr.forEach(function (c) {
+                c = (typeof c === 'string') ? c.trim() : '';
+                if (c && !seen[c]) { seen[c] = true; names.push(c); }
+              });
+            }
+          }
+        } catch (pErr) { /* fall through to draft/fetch */ }
+
         // 1) Countries from the on-screen Labour Rates the detail page handed off.
         try {
           var draftRaw = sessionStorage.getItem('rcDetailDraft');
