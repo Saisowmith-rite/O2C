@@ -157,7 +157,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between; padding-top:24px; padding-bottom:16px;">
       <div></div>
       <oj-button label="Add Resource" chroming="outlined"
-                 :disabled="[[ !$variables.estIsLatest ]]"
+                 disabled="[[ !$variables.estIsLatest ]]"
                  on-oj-action="[[ function(){
                    $page.variables.editRlsRow = null;
                    $page.variables.newRls_roleName = '';
@@ -238,7 +238,7 @@
             <template slot="rlsActionsTemplate" data-oj-as="cell">
               <div style="display:flex; gap:4px; align-items:center;">
                 <oj-button display="icons" chroming="borderless" label="Edit" title="Edit Resource"
-                           :disabled="[[ !$variables.estIsLatest ]]"
+                           disabled="[[ !$variables.estIsLatest ]]"
                            on-oj-action="[[ function(){
                              var r = cell.row;
                              $page.variables.newRls_roleName        = r.role_name || '';
@@ -266,12 +266,12 @@
                   <span slot="startIcon" class="oj-ux-ico-edit"></span>
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Copy" title="Copy Resource"
-                           :disabled="[[ !$variables.estIsLatest ]]"
+                           disabled="[[ !$variables.estIsLatest ]]"
                            on-oj-action="[[ function(){ $page.variables.pendingCopyRlsId = null; $page.variables.pendingCopyRlsId = cell.row.line_id; } ]]">
                   <span slot="startIcon" class="oj-ux-ico-copy"></span>
                 </oj-button>
                 <oj-button display="icons" chroming="borderless" label="Delete" title="Delete Resource"
-                           :disabled="[[ !$variables.estIsLatest ]]"
+                           disabled="[[ !$variables.estIsLatest ]]"
                            on-oj-action="[[ function(){ $page.variables.pendingDeleteRlsId = cell.row.line_id; $page.variables.deleteConfirmOpen = true; } ]]">
                   <span slot="startIcon" class="oj-ux-ico-trash"></span>
                 </oj-button>
