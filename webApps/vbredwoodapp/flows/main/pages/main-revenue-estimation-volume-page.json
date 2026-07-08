@@ -22,10 +22,6 @@
 
     "isFetching":     { "type": "boolean", "defaultValue": false },
     "isSaving":       { "type": "boolean", "defaultValue": false },
-    "saveVolTrigger": {
-      "type": "number", "defaultValue": 0, "input": "none",
-      "onValueChanged": { "chains": [{ "chain": "saveVolumesChain" }] }
-    },
     "reloadTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "loadVolumeChain" }] }
@@ -62,6 +58,45 @@
   "eventListeners": {
     "vbEnter": {
       "chains": [{ "chain": "loadVolumeChain" }]
+    },
+    "backAction": {
+      "chains": [{ "chain": "goBackChain" }]
+    },
+    "toggleHeaderDetails": {
+      "chains": [{ "chain": "toggleHeaderDetailsChain" }]
+    },
+    "saveVolumesAction": {
+      "chains": [{ "chain": "saveVolumesChain" }]
+    },
+    "volItemClicked": {
+      "chains": [{
+        "parameters": { "lineIdx": "{{ cell.row.line_idx }}" },
+        "chain": "openLineDetailChain"
+      }]
+    },
+    "uniformVolumeChanged": {
+      "chains": [{
+        "parameters": {
+          "value":   "{{ $event.detail.value }}",
+          "lineIdx": "{{ cell.row.line_idx }}"
+        },
+        "chain": "uniformVolumeChangedChain"
+      }]
+    },
+    "monthFilterChanged": {
+      "chains": [{
+        "parameters": { "value": "{{ $event.detail.value }}" },
+        "chain": "monthFilterChangedChain"
+      }]
+    },
+    "monthVolumeChanged": {
+      "chains": [{
+        "parameters": {
+          "value":    "{{ $event.detail.value }}",
+          "monthKey": "{{ cell.row.rowKey }}"
+        },
+        "chain": "monthVolumeChangedChain"
+      }]
     }
   },
 

@@ -188,24 +188,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         );
 
         /* Build the list rows */
-        $page.variables.listRowsADP.data = volLines.map(function (line, i) {
-          var ev = line.uniformVolume != null ? line.uniformVolume : null;
-          var total = 0;
-          var hasAnyVol = false;
-          line.months.forEach(function (mk) {
-            var m = line.monthly[mk] || {};
-            total += (m.r != null ? m.r : 0);
-            if (m.v != null) hasAnyVol = true;
-          });
-          return {
-            line_id: line.line_id, line_idx: i,
-            item_name: line.item_name || '—', unit_name: line.unit_name || '—',
-            baseline_total: line.baseline || 0,
-            est_volume: (ev == null ? null : Number(ev)),
-            mixed_volumes: (ev == null && hasAnyVol),
-            total_est_revenue: total
-          };
-        });
+        $page.variables.listRowsADP.data = $page.functions.buildListRows(volLines, months);
 
         $page.variables.activeView = 'list';
 

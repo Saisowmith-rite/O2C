@@ -11,12 +11,7 @@
 
     <span title="Back"
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
-          on-click="[[ function(){
-            if ($page.variables.activeView === 'detail') {
-              $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
-              $page.variables.activeView = 'list';
-            } else { history.back(); }
-          } ]]">&#8592;</span>
+          on-click="[[$listeners.backAction]]">&#8592;</span>
 
     <span style="font-size:16px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px;">
       <oj-bind-text value="[[ $variables.activeView === 'detail' ? (($variables.selectedItemName || 'Item') + ' — Month-wise Details') : 'Volume Revenue Estimation' ]]"></oj-bind-text>
@@ -70,7 +65,7 @@
       <!-- HEADER DETAILS (collapsible) -->
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
         <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 24px; cursor:pointer; user-select:none;"
-             on-click="[[ function(){ $page.variables.headerExpanded = !$page.variables.headerExpanded; } ]]">
+             on-click="[[$listeners.toggleHeaderDetails]]">
           <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Header Details</div>
           <span style="font-size:12px; color:#94A3B8;">
             <oj-bind-if test="[[ $variables.headerExpanded ]]">&#9650;</oj-bind-if>
@@ -113,9 +108,7 @@
           <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
             <oj-button chroming="callToAction"
                        disabled="[[ $variables.isSaving ]]"
-                       on-oj-action="[[ function(){
-                         $page.variables.saveVolTrigger = ($page.variables.saveVolTrigger || 0) + 1;
-                       } ]]">
+                       on-oj-action="[[$listeners.saveVolumesAction]]">
               <oj-bind-if test="[[ !$variables.isSaving ]]">Save Volumes</oj-bind-if>
               <oj-bind-if test="[[ $variables.isSaving ]]">Saving…</oj-bind-if>
             </oj-button>
@@ -138,18 +131,7 @@
 
             <template slot="itemTmpl" data-oj-as="cell">
               <span style="color:#C74634; font-weight:600; cursor:pointer; text-decoration:underline;"
-                    on-click="[[ function(){
-                      var idx = cell.row.line_idx;
-                      var line = $page.variables.volLines[idx];
-                      if (!line) return;
-                      $page.variables.selectedLineIdx  = idx;
-                      $page.variables.selectedItemName = line.item_name;
-                      $page.variables.selectedUnitName = line.unit_name;
-                      $page.variables.selectedBaseline = line.baseline;
-                      $page.variables.monthFilter = '';
-                      $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, '', $page.variables.estimationId);
-                      $page.variables.activeView = 'detail';
-                    } ]]">
+                    on-click="[[$listeners.volItemClicked]]">
                 <oj-bind-text value="[[ cell.row.item_name ]]"></oj-bind-text>
               </span>
             </template>
@@ -169,20 +151,7 @@
                     value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
                     readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
                     placeholder="" style="max-width:130px; display:inline-block;"
-                    on-value-changed="[[ function(e){
-                      var raw = e.detail.value;
-                      var v = (raw == null || raw === '') ? null : Number(raw);
-                      if (v != null && (isNaN(v) || v < 0)) return;
-                      var line = $page.variables.volLines[cell.row.line_idx];
-                      if (!line) return;
-                      var cur = line.uniformVolume;
-                      if (cur === v) return;
-                      var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
-                      line.uniformVolume = v;
-                      line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: rev, m: false }; });
-                      $page.functions.saveUniformToSession($page.variables.estimationId, line.line_id, $page.variables.months, v, rev);
-                      $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
-                    } ]]">
+                    on-value-changed="[[$listeners.uniformVolumeChanged]]">
                   </oj-input-text>
                 </oj-bind-if>
               </div>
@@ -207,10 +176,7 @@
       <!-- Toolbar: Back + Month filter -->
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:24px 0 16px;">
         <oj-button label="Back" chroming="outlined"
-                   on-oj-action="[[ function(){
-                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
-                     $page.variables.activeView = 'list';
-                   } ]]">
+                   on-oj-action="[[$listeners.backAction]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
         </oj-button>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -218,10 +184,7 @@
           <oj-select-single style="min-width:180px;"
             data="[[ $variables.monthFilterOptions ]]" item-text="label"
             value="{{ $variables.monthFilter }}"
-            on-value-changed="[[ function(e){
-              var line = $page.variables.volLines[$page.variables.selectedLineIdx];
-              if (line) $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, e.detail.value || '', $page.variables.estimationId);
-            } ]]"></oj-select-single>
+            on-value-changed="[[$listeners.monthFilterChanged]]"></oj-select-single>
         </div>
       </div>
 
@@ -276,20 +239,7 @@
                   value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
                   readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
                   placeholder="0" style="max-width:120px; display:inline-block;"
-                  on-value-changed="[[ function(e){
-                    var raw = e.detail.value;
-                    var v = (raw == null || raw === '') ? null : Number(raw);
-                    if (v != null && (isNaN(v) || v < 0)) return;
-                    var line = $page.variables.volLines[$page.variables.selectedLineIdx];
-                    if (!line) return;
-                    var mk = cell.row.rowKey;
-                    var cur = (line.monthly[mk] || {}).v;
-                    if (cur === v) return;
-                    var rev = v != null ? $page.functions.computeVolRevJS(v, line) : null;
-                    line.monthly[mk] = { v: v, r: rev, m: true };
-                    $page.functions.saveMonthToSession($page.variables.estimationId, line.line_id, mk, v, rev);
-                    $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter, $page.variables.estimationId);
-                  } ]]">
+                  on-value-changed="[[$listeners.monthVolumeChanged]]">
                 </oj-input-text>
                 </span>
               </oj-bind-if>
