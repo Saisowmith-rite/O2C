@@ -243,7 +243,7 @@
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
       },
-      "oj-select-many": {
+      "oj-combobox-many": {
         "path": "ojs/ojselectcombobox"
       },
       "oj-table": {
