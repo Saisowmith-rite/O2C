@@ -15,7 +15,7 @@
             if ($page.variables.activeView === 'detail') {
               $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
               $page.variables.activeView = 'list';
-            } else { history.back(); }
+            } else { $page.variables.backTrigger = ($page.variables.backTrigger||0)+1; }
           } ]]">&#8592;</span>
 
     <span style="font-size:16px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px;">
