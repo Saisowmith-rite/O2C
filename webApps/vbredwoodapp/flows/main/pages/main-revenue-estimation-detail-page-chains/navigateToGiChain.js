@@ -18,6 +18,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           estimationNumber: (estimation && estimation.estimation_number) || '',
           estimationStatus: (estimation && estimation.status)            || '',
           estIsLatest:      ($page.variables.estIsLatest !== false),
+          versionNo:        (estimation && estimation.version_no) || '',
           startDate:        (estimation && (estimation.start_date        || estimation.startDate))       || '',
           transEndDate:     (estimation && (estimation.transition_end_date || estimation.transitionEndDate || estimation.trans_end_date)) || '',
           endDate:          (estimation && (estimation.end_date          || estimation.endDate))         || '',

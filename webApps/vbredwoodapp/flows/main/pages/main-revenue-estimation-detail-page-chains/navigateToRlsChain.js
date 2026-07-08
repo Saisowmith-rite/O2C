@@ -42,6 +42,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           estimationNumber: estimationNumber || '',
           estimationStatus: estimationStatus || '',
           estIsLatest:      ($page.variables.estIsLatest !== false),
+          versionNo:        (estimation && estimation.version_no) || '',
           totalCost:        totalCost        || 0,
           grossRevenue:     grossRevenue     || 0,
           grossMarginPct:   grossMarginPct   || 0,
