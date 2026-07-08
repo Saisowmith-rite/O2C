@@ -343,14 +343,22 @@ define([], () => {
         return mbg(r2(v * (line.rate || 0)));
       }
 
-      /* ── Flat + Flat deadband ── */
+      /* ── Flat + Flat deadband ──
+         Base is always baseline x rate (take-or-pay), same as Flat+Tier.
+         ARC/RRC Unit Rate are reductions off the plain Rate, not the
+         excess/shortfall rate itself. revenue_calc_from switches the
+         ARC/RRC reference point (matches pkg_oc_calc.compute_flat_flat_db). */
       if (rt === 'Flat' && dt === 'Flat') {
-        var rcf  = line.revenueCalcFrom || 'Entered Volume';
+        var useBLVol7 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var base = r2((rcf === 'Baseline Volume' ? (line.baseline || 0) : v) * (line.rate || 0));
-        var adj  = v > vUp ?  r2((v - vUp) * (line.arcRate || 0))
-                 : v < vLo ? -r2((vLo - v) * (line.rrcRate || 0)) : 0;
+        var base = r2((line.baseline || 0) * (line.rate || 0));
+        var refArc7 = useBLVol7 ? (line.baseline || 0) : vUp;
+        var refRrc7 = useBLVol7 ? (line.baseline || 0) : vLo;
+        var effArc7 = (line.rate || 0) - (line.arcRate || 0);
+        var effRrc7 = (line.rate || 0) - (line.rrcRate || 0);
+        var adj  = v > vUp ?  r2((v - refArc7) * effArc7)
+                 : v < vLo ? -r2((refRrc7 - v) * effRrc7) : 0;
         return mbg(r2(base + adj));
       }
 
