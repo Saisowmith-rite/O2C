@@ -19,8 +19,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               env (UAT->dev), which can point at a schema where this card has no lines and
               leaves the dropdown empty ("No matches found") even though Labour Rates shows
               countries. See navigateToAdditionalInfoChain / loadDetailPageChain.
-           3. All active countries — only when the card has no labour lines yet.
-         getLabourLines / lovActiveCountries are unreliable via Actions.callRest here
+         The COLA dropdown lists ONLY countries that exist in this rate card's Labour Rates —
+         it deliberately does NOT fall back to all active countries, so a card with no labour
+         lines yet shows an empty list (nothing to attach a COLA to).
+         getLabourLines is unreliable via Actions.callRest here
          (not in the design-time catalog / silent failures), hence raw fetch. */
       try {
         var names = [], seen = {};
@@ -57,22 +59,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 if (c && !seen[c]) { seen[c] = true; names.push(c); }
               });
             }
-          } catch (llErr) { /* fall back below */ }
-        }
-        if (!names.length) {
-          try {
-            var acResp = await fetch(
-              ordsBase + '/oc/lov/active-countries?nocache=' + Date.now(),
-              { credentials: 'include', headers: { 'Accept': 'application/json' } }
-            );
-            if (acResp.ok) {
-              var acBody = await acResp.json();
-              ((acBody && acBody.items) || []).forEach(function (c) {
-                var n = c && c.country_name;
-                if (n && !seen[n]) { seen[n] = true; names.push(n); }
-              });
-            }
-          } catch (acErr) { /* no-op */ }
+          } catch (llErr) { /* leave list empty — only rate-card countries are allowed */ }
         }
         $page.variables.colaCountryList = names.map(function (n) { return { value: n, label: n }; });
         try { console.log('[COLA] rcId=' + rcIdForCtry + ' countries=' + JSON.stringify(names) + ' listLen=' + (($page.variables.colaCountryList || []).length)); } catch (lg) {}

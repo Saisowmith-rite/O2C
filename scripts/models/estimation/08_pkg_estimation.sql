@@ -829,15 +829,22 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           IF v_rc_status = 'Draft' THEN
             UPDATE oc_rate_card
                SET status         = 'Approved',
+                   -- Backfill L1 so a card jumped straight Draft->Approved is
+                   -- not left half-signed (only stamp if not already set).
+                   l1_approved_by = NVL(l1_approved_by, p_user),
+                   l1_approved_on = NVL(l1_approved_on, SYSTIMESTAMP),
                    l2_approved_by = p_user,
                    l2_approved_on = SYSTIMESTAMP,
                    updated_by     = p_user,
                    updated_on     = SYSTIMESTAMP
              WHERE rate_card_id   = v_rc_id;
 
+            -- 'ApproveL2' is the valid chk_oc_rca_action value for a final
+            -- approval. 'AutoApproved' is not in the constraint's allowed set
+            -- and raises ORA-02290, rolling back the whole L2 approval.
             INSERT INTO oc_rate_card_approval (
               rate_card_id, action, prev_status, new_status, performed_by, comments)
-            VALUES (v_rc_id, 'AutoApproved', 'Draft', 'Approved', p_user,
+            VALUES (v_rc_id, 'ApproveL2', 'Draft', 'Approved', p_user,
                     'Auto-approved with estimation ' || v_est.estimation_number);
           END IF;
         END IF;
