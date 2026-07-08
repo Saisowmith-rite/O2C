@@ -23,7 +23,7 @@
         <oj-bind-text value="[[ $variables.versionNo ]]"></oj-bind-text>
       </span>
     </oj-bind-if>
-    <oj-bind-if test="[[ $variables.estIsLatest ]]">
+    <oj-bind-if test="[[ $variables.versionNo && $variables.estIsLatest ]]">
       <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
     </oj-bind-if>
     <oj-bind-if test="[[ $variables.estimationStatus ]]">
