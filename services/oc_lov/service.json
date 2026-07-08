@@ -530,7 +530,9 @@
           "opportunity_name": { "type": "string" },
           "client_id":        { "type": "integer" },
           "client_name":      { "type": "string" },
-          "status":           { "type": "string" }
+          "status":           { "type": "string" },
+          "opportunity_start_date": { "type": "string" },
+          "opportunity_end_date":   { "type": "string" }
         }
       },
       "LovOpportunityCollection": {
@@ -686,7 +688,9 @@
           "opportunity_name": { "type": "string" },
           "client_id":        { "type": "integer" },
           "client_name":      { "type": "string" },
-          "status":           { "type": "string" }
+          "status":           { "type": "string" },
+          "opportunity_start_date": { "type": "string" },
+          "opportunity_end_date":   { "type": "string" }
         }
       },
       "LovOpportunityCollection": {
