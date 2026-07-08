@@ -45,6 +45,11 @@
       </span>
     </oj-bind-if>
 
+    <!-- LATEST tag: shown only while viewing the current (latest) version -->
+    <oj-bind-if test="[[ $variables.estIsLatest ]]">
+      <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
+    </oj-bind-if>
+
     <div style="flex:1;"></div>
 
     <!-- Action buttons -->
