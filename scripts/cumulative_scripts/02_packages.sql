@@ -439,6 +439,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
 
   -- Base is always baseline × rate when deadband is active.
   -- p_revenue_calc_from controls ARC/RRC reference point only, not base.
+  --
+  -- FIX: ARC/RRC Unit Rate are reductions off the plain Rate, not the
+  -- excess/shortfall rate itself -- the spec sheet is explicit about this
+  -- ("rate will be 39 (50-11)"). Effective ARC rate = Rate - ARC Unit Rate;
+  -- effective RRC rate = Rate - RRC Unit Rate. Also: p_revenue_calc_from
+  -- was accepted but never used here (every sibling deadband function
+  -- branches on it) -- now wired the same way as compute_fixed_flat_db.
   FUNCTION compute_flat_flat_db(
     p_volume              NUMBER,
     p_rate                NUMBER,
@@ -451,22 +458,30 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     p_mbg_applicable      VARCHAR2 DEFAULT 'No',
     p_mbg                 NUMBER   DEFAULT NULL
   ) RETURN t_result IS
-    r      t_result;
-    v_up   NUMBER := p_baseline * (1 + NVL(p_up_pct,0)/100);
-    v_lo   NUMBER := p_baseline * (1 - NVL(p_dn_pct,0)/100);
-    v_base NUMBER := ROUND(p_baseline * p_rate, 2);
-    v_adj  NUMBER := 0;
+    r         t_result;
+    v_up      NUMBER := p_baseline * (1 + NVL(p_up_pct,0)/100);
+    v_lo      NUMBER := p_baseline * (1 - NVL(p_dn_pct,0)/100);
+    v_base    NUMBER := ROUND(p_baseline * p_rate, 2);
+    v_ref_arc NUMBER;
+    v_ref_rrc NUMBER;
+    v_eff_arc NUMBER := NVL(p_rate,0) - NVL(p_arc_rate,0);
+    v_eff_rrc NUMBER := NVL(p_rate,0) - NVL(p_rrc_rate,0);
+    v_adj     NUMBER := 0;
   BEGIN
+    v_ref_arc := CASE WHEN p_revenue_calc_from IN ('Baseline','Baseline Volume')
+                      THEN p_baseline ELSE v_up END;
+    v_ref_rrc := CASE WHEN p_revenue_calc_from IN ('Baseline','Baseline Volume')
+                      THEN p_baseline ELSE v_lo END;
     IF p_volume > v_up THEN
-      v_adj := ROUND((p_volume - v_up) * NVL(p_arc_rate,0), 2);
+      v_adj := ROUND((p_volume - v_ref_arc) * v_eff_arc, 2);
       r.zone_label := 'ARC';
       r.breakdown  := 'Base('||p_baseline||' x '||p_rate||')='||v_base||
-                      ' + ARC('||(p_volume-v_up)||' x '||p_arc_rate||')='||v_adj;
+                      ' + ARC('||(p_volume-v_ref_arc)||' x '||v_eff_arc||')='||v_adj;
     ELSIF p_volume < v_lo THEN
-      v_adj := -ROUND((v_lo - p_volume) * NVL(p_rrc_rate,0), 2);
+      v_adj := -ROUND((v_ref_rrc - p_volume) * v_eff_rrc, 2);
       r.zone_label := 'RRC';
       r.breakdown  := 'Base('||p_baseline||' x '||p_rate||')='||v_base||
-                      ' - RRC('||(v_lo-p_volume)||' x '||p_rrc_rate||')='||ABS(v_adj);
+                      ' - RRC('||(v_ref_rrc-p_volume)||' x '||v_eff_rrc||')='||ABS(v_adj);
     ELSE
       r.zone_label := 'Within Band';
       r.breakdown  := 'Base='||v_base||' [within band '||v_lo||'-'||v_up||']';
@@ -839,10 +854,44 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     v_r := compute_flat(1500, 12, 'Yes', 12000);
     assert_eq('Flat V=1500 MBG=12000 (above MBG)',              v_r.final_billing_amount, 18000);
 
+    -- NOTE: expected values below were recomputed for the Case 5b fix
+    -- (ARC/RRC rate netted against Rate, revenue_calc_from now wired).
+    -- Old values (52000/49000) matched the pre-fix bugs: raw arc/rrc rate
+    -- used directly, and Baseline Volume silently ignored (always used
+    -- v_up/v_lo regardless of this parameter).
+    -- ARC: base=10000x5=50000; ref=baseline=10000 (fix); eff_rate=5-2=3 (fix)
+    --      adj=(12000-10000)x3=6000 -> 56000
     v_r := compute_flat_flat_db(12000, 5, 10000, 10, 10, 2, 1, 'Baseline Volume');
-    assert_eq('flat_flat_db BLVol ARC V=12000 (baseline base)', v_r.final_billing_amount, 52000);
+    assert_eq('flat_flat_db BLVol ARC V=12000: 50000+(12000-10000)x3=56000', v_r.final_billing_amount, 56000);
+    -- RRC: base=50000; ref=baseline=10000 (fix); eff_rate=5-1=4 (fix)
+    --      adj=-(10000-8000)x4=-8000 -> 42000
     v_r := compute_flat_flat_db(8000,  5, 10000, 10, 10, 2, 1, 'Baseline Volume');
-    assert_eq('flat_flat_db BLVol RRC V=8000  (baseline base)', v_r.final_billing_amount, 49000);
+    assert_eq('flat_flat_db BLVol RRC V=8000: 50000-(10000-8000)x4=42000', v_r.final_billing_amount, 42000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 5b real config: Flat + Flat deadband, ARC/RRC Unit Rate');
+    DBMS_OUTPUT.PUT_LINE('-- netted against Rate. Baseline=4000,Rate=50,Up=10%,Dn=5%,');
+    DBMS_OUTPUT.PUT_LINE('-- ARC Unit Rate=11 (eff=39), RRC Unit Rate=12 (eff=38).');
+
+    -- Deadband basis: V=4600, ref=v_up=4400, eff_arc=50-11=39
+    --   200000 + (4600-4400)x39 = 207800
+    v_r := compute_flat_flat_db(4600, 50, 4000, 10, 5, 11, 12, 'Deadband');
+    assert_eq('Case 5b DBVol V=4600: 200000+200x39=207800', v_r.final_billing_amount, 207800);
+
+    -- Baseline basis: V=4600, ref=baseline=4000, eff_arc=39
+    --   200000 + (4600-4000)x39 = 223400
+    v_r := compute_flat_flat_db(4600, 50, 4000, 10, 5, 11, 12, 'Baseline Volume');
+    assert_eq('Case 5b BLVol V=4600: 200000+600x39=223400', v_r.final_billing_amount, 223400);
+
+    -- Deadband basis: V=3500, ref=v_lo=3800, eff_rrc=50-12=38
+    --   200000 - (3800-3500)x38 = 188600
+    v_r := compute_flat_flat_db(3500, 50, 4000, 10, 5, 11, 12, 'Deadband');
+    assert_eq('Case 5b DBVol V=3500: 200000-300x38=188600', v_r.final_billing_amount, 188600);
+
+    -- Baseline basis: V=3500, ref=baseline=4000, eff_rrc=38
+    --   200000 - (4000-3500)x38 = 181000
+    v_r := compute_flat_flat_db(3500, 50, 4000, 10, 5, 11, 12, 'Baseline Volume');
+    assert_eq('Case 5b BLVol V=3500: 200000-500x38=181000', v_r.final_billing_amount, 181000);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- Bug 1 fix: compute_fixed_flat_db BLVol ----');

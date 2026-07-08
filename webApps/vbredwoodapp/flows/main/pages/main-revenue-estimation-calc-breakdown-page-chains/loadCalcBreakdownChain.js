@@ -221,8 +221,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var basisLbl = useBLVol ? 'Vol−BL(' + fmt(baseline) + ')' : 'Vol−vUp(' + fmt(vup) + ')';
 
         if (dbType === 'Flat') {
-          adj = rnd(excess * (line.arcRate || 0));
-          adj_formula = '(' + fmt(vol) + ' − ' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vUp(' + fmt(vup) + ')') + ') × ARC_Rate(' + fmt(line.arcRate) + ') = +' + fmt(adj);
+          /* ARC Unit Rate is a reduction off the plain Rate, not the excess
+             rate itself -- e.g. Rate=50, ARC Unit Rate=11 -> excess billed
+             at 39/unit. */
+          var effArcRate = (line.rate || 0) - (line.arcRate || 0);
+          adj = rnd(excess * effArcRate);
+          adj_formula = '(' + fmt(vol) + ' − ' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vUp(' + fmt(vup) + ')') + ') × (Rate(' + fmt(line.rate) + ') − ARC_Unit_Rate(' + fmt(line.arcRate) + ')=' + fmt(effArcRate) + ') = +' + fmt(adj);
 
         } else if (dbType === 'Tier Based') {
           /* Each tier covers its own absolute volume band — only the units of
@@ -255,8 +259,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var basisLblR = useBLVol ? 'BL(' + fmt(baseline) + ')−Vol' : 'vLo(' + fmt(vlo) + ')−Vol';
 
         if (dbType === 'Flat') {
-          adj = -rnd(deficit * (line.rrcRate || 0));
-          adj_formula = '(' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vLo(' + fmt(vlo) + ')') + ' − ' + fmt(vol) + ') × RRC_Rate(' + fmt(line.rrcRate) + ') = ' + fmt(adj);
+          /* RRC Unit Rate is a reduction off the plain Rate, not the credit
+             rate itself -- same logic as ARC. */
+          var effRrcRate = (line.rate || 0) - (line.rrcRate || 0);
+          adj = -rnd(deficit * effRrcRate);
+          adj_formula = '(' + (useBLVol ? 'Baseline(' + fmt(baseline) + ')' : 'vLo(' + fmt(vlo) + ')') + ' − ' + fmt(vol) + ') × (Rate(' + fmt(line.rate) + ') − RRC_Unit_Rate(' + fmt(line.rrcRate) + ')=' + fmt(effRrcRate) + ') = ' + fmt(adj);
 
         } else if (dbType === 'Tier Based') {
           /* Each tier covers its own absolute volume band — only the units of
