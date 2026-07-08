@@ -4,6 +4,7 @@
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estIsLatest":      { "type": "boolean", "input": "fromCaller", "defaultValue": true },
     "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },

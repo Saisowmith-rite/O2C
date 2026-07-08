@@ -220,7 +220,7 @@
                 <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
                       on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
               </oj-bind-if>
-              <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
+              <oj-bind-if test="[[ !$variables.estRateCardLinked && $variables.estIsLatest ]]">
                 <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
                       title="Create a Rate Card / Revenue Model Definition to proceed"
                       on-click="[[ function(){ $page.variables.rcCreateNavTrigger = ($page.variables.rcCreateNavTrigger || 0) + 1; } ]]">+ Create</span>

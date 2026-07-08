@@ -96,6 +96,14 @@
 
     <oj-bind-if test="[[ !$variables.isFetching ]]">
 
+      <!-- Locked-version banner: shown when viewing a superseded (non-latest) version -->
+      <oj-bind-if test="[[ !$variables.estIsLatest ]]">
+        <div style="margin-top:16px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:6px;">
+          <span class="oj-ux-ico-lock-locked" style="color:#B45309;"></span>
+          <span style="font-size:13px; color:#854D0E;">This is a <strong>superseded version</strong> — locked. Open the latest version to make changes.</span>
+        </div>
+      </oj-bind-if>
+
       <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-top:24px; margin-bottom:24px; overflow:hidden;">
 
         <!-- Section heading -->
@@ -109,7 +117,12 @@
              Each column is a fixed-width div; oj-bind-if adds/removes
              year columns so headers and data rows stay perfectly aligned.
              ============================================================ -->
-        <div style="overflow-x:auto;">
+        <!-- Locked versions: make the whole input grid inert (covers every %
+             input and the country comboboxes in one place). Save is already
+             disabled on !estIsLatest; the backend also rejects any write. -->
+        <div style="overflow-x:auto;"
+             :style.pointerEvents="[[ $variables.estIsLatest ? 'auto' : 'none' ]]"
+             :style.opacity="[[ $variables.estIsLatest ? 1 : 0.6 ]]">
           <div style="min-width:460px;">
 
             <!-- HEADER ROW -->
@@ -455,7 +468,7 @@
             <oj-progress-circle value="-1" size="sm"></oj-progress-circle>
           </oj-bind-if>
           <oj-button label="Save" chroming="callToAction"
-                     disabled="[[ $variables.isSaving ]]"
+                     disabled="[[ $variables.isSaving || !$variables.estIsLatest ]]"
                      on-oj-action="[[ function(){ $page.variables.gi_saveTrigger = ($page.variables.gi_saveTrigger || 0) + 1; } ]]">
           </oj-button>
         </div>

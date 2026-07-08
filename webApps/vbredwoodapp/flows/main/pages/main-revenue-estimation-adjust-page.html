@@ -91,6 +91,14 @@
       </div>
     </oj-bind-if>
 
+    <!-- Locked-version banner: shown when viewing a superseded (non-latest) version -->
+    <oj-bind-if test="[[ !$variables.isFetching && !$variables.estIsLatest ]]">
+      <div style="margin-top:16px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:6px;">
+        <span class="oj-ux-ico-lock-locked" style="color:#B45309;"></span>
+        <span style="font-size:13px; color:#854D0E;">This is a <strong>superseded version</strong> — locked. Open the latest version to make changes.</span>
+      </div>
+    </oj-bind-if>
+
     <!-- ADJUST REVENUE CARD — same for all models -->
     <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
@@ -107,7 +115,7 @@
         <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:16px;">
           <oj-input-number label-hint="Adjusted Revenue"
             value="{{ $variables.adjustedRevenue }}"
-            readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+            readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 || !$variables.estIsLatest ]]"
             min="0" placeholder="Enter desired revenue"></oj-input-number>
           <oj-input-text label-hint="Discount %"
             value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"
@@ -117,7 +125,7 @@
             readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
+        <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 && $variables.estIsLatest ]]">
           <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
             <oj-button label="Save" chroming="callToAction"
                        disabled="[[ !($variables.adjustedRevenue > 0) ]]"

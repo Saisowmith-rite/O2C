@@ -96,6 +96,14 @@ CREATE OR REPLACE PACKAGE pkg_oc_estimation AS
     p_new_model     IN VARCHAR2 DEFAULT NULL
   ) RETURN NUMBER;
 
+  -- Public version-lock guard for use by the section write handlers (RLS, OCR,
+  -- GI, Volume, Adjust, …). Raises -20105 when the estimation is a superseded
+  -- version (is_latest='N') and -20101 when its status is not editable, so that
+  -- every child-entity write path enforces the same lock as the header, not
+  -- just the detail page. No-op (returns cleanly) when the estimation is
+  -- editable.
+  PROCEDURE assert_editable(p_estimation_id IN NUMBER);
+
 END pkg_oc_estimation;
 /
 SHOW ERRORS
@@ -196,6 +204,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         'Estimation ' || p_estimation_id || ' is ' || v_status || ' — cannot modify.');
     END IF;
   END guard_editable;
+
+  -- Public wrapper over guard_editable so ORDS section write handlers (which
+  -- cannot see the private proc) can enforce the version lock server-side.
+  PROCEDURE assert_editable(p_estimation_id IN NUMBER) IS
+  BEGIN
+    guard_editable(p_estimation_id);
+  END assert_editable;
 
   -- ================================================================
   -- compute_vol_rev
