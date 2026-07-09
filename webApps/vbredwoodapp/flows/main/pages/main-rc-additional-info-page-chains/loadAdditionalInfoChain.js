@@ -19,12 +19,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               env (UAT->dev), which can point at a schema where this card has no lines and
               leaves the dropdown empty ("No matches found") even though Labour Rates shows
               countries. See navigateToAdditionalInfoChain / loadDetailPageChain.
-           3. All active countries — only when the card has no labour lines yet.
-         getLabourLines / lovActiveCountries are unreliable via Actions.callRest here
+         The COLA dropdown lists ONLY countries that exist in this rate card's Labour Rates —
+         it deliberately does NOT fall back to all active countries, so a card with no labour
+         lines yet shows an empty list (nothing to attach a COLA to).
+         getLabourLines is unreliable via Actions.callRest here
          (not in the design-time catalog / silent failures), hence raw fetch. */
       try {
         var names = [], seen = {};
         var rcIdForCtry = $page.variables.rateCardId;
+
+        // 0) Countries handed off directly as a nav param by navigateToAdditionalInfoChain.
+        //    Most reliable path: it is exactly what the detail page's Labour Rates show,
+        //    including rows added-but-not-yet-saved that a DB fetch cannot see.
+        try {
+          var paramRaw = $page.variables.labourCountries;
+          if (paramRaw) {
+            var paramArr = JSON.parse(paramRaw);
+            if (Array.isArray(paramArr)) {
+              paramArr.forEach(function (c) {
+                c = (typeof c === 'string') ? c.trim() : '';
+                if (c && !seen[c]) { seen[c] = true; names.push(c); }
+              });
+            }
+          }
+        } catch (pErr) { /* fall through to draft/fetch */ }
 
         // 1) Countries from the on-screen Labour Rates the detail page handed off.
         try {
@@ -57,22 +75,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 if (c && !seen[c]) { seen[c] = true; names.push(c); }
               });
             }
-          } catch (llErr) { /* fall back below */ }
-        }
-        if (!names.length) {
-          try {
-            var acResp = await fetch(
-              ordsBase + '/oc/lov/active-countries?nocache=' + Date.now(),
-              { credentials: 'include', headers: { 'Accept': 'application/json' } }
-            );
-            if (acResp.ok) {
-              var acBody = await acResp.json();
-              ((acBody && acBody.items) || []).forEach(function (c) {
-                var n = c && c.country_name;
-                if (n && !seen[n]) { seen[n] = true; names.push(n); }
-              });
-            }
-          } catch (acErr) { /* no-op */ }
+          } catch (llErr) { /* leave list empty — only rate-card countries are allowed */ }
         }
         $page.variables.colaCountryList = names.map(function (n) { return { value: n, label: n }; });
         try { console.log('[COLA] rcId=' + rcIdForCtry + ' countries=' + JSON.stringify(names) + ' listLen=' + (($page.variables.colaCountryList || []).length)); } catch (lg) {}
@@ -85,14 +88,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var byKey = {}, order = [], out = [], no = 1;
         (entries || []).forEach(function (e) {
           var ctys = [];
-          if (Array.isArray(e.countries)) ctys = e.countries.slice();
-          else if (Array.isArray(e.country)) ctys = e.country.slice();
+          if (Array.isArray(e.countries))    ctys = e.countries.slice();
+          else if (Array.isArray(e.country))  ctys = e.country.slice();
           else if (typeof e.country === 'string' && e.country.trim()) ctys = [e.country.trim()];
-          var pct = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
+          var pct  = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
           var desc = e.description || '';
           var from = e.fromDate || '';
-          var to = e.toDate || '';
-          var key = [pct, desc, from, to].join('||');
+          var to   = e.toDate   || '';
+          var key  = [pct, desc, from, to].join('||');
           if (!byKey[key]) {
             byKey[key] = { entryNo: no++, countries: [], colaPercent: pct, description: desc, fromDate: from, toDate: to };
             order.push(key);
@@ -187,7 +190,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.colaEntries = grpEntries;
           $page.variables.colaEntriesADP.data = grpEntries;
           // Cache the raw per-country rows; groupColaEntries re-groups them on the next load.
-          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch (e) { }
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
         } else {
           try {
             var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);

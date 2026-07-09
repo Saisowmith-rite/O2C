@@ -166,7 +166,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             rrcRate: num(ln.rrcUnitRate) || 0,
             revenueCalcFrom: ln.revenueCalcFrom || null,
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
-            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
+            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0, pct: num(t.unitRateChangePct) }; }),
             months: lineMonthKeys,
             monthLabels: lineMonthLabels,
             monthly: monthly,

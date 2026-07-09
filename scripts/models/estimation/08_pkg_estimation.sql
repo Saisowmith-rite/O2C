@@ -96,6 +96,14 @@ CREATE OR REPLACE PACKAGE pkg_oc_estimation AS
     p_new_model     IN VARCHAR2 DEFAULT NULL
   ) RETURN NUMBER;
 
+  -- Public version-lock guard for use by the section write handlers (RLS, OCR,
+  -- GI, Volume, Adjust, …). Raises -20105 when the estimation is a superseded
+  -- version (is_latest='N') and -20101 when its status is not editable, so that
+  -- every child-entity write path enforces the same lock as the header, not
+  -- just the detail page. No-op (returns cleanly) when the estimation is
+  -- editable.
+  PROCEDURE assert_editable(p_estimation_id IN NUMBER);
+
 END pkg_oc_estimation;
 /
 SHOW ERRORS
@@ -196,6 +204,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
         'Estimation ' || p_estimation_id || ' is ' || v_status || ' — cannot modify.');
     END IF;
   END guard_editable;
+
+  -- Public wrapper over guard_editable so ORDS section write handlers (which
+  -- cannot see the private proc) can enforce the version lock server-side.
+  PROCEDURE assert_editable(p_estimation_id IN NUMBER) IS
+  BEGIN
+    guard_editable(p_estimation_id);
+  END assert_editable;
 
   -- ================================================================
   -- compute_vol_rev
@@ -829,15 +844,22 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           IF v_rc_status = 'Draft' THEN
             UPDATE oc_rate_card
                SET status         = 'Approved',
+                   -- Backfill L1 so a card jumped straight Draft->Approved is
+                   -- not left half-signed (only stamp if not already set).
+                   l1_approved_by = NVL(l1_approved_by, p_user),
+                   l1_approved_on = NVL(l1_approved_on, SYSTIMESTAMP),
                    l2_approved_by = p_user,
                    l2_approved_on = SYSTIMESTAMP,
                    updated_by     = p_user,
                    updated_on     = SYSTIMESTAMP
              WHERE rate_card_id   = v_rc_id;
 
+            -- 'ApproveL2' is the valid chk_oc_rca_action value for a final
+            -- approval. 'AutoApproved' is not in the constraint's allowed set
+            -- and raises ORA-02290, rolling back the whole L2 approval.
             INSERT INTO oc_rate_card_approval (
               rate_card_id, action, prev_status, new_status, performed_by, comments)
-            VALUES (v_rc_id, 'AutoApproved', 'Draft', 'Approved', p_user,
+            VALUES (v_rc_id, 'ApproveL2', 'Draft', 'Approved', p_user,
                     'Auto-approved with estimation ' || v_est.estimation_number);
           END IF;
         END IF;
@@ -956,13 +978,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     -- ---- Copy header ------------------------------------------
     -- When the model changes, drop the linked rate card (it is model-specific and
     -- must be re-linked to a rate card of the new model).
+    -- Carry the source estimation_number forward: all versions of one estimation
+    -- share the same human-facing number (EST-YYYY-NNNNNN); only version_no differs.
+    -- Passing it explicitly stops trg_oc_est_number from minting a new number.
     INSERT INTO oc_estimation (
+      estimation_number,
       estimation_name, client_id, opportunity_name, opportunity_id,
       contract_number, project_id, model, currency_code, rate_card_id,
       start_date, end_date, transition_end_date,
       version_no, is_latest, parent_estimation_id, status,
       notes, created_by
     ) VALUES (
+      v_src.estimation_number,
       v_src.estimation_name, v_src.client_id, v_src.opportunity_name, v_src.opportunity_id,
       v_src.contract_number, v_src.project_id, v_model, v_src.currency_code,
       CASE WHEN v_model != v_src.model THEN NULL ELSE v_src.rate_card_id END,
@@ -986,18 +1013,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     -- ---- Copy RLS lines ---------------------------------------
     FOR src IN (SELECT * FROM oc_est_rls_line
                  WHERE estimation_id = p_estimation_id ORDER BY line_no) LOOP
+      -- Copy every data column. role_name is NOT NULL, and grade/description/
+      -- client_role_name/city/base_bill_rate_per_hr were added to the table by
+      -- later features — omitting any of them either violates NOT NULL
+      -- (ORA-01400 on role_name) or silently drops data on the copy.
       INSERT INTO oc_est_rls_line (
-        estimation_id, line_no, role_id, client_role_id, resource_type,
-        client_interview, billing_status, country_id,
+        estimation_id, line_no, role_id, role_name, grade, description,
+        client_role_id, client_role_name, resource_type,
+        client_interview, billing_status, country_id, city,
         resource_count, allocation_pct, billable_hrs_per_day, utilization_pct,
-        bill_rate_per_hr, corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
+        bill_rate_per_hr, base_bill_rate_per_hr,
+        corp_rate_per_hr, cost_rate_per_hr, contractor_cost_per_hr,
         eff_start_date, transition_end_date, eff_end_date,
         rc_labor_line_id, is_active, created_by
       ) VALUES (
-        v_new_id, src.line_no, src.role_id, src.client_role_id, src.resource_type,
-        src.client_interview, src.billing_status, src.country_id,
+        v_new_id, src.line_no, src.role_id, src.role_name, src.grade, src.description,
+        src.client_role_id, src.client_role_name, src.resource_type,
+        src.client_interview, src.billing_status, src.country_id, src.city,
         src.resource_count, src.allocation_pct, src.billable_hrs_per_day, src.utilization_pct,
-        src.bill_rate_per_hr, src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
+        src.bill_rate_per_hr, src.base_bill_rate_per_hr,
+        src.corp_rate_per_hr, src.cost_rate_per_hr, src.contractor_cost_per_hr,
         src.eff_start_date, src.transition_end_date, src.eff_end_date,
         src.rc_labor_line_id, src.is_active, p_user
       ) RETURNING line_id INTO v_new_line_id;

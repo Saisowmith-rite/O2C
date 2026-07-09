@@ -352,6 +352,7 @@ BEGIN
 DECLARE
   l_user VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   pkg_oc_estimation.save_estimation(:id, NVL(l_user,'system'));
   HTP.P('{"status":"saved","estimationId":' || :id || '}');
 EXCEPTION WHEN OTHERS THEN
@@ -521,6 +522,37 @@ BEGIN
         FROM oc_estimation_history
        WHERE estimation_id = :id
        ORDER BY history_id DESC
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- VERSIONS  GET /oc/estimations/:id/versions
+--   All version rows that share this estimation's number (the full
+--   version chain V0.001, V0.002, …). Feeds the Version History dialog.
+--   Ordered oldest → newest by row id (creation order).
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/versions');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/versions', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT e.estimation_id,
+             e.estimation_number,
+             e.version_no,
+             e.is_latest,
+             e.status,
+             e.created_by,
+             TO_CHAR(e.created_on,   'YYYY-MM-DD HH24:MI') AS created_on,
+             e.l2_approved_by,
+             TO_CHAR(e.l2_approved_on,'YYYY-MM-DD HH24:MI') AS l2_approved_on
+        FROM oc_estimation e
+       WHERE e.estimation_number = (
+               SELECT estimation_number FROM oc_estimation WHERE estimation_id = :id)
+       ORDER BY e.estimation_id
     ]');
   COMMIT;
 END;
@@ -749,6 +781,7 @@ BEGIN
     p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_rls_line SET is_active='N', updated_on=SYSTIMESTAMP
    WHERE line_id=:line_id AND estimation_id=:id;
   IF SQL%ROWCOUNT=0 THEN :status_code:=404; HTP.P('{"error":"RLS line not found"}');
@@ -803,6 +836,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -941,6 +975,7 @@ DECLARE
   l_year     NUMBER;
   l_month    NUMBER;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   -- Resolve cost_type_id by name; auto-create entry if not seeded
   BEGIN
     SELECT cost_type_id INTO l_type_id FROM oc_est_cost_type
@@ -1026,6 +1061,7 @@ BEGIN
     p_source => q'~
 DECLARE l_rows NUMBER;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_other_cost
      SET is_active = 'N', updated_on = SYSTIMESTAMP
    WHERE cost_id = :cost_id AND estimation_id = :id;
@@ -1083,6 +1119,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1161,6 +1198,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
@@ -1246,6 +1284,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1319,6 +1358,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.rows[*]' COLUMNS (

@@ -45,6 +45,12 @@
       </span>
     </oj-bind-if>
 
+    <!-- LATEST tag: only once the estimation has loaded (version_no present) AND
+         it is the latest version — avoids flashing on before the load resolves. -->
+    <oj-bind-if test="[[ $variables.estimation && $variables.estimation.version_no && $variables.estIsLatest ]]">
+      <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
+    </oj-bind-if>
+
     <div style="flex:1;"></div>
 
     <!-- Action buttons -->
@@ -105,6 +111,7 @@
                style="--oj-button-outlined-chrome-border-color:rgba(255,255,255,0.6); --oj-button-outlined-chrome-color:#fff;"
                on-oj-action="[[ function(){
                  $page.variables.versionHistoryDialogOpen = true;
+                 $page.variables.versionHistoryTrigger = ($page.variables.versionHistoryTrigger||0)+1;
                } ]]"></oj-button>
 
   </div>
@@ -219,7 +226,7 @@
                 <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
                       on-click="[[ function(){ $page.variables.rmdNavTrigger = ($page.variables.rmdNavTrigger || 0) + 1; } ]]">View ↗</span>
               </oj-bind-if>
-              <oj-bind-if test="[[ !$variables.estRateCardLinked ]]">
+              <oj-bind-if test="[[ !$variables.estRateCardLinked && $variables.estIsLatest ]]">
                 <span style="font-size:11px; color:#0572CE; cursor:pointer; text-decoration:underline; white-space:nowrap; display:inline-block; margin-top:4px;"
                       title="Create a Rate Card / Revenue Model Definition to proceed"
                       on-click="[[ function(){ $page.variables.rcCreateNavTrigger = ($page.variables.rcCreateNavTrigger || 0) + 1; } ]]">+ Create</span>
@@ -444,10 +451,11 @@
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
 
-        <!-- Calculation Breakdown card hidden per request. -->
-        <oj-bind-if test="[[ false ]]">
-        <div style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
-             on-click="[[ function(){ $page.variables.cbdNavTrigger = ($page.variables.cbdNavTrigger || 0) + 1; } ]]">
+        <div :style.opacity="[[ $variables.rlsCount > 0 ? 1 : 0.45 ]]"
+             :style.pointerEvents="[[ $variables.rlsCount > 0 ? 'auto' : 'none' ]]"
+             :style.filter="[[ $variables.rlsCount > 0 ? 'none' : 'grayscale(0.4)' ]]"
+             style="background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:box-shadow 0.2s;"
+             on-click="[[ function(){ if(!$page.variables.estRateCardLinked || !($page.variables.rlsCount > 0)) return; $page.variables.cbdNavTrigger = ($page.variables.cbdNavTrigger || 0) + 1; } ]]">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
               <span class="oj-ux-ico-analytics" style="font-size:18px; color:#64748B;"></span>
@@ -457,7 +465,6 @@
           </div>
           <span class="oj-ux-ico-chevron-right" style="color:#94A3B8; font-size:16px;"></span>
         </div>
-        </oj-bind-if>
 
       </div>
       </div><!-- /rate-card gate wrapper -->
@@ -565,8 +572,52 @@
   <oj-dialog drag-affordance="title-bar" initial-visibility="show" dialog-title="Version History" style="min-width:520px;"
              cancel-behavior="icon"
              on-oj-close="[[ function(){ $page.variables.versionHistoryDialogOpen = false; } ]]">
-    <div slot="body" style="padding:16px;">
-      <p style="color:#64748B; font-size:13px; margin:0;">Version history for this estimation will be shown here.</p>
+    <div slot="body" style="padding:12px 16px;">
+      <p style="color:#64748B; font-size:13px; margin:0 0 12px;">
+        All versions share the same estimation number. Only the latest version is editable; earlier versions are locked snapshots.
+      </p>
+      <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
+        <div style="display:grid; grid-template-columns:1fr 1.2fr 1.4fr 90px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+          <div style="padding:8px 12px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Version</div>
+          <div style="padding:8px 12px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Status</div>
+          <div style="padding:8px 12px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Created</div>
+          <div style="padding:8px 12px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px; text-align:center;">Open</div>
+        </div>
+        <oj-bind-for-each data="[[ $variables.estVersions ]]">
+          <template data-oj-as="ver">
+            <div style="display:grid; grid-template-columns:1fr 1.2fr 1.4fr 90px; border-bottom:1px solid #F1F5F9; align-items:center;">
+              <div style="padding:8px 12px; font-size:13px; font-weight:600; color:#0F172A;">
+                <oj-bind-text value="[[ ver.data.version_no ]]"></oj-bind-text>
+                <oj-bind-if test="[[ ver.data.is_latest === 'Y' ]]">
+                  <span style="margin-left:6px; font-size:10px; font-weight:700; color:#166534; background:#DCFCE7; border-radius:4px; padding:1px 6px;">LATEST</span>
+                </oj-bind-if>
+                <oj-bind-if test="[[ ver.data.isCurrent ]]">
+                  <span style="margin-left:6px; font-size:10px; font-weight:700; color:#1E40AF; background:#DBEAFE; border-radius:4px; padding:1px 6px;">VIEWING</span>
+                </oj-bind-if>
+              </div>
+              <div style="padding:8px 12px; font-size:13px; color:#374151;"><oj-bind-text value="[[ ver.data.status ]]"></oj-bind-text></div>
+              <div style="padding:8px 12px; font-size:12px; color:#64748B;">
+                <oj-bind-text value="[[ ver.data.created_on ]]"></oj-bind-text>
+                <oj-bind-if test="[[ ver.data.created_by ]]"><span> · </span><oj-bind-text value="[[ ver.data.created_by ]]"></oj-bind-text></oj-bind-if>
+              </div>
+              <div style="padding:6px 12px; text-align:center;">
+                <oj-bind-if test="[[ !ver.data.isCurrent ]]">
+                  <oj-button chroming="borderless" display="all" label="Open"
+                             on-oj-action="[[ function(){
+                               $page.variables.openVersionId = ver.data.estimation_id;
+                               $page.variables.openVersionTrigger = ($page.variables.openVersionTrigger||0)+1;
+                             } ]]">
+                    <span slot="startIcon" class="oj-ux-ico-open-in-tab"></span>
+                  </oj-button>
+                </oj-bind-if>
+              </div>
+            </div>
+          </template>
+        </oj-bind-for-each>
+        <oj-bind-if test="[[ !$variables.estVersions || $variables.estVersions.length === 0 ]]">
+          <div style="padding:16px; font-size:13px; color:#94A3B8;">No versions found.</div>
+        </oj-bind-if>
+      </div>
     </div>
     <div slot="footer">
       <oj-button label="Close" on-oj-action="[[ function(){ $page.variables.versionHistoryDialogOpen = false; } ]]"></oj-button>

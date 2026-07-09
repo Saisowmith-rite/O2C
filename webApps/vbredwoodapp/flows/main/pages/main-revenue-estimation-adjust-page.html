@@ -11,7 +11,7 @@
 
     <span title="Back to Estimation"
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
-          on-click="[[ function(){ history.back(); } ]]">&#8592;</span>
+          on-click="[[ function(){ $page.variables.backTrigger = ($page.variables.backTrigger||0)+1; } ]]">&#8592;</span>
 
     <div style="flex:1;"></div>
 
@@ -21,6 +21,14 @@
       </span>
     </oj-bind-if>
 
+    <oj-bind-if test="[[ $variables.versionNo ]]">
+      <span style="display:inline-block; background:rgba(255,255,255,0.25); color:#fff; font-size:11px; font-weight:700; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.5);">
+        <oj-bind-text value="[[ $variables.versionNo ]]"></oj-bind-text>
+      </span>
+    </oj-bind-if>
+    <oj-bind-if test="[[ $variables.versionNo && $variables.estIsLatest ]]">
+      <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
+    </oj-bind-if>
     <oj-bind-if test="[[ $variables.estimationStatus ]]">
       <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
         <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
@@ -91,6 +99,14 @@
       </div>
     </oj-bind-if>
 
+    <!-- Locked-version banner: shown when viewing a superseded (non-latest) version -->
+    <oj-bind-if test="[[ !$variables.isFetching && !$variables.estIsLatest ]]">
+      <div style="margin-top:16px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:6px;">
+        <span class="oj-ux-ico-lock-locked" style="color:#B45309;"></span>
+        <span style="font-size:13px; color:#854D0E;">This is a <strong>superseded version</strong> — locked. Open the latest version to make changes.</span>
+      </div>
+    </oj-bind-if>
+
     <!-- ADJUST REVENUE CARD — same for all models -->
     <oj-bind-if test="[[ !$variables.isFetching ]]">
       <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
@@ -107,7 +123,7 @@
         <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:16px;">
           <oj-input-number label-hint="Adjusted Revenue"
             value="{{ $variables.adjustedRevenue }}"
-            readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+            readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 || !$variables.estIsLatest ]]"
             min="0" placeholder="Enter desired revenue"></oj-input-number>
           <oj-input-text label-hint="Discount %"
             value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"
@@ -117,7 +133,7 @@
             readonly="true"></oj-input-text>
         </oj-form-layout>
 
-        <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
+        <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 && $variables.estIsLatest ]]">
           <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
             <oj-button label="Save" chroming="callToAction"
                        disabled="[[ !($variables.adjustedRevenue > 0) ]]"
