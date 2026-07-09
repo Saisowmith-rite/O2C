@@ -3,6 +3,52 @@
 define([], () => {
   'use strict';
 
+  /* Derive each ARC/RRC tier's volume band from its % Change, since the Rate
+     Card screen never captures an explicit Volume From/To for tiers (from/to
+     always arrive null here). % Change is validated at save time to be a
+     whole multiple of Upside %/Downside %, so tier N covers the Nth
+     baseline-width band beyond the deadband boundary. Mirrors
+     pkg_oc_calc.compute_flat_tier_db in scripts/cumulative_scripts/02_packages.sql —
+     keep both in sync if this changes. */
+  function deriveTierBands(tiers, baseline, upPct, dnPct, vUp, vLo, useBLVol, rate) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var maxArcPct = null, maxRrcPct = null;
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC') maxArcPct = (maxArcPct == null) ? t.pct : Math.max(maxArcPct, t.pct);
+      else if (dir === 'RRC') maxRrcPct = (maxRrcPct == null) ? t.pct : Math.max(maxRrcPct, t.pct);
+    });
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC' && upPct > 0) {
+        var width = baseline * upPct / 100;
+        var n = Math.round(t.pct / upPct);
+        if (n >= 1) {
+          t.from = vUp + (n - 1) * width + 1;
+          if (t.pct !== maxArcPct) t.to = vUp + n * width;
+        }
+      } else if (dir === 'RRC' && dnPct > 0) {
+        var widthR = baseline * dnPct / 100;
+        var nR = Math.round(t.pct / dnPct);
+        if (nR >= 1) {
+          t.to = vLo - (nR - 1) * widthR;
+          t.from = (t.pct === maxRrcPct) ? 1 : (vLo - nR * widthR + 1);
+        }
+      }
+    });
+    /* When counting from Baseline Volume, the zone between baseline and the
+       boundary itself -- normally "free" inside the deadband -- must now be
+       billed/credited at the plain Rate. Synthesize it as an extra tier. */
+    if (useBLVol) {
+      var gapArcWidth = vUp - baseline, gapRrcWidth = baseline - vLo;
+      list.push({ direction: 'ARC', from: baseline + 1, to: vUp, unitRate: rate, amount: Math.round(gapArcWidth * rate * 100) / 100 });
+      list.push({ direction: 'RRC', from: vLo + 1, to: baseline, unitRate: rate, amount: Math.round(gapRrcWidth * rate * 100) / 100 });
+    }
+    return list;
+  }
+
   class MainRevenueEstimationVolumePage {
 
     formatCurrency(amount, currencyCode) {
@@ -308,27 +354,36 @@ define([], () => {
         return mbg(r2(base + adj));
       }
 
-      /* ── Flat + Tier deadband (Tier Based / Tier Range Based) ── */
+      /* ── Flat + Tier deadband (Tier Based / Tier Range Based) ──
+         Base is always baseline x rate (take-or-pay), same as Flat+Flat
+         deadband — matches pkg_oc_calc.compute_flat_tier_db. Tier bands are
+         derived from % Change since Volume From/To are never captured by
+         the Rate Card screen (see deriveTierBands above). */
       if (rt === 'Flat' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
-        var rcf2  = line.revenueCalcFrom || 'Deadband';
+        var useBLVol2 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp2  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo2  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var base2 = r2(v * (line.rate || 0));
+        var base2 = r2((line.baseline || 0) * (line.rate || 0));
         if (v >= vLo2 && v <= vUp2) return mbg(base2);
         var isArc2 = v > vUp2;
-        var ref2   = isArc2 ? (rcf2 === 'Baseline' ? (line.baseline || 0) : vUp2)
-                            : (rcf2 === 'Baseline' ? (line.baseline || 0) : vLo2);
-        var off2   = isArc2 ? v - ref2 : ref2 - v;
         var adj2   = 0;
         var range2 = dt === 'Tier Range Based';
-        (line.tiers || []).forEach(function (t) {
+        var bands2 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, vUp2, vLo2, useBLVol2, line.rate || 0);
+        bands2.forEach(function (t) {
           if ((isArc2 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
-          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off2 : t.to;
-          if (off2 < fr) return;
-          var u = Math.min(off2, to) - fr + 1;
-          if (u <= 0) return;
-          var tr = range2 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
-          adj2 += isArc2 ? tr : -tr;
+          if (t.from == null) return;
+          if (isArc2) {
+            var effTo = t.to != null ? t.to : v;
+            if (v < t.from) return;
+            var u = Math.min(v, effTo) - t.from + 1;
+            if (u <= 0) return;
+            adj2 += range2 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
+          } else {
+            var effToR = t.to != null ? t.to : vLo2;
+            var uR = Math.min(effToR, vLo2) - Math.max(v, t.from - 1);
+            if (uR <= 0) return;
+            adj2 -= range2 ? r2(t.amount || 0) : r2(uR * (t.unitRate || 0));
+          }
         });
         return mbg(r2(base2 + adj2));
       }
@@ -368,26 +423,34 @@ define([], () => {
         return mbg(r2((line.fixedAmount || 0) + adj5));
       }
 
-      /* ── Fixed Amount + Tier deadband ── */
+      /* ── Fixed Amount + Tier deadband ──
+         Tier bands are derived from % Change since Volume From/To are never
+         captured by the Rate Card screen (see deriveTierBands above). No
+         Baseline-Volume gap synthesis here -- Fixed Amount has no per-unit
+         Rate to bill that zone at (see compute_fixed_tier_db comment). */
       if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
-        var rcf6  = line.revenueCalcFrom || 'Deadband';
         var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo6  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
         if (v >= vLo6 && v <= vUp6) return mbg(r2(line.fixedAmount || 0));
         var isArc6 = v > vUp6;
-        var ref6   = isArc6 ? (rcf6 === 'Baseline' ? (line.baseline || 0) : vUp6)
-                             : (rcf6 === 'Baseline' ? (line.baseline || 0) : vLo6);
-        var off6   = isArc6 ? v - ref6 : ref6 - v;
         var adj6   = 0;
         var range6 = dt === 'Tier Range Based';
-        (line.tiers || []).forEach(function (t) {
+        var bands6 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, vUp6, vLo6);
+        bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
-          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off6 : t.to;
-          if (off6 < fr) return;
-          var u = Math.min(off6, to) - fr + 1;
-          if (u <= 0) return;
-          var tr = range6 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
-          adj6 += isArc6 ? tr : -tr;
+          if (t.from == null) return;
+          if (isArc6) {
+            var effTo6 = t.to != null ? t.to : v;
+            if (v < t.from) return;
+            var u6 = Math.min(v, effTo6) - t.from + 1;
+            if (u6 <= 0) return;
+            adj6 += range6 ? r2(t.amount || 0) : r2(u6 * (t.unitRate || 0));
+          } else {
+            var effToR6 = t.to != null ? t.to : vLo6;
+            var uR6 = Math.min(effToR6, vLo6) - Math.max(v, t.from - 1);
+            if (uR6 <= 0) return;
+            adj6 -= range6 ? r2(t.amount || 0) : r2(uR6 * (t.unitRate || 0));
+          }
         });
         return mbg(r2((line.fixedAmount || 0) + adj6));
       }

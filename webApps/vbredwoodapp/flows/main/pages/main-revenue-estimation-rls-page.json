@@ -217,6 +217,7 @@
 
     "masterCorpRolesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
     "corpRateMasterRaw":  { "type": "any[]", "defaultValue": [], "input": "none" },
+    "conversionFactorsRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
     "rcClientRolesRaw":   { "type": "any[]", "defaultValue": [], "input": "none" },
 
     "newRls_resCountNum":   { "type": "number",  "defaultValue": 1,     "input": "none" },

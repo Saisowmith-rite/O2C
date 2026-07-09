@@ -88,14 +88,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var byKey = {}, order = [], out = [], no = 1;
         (entries || []).forEach(function (e) {
           var ctys = [];
-          if (Array.isArray(e.countries)) ctys = e.countries.slice();
-          else if (Array.isArray(e.country)) ctys = e.country.slice();
+          if (Array.isArray(e.countries))    ctys = e.countries.slice();
+          else if (Array.isArray(e.country))  ctys = e.country.slice();
           else if (typeof e.country === 'string' && e.country.trim()) ctys = [e.country.trim()];
-          var pct = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
+          var pct  = (e.colaPercent !== undefined && e.colaPercent !== null) ? e.colaPercent : null;
           var desc = e.description || '';
           var from = e.fromDate || '';
-          var to = e.toDate || '';
-          var key = [pct, desc, from, to].join('||');
+          var to   = e.toDate   || '';
+          var key  = [pct, desc, from, to].join('||');
           if (!byKey[key]) {
             byKey[key] = { entryNo: no++, countries: [], colaPercent: pct, description: desc, fromDate: from, toDate: to };
             order.push(key);
@@ -190,7 +190,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.colaEntries = grpEntries;
           $page.variables.colaEntriesADP.data = grpEntries;
           // Cache the raw per-country rows; groupColaEntries re-groups them on the next load.
-          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch (e) { }
+          try { localStorage.setItem('oc_colaEntries_' + rcId, JSON.stringify(d.colaEntries)); } catch(e) {}
         } else {
           try {
             var storedSS = sessionStorage.getItem('oc_colaEntries_' + rcId);
