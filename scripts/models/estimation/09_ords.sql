@@ -1127,6 +1127,7 @@ BEGIN
              v.item_id, ci.item_name,
              v.unit_id, cu.unit_name,
              v.rate_card_line_id,
+             v.monthly_estimated_volume,
              rcl.rate_type, rcl.baseline_volume, rcl.rate AS flat_rate,
              rcl.fixed_amount, rcl.deadband_applicable, rcl.deadband_type,
              v.is_active
@@ -1163,10 +1164,12 @@ BEGIN
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
-        line_no          NUMBER PATH '$.lineNo',
-        item_id          NUMBER PATH '$.itemId',
-        unit_id          NUMBER PATH '$.unitId',
-        rate_card_line_id NUMBER PATH '$.rateCardLineId'
+        line_no           NUMBER PATH '$.lineNo',
+        item_id           NUMBER PATH '$.itemId',
+        unit_id           NUMBER PATH '$.unitId',
+        rate_card_line_id NUMBER PATH '$.rateCardLineId',
+        monthly_est_vol   NUMBER PATH '$.monthlyEstimatedVolume',
+        has_mev           VARCHAR2(5) EXISTS PATH '$.monthlyEstimatedVolume'
       )) jt
   ) LOOP
     MERGE INTO oc_est_vol_line dest
@@ -1176,11 +1179,18 @@ BEGIN
       item_id           = NVL(rec.item_id,           dest.item_id),
       unit_id           = NVL(rec.unit_id,           dest.unit_id),
       rate_card_line_id = NVL(rec.rate_card_line_id, dest.rate_card_line_id),
+      -- written only when the key is present: explicit null clears the value,
+      -- payloads that omit monthlyEstimatedVolume leave the stored value untouched
+      monthly_estimated_volume = CASE WHEN rec.has_mev = 'true'
+                                      THEN rec.monthly_est_vol
+                                      ELSE dest.monthly_estimated_volume END,
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
-      estimation_id, line_no, item_id, unit_id, rate_card_line_id, created_by
+      estimation_id, line_no, item_id, unit_id, rate_card_line_id,
+      monthly_estimated_volume, created_by
     ) VALUES (
-      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id, l_user
+      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id,
+      rec.monthly_est_vol, l_user
     );
     l_cnt := l_cnt + 1;
   END LOOP;
@@ -1671,6 +1681,7 @@ BEGIN
              vm.line_id,
              vl.line_no,
              vl.rate_card_line_id,
+             vl.monthly_estimated_volume,
              vm.period_year,
              vm.period_month,
              vm.month_index,

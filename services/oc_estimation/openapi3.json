@@ -828,7 +828,8 @@
               "item_name":         { "type": "string" },
               "unit_id":           { "type": "integer" },
               "unit_name":         { "type": "string" },
-              "rate_card_line_id": { "type": "integer" }
+              "rate_card_line_id": { "type": "integer" },
+              "monthly_estimated_volume": { "type": "number" }
             }
           }}
         }
@@ -942,7 +943,9 @@
               "line_id":           { "type": "integer" },
               "period_year":       { "type": "integer" },
               "period_month":      { "type": "integer" },
-              "est_volume":        { "type": "number" }
+              "est_volume":        { "type": "number" },
+              "est_revenue":       { "type": "number" },
+              "monthly_estimated_volume": { "type": "number" }
             }
           }}
         }

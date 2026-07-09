@@ -41,6 +41,11 @@ define([], () => {
           if (m.v != null) { hasAnyVol = true; totalVol += Number(m.v); }
         });
         var monthCount = (line.months || []).length;
+        var firstV = ((line.monthly || {})[(line.months || [])[0]] || {}).v;
+        var allSame = firstV != null && (line.months || []).every(function (mk) {
+          var mv = line.monthly[mk] || {};
+          return mv.v != null && Number(mv.v) === Number(firstV);
+        });
         return {
           line_id: line.line_id,
           line_idx: i,
@@ -49,6 +54,7 @@ define([], () => {
           baseline_total: line.baseline || 0,
           est_volume: (ev == null ? null : Number(ev)),
           mixed_volumes: (ev == null && hasAnyVol),
+          months_differ: (hasAnyVol && !allSame),
           avg_volume: (hasAnyVol && monthCount) ? Math.round(totalVol / monthCount) : null,
           total_est_revenue: total
         };
@@ -101,6 +107,7 @@ define([], () => {
         var map = {};
         (volLines || []).forEach(function (line) {
           map[line.line_id] = {};
+          if (line.uniformVolume != null) map[line.line_id].__uniform = line.uniformVolume;
           (line.months || []).forEach(function (mk) {
             var m = line.monthly[mk];
             if (m && m.v != null) map[line.line_id][mk] = { v: m.v, m: !!m.m };
@@ -119,6 +126,10 @@ define([], () => {
         var map = {};
         try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
         map[lineId] = map[lineId] || {};
+        /* __uniform remembers the value the user typed in the list cell, so the
+           list keeps displaying it after month-wise edits and after Save+reload.
+           Month keys are YYYY-MM strings, so this key can never collide. */
+        if (v != null) map[lineId].__uniform = v; else delete map[lineId].__uniform;
         (months || []).forEach(function(m) {
           var mk = (m && typeof m === 'object' && m.key) ? m.key : String(m);
           if (v != null) map[lineId][mk] = { v: v, r: (rev != null ? rev : null), m: false };
@@ -141,6 +152,18 @@ define([], () => {
         window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
         console.log('[saveMonthToSession] lineId:', lineId, '| mk:', monthKey, '| v:', v, '| r:', rev);
       } catch (e) { console.warn('[saveMonthToSession] error:', e); }
+    }
+
+    /* Update only the remembered typed-uniform value (__uniform) for one line,
+       leaving the per-month entries untouched. */
+    saveUniformMarkerToSession(estId, lineId, v) {
+      try {
+        var map = {};
+        try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
+        if (!map[lineId]) map[lineId] = {};
+        if (v != null) map[lineId].__uniform = v; else delete map[lineId].__uniform;
+        window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
+      } catch (e) { /* sessionStorage unavailable — non-fatal */ }
     }
 
     // ── Revenue Calculation Engine ─────────────────────────────────────────────
