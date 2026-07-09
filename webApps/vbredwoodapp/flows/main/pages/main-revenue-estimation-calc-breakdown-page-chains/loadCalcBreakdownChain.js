@@ -138,6 +138,41 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     return list;
   }
 
+  /* Derive each ARC/RRC tier's volume band by ORDER (tierNo), not by dividing
+     % Change by Upside/Downside % -- used for Fixed Amount + Tier deadband
+     only. Fixed Amount has no per-unit Rate to auto-bill the baseline-to-
+     boundary gap at (unlike Flat Rate, see deriveTierBands above), so under
+     Revenue Calc From = Baseline Volume the user adds an extra leading tier
+     to cover it -- and that tier's % Change commonly duplicates the next
+     tier's (e.g. both "10%"), which breaks % Change-based positioning (both
+     would map to the same band). Ordering by tierNo sidesteps that entirely.
+     Mirrors pkg_oc_calc.compute_fixed_tier_db and main-revenue-estimation-
+     volume-page.js's deriveFixedTierBands -- keep all three in sync. */
+  function deriveFixedTierBands(tiers, baseline, upPct, dnPct, vUp, vLo) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, tierNo: t.tierNo, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var arc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'ARC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    var rrc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'RRC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    if (upPct > 0) {
+      var width = baseline * upPct / 100;
+      arc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.from = vUp + (k - 1) * width + 1;
+        if (k !== arc.length) t.to = vUp + k * width;
+      });
+    }
+    if (dnPct > 0) {
+      var widthR = baseline * dnPct / 100;
+      rrc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.to = vLo - (k - 1) * widthR;
+        t.from = (k === rrc.length) ? 1 : (vLo - k * widthR + 1);
+      });
+    }
+    return list;
+  }
+
   /* Extended billing engine — covers all 18 rate-type × deadband scenarios */
   function computeVolDetail(line, volume) {
     var rateType = (line.rateType || 'Flat').trim();
@@ -214,7 +249,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       /* Adjustment start points differ by calc basis */
       var arcStart = useBLVol ? baseline : vup; // ARC: from baseline (BLVol) or from vUp (DBVol)
       var rrcStart = useBLVol ? baseline : vlo; // RRC: from baseline (BLVol) or from vLo (DBVol)
-      var derivedTiers = deriveTierBands(line.tiers, baseline, line.upPct || 0, line.dnPct || 0, vup, vlo, useBLVol, line.rate || 0);
+      /* Fixed Amount has no per-unit Rate to auto-bill the Baseline-to-
+         boundary gap at, so it uses order (tierNo) based positioning instead
+         of % Change division -- see deriveFixedTierBands above. */
+      var derivedTiers = rateType === 'Fixed Amount'
+        ? deriveFixedTierBands(line.tiers, baseline, line.upPct || 0, line.dnPct || 0, useBLVol ? baseline : vup, useBLVol ? baseline : vlo)
+        : deriveTierBands(line.tiers, baseline, line.upPct || 0, line.dnPct || 0, vup, vlo, useBLVol, line.rate || 0);
 
       if (zone === 'ARC') {
         var excess = rnd(vol - arcStart);
@@ -721,7 +761,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 mbgApplicable:      ln.mbgApplicable || 'No',
                 mbg:                num(ln.mbgAmount),
                 slabs:              (ln.slabs || []).map(function(s) { return { from: num(s.volumeFrom), to: s.volumeTo != null ? Number(s.volumeTo) : null, rate: num(s.slabRate) }; }),
-                tiers:              (ln.tiers || []).map(function(t) { return { direction: t.direction, from: t.volumeFrom != null ? Number(t.volumeFrom) : null, to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount), pct: t.unitRateChangePct != null ? Number(t.unitRateChangePct) : null }; })
+                tiers:              (ln.tiers || []).map(function(t) { return { direction: t.direction, tierNo: t.tierNo != null ? Number(t.tierNo) : null, from: t.volumeFrom != null ? Number(t.volumeFrom) : null, to: t.volumeTo != null ? Number(t.volumeTo) : null, unitRate: num(t.tierUnitRate), amount: num(t.tierAmount), pct: t.unitRateChangePct != null ? Number(t.unitRateChangePct) : null }; })
               };
               var savedLine = saved[lineId] || {};
               var itemTotal = 0;
