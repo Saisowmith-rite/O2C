@@ -2691,16 +2691,6 @@ BEGIN
       JOIN oc_rc_vol_line_location loc ON loc.line_id = ol.line_id
      WHERE ol.rate_card_id = :id;
 
-  ELSIF l_src.revenue_model = 'Labor / T&M' THEN
-    INSERT INTO oc_rc_labor_line (
-      rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-      country, uom, uom_bill_rate, bill_rate_per_hour,
-      effective_start_date, effective_end_date, created_by, created_on)
-    SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
-           country, uom, uom_bill_rate, bill_rate_per_hour,
-           effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
-      FROM oc_rc_labor_line WHERE rate_card_id = :id;
-
   ELSIF l_src.revenue_model = 'Capacity' THEN
     INSERT INTO oc_rc_milestone (
       rate_card_id, line_no, milestone_name, target_date,
@@ -2719,6 +2709,24 @@ BEGIN
            percent_of_total, accrual_status, l_user, SYSTIMESTAMP
       FROM oc_rc_milestone WHERE rate_card_id = :id;
   END IF;
+
+  -- Labour rates exist on every model: primary lines on Labor / T&M cards,
+  -- Labour Rates tab on Volume / Capacity / Milestone cards — copy them
+  -- regardless of revenue model.
+  INSERT INTO oc_rc_labor_line (
+    rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+    country, uom, uom_bill_rate, bill_rate_per_hour,
+    effective_start_date, effective_end_date, created_by, created_on)
+  SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
+         country, uom, uom_bill_rate, bill_rate_per_hour,
+         effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
+    FROM oc_rc_labor_line WHERE rate_card_id = :id;
+
+  -- Per-rate-card UOM billable-hours overrides feed the bill_rate_per_hour
+  -- derivation when labour lines are edited later — copy them with the card.
+  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by, created_on)
+  SELECT l_new, country, billable_hours, l_user, SYSTIMESTAMP
+    FROM oc_rc_uom_billable WHERE rate_card_id = :id;
 
   INSERT INTO oc_rate_card_approval (rate_card_id, action, prev_status, new_status, performed_by, comments)
   VALUES (l_new, 'Copy', NULL, 'Draft', l_user, 'Copied from rate_card_id=' || :id);
