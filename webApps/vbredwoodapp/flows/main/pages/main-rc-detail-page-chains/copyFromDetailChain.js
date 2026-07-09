@@ -43,10 +43,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (newId) {
-          await Actions.navigateToPage(context, {
-            page: 'main-rc-detail',
-            params: { rateCardId: newId }
-          });
+          /* navigateToPage to the current page is a no-op in VB (the router
+             never re-enters main-rc-detail), so switch the page to the new
+             rate card and reload in place. */
+          $page.variables.rateCardId = newId;
+          await Actions.callChain(context, { chain: 'loadDetailPageChain' });
         } else {
           /* Copy succeeded but the response carried no ID — go to the list
              instead of loading the detail page with an undefined ID. */
