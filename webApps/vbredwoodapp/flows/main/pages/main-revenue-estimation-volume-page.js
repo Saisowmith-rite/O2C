@@ -442,16 +442,23 @@ define([], () => {
       /* ── Fixed Amount + Tier deadband ──
          Tier bands are derived from % Change since Volume From/To are never
          captured by the Rate Card screen (see deriveTierBands above). No
-         Baseline-Volume gap synthesis here -- Fixed Amount has no per-unit
-         Rate to bill that zone at (see compute_fixed_tier_db comment). */
+         separate flat-rate gap tier here -- Fixed Amount has no per-unit
+         Rate to bill that zone at. Instead, when Revenue Calc From =
+         Baseline Volume, the whole %-derived ladder is re-anchored to start
+         right after Baseline (instead of right after the deadband
+         boundary), so Tier 1 itself absorbs the baseline-to-boundary gap
+         at its own tier rate (matches pkg_oc_calc.compute_fixed_tier_db). */
       if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
+        var useBLVol6 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo6  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
         if (v >= vLo6 && v <= vUp6) return mbg(r2(line.fixedAmount || 0));
         var isArc6 = v > vUp6;
         var adj6   = 0;
         var range6 = dt === 'Tier Range Based';
-        var bands6 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, vUp6, vLo6);
+        var anchorUp6 = useBLVol6 ? (line.baseline || 0) : vUp6;
+        var anchorLo6 = useBLVol6 ? (line.baseline || 0) : vLo6;
+        var bands6 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, anchorUp6, anchorLo6);
         bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
           if (t.from == null) return;
@@ -462,8 +469,8 @@ define([], () => {
             if (u6 <= 0) return;
             adj6 += range6 ? r2(t.amount || 0) : r2(u6 * (t.unitRate || 0));
           } else {
-            var effToR6 = t.to != null ? t.to : vLo6;
-            var uR6 = Math.min(effToR6, vLo6) - Math.max(v, t.from - 1);
+            var effToR6 = t.to != null ? t.to : anchorLo6;
+            var uR6 = Math.min(effToR6, anchorLo6) - Math.max(v, t.from - 1);
             if (uR6 <= 0) return;
             adj6 -= range6 ? r2(t.amount || 0) : r2(uR6 * (t.unitRate || 0));
           }

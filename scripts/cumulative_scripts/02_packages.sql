@@ -298,12 +298,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
   -- always-NULL stored values (which made every tier apply to the full
   -- excess/shortfall and get summed). Mirrors compute_flat_tier_db.
   --
-  -- NOTE: unlike compute_flat_tier_db, this function does NOT synthesize a
-  -- Baseline-Volume gap tier -- Fixed Amount has no per-unit Rate to bill
-  -- that zone at. When Revenue Calc From = Baseline Volume, the gap zone
-  -- (Baseline+1..v_up / v_lo+1..Baseline) must still be modeled as an
-  -- explicit user-entered tier (e.g. a tier whose % Change equals the
-  -- Upside/Downside % itself), same as before this fix.
+  -- FIX (Case 4a, Baseline Volume basis): unlike compute_flat_tier_db, this
+  -- function does NOT synthesize a separate Baseline-Volume gap tier --
+  -- Fixed Amount has no per-unit Rate to bill that zone at. Instead, when
+  -- Revenue Calc From = Baseline Volume, the entire %-derived tier ladder
+  -- is re-anchored to start right after Baseline (instead of right after
+  -- the deadband boundary), so Tier 1 itself absorbs the baseline-to-
+  -- boundary gap at its own tier rate. Confirmed against the spec sheet's
+  -- Case 4a2 (Baseline Volume) numbers.
   FUNCTION compute_fixed_tier_db(
     p_volume            NUMBER,
     p_fixed             NUMBER,
@@ -364,6 +366,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
       i := v_tiers.NEXT(i);
     END LOOP;
 
+    -- Anchor the %-derived tier ladder at v_ref_arc/v_ref_rrc (baseline for
+    -- Baseline Volume basis, the deadband boundary otherwise) instead of
+    -- always v_up/v_lo -- for Baseline Volume basis this shifts Tier 1 to
+    -- start right after Baseline, so it naturally absorbs the baseline-to-
+    -- boundary gap at its own tier rate (no separate flat-rate gap tier,
+    -- since Fixed Amount has no per-unit Rate to bill that zone at).
     i := v_tiers.FIRST;
     WHILE i IS NOT NULL LOOP
       IF v_tiers(i).volume_from IS NULL AND v_tiers(i).unit_rate_change_pct IS NOT NULL THEN
@@ -371,20 +379,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
           v_width := p_baseline * p_up_pct / 100;
           v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_up_pct);
           IF v_n >= 1 THEN
-            v_tiers(i).volume_from := v_up + (v_n - 1) * v_width + 1;
+            v_tiers(i).volume_from := v_ref_arc + (v_n - 1) * v_width + 1;
             IF v_tiers(i).unit_rate_change_pct != v_max_arc_pct THEN
-              v_tiers(i).volume_to := v_up + v_n * v_width;
+              v_tiers(i).volume_to := v_ref_arc + v_n * v_width;
             END IF;
           END IF;
         ELSIF v_tiers(i).direction = 'RRC' AND NVL(p_dn_pct,0) > 0 THEN
           v_width := p_baseline * p_dn_pct / 100;
           v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_dn_pct);
           IF v_n >= 1 THEN
-            v_tiers(i).volume_to := v_lo - (v_n - 1) * v_width;
+            v_tiers(i).volume_to := v_ref_rrc - (v_n - 1) * v_width;
             IF v_tiers(i).unit_rate_change_pct = v_max_rrc_pct THEN
               v_tiers(i).volume_from := 1;
             ELSE
-              v_tiers(i).volume_from := v_lo - v_n * v_width + 1;
+              v_tiers(i).volume_from := v_ref_rrc - v_n * v_width + 1;
             END IF;
           END IF;
         END IF;
@@ -1145,6 +1153,115 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     -- V=3000: 200 Tier1 + 200 Tier2 + 400 Tier3 -> 15000-200x47.5-200x45-400x42.5=-20500, MBG floors to 12000
     v_r := compute_fixed_tier_db(3000, 15000, 4000, 10, 5, v_tiers, 'N', 'Deadband', 'Yes', 12000);
     assert_eq('Case 4a V=3000: 15000-200x47.5-200x45-400x42.5=-20500 -> MBG 12000', v_r.final_billing_amount, 12000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 4a2, Revenue Calc From = Baseline Volume: tier ladder');
+    DBMS_OUTPUT.PUT_LINE('-- re-anchored to Baseline so Tier 1 absorbs the baseline-to-');
+    DBMS_OUTPUT.PUT_LINE('-- boundary gap at its own rate. 4 ARC + 4 RRC tiers, only');
+    DBMS_OUTPUT.PUT_LINE('-- % Change set -- matches the spec sheet''s Case 4a2 exactly.');
+    v_tiers.DELETE; v_i := 0;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=0;
+      v_tiers(v_i).tier_label:='ARC Tier 0'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_unit_rate:=50;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=30;
+      v_tiers(v_i).tier_unit_rate:=40;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=40;
+      v_tiers(v_i).tier_unit_rate:=35;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=0;
+      v_tiers(v_i).tier_label:='RRC Tier 0'; v_tiers(v_i).unit_rate_change_pct:=5;
+      v_tiers(v_i).tier_unit_rate:=50;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_unit_rate:=47.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=15;
+      v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_unit_rate:=42.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+
+    -- MBG=Yes/12000 per the spec sheet's Case 4a header (shared by 4a1 and
+    -- 4a2) -- the sheet's "Total billing Amount" cell for V=3700 literally
+    -- shows the raw 250, but its own Remarks column explicitly says "since
+    -- MBG is 12,000, this should be the billing amount", exactly mirroring
+    -- the 4a1/Deadband-basis V=3700 row above (raw 10250, remark -> MBG
+    -- 12000, asserted as 12000). Same interpretation applied here.
+    -- V=4600 BLVol: Tier0[4001,4400] 400x50=20000 + Tier1[4401,4800] 200x45=9000 -> 15000+29000=44000
+    v_r := compute_fixed_tier_db(4600, 15000, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4a2 BLVol V=4600: 15000+400x50+200x45=44000',   v_r.final_billing_amount, 44000);
+
+    -- V=4900 BLVol: Tier0 400x50=20000 + Tier1 400x45=18000 + Tier2[4801,5200] 100x40=4000 -> 15000+42000=57000
+    v_r := compute_fixed_tier_db(4900, 15000, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4a2 BLVol V=4900: 15000+400x50+400x45+100x40=57000', v_r.final_billing_amount, 57000);
+
+    -- V=6000 BLVol: Tier0 20000 + Tier1 18000 + Tier2 400x40=16000 + Tier3[5201,+inf) 800x35=28000 -> 97000
+    v_r := compute_fixed_tier_db(6000, 15000, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4a2 BLVol V=6000: 15000+400x50+400x45+400x40+800x35=97000', v_r.final_billing_amount, 97000);
+
+    -- V=3700 BLVol: RRC Tier0[3801,4000] 200x50=10000 + RRC Tier1[3601,3800] 100x47.5=4750
+    -- -> 15000-14750=250, MBG floors to 12000
+    v_r := compute_fixed_tier_db(3700, 15000, 4000, 10, 5, v_tiers, 'N', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4a2 BLVol V=3700: 15000-200x50-100x47.5=250 -> MBG 12000', v_r.final_billing_amount, 12000);
+
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('-- Case 4c: Fixed Amount + Tier Range Based (bulk match --');
+    DBMS_OUTPUT.PUT_LINE('-- whichever tier the volume falls in pays its flat amount,');
+    DBMS_OUTPUT.PUT_LINE('-- not per-unit). No prior self-test coverage for this case --');
+    DBMS_OUTPUT.PUT_LINE('-- both bases verified here to work via the same tier-band');
+    DBMS_OUTPUT.PUT_LINE('-- derivation used by Case 4a/4a2 (this migration''s fix).');
+    v_tiers.DELETE; v_i := 0;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_amount:=500;         v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_amount:=1800;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=30;
+      v_tiers(v_i).tier_amount:=3000;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=5;
+      v_tiers(v_i).tier_amount:=500;         v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=2;
+      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_amount:=1800;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+    v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=3;
+      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=15;
+      v_tiers(v_i).tier_amount:=3000;        v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
+
+    -- Deadband basis (4c1): tiers anchored at v_up/v_lo (unchanged by this migration)
+    v_r := compute_fixed_tier_db(4600, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=4600: falls in ARC T1[4401,4800] -> 15000+500=15500', v_r.final_billing_amount, 15500);
+    v_r := compute_fixed_tier_db(4900, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=4900: falls in ARC T2[4801,5200] -> 15000+1800=16800', v_r.final_billing_amount, 16800);
+    v_r := compute_fixed_tier_db(6000, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=6000: falls in ARC T3[5201,+inf) -> 15000+3000=18000', v_r.final_billing_amount, 18000);
+    v_r := compute_fixed_tier_db(3700, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=3700: falls in RRC T1[3600,3799] -> 15000-500=14500', v_r.final_billing_amount, 14500);
+    v_r := compute_fixed_tier_db(3500, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=3500: falls in RRC T2[3400,3599] -> 15000-1800=13200', v_r.final_billing_amount, 13200);
+    v_r := compute_fixed_tier_db(3000, 15000, 4000, 10, 5, v_tiers, 'Y', 'Deadband', 'Yes', 12000);
+    assert_eq('Case 4c1 DBVol V=3000: falls in RRC T3(-inf,3399] -> 15000-3000=12000', v_r.final_billing_amount, 12000);
+
+    -- Baseline basis (4c2): tier ladder re-anchored to Baseline (this migration's fix) --
+    -- volume 4600 now falls in ARC T2 (1800), not T1 (500), since T1 shifted to [4001,4400].
+    v_r := compute_fixed_tier_db(4600, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=4600: falls in ARC T2[4401,4800] -> 15000+1800=16800', v_r.final_billing_amount, 16800);
+    v_r := compute_fixed_tier_db(4900, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=4900: falls in ARC T3[4801,+inf) -> 15000+3000=18000', v_r.final_billing_amount, 18000);
+    v_r := compute_fixed_tier_db(6000, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=6000: falls in ARC T3[4801,+inf) -> 15000+3000=18000', v_r.final_billing_amount, 18000);
+    v_r := compute_fixed_tier_db(3700, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=3700: falls in RRC T2[3601,3800] -> 15000-1800=13200', v_r.final_billing_amount, 13200);
+    v_r := compute_fixed_tier_db(3500, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=3500: falls in RRC T3(-inf,3600] -> 15000-3000=12000', v_r.final_billing_amount, 12000);
+    v_r := compute_fixed_tier_db(3000, 15000, 4000, 10, 5, v_tiers, 'Y', 'Baseline Volume', 'Yes', 12000);
+    assert_eq('Case 4c2 BLVol V=3000: falls in RRC T3(-inf,3600] -> 15000-3000=12000', v_r.final_billing_amount, 12000);
 
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('======================================================');
