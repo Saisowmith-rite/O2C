@@ -440,17 +440,29 @@ define([], () => {
         bands2.forEach(function (t) {
           if ((isArc2 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
           if (t.from == null) return;
+          /* Tier Range Based is a single bulk match -- the volume must fall
+             strictly WITHIN [from,to], not merely clear "from". The per-unit
+             math below (u/uR) is for Tier Based accumulation only; reusing
+             its ">from" gate for range mode let every tier below the true
+             match also "match" and sum its amount in (e.g. volume past
+             Tier 1's upper bound still counted Tier 1's amount). */
+          if (range2) {
+            if (v >= t.from && (t.to == null || v <= t.to)) {
+              adj2 += isArc2 ? r2(t.amount || 0) : -r2(t.amount || 0);
+            }
+            return;
+          }
           if (isArc2) {
             var effTo = t.to != null ? t.to : v;
             if (v < t.from) return;
             var u = Math.min(v, effTo) - t.from + 1;
             if (u <= 0) return;
-            adj2 += range2 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
+            adj2 += r2(u * (t.unitRate || 0));
           } else {
             var effToR = t.to != null ? t.to : vLo2;
             var uR = Math.min(effToR, vLo2) - Math.max(v, t.from - 1);
             if (uR <= 0) return;
-            adj2 -= range2 ? r2(t.amount || 0) : r2(uR * (t.unitRate || 0));
+            adj2 -= r2(uR * (t.unitRate || 0));
           }
         });
         return mbg(r2(base2 + adj2));
@@ -522,17 +534,27 @@ define([], () => {
         bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
           if (t.from == null) return;
+          /* Tier Range Based is a single bulk match -- the volume must fall
+             strictly WITHIN [from,to], not merely clear "from" (see the
+             matching comment on the Flat + Tier deadband branch above,
+             where this exact bug was caught via live testing). */
+          if (range6) {
+            if (v >= t.from && (t.to == null || v <= t.to)) {
+              adj6 += isArc6 ? r2(t.amount || 0) : -r2(t.amount || 0);
+            }
+            return;
+          }
           if (isArc6) {
             var effTo6 = t.to != null ? t.to : v;
             if (v < t.from) return;
             var u6 = Math.min(v, effTo6) - t.from + 1;
             if (u6 <= 0) return;
-            adj6 += range6 ? r2(t.amount || 0) : r2(u6 * (t.unitRate || 0));
+            adj6 += r2(u6 * (t.unitRate || 0));
           } else {
             var effToR6 = t.to != null ? t.to : anchorLo6;
             var uR6 = Math.min(effToR6, anchorLo6) - Math.max(v, t.from - 1);
             if (uR6 <= 0) return;
-            adj6 -= range6 ? r2(t.amount || 0) : r2(uR6 * (t.unitRate || 0));
+            adj6 -= r2(uR6 * (t.unitRate || 0));
           }
         });
         return mbg(r2((line.fixedAmount || 0) + adj6));
