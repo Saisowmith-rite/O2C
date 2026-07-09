@@ -674,7 +674,7 @@
                   Effective Start Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -684,7 +684,7 @@
                   Effective End Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -730,6 +730,10 @@
                            if (!$page.functions.checkValidationGroup('labourTracker')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from the role options ADP
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
@@ -1323,7 +1327,7 @@
                   Effective Start Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -1333,7 +1337,7 @@
                   Effective End Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -1379,6 +1383,10 @@
                            if (!$page.functions.checkValidationGroup('labourTrackerCM')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from role options (same pattern as Volume dialog)
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
