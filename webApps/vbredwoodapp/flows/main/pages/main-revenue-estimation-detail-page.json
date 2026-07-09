@@ -141,6 +141,24 @@
     "rejectDialogOpen":           { "type": "boolean", "defaultValue": false, "input": "none" },
     "editDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
     "versionHistoryDialogOpen":   { "type": "boolean", "defaultValue": false, "input": "none" },
+    "estVersions":                { "type": "any[]",   "defaultValue": [],    "input": "none" },
+    "versionHistoryTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "loadVersionHistoryChain" }]
+      }
+    },
+    "openVersionId":              { "type": "number",  "defaultValue": 0,     "input": "none" },
+    "openVersionTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [{ "chain": "openVersionChain" }]
+      }
+    },
     "estIsLatest":                { "type": "boolean", "defaultValue": true, "input": "none" },
     "copyDialogOpen":             { "type": "boolean", "defaultValue": false, "input": "none" },
     "copyNewModel":               { "type": "string",  "defaultValue": "",   "input": "none" },
@@ -207,6 +225,7 @@
       "oj-dialog":               { "path": "ojs/ojdialog" },
       "oj-bind-if":              { "path": "ojs/ojbindif" },
       "oj-bind-text":            { "path": "ojs/ojbindtext" },
+      "oj-bind-for-each":        { "path": "ojs/ojbindforeach" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
   }

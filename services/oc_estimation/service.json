@@ -963,7 +963,8 @@
               "item_name":          { "type": "string" },
               "unit_id":            { "type": "integer" },
               "unit_name":          { "type": "string" },
-              "rate_card_line_id":  { "type": "integer" }
+              "rate_card_line_id":  { "type": "integer" },
+              "monthly_estimated_volume": { "type": "number" }
             }
           }}
         }

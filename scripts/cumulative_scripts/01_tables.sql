@@ -4555,3 +4555,18 @@ BEGIN
   add_col('ALTER TABLE oc_rc_milestone ADD (billed_by VARCHAR2(100))');
 END;
 /
+
+-- ============================================================
+-- SOURCE: migrations/64_vol_monthly_estimated_volume.sql (2026-07-09)  [ALTER TABLE only]
+-- Typed list-cell volume on Volume estimation lines (display only;
+-- oc_est_vol_monthly keeps the real per-month data).
+-- ============================================================
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE oc_est_vol_line ADD (monthly_estimated_volume NUMBER(18,4))';
+  DBMS_OUTPUT.PUT_LINE('Added oc_est_vol_line.monthly_estimated_volume.');
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE = -1430 THEN
+    DBMS_OUTPUT.PUT_LINE('oc_est_vol_line.monthly_estimated_volume already exists — skipped.');
+  ELSE RAISE; END IF;
+END;
+/

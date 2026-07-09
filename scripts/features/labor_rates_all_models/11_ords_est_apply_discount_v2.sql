@@ -75,6 +75,9 @@ DECLARE
   l_vol_rows     NUMBER := 0;
   l_mil_total    NUMBER := 0;
 BEGIN
+  /* ── Version lock: reject edits to a superseded / non-editable version ── */
+  pkg_oc_estimation.assert_editable(:id);
+
   /* ── Input validation ─────────────────────────────────────── */
   IF l_disc_pct < 0 OR l_disc_pct >= 100 THEN
     :status_code := 400;

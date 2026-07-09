@@ -33,6 +33,7 @@ BEGIN
       ITEM_ID           NUMBER         NOT NULL,
       UNIT_ID           NUMBER         NOT NULL,
       RATE_CARD_LINE_ID NUMBER         NOT NULL,
+      MONTHLY_ESTIMATED_VOLUME NUMBER(18,4),         -- typed list-cell volume (display only; months hold the real data)
       IS_ACTIVE         CHAR(1)        DEFAULT 'Y' NOT NULL,
       CREATED_BY        VARCHAR2(100)  NOT NULL,
       CREATED_ON        TIMESTAMP      DEFAULT SYSTIMESTAMP NOT NULL,

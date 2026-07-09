@@ -216,6 +216,29 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
       return month + '/' + day + '/' + year;
     }
 
+    // Labour Rate dialog effective dates must sit inside the rate card header's
+    // effective range (same rules the line dialog enforces in saveLineToLocalChain).
+    // Returns { startMsgs, endMsgs } for the two fields' messages-custom.
+    validateLabourRateDates(effStart, effEnd, hdr, appFmt) {
+      var startMsgs = [];
+      var endMsgs   = [];
+      var self = this;
+      function fmtD(d) { return self.formatDateForDisplay(d, appFmt); }
+      if (effStart && effEnd && new Date(effEnd) <= new Date(effStart)) {
+        endMsgs.push({ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' });
+      }
+      if (hdr && hdr.effectiveStartDate && effStart && new Date(effStart) < new Date(hdr.effectiveStartDate)) {
+        startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' });
+      }
+      if (hdr && hdr.effectiveEndDate && effStart && new Date(effStart) > new Date(hdr.effectiveEndDate)) {
+        startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+      }
+      if (hdr && hdr.effectiveEndDate && effEnd && new Date(effEnd) > new Date(hdr.effectiveEndDate)) {
+        endMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+      }
+      return { startMsgs: startMsgs, endMsgs: endMsgs };
+    }
+
     calcRatePerHourByName(rate, uomName) {
       if (rate === null || rate === undefined || !uomName) return null;
       var name = (uomName || '').toLowerCase();

@@ -229,6 +229,14 @@
       "type": "any",
       "defaultValue": []
     },
+    "labourStartDateMessages": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "labourEndDateMessages": {
+      "type": "any",
+      "defaultValue": []
+    },
     "currentLine": {
       "type": "object",
       "defaultValue": {

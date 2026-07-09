@@ -24,6 +24,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       try {
         var user = $application.variables.currentEmail || $application.variables.userName || 'system';
 
+        // Read session storage up front — it is the most recent explicit user
+        // input (saveUniformToSession / saveMonthToSession write here) and
+        // bypasses any VBCS reactive-proxy snapshot issue where $page.variables
+        // may not reflect mutations made to nested objects.
+        var sessionData = {};
+        try {
+          var rawSess = window.sessionStorage.getItem('volEst_' + estimationId);
+          if (rawSess) sessionData = JSON.parse(rawSess);
+        } catch (e) {}
+
         // ── Step 1: Register rate card lines as estimation vol-lines ─────────
         // MERGE on (estimation_id, line_no) — safe to call repeatedly.
         var upsertResp = await Actions.callRest(context, {
@@ -32,11 +42,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           body: {
             user: user,
             lines: volLines.map(function(line) {
+              // Typed list-cell volume (migration 64, MONTHLY_ESTIMATED_VOLUME):
+              // session marker first, in-memory line as fallback. Sent as
+              // explicit null to clear.
+              var sessLine = sessionData[line.line_id] || {};
+              var uniformV = (sessLine.__uniform !== undefined) ? sessLine.__uniform
+                           : (line.uniformVolume != null ? line.uniformVolume : null);
               return {
-                lineNo:          line.line_no,
-                itemId:          line.item_id,
-                unitId:          line.unit_id,
-                rateCardLineId:  line.line_id   // oc_rc_vol_line.LINE_ID
+                lineNo:                 line.line_no,
+                itemId:                 line.item_id,
+                unitId:                 line.unit_id,
+                rateCardLineId:         line.line_id,  // oc_rc_vol_line.LINE_ID
+                monthlyEstimatedVolume: (uniformV != null ? Number(uniformV) : null)
               };
             })
           }
@@ -64,15 +81,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         // ── Step 3: Save monthly volumes for each line ───────────────────────
-        // Read session storage — saveVolToSession writes here from the handler;
-        // this bypasses any VBCS reactive-proxy snapshot issue where $page.variables
-        // may not reflect mutations made to nested objects.
-        var sessionData = {};
-        try {
-          var rawSess = window.sessionStorage.getItem('volEst_' + estimationId);
-          if (rawSess) sessionData = JSON.parse(rawSess);
-        } catch (e) {}
-
+        // (sessionData was read before Step 1 — session wins over the proxy.)
         var errors = [];
         for (var i = 0; i < volLines.length; i++) {
           var vl     = volLines[i];
