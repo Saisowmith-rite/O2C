@@ -8,8 +8,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
      session, and rebuild the list rows. */
   class uniformVolumeChangedChain extends ActionChain {
 
-    async run(context, { value, lineIdx } = {}) {
+    async run(context, { value, updatedFrom, lineIdx } = {}) {
       const { $page } = context;
+
+      /* Mixed lines show the month-average in the same input; only a real user
+         edit may flatten the per-month values, never a programmatic refresh. */
+      if (updatedFrom && updatedFrom !== 'internal') return;
 
       var v = (value == null || value === '') ? null : Number(value);
       if (v != null && (isNaN(v) || v < 0)) return;

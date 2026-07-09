@@ -77,8 +77,9 @@
     "uniformVolumeChanged": {
       "chains": [{
         "parameters": {
-          "value":   "{{ $event.detail.value }}",
-          "lineIdx": "{{ $current.row.line_idx }}"
+          "value":       "{{ $event.detail.value }}",
+          "updatedFrom": "{{ $event.detail.updatedFrom }}",
+          "lineIdx":     "{{ $current.row.line_idx }}"
         },
         "chain": "uniformVolumeChangedChain"
       }]

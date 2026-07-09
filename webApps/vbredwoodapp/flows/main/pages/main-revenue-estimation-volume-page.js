@@ -33,12 +33,14 @@ define([], () => {
       return (volLines || []).map(function (line, i) {
         var ev = line.uniformVolume != null ? line.uniformVolume : null;
         var total = 0;
+        var totalVol = 0;
         var hasAnyVol = false;
         (line.months || []).forEach(function (mk) {
           var m = line.monthly[mk] || {};
           total += (m.r != null ? m.r : 0);
-          if (m.v != null) hasAnyVol = true;
+          if (m.v != null) { hasAnyVol = true; totalVol += Number(m.v); }
         });
+        var monthCount = (line.months || []).length;
         return {
           line_id: line.line_id,
           line_idx: i,
@@ -47,6 +49,7 @@ define([], () => {
           baseline_total: line.baseline || 0,
           est_volume: (ev == null ? null : Number(ev)),
           mixed_volumes: (ev == null && hasAnyVol),
+          avg_volume: (hasAnyVol && monthCount) ? Math.round(totalVol / monthCount) : null,
           total_est_revenue: total
         };
       });
