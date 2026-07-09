@@ -8,6 +8,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      // Distinct country names from the on-screen Labour Rates — this is the source of
+      // truth for the COLA country dropdown and includes rows the user just added but
+      // has not persisted yet (the DB fetch on the target page cannot see those).
+      var labourCountries = [];
+      try {
+        var seen = {};
+        ($page.variables.labourRatesData || []).forEach(function (r) {
+          var c = (r && typeof r.country === 'string') ? r.country.trim() : '';
+          if (c && !seen[c]) { seen[c] = true; labourCountries.push(c); }
+        });
+      } catch (e) { /* non-fatal */ }
+
       try {
         sessionStorage.setItem('rcDetailDraft', JSON.stringify({
           rateCardId:      $page.variables.rateCardId,
@@ -24,6 +36,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           rateCardId:             $page.variables.rateCardId || '',
           rateCardNumber:         $page.variables.headerRecord.rateCardNumber || '',
           uom:                    $page.variables.headerRecord.uom || '',
+          labourCountries:        JSON.stringify(labourCountries),
           returnEstimationId:     $page.variables.returnEstimationId || null,
           returnEstimationNumber: $page.variables.returnEstimationNumber || ''
         }

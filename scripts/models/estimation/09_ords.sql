@@ -352,6 +352,7 @@ BEGIN
 DECLARE
   l_user VARCHAR2(100) := JSON_VALUE(:body_text,'$.user');
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   pkg_oc_estimation.save_estimation(:id, NVL(l_user,'system'));
   HTP.P('{"status":"saved","estimationId":' || :id || '}');
 EXCEPTION WHEN OTHERS THEN
@@ -521,6 +522,37 @@ BEGIN
         FROM oc_estimation_history
        WHERE estimation_id = :id
        ORDER BY history_id DESC
+    ]');
+  COMMIT;
+END;
+/
+
+
+-- ================================================================
+-- VERSIONS  GET /oc/estimations/:id/versions
+--   All version rows that share this estimation's number (the full
+--   version chain V0.001, V0.002, …). Feeds the Version History dialog.
+--   Ordered oldest → newest by row id (creation order).
+-- ================================================================
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/versions');
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/versions', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT e.estimation_id,
+             e.estimation_number,
+             e.version_no,
+             e.is_latest,
+             e.status,
+             e.created_by,
+             TO_CHAR(e.created_on,   'YYYY-MM-DD HH24:MI') AS created_on,
+             e.l2_approved_by,
+             TO_CHAR(e.l2_approved_on,'YYYY-MM-DD HH24:MI') AS l2_approved_on
+        FROM oc_estimation e
+       WHERE e.estimation_number = (
+               SELECT estimation_number FROM oc_estimation WHERE estimation_id = :id)
+       ORDER BY e.estimation_id
     ]');
   COMMIT;
 END;
@@ -749,6 +781,7 @@ BEGIN
     p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_rls_line SET is_active='N', updated_on=SYSTIMESTAMP
    WHERE line_id=:line_id AND estimation_id=:id;
   IF SQL%ROWCOUNT=0 THEN :status_code:=404; HTP.P('{"error":"RLS line not found"}');
@@ -803,6 +836,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -941,6 +975,7 @@ DECLARE
   l_year     NUMBER;
   l_month    NUMBER;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   -- Resolve cost_type_id by name; auto-create entry if not seeded
   BEGIN
     SELECT cost_type_id INTO l_type_id FROM oc_est_cost_type
@@ -1026,6 +1061,7 @@ BEGIN
     p_source => q'~
 DECLARE l_rows NUMBER;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   UPDATE oc_est_other_cost
      SET is_active = 'N', updated_on = SYSTIMESTAMP
    WHERE cost_id = :cost_id AND estimation_id = :id;
@@ -1083,6 +1119,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1127,6 +1164,7 @@ BEGIN
              v.item_id, ci.item_name,
              v.unit_id, cu.unit_name,
              v.rate_card_line_id,
+             v.monthly_estimated_volume,
              rcl.rate_type, rcl.baseline_volume, rcl.rate AS flat_rate,
              rcl.fixed_amount, rcl.deadband_applicable, rcl.deadband_type,
              v.is_active
@@ -1160,13 +1198,16 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
-        line_no          NUMBER PATH '$.lineNo',
-        item_id          NUMBER PATH '$.itemId',
-        unit_id          NUMBER PATH '$.unitId',
-        rate_card_line_id NUMBER PATH '$.rateCardLineId'
+        line_no           NUMBER PATH '$.lineNo',
+        item_id           NUMBER PATH '$.itemId',
+        unit_id           NUMBER PATH '$.unitId',
+        rate_card_line_id NUMBER PATH '$.rateCardLineId',
+        monthly_est_vol   NUMBER PATH '$.monthlyEstimatedVolume',
+        has_mev           VARCHAR2(5) EXISTS PATH '$.monthlyEstimatedVolume'
       )) jt
   ) LOOP
     MERGE INTO oc_est_vol_line dest
@@ -1176,11 +1217,18 @@ BEGIN
       item_id           = NVL(rec.item_id,           dest.item_id),
       unit_id           = NVL(rec.unit_id,           dest.unit_id),
       rate_card_line_id = NVL(rec.rate_card_line_id, dest.rate_card_line_id),
+      -- written only when the key is present: explicit null clears the value,
+      -- payloads that omit monthlyEstimatedVolume leave the stored value untouched
+      monthly_estimated_volume = CASE WHEN rec.has_mev = 'true'
+                                      THEN rec.monthly_est_vol
+                                      ELSE dest.monthly_estimated_volume END,
       updated_by = l_user, updated_on = SYSTIMESTAMP
     WHEN NOT MATCHED THEN INSERT (
-      estimation_id, line_no, item_id, unit_id, rate_card_line_id, created_by
+      estimation_id, line_no, item_id, unit_id, rate_card_line_id,
+      monthly_estimated_volume, created_by
     ) VALUES (
-      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id, l_user
+      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id,
+      rec.monthly_est_vol, l_user
     );
     l_cnt := l_cnt + 1;
   END LOOP;
@@ -1236,6 +1284,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.months[*]' COLUMNS (
@@ -1309,6 +1358,7 @@ DECLARE
   l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
   l_cnt  NUMBER := 0;
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   FOR rec IN (
     SELECT jt.*
       FROM JSON_TABLE(l_body, '$.rows[*]' COLUMNS (
@@ -1671,6 +1721,7 @@ BEGIN
              vm.line_id,
              vl.line_no,
              vl.rate_card_line_id,
+             vl.monthly_estimated_volume,
              vm.period_year,
              vm.period_month,
              vm.month_index,

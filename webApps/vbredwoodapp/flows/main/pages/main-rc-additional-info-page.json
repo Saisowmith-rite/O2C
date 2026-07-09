@@ -16,6 +16,11 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
+    "labourCountries": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
     "returnEstimationId": {
       "type": "any",
       "defaultValue": null,
@@ -237,6 +242,9 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-combobox-many": {
+        "path": "ojs/ojselectcombobox"
       },
       "oj-table": {
         "path": "ojs/ojtable"

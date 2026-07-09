@@ -178,9 +178,9 @@
                 <template data-oj-as="cola">
                   <div style="display:grid; grid-template-columns:2fr 160px 1fr 160px 160px 60px; border-bottom:1px solid #F1F5F9; align-items:center;">
                     <div style="padding:8px 14px;">
-                      <oj-select-many data="[[ $page.functions.colaCountryDP($variables.colaCountryList) ]]" value="{{ cola.data.countries }}"
-                                      label-hint="Countries" label-edge="none" item-text="label"
-                                      placeholder="Select one or more countries" style="width:100%;"></oj-select-many>
+                      <oj-combobox-many options="[[ $variables.colaCountryList ]]" value="{{ cola.data.countries }}"
+                                        label-hint="Countries" label-edge="none"
+                                        placeholder="Select one or more countries" style="width:100%;"></oj-combobox-many>
                     </div>
                     <div style="padding:8px 14px;">
                       <oj-input-number value="{{ cola.data.colaPercent }}" label-hint="COLA %" label-edge="none"
