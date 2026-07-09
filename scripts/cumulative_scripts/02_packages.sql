@@ -331,10 +331,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     i         PLS_INTEGER;
     v_is_arc  BOOLEAN;
     v_tiers        t_tier_tab;
-    v_max_arc_pct  NUMBER;
-    v_max_rrc_pct  NUMBER;
+    v_arc_cnt      PLS_INTEGER := 0;
+    v_rrc_cnt      PLS_INTEGER := 0;
+    v_arc_k        PLS_INTEGER := 0;
+    v_rrc_k        PLS_INTEGER := 0;
     v_width        NUMBER;
-    v_n            NUMBER;
   BEGIN
     IF p_volume > v_up THEN
       v_is_arc := TRUE;  r.zone_label := 'ARC';
@@ -358,42 +359,44 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     WHILE i IS NOT NULL LOOP
       IF v_tiers(i).volume_from IS NULL AND v_tiers(i).unit_rate_change_pct IS NOT NULL THEN
         IF v_tiers(i).direction = 'ARC' THEN
-          v_max_arc_pct := GREATEST(NVL(v_max_arc_pct,0), v_tiers(i).unit_rate_change_pct);
+          v_arc_cnt := v_arc_cnt + 1;
         ELSIF v_tiers(i).direction = 'RRC' THEN
-          v_max_rrc_pct := GREATEST(NVL(v_max_rrc_pct,0), v_tiers(i).unit_rate_change_pct);
+          v_rrc_cnt := v_rrc_cnt + 1;
         END IF;
       END IF;
       i := v_tiers.NEXT(i);
     END LOOP;
 
-    -- Anchor the %-derived tier ladder at v_ref_arc/v_ref_rrc (baseline for
-    -- Baseline Volume basis, the deadband boundary otherwise) instead of
-    -- always v_up/v_lo -- for Baseline Volume basis this shifts Tier 1 to
-    -- start right after Baseline, so it naturally absorbs the baseline-to-
-    -- boundary gap at its own tier rate (no separate flat-rate gap tier,
-    -- since Fixed Amount has no per-unit Rate to bill that zone at).
+    -- Position each tier by its ORDER (tier_no, ascending -- callers already
+    -- supply v_tiers pre-sorted "ORDER BY direction, tier_no"), anchored at
+    -- v_ref_arc/v_ref_rrc (baseline for Baseline Volume basis, the deadband
+    -- boundary otherwise) -- NOT by dividing % Change by Upside/Downside %.
+    -- % Change is free-text-adjacent documentation on the Rate Card screen,
+    -- not a reliable positional key: when Revenue Calc From = Baseline
+    -- Volume, Fixed Amount has no per-unit Rate to auto-bill the baseline-
+    -- to-boundary gap at (unlike Flat Rate, see compute_flat_tier_db), so
+    -- the user manually adds an extra leading tier to cover it -- and that
+    -- tier's % Change commonly duplicates the next tier's (e.g. both "10%"),
+    -- which broke the old division-based math (both mapped to the same
+    -- band). Ordering by tier_no sidesteps that entirely.
     i := v_tiers.FIRST;
     WHILE i IS NOT NULL LOOP
       IF v_tiers(i).volume_from IS NULL AND v_tiers(i).unit_rate_change_pct IS NOT NULL THEN
         IF v_tiers(i).direction = 'ARC' AND NVL(p_up_pct,0) > 0 THEN
           v_width := p_baseline * p_up_pct / 100;
-          v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_up_pct);
-          IF v_n >= 1 THEN
-            v_tiers(i).volume_from := v_ref_arc + (v_n - 1) * v_width + 1;
-            IF v_tiers(i).unit_rate_change_pct != v_max_arc_pct THEN
-              v_tiers(i).volume_to := v_ref_arc + v_n * v_width;
-            END IF;
+          v_arc_k := v_arc_k + 1;
+          v_tiers(i).volume_from := v_ref_arc + (v_arc_k - 1) * v_width + 1;
+          IF v_arc_k != v_arc_cnt THEN
+            v_tiers(i).volume_to := v_ref_arc + v_arc_k * v_width;
           END IF;
         ELSIF v_tiers(i).direction = 'RRC' AND NVL(p_dn_pct,0) > 0 THEN
           v_width := p_baseline * p_dn_pct / 100;
-          v_n     := ROUND(v_tiers(i).unit_rate_change_pct / p_dn_pct);
-          IF v_n >= 1 THEN
-            v_tiers(i).volume_to := v_ref_rrc - (v_n - 1) * v_width;
-            IF v_tiers(i).unit_rate_change_pct = v_max_rrc_pct THEN
-              v_tiers(i).volume_from := 1;
-            ELSE
-              v_tiers(i).volume_from := v_ref_rrc - v_n * v_width + 1;
-            END IF;
+          v_rrc_k := v_rrc_k + 1;
+          v_tiers(i).volume_to := v_ref_rrc - (v_rrc_k - 1) * v_width;
+          IF v_rrc_k = v_rrc_cnt THEN
+            v_tiers(i).volume_from := 1;
+          ELSE
+            v_tiers(i).volume_from := v_ref_rrc - v_rrc_k * v_width + 1;
           END IF;
         END IF;
       END IF;
@@ -1157,32 +1160,35 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_calc AS
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('-- Case 4a2, Revenue Calc From = Baseline Volume: tier ladder');
     DBMS_OUTPUT.PUT_LINE('-- re-anchored to Baseline so Tier 1 absorbs the baseline-to-');
-    DBMS_OUTPUT.PUT_LINE('-- boundary gap at its own rate. 4 ARC + 4 RRC tiers, only');
-    DBMS_OUTPUT.PUT_LINE('-- % Change set -- matches the spec sheet''s Case 4a2 exactly.');
+    DBMS_OUTPUT.PUT_LINE('-- boundary gap at its own rate. 4 ARC + 4 RRC tiers, using the');
+    DBMS_OUTPUT.PUT_LINE('-- EXACT tier_no/% Change values from the real rate card that');
+    DBMS_OUTPUT.PUT_LINE('-- exposed this bug live -- note tier_no 0 and 1 deliberately');
+    DBMS_OUTPUT.PUT_LINE('-- share the same % Change (10) -- position must come from');
+    DBMS_OUTPUT.PUT_LINE('-- tier_no order, not from dividing % Change by Upside %.');
     v_tiers.DELETE; v_i := 0;
     v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=0;
       v_tiers(v_i).tier_label:='ARC Tier 0'; v_tiers(v_i).unit_rate_change_pct:=10;
       v_tiers(v_i).tier_unit_rate:=50;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=1;
-      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_label:='ARC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
       v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=2;
-      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=30;
+      v_tiers(v_i).tier_label:='ARC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=20;
       v_tiers(v_i).tier_unit_rate:=40;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='ARC'; v_tiers(v_i).tier_no:=3;
-      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=40;
+      v_tiers(v_i).tier_label:='ARC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=30;
       v_tiers(v_i).tier_unit_rate:=35;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=0;
       v_tiers(v_i).tier_label:='RRC Tier 0'; v_tiers(v_i).unit_rate_change_pct:=5;
       v_tiers(v_i).tier_unit_rate:=50;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=1;
-      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=10;
+      v_tiers(v_i).tier_label:='RRC Tier 1'; v_tiers(v_i).unit_rate_change_pct:=5;
       v_tiers(v_i).tier_unit_rate:=47.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=2;
-      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=15;
+      v_tiers(v_i).tier_label:='RRC Tier 2'; v_tiers(v_i).unit_rate_change_pct:=10;
       v_tiers(v_i).tier_unit_rate:=45;       v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
     v_i := v_i+1; v_tiers(v_i).direction:='RRC'; v_tiers(v_i).tier_no:=3;
-      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=20;
+      v_tiers(v_i).tier_label:='RRC Tier 3'; v_tiers(v_i).unit_rate_change_pct:=15;
       v_tiers(v_i).tier_unit_rate:=42.5;     v_tiers(v_i).volume_from:=NULL; v_tiers(v_i).volume_to:=NULL;
 
     -- MBG=Yes/12000 per the spec sheet's Case 4a header (shared by 4a1 and

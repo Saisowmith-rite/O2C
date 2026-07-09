@@ -49,6 +49,40 @@ define([], () => {
     return list;
   }
 
+  /* Derive each ARC/RRC tier's volume band by ORDER (tierNo), not by dividing
+     % Change by Upside/Downside % -- used for Fixed Amount + Tier deadband
+     only. Fixed Amount has no per-unit Rate to auto-bill the baseline-to-
+     boundary gap at (unlike Flat Rate, see deriveTierBands above), so under
+     Revenue Calc From = Baseline Volume the user adds an extra leading tier
+     to cover it -- and that tier's % Change commonly duplicates the next
+     tier's (e.g. both "10%"), which breaks % Change-based positioning (both
+     would map to the same band). Ordering by tierNo sidesteps that entirely.
+     Mirrors pkg_oc_calc.compute_fixed_tier_db -- keep both in sync. */
+  function deriveFixedTierBands(tiers, baseline, upPct, dnPct, vUp, vLo) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, tierNo: t.tierNo, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var arc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'ARC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    var rrc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'RRC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    if (upPct > 0) {
+      var width = baseline * upPct / 100;
+      arc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.from = vUp + (k - 1) * width + 1;
+        if (k !== arc.length) t.to = vUp + k * width;
+      });
+    }
+    if (dnPct > 0) {
+      var widthR = baseline * dnPct / 100;
+      rrc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.to = vLo - (k - 1) * widthR;
+        t.from = (k === rrc.length) ? 1 : (vLo - k * widthR + 1);
+      });
+    }
+    return list;
+  }
+
   class MainRevenueEstimationVolumePage {
 
     formatCurrency(amount, currencyCode) {
@@ -466,14 +500,14 @@ define([], () => {
       }
 
       /* ── Fixed Amount + Tier deadband ──
-         Tier bands are derived from % Change since Volume From/To are never
-         captured by the Rate Card screen (see deriveTierBands above). No
-         separate flat-rate gap tier here -- Fixed Amount has no per-unit
-         Rate to bill that zone at. Instead, when Revenue Calc From =
-         Baseline Volume, the whole %-derived ladder is re-anchored to start
-         right after Baseline (instead of right after the deadband
-         boundary), so Tier 1 itself absorbs the baseline-to-boundary gap
-         at its own tier rate (matches pkg_oc_calc.compute_fixed_tier_db). */
+         Tier bands are derived by ORDER (tierNo), not by dividing % Change
+         (see deriveFixedTierBands above). No separate flat-rate gap tier
+         here -- Fixed Amount has no per-unit Rate to bill that zone at.
+         Instead, when Revenue Calc From = Baseline Volume, the whole ladder
+         is re-anchored to start right after Baseline (instead of right
+         after the deadband boundary), so Tier 1 itself absorbs the
+         baseline-to-boundary gap at its own tier rate
+         (matches pkg_oc_calc.compute_fixed_tier_db). */
       if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
         var useBLVol6 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
@@ -484,7 +518,7 @@ define([], () => {
         var range6 = dt === 'Tier Range Based';
         var anchorUp6 = useBLVol6 ? (line.baseline || 0) : vUp6;
         var anchorLo6 = useBLVol6 ? (line.baseline || 0) : vLo6;
-        var bands6 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, anchorUp6, anchorLo6);
+        var bands6 = deriveFixedTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, anchorUp6, anchorLo6);
         bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
           if (t.from == null) return;
