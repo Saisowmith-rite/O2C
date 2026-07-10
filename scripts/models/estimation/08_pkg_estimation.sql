@@ -327,7 +327,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           v_eval_vol, v_rc_line.fixed_amount, v_rc_line.baseline_volume,
           v_rc_line.upside_pct, v_rc_line.downside_pct,
           v_rc_line.arc_unit_rate, v_rc_line.rrc_unit_rate,
-          v_rc_line.mbg_applicable, v_rc_line.mbg_amount);
+          NVL(v_rc_line.revenue_calc_from, 'Deadband'),
+          v_rc_line.mbg_applicable, v_rc_line.mbg_amount,
+          p_rate => v_rc_line.rate);
       ELSE
         FOR t IN (SELECT direction, tier_no, tier_label, volume_from, volume_to,
                          unit_rate_change_pct, tier_unit_rate, tier_amount

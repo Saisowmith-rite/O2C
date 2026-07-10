@@ -21,7 +21,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               the Estimation's Resource Loading so Labor Revenue recomputes
               against the discounted rates
          Capacity / Milestone:
-           5. Reduces RC milestone fixed_amount + updates estimated_revenue
+           5. Milestone fixed_amount is NOT touched — the Milestone total is
+              the fixed reconciliation target, same reasoning as Volume above
          All:
            6. Sets discount_pct=0 in oc_est_adjust_revenue (discount baked into rates)
            7. Calls pkg_estimation.save_estimation to recompute PNL
@@ -83,7 +84,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             $page.variables.rateCardId = result.newRcId;
           }
         } else if (model === 'Capacity' || model === 'Milestone') {
-          msg += 'RC labour rates, RLS bill rates, and milestone amounts updated.';
+          msg += 'RC labour rates and RLS bill rates updated (Milestone amounts left unchanged — the Milestone total is the reconciliation target).';
         } else {
           msg += 'RC labour rates and RLS bill rates updated.';
         }

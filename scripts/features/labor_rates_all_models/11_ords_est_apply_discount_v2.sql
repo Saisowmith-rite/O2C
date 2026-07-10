@@ -4,14 +4,15 @@
 -- Replaces: 09_ords_est_apply_discount.sql
 -- Body: { "discountPct": 10.0, "adjustedRevenue": 54000, "user": "..." }
 --
--- Single-pass discount application. Volume line rates are DELIBERATELY
--- NOT discounted: for the Volume model, Volume Revenue is the fixed
--- reconciliation target that Labor/Gross Revenue must be adjusted down
--- to meet — discounting the volume rate too would move the target itself
--- (a uniform % cut applied to both sides preserves their ratio and can
--- never bring them to parity). The RC is still versioned so the new
--- discounted labour rates land on an editable Draft copy when the
--- current RC isn't already Draft:
+-- Single-pass discount application. Volume line rates and RC Milestone
+-- amounts are DELIBERATELY NOT discounted: for the Volume model, Volume
+-- Revenue is the fixed reconciliation target; for Capacity/Milestone,
+-- the Milestone total is. Either way, Labor/Gross Revenue must be
+-- adjusted down to meet that target — discounting the target itself
+-- would move it too (a uniform % cut applied to both sides preserves
+-- their ratio and can never bring them to parity). The RC is still
+-- versioned so the new discounted labour rates land on an editable
+-- Draft copy when the current RC isn't already Draft:
 --
 --   RC = Draft        → apply discount directly to existing RC
 --   RC = PendingL1/L2 → clone RC to new Draft (version+1),
@@ -29,14 +30,14 @@
 --   4. RLS Bill Rates  (all models): bill_rate_per_hr — flows into the
 --                      Estimation's Resource Loading Sheet so recomputed
 --                      Labor Revenue reflects the discounted rates
---   5. RC Milestones   (Capacity/Milestone): fixed_amount + RC header
+--   5. RC Milestones   — NOT discounted (fixed reconciliation target)
 --   6. Adjust Revenue  (all): discount_pct=0 so compute_pnl won't
 --                      double-deduct the baked-in discount
 --   7. PNL Recompute   (all): pkg_oc_estimation.save_estimation
 --
 -- Response:
 --   { "status":"applied", "rlsRows":N, "labourLineRows":N,
---     "milestoneRows":N, "volLineRows":0,
+--     "milestoneRows":0, "volLineRows":0,
 --     "newRcId": N|null, "newRcVersion": N|null }
 --
 -- Safe to re-run: DEFINE_HANDLER replaces existing handler.
@@ -79,7 +80,6 @@ DECLARE
   l_lab_rows     NUMBER := 0;
   l_mil_rows     NUMBER := 0;
   l_vol_rows     NUMBER := 0;
-  l_mil_total    NUMBER := 0;
 BEGIN
   /* ── Version lock: reject edits to a superseded / non-editable version ── */
   pkg_oc_estimation.assert_editable(:id);
@@ -292,29 +292,13 @@ BEGIN
      AND NVL(bill_rate_per_hr,0) > 0;
   l_rls_rows := SQL%ROWCOUNT;
 
-  /* ── [5] RC MILESTONES (Capacity / Milestone only) ────────── */
-  IF l_rc_id IS NOT NULL AND l_model IN ('Capacity','Milestone') THEN
-    UPDATE oc_rc_milestone
-       SET fixed_amount  = ROUND(fixed_amount * l_factor, 2),
-           updated_by    = l_user,
-           updated_on    = SYSTIMESTAMP
-     WHERE rate_card_id  = l_rc_id
-       AND accrual_status NOT IN ('Cancelled')
-       AND fixed_amount   > 0;
-    l_mil_rows := SQL%ROWCOUNT;
-
-    SELECT NVL(SUM(fixed_amount), 0)
-      INTO l_mil_total
-      FROM oc_rc_milestone
-     WHERE rate_card_id   = l_rc_id
-       AND accrual_status NOT IN ('Cancelled');
-
-    UPDATE oc_rate_card
-       SET estimated_revenue = l_mil_total,
-           updated_by        = l_user,
-           updated_on        = SYSTIMESTAMP
-     WHERE rate_card_id      = l_rc_id;
-  END IF;
+  /* ── [5] RC MILESTONES — intentionally NOT discounted ────── */
+  -- Same reasoning as Volume line rates (step 2): the Milestone fixed_amount
+  -- total is the fixed reconciliation target for Capacity/Milestone models
+  -- (Labor Revenue must be discounted down to meet it), not something to
+  -- discount itself. A uniform % applied to both Labor and the Milestone
+  -- target preserves their ratio and can never bring them to parity.
+  -- l_mil_rows stays 0; oc_rate_card.estimated_revenue is left untouched.
 
   /* ── [6] RECORD ADJUSTED REVENUE ─────────────────────────── */
   -- discount_pct = 0: discount is baked into rates;
