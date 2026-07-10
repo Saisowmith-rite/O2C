@@ -112,7 +112,7 @@
         <oj-option value="calendarYear">Calendar Year</oj-option>
       </oj-buttonset-one>
 
-      <!-- Right controls: All Years dropdown (MoM only) + INR/USD toggle -->
+      <!-- Right controls: All Years dropdown (MoM only) + local currency/USD toggle -->
       <div style="display:flex; align-items:center; gap:8px;">
 
         <oj-bind-if test="[[ $variables.activeTab === 'monthOnMonth' ]]">
@@ -125,10 +125,16 @@
           </oj-select-single>
         </oj-bind-if>
 
-        <oj-buttonset-one value="{{ $variables.activeCurrency }}" chroming="outlined">
-          <oj-option value="INR">INR</oj-option>
-          <oj-option value="USD">USD</oj-option>
-        </oj-buttonset-one>
+        <!-- Only offer a currency toggle when the rate card's local currency differs
+             from USD. A USD rate card has nothing to convert, so show USD only. -->
+        <oj-bind-if test="[[ $variables.currencyCode !== 'USD' ]]">
+          <oj-buttonset-one value="{{ $variables.activeCurrency }}" chroming="outlined">
+            <oj-option value="[[ $variables.currencyCode ]]">
+              <oj-bind-text value="[[ $variables.currencyCode ]]"></oj-bind-text>
+            </oj-option>
+            <oj-option value="USD">USD</oj-option>
+          </oj-buttonset-one>
+        </oj-bind-if>
 
       </div>
 

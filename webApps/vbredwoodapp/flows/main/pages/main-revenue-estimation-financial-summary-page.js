@@ -3,7 +3,11 @@
 define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
   'use strict';
 
-  const RATE = 83;
+  /* Local-currency-per-USD rate resolved from oc_conversion_factor by loadFsDataChain
+     via setExchangeRate(). null means no active conversion factor exists for this
+     estimation's currency pair yet — cross-currency cells render '—' rather than
+     guess at a rate that has nothing to do with the actual currency pair. */
+  let _rate = null;
   const Q1 = new Set(['jan', 'feb', 'mar']);
 
   /* Static fallback — replaced at runtime by loadFsDataChain via setYoyData() */
@@ -106,6 +110,34 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
       _hasTransition = !!(data && data._hasTransition);
     }
 
+    /* Called by loadFsDataChain with the local-currency-per-USD rate resolved from
+       oc_conversion_factor for this estimation's rate card currency. Ignored (keeps
+       the fallback) when no active conversion factor row exists for the pair. */
+    setExchangeRate(rate) {
+      if (typeof rate === 'number' && isFinite(rate) && rate > 0) _rate = rate;
+    }
+
+    _localeFor(code) {
+      return code === 'INR' ? 'en-IN' : 'en-US';
+    }
+
+    /* Shared currency formatter for KPI cards and table cells — uses Intl so every
+       ISO currency gets its correct symbol (£, ₹, $, …), not just the two the app
+       started out supporting. */
+    _fmtCurrency(amount, code, opts) {
+      const locale = this._localeFor(code);
+      const numOpts = Object.assign(
+        { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: 0 },
+        opts || {}
+      );
+      try {
+        return new Intl.NumberFormat(locale, numOpts).format(amount);
+      } catch (e) {
+        const symbol = code === 'USD' ? '$' : code === 'INR' ? '₹' : code + ' ';
+        return symbol + amount.toLocaleString(locale, opts || {});
+      }
+    }
+
     hasTransition(_v) {
       return _hasTransition;
     }
@@ -126,20 +158,20 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
     /*
      * Convert a raw value from _sourceCurrency to displayCurrency.
      * sourceCurrency = estimation's rate card currency (what pnl rows are stored in).
-     * displayCurrency = the INR/USD toggle the user selected.
+     * displayCurrency = the local-currency/USD toggle the user selected.
+     * Returns null (not a guessed number) when the currencies differ and no active
+     * oc_conversion_factor rate has been resolved for this pair yet.
      */
     _convert(rawVal, displayCurrency) {
       const v = rawVal || 0;
-      if (_sourceCurrency === 'USD' && displayCurrency === 'INR') return Math.round(v * RATE);
-      if (_sourceCurrency === 'INR' && displayCurrency === 'USD') return Math.round(v / RATE);
-      return Math.round(v); // same currency — no conversion
+      if (displayCurrency === _sourceCurrency) return Math.round(v);
+      if (_rate == null) return null;
+      return _sourceCurrency === 'USD' ? Math.round(v * _rate) : Math.round(v / _rate);
     }
 
     _money(rawVal, displayCurrency) {
       const amount = this._convert(rawVal, displayCurrency);
-      const prefix = displayCurrency === 'USD' ? '$' : '₹';
-      const locale = displayCurrency === 'USD' ? 'en-US' : 'en-IN';
-      return prefix + amount.toLocaleString(locale);
+      return amount == null ? '—' : this._fmtCurrency(amount, displayCurrency);
     }
 
     _fmt(key, val, currency) {
@@ -200,9 +232,9 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
         return (val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
       const converted = this._convert(val, currency);
-      const prefix = currency === 'USD' ? '$' : '₹';
-      const locale = currency === 'USD' ? 'en-US' : 'en-IN';
-      return prefix + converted.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return converted == null
+        ? '—'
+        : this._fmtCurrency(converted, currency, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     rsYoy(key, period, currency, _v) {
@@ -502,27 +534,17 @@ define(['ojs/ojarraydataprovider'], (ArrayDataProvider) => {
     /*
      * formatCurrency — used by KPI cards.
      * amount:          raw value in sourceCurrency (estimation's rate card currency)
-     * displayCurrency: what the user selected via the INR/USD toggle
+     * displayCurrency: what the user selected via the local-currency/USD toggle
      * sourceCurrency:  optional override; defaults to _sourceCurrency module var
      */
     formatCurrency(amount, displayCurrency, sourceCurrency) {
       if (amount == null || amount === '') return '—';
       const src = sourceCurrency || _sourceCurrency || 'INR';
-      const disp = displayCurrency || 'INR';
-      let converted = amount;
-      if (src === 'USD' && disp === 'INR')      converted = Math.round(amount * RATE);
-      else if (src === 'INR' && disp === 'USD') converted = Math.round(amount / RATE);
-      else                                       converted = Math.round(amount);
-      const code   = disp === 'USD' ? 'USD' : 'INR';
-      const locale = disp === 'USD' ? 'en-US' : 'en-IN';
-      try {
-        return new Intl.NumberFormat(locale, {
-          style: 'currency', currency: code,
-          minimumFractionDigits: 0, maximumFractionDigits: 0
-        }).format(converted);
-      } catch (e) {
-        return (disp === 'USD' ? '$' : '₹') + converted.toLocaleString(locale);
-      }
+      const disp = displayCurrency || src;
+      if (disp === src) return this._fmtCurrency(Math.round(amount), disp);
+      if (_rate == null) return '—';
+      const converted = src === 'USD' ? Math.round(amount * _rate) : Math.round(amount / _rate);
+      return this._fmtCurrency(converted, disp);
     }
   }
 

@@ -59,6 +59,57 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var estimationId = $page.variables.estimationId;
       if (!estimationId) return;
 
+      /* Initialize the currency toggle to the rate card's actual currency
+       * (not a hardcoded INR) so a USD rate card opens already showing USD. */
+      var localCurrency = $page.variables.currencyCode || 'INR';
+      $page.variables.activeCurrency = localCurrency;
+
+      /*
+       * Step 0: Resolve the real USD <-> local-currency exchange rate from
+       * oc_conversion_factor (the same table the Conversion Factors admin screen
+       * manages) instead of a hardcoded constant. Skipped when the rate card
+       * currency is already USD — there is nothing to convert.
+       */
+      if (localCurrency !== 'USD') {
+        try {
+          var cfResp = await Actions.callRest(context, { endpoint: 'oc_masters/getConversionFactors' });
+          var cfRows = (cfResp.ok && cfResp.body && cfResp.body.items) || [];
+          var latestCf = function (rows) {
+            var sorted = rows.slice().sort(function (a, b) {
+              return String(b.effective_start_date).localeCompare(String(a.effective_start_date));
+            });
+            return sorted[0];
+          };
+          /* Direct row (USD -> local): rate (local per 1 USD) = multiplier_rate / divisor. */
+          var directFactor = latestCf(cfRows.filter(function (f) {
+            return f.currency_from === 'USD' && f.currency_to === localCurrency && f.status === 'Active';
+          }));
+          /* Inverse row (local -> USD): that row's own rate is USD per 1 local unit, so
+             invert it (divisor / multiplier_rate) to get local per 1 USD. */
+          var inverseFactor = latestCf(cfRows.filter(function (f) {
+            return f.currency_from === localCurrency && f.currency_to === 'USD' && f.status === 'Active';
+          }));
+          var cfFactor = directFactor || inverseFactor;
+          if (cfFactor) {
+            var multiplier = Number(cfFactor.multiplier_rate);
+            var divisor    = Number(cfFactor.divisor) || 1;
+            var rate = directFactor ? (multiplier / divisor) : (divisor / multiplier);
+            $page.functions.setExchangeRate(rate);
+          } else {
+            console.warn('[loadFsData] no active USD<->' + localCurrency + ' conversion factor found');
+            await Actions.fireNotificationEvent(context, {
+              summary: 'Exchange rate unavailable',
+              message: 'No active USD ↔ ' + localCurrency + ' conversion factor found in Conversion Factors — ' +
+                        'USD values will show as "—" until one is added.',
+              type: 'warning',
+              displayMode: 'transient'
+            });
+          }
+        } catch (e) {
+          console.warn('[loadFsData] getConversionFactors failed:', e && (e.message || e));
+        }
+      }
+
       /*
        * Step 1: Load estimation header via Actions.callRest (getEstimationById IS registered
        * in the VBCS design-time catalog so it resolves correctly).
@@ -321,12 +372,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Step 9: Inject into page module and trigger KO re-render.
          * Pass the estimation's rate card currency so _money/_convert know
-         * whether the pnl values are in USD or INR.
+         * what currency the pnl values are stored in.
          * Also pass actual month counts per year group so mom() divides correctly
          * instead of using hardcoded /3 and /9. */
         pnl._groupMonths    = [hcMon0 || 0, hcMon1 || 0];
         pnl._hasTransition  = !!(transEndDate);
-        $page.functions.setYoyData(pnl, $page.variables.currencyCode || 'INR');
+        $page.functions.setYoyData(pnl, localCurrency);
         $page.variables.pnlVersion = ($page.variables.pnlVersion || 0) + 1;
 
         /* Step 10: Update KPI cards */
