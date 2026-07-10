@@ -16,11 +16,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
         return;
       }
-      // Open the discount confirmation dialog. Either choice discounts RC
-      // labour rates + RLS bill rates the same way — applyDiscountChain
-      // ("Apply Only") stays here; saveManualChain ("Apply and Go to Rate
-      // Card") also routes the user to reconcile Milestones / Estimated
-      // Revenue afterward.
+      // Open the uniform-vs-manual confirmation dialog.
+      // Actual save happens in applyDiscountChain (Yes — auto-discounts RC
+      // labour + RLS rates, stays here) or saveManualChain (No — no rate
+      // change, just records the target and routes to the Rate Card for the
+      // user to adjust bill rates themselves).
       document.getElementById('uniformDiscountDialog').open();
     }
   }

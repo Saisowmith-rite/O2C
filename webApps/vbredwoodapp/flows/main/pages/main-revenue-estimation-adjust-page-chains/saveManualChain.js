@@ -7,17 +7,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   class saveManualChain extends ActionChain {
 
-    /* "No — Adjust Manually" path.
-       Labour rates ARE discounted automatically here too — calls the same
-       POST :id/apply-discount endpoint as "Yes — Apply Uniformly" (RC Labour
-       Lines + RLS bill rates only; Milestone amounts / RC Estimated Revenue
-       are never touched by that endpoint — they're the fixed reconciliation
-       target, same reasoning as Volume Revenue for the Volume model). Gross
-       Revenue and Margin recompute immediately from the discounted rates.
-       What's "manual" is the target side: the user is routed to the Rate
-       Card and must update Milestones + Estimated Revenue by hand to match
-       the new Gross Revenue before submitting — this endpoint does not do
-       that automatically, on purpose (it's a contractual figure). */
+    /* "Adjust Manually" path — no discount is applied automatically here.
+       Only the target is recorded (discountPct=0, applyUniformly='N') for the
+       later Submit-time reconciliation check. The user goes to the Rate Card
+       and edits labour bill rates at their own discretion (not a uniform %).
+       Saving the Rate Card already flows those rates into this estimation's
+       Resource Loading automatically (saveRateCardChain -> sync-rls-bill-rates,
+       12_ords_rc_sync_rls_bill_rates.sql), and returning to the Estimation
+       recomputes Gross Revenue from the updated rates (loadEstimationDetailChain).
+       The user must then also manually update Milestones / Estimated Revenue
+       on the Rate Card to match the new Gross Revenue, before submitting. */
     async run(context) {
       const { $page, $application } = context;
 
@@ -28,18 +27,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!estimationId || ar == null || ar === '' || Number(ar) <= 0) return;
 
       var user = ($application && $application.variables && $application.variables.currentEmail) || 'VBCS';
-      var gr = $page.variables.grossRevenue || 0;
-      var discountPct = (gr > 0 && Number(ar) > 0)
-        ? parseFloat(((gr - Number(ar)) / gr * 100).toFixed(3))
-        : 0;
 
       try {
+        /* Actions.callRest cannot reliably resolve this endpoint — it's only
+           registered in services/oc_estimation/service.json, not synced into
+           the VBCS design-time catalog (same issue worked around for getPnl,
+           saveEstimation, apply-discount elsewhere in this app). Use fetch
+           directly against the ORDS base instead. */
         var resp = await fetch(
-          ORDS_BASE + '/oc/estimations/' + estimationId + '/apply-discount',
+          ORDS_BASE + '/oc/estimations/' + estimationId + '/adjust-revenue/save',
           {
             method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ discountPct: discountPct, adjustedRevenue: Number(ar), user: user })
+            body: JSON.stringify({ adjustedRevenue: Number(ar), discountPct: 0, applyUniformly: 'N', user: user })
           }
         );
 
@@ -49,46 +49,35 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           throw new Error((errJson && errJson.error) || 'HTTP ' + resp.status);
         }
 
-        var result = await resp.json();
+        $page.variables.discountApplied = false;
+        $page.variables.adjustmentSaved = true;
 
-        $page.variables.discountApplied = true;
-        $page.variables.adjustmentSaved = false;
-
-        // Update KPI cards immediately — gross revenue now equals the target
         var arNum = Number(ar);
-        $page.variables.grossRevenue   = arNum;
-        $page.variables.grossMarginPct = arNum > 0
-          ? Math.round(((arNum - ($page.variables.totalCost || 0)) / arNum) * 10000) / 100
-          : 0;
-
-        if (result && result.newRcId) {
-          // Keep rateCardId in sync so goToRateCardChain opens the new version
-          $page.variables.rateCardId = result.newRcId;
-        }
-
         var model = $page.variables.revenueModel || '';
         var targetLabel = (model === 'Capacity' || model === 'Milestone')
           ? 'Milestones and Estimated Revenue'
           : 'the Rate Card';
+
         await Actions.fireNotificationEvent(context, {
-          summary: 'Labour Rates Discounted',
-          message: discountPct.toFixed(2) + '% discount applied to RC labour rates and RLS bill rates. Gross Revenue is now ' +
-                   $page.functions.formatCurrency(arNum, $page.variables.currencyCode) + '. ' +
-                   'Update ' + targetLabel + ' to match this figure, then submit.',
+          summary: 'Revenue Target Saved',
+          message: 'Target of ' + $page.functions.formatCurrency(arNum, $page.variables.currencyCode) +
+                    ' saved. Adjust labour bill rates in the Rate Card as needed — changes flow into this ' +
+                    "estimation's Resource Loading automatically when you save the Rate Card and return here. " +
+                    'Also update ' + targetLabel + ' to match, then submit.',
           type: 'confirmation', displayMode: 'transient'
         });
 
-        // Reset the Adjust Revenue inputs — same as the uniform-apply path.
+        // Clear the input back to the empty reference state — the target is
+        // saved server-side; the user now adjusts rates on the Rate Card.
         $page.variables.adjustedRevenue = null;
-        $page.variables.discountApplied = false;
 
         /* Route to the Revenue Model Definition (rate card detail) so the user
-           can reconcile Milestones / Estimated Revenue against the new figure. */
+           can manually adjust the role bill rates to reach the saved target. */
         await Actions.callChain(context, { chain: 'goToRateCardChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Save Error',
-          message: (err && err.message) || 'Failed to apply discount.',
+          message: (err && err.message) || 'Failed to save revenue target.',
           type: 'error', displayMode: 'transient'
         });
       }

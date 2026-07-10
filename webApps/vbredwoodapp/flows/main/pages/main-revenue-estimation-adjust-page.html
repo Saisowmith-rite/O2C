@@ -148,6 +148,14 @@
                 </oj-bind-if>
               </span>
             </oj-bind-if>
+
+            <!-- Manual target saved (no auto-discount) -->
+            <oj-bind-if test="[[ $variables.adjustmentSaved && !$variables.discountApplied ]]">
+              <span style="font-size:12px; color:#D97706; line-height:1.4;">
+                &#9432; Revenue target saved. Adjust role bill rates manually in the Rate Card — changes
+                flow into Resource Loading automatically. Update Milestones / Estimated Revenue to match, then submit.
+              </span>
+            </oj-bind-if>
           </div>
         </oj-bind-if>
       </div>
@@ -165,23 +173,24 @@
       <p style="margin:0 0 12px; font-size:14px; color:#1E293B; line-height:1.5;">
         A discount of
         <strong><oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text></strong>
-        will reduce gross revenue from
+        would reduce gross revenue from
         <strong><oj-bind-text value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text></strong>
         to
-        <strong><oj-bind-text value="[[ $page.functions.formatCurrency(Number($variables.adjustedRevenue || 0), $variables.currencyCode) ]]"></oj-bind-text></strong>
-        by reducing Rate Card labour rates and RLS bill rates. Milestone amounts / RC Estimated Revenue
-        are never changed automatically — they're the contract figure you're reconciling against.
+        <strong><oj-bind-text value="[[ $page.functions.formatCurrency(Number($variables.adjustedRevenue || 0), $variables.currencyCode) ]]"></oj-bind-text></strong>.
+        Milestone amounts / RC Estimated Revenue are never changed automatically either way —
+        they're the contract figure you're reconciling against.
       </p>
       <p style="margin:0; font-size:13px; color:#64748B; line-height:1.5;">
-        Apply now and stay on this page, or apply and go to the Rate Card to update
-        Milestones / Estimated Revenue to match?
+        Apply this discount <strong>uniformly</strong> to all role bill rates automatically and stay here,
+        or save this as a target and go adjust bill rates <strong>manually</strong> in the Rate Card yourself
+        (changes flow into Resource Loading automatically when you save there)?
       </p>
     </div>
     <div slot="footer" style="display:flex; gap:8px; justify-content:flex-end; padding:8px 8px 0;">
-      <oj-button label="Apply Only" chroming="outlined"
-                 on-oj-action="[[ function(){ $page.variables.applyUniformTrigger = ($page.variables.applyUniformTrigger || 0) + 1; } ]]"></oj-button>
-      <oj-button label="Apply and Go to Rate Card" chroming="callToAction"
+      <oj-button label="No — Adjust Manually" chroming="outlined"
                  on-oj-action="[[ function(){ $page.variables.saveManualTrigger = ($page.variables.saveManualTrigger || 0) + 1; } ]]"></oj-button>
+      <oj-button label="Yes — Apply Uniformly" chroming="callToAction"
+                 on-oj-action="[[ function(){ $page.variables.applyUniformTrigger = ($page.variables.applyUniformTrigger || 0) + 1; } ]]"></oj-button>
     </div>
   </oj-dialog>
 
