@@ -313,6 +313,7 @@
       <oj-button label="Save Line" chroming="callToAction"
                  on-oj-action="[[ function(){
                    if (!$page.functions.checkValidationGroup('ocrTracker')) return;
+                   $page.variables.savingOcrId = $page.variables.editOcrId || null;
                    $page.variables.addLineDialogOpen = false;
                    $page.variables.saveOcrTrigger = ($page.variables.saveOcrTrigger || 0) + 1;
                  } ]]"></oj-button>
