@@ -159,7 +159,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               billRatePerHour:    ln.billRatePerHour || null,
               fixedAmount:        ln.fixedAmount,
               mbgApplicable:      ln.mbgApplicable || 'No',
-              mbgAmount:          ln.mbgAmount,
+              mbgAmount:          (rc.revenueModel === 'Volume' && ln.mbgApplicable !== 'Yes') ? 0 : ln.mbgAmount,
               deadbandApplicable: ln.deadbandApplicable || 'No',
               deadbandType:       ln.deadbandType,
               baselineVolume:     ln.baselineVolume,
