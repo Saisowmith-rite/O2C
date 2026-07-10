@@ -742,7 +742,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
           FROM oc_est_pnl_monthly
          WHERE estimation_id = p_estimation_id;
 
-        IF ABS(v_gross_rev - v_adj_rev) > 0.01 THEN
+        -- 2.0 tolerance (not 0.01): the discount-% round-trip (target ->
+        -- discountPct rounded to 3dp -> rates rounded to 4dp -> per-month/
+        -- per-line revenue rounded to 2dp, summed across every RLS line and
+        -- month) produces a few dollars of unavoidable float drift on larger
+        -- estimations — 0.01 would flag that as a real mismatch when it isn't.
+        IF ABS(v_gross_rev - v_adj_rev) > 2.0 THEN
           RAISE_APPLICATION_ERROR(-20110,
             'Volume revenue mismatch: gross revenue (' ||
             ROUND(v_gross_rev, 2) ||
