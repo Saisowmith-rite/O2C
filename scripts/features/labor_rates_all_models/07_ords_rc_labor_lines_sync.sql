@@ -9,7 +9,11 @@
 --
 -- Full-replace sync:
 --   1. Deletes labour lines for this rate card whose line_id is
---      NOT in the submitted set (handles UI-side deletes).
+--      NOT in the submitted set (handles UI-side deletes) — EXCEPT
+--      lines still referenced by a live estimation's Resource Loading
+--      (oc_est_rls_line.rc_labor_line_id), which are skipped rather
+--      than deleted (would otherwise raise ORA-02292 and abort the
+--      whole save, even for edits unrelated to labour rates).
 --   2. Upserts all submitted lines (INSERT or UPDATE by line_id).
 --
 -- Called from saveRateCardChain.js when saving a Volume / Capacity
@@ -55,6 +59,12 @@ BEGIN
   --     Lines submitted with lineId=null (new lines) are excluded from the IN set,
   --     so only the explicitly-submitted existing line_ids are preserved.
   --     When the submitted lineId set is empty, all DB lines are deleted (full clear).
+  --     EXCLUDES lines still referenced by a live estimation's Resource Loading
+  --     (oc_est_rls_line.rc_labor_line_id) — deleting one of those violates
+  --     FK_OC_ERLS_LABOR_LINE (ORA-02292) and used to abort the entire sync (and
+  --     therefore the whole RC save, even when the user was only editing an
+  --     unrelated tab like Milestones). Skip them instead; they get cleaned up
+  --     naturally once no estimation references them anymore.
   DELETE FROM oc_rc_labor_line
    WHERE rate_card_id = v_rc_id
      AND line_id NOT IN (
@@ -62,6 +72,9 @@ BEGIN
              FROM JSON_TABLE(l_body, '$.lines[*]'
                     COLUMNS (line_id_val NUMBER PATH '$.lineId')) j
             WHERE j.line_id_val IS NOT NULL
+         )
+     AND line_id NOT IN (
+           SELECT rc_labor_line_id FROM oc_est_rls_line WHERE rc_labor_line_id IS NOT NULL
          );
 
   -- [2] Upsert submitted lines
