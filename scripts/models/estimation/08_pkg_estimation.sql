@@ -706,11 +706,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     p_estimation_id IN NUMBER,
     p_user          IN VARCHAR2
   ) IS
-    v_status    oc_estimation.status%TYPE;
-    v_model     oc_estimation.model%TYPE;
-    v_latest    oc_estimation.is_latest%TYPE;
-    v_adj_rev   NUMBER;
-    v_gross_rev NUMBER;
+    v_status      oc_estimation.status%TYPE;
+    v_model       oc_estimation.model%TYPE;
+    v_latest      oc_estimation.is_latest%TYPE;
+    v_adj_rev     NUMBER;
+    v_gross_rev   NUMBER;
+    v_rc_id       oc_estimation.rate_card_id%TYPE;
+    v_est_start   oc_estimation.start_date%TYPE;
+    v_est_end     oc_estimation.end_date%TYPE;
+    v_bad_ms_name oc_rc_milestone.milestone_name%TYPE;
   BEGIN
     SELECT status, model, is_latest INTO v_status, v_model, v_latest
       FROM oc_estimation WHERE estimation_id = p_estimation_id;
@@ -726,6 +730,33 @@ CREATE OR REPLACE PACKAGE BODY pkg_oc_estimation AS
     END IF;
 
     compute_pnl(p_estimation_id, p_user);
+
+    -- Spec 4.8 Billing Milestones Req 4: every Milestone Target Date must fall
+    -- within this Estimation's own date range, else submission is blocked.
+    -- Server-side mirror of the client-side check in main-rc-detail-page.js /
+    -- firstSubmitValidationError so a direct API call cannot bypass it.
+    IF v_model IN ('Capacity', 'Milestone') THEN
+      SELECT rate_card_id, start_date, end_date
+        INTO v_rc_id, v_est_start, v_est_end
+        FROM oc_estimation WHERE estimation_id = p_estimation_id;
+
+      IF v_rc_id IS NOT NULL AND v_est_start IS NOT NULL AND v_est_end IS NOT NULL THEN
+        BEGIN
+          SELECT milestone_name INTO v_bad_ms_name
+            FROM oc_rc_milestone
+           WHERE rate_card_id = v_rc_id
+             AND (target_date < v_est_start OR target_date > v_est_end)
+             AND ROWNUM = 1;
+
+          RAISE_APPLICATION_ERROR(-20112,
+            'Cannot submit: milestone "' || v_bad_ms_name || '" Target Date falls outside the Estimation dates (' ||
+            TO_CHAR(v_est_start, 'YYYY-MM-DD') || ' to ' || TO_CHAR(v_est_end, 'YYYY-MM-DD') ||
+            '). Adjust the milestone date on the Rate Card before submitting.');
+        EXCEPTION WHEN NO_DATA_FOUND THEN
+          NULL; -- all milestone dates are within range
+        END;
+      END IF;
+    END IF;
 
     -- Volume submission gate: if adjusted revenue was set, gross revenue must match.
     IF v_model = 'Volume' THEN

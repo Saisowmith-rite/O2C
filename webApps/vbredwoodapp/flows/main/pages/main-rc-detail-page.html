@@ -60,7 +60,7 @@
         <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
                      // Validate all mandatory fields BEFORE showing the confirmation dialog.
-                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || []);
+                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || [], $page.variables.estimationRevenueInfo);
                      if (preErr) {
                        $page.variables.submitValidationError = preErr;
                        document.getElementById('submitValidationDialog').open();
@@ -903,6 +903,26 @@
             </oj-bind-if>
           </div>
 
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
+
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
           <div class="tbl-wrap" style="overflow-x:auto;">
@@ -1120,6 +1140,26 @@
               </oj-bind-if>
             </oj-bind-if>
           </div>
+
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
 
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
