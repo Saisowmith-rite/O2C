@@ -58,6 +58,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after Rate Card end (' + fmtD(hdrM.effectiveEndDate) + ').' }];
           return;
         }
+        // Spec 4.8 Req 4: Target Date must also fall within the linked Estimation's dates.
+        var estRevInfo = $page.variables.estimationRevenueInfo;
+        if (estRevInfo && estRevInfo.linked && estRevInfo.startDate && new Date(cl.effectiveEndDate) < new Date(estRevInfo.startDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be before the Estimation start (' + fmtD(estRevInfo.startDate) + ').' }];
+          return;
+        }
+        if (estRevInfo && estRevInfo.linked && estRevInfo.endDate && new Date(cl.effectiveEndDate) > new Date(estRevInfo.endDate)) {
+          $page.variables.lineEndDateMessages = [{ severity: 'error', summary: 'Out of Range', detail: 'Target Date cannot be after the Estimation end (' + fmtD(estRevInfo.endDate) + ').' }];
+          return;
+        }
       } else {
         if (!cl.itemId) { fail('Item is required.'); return; }
         // Volume: the unit is derived from the selected item (each item has one tagged unit).

@@ -178,7 +178,9 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
 
     // Returns the first blocking submit-validation message, or '' when valid.
     // Mirrors saveAndSubmitChain so the same rules can run BEFORE the confirm dialog.
-    firstSubmitValidationError(hdr, lines) {
+    // estRevInfo (optional) is $page.variables.estimationRevenueInfo — the linked
+    // Estimation's date range, used for the Spec 4.8 Req 4 milestone-date check.
+    firstSubmitValidationError(hdr, lines, estRevInfo) {
       hdr = hdr || {}; lines = lines || [];
       if (!hdr.revenueModel) return 'Revenue Model is required.';
       if (!hdr.clientId) return 'Client is required.';
@@ -197,8 +199,33 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
         if (Math.abs(sum - est) > 0.001) return 'Milestone values must sum to Estimated Revenue (' + est.toLocaleString() + '). Current sum: ' + sum.toLocaleString() + '.';
         var names = lines.map(function(l){ return (l.itemName || '').trim().toLowerCase(); });
         if (names.some(function(n, i){ return n && names.indexOf(n) !== i; })) return 'Milestone names must be unique.';
+        // Spec 4.8 Req 4: every milestone Target Date must fall within the linked
+        // Estimation's date range, else Estimation submission cannot proceed.
+        if (estRevInfo && estRevInfo.linked && estRevInfo.startDate && estRevInfo.endDate) {
+          var estS = new Date(estRevInfo.startDate), estE = new Date(estRevInfo.endDate);
+          for (var mi = 0; mi < lines.length; mi++) {
+            var ln = lines[mi];
+            if (!ln.effectiveEndDate) continue;
+            var td = new Date(ln.effectiveEndDate);
+            if (td < estS || td > estE) {
+              return 'Milestone "' + (ln.itemName || 'Untitled') + '" Target Date must fall within the Estimation dates (' +
+                this.formatDateForDisplay(estRevInfo.startDate) + ' - ' + this.formatDateForDisplay(estRevInfo.endDate) + ').';
+            }
+          }
+        }
       }
       return '';
+    }
+
+    // Live (unsaved-edits-included) sum of milestone Values — Spec 4.8 Req 2/3.
+    milestoneLiveSum(lines) {
+      return (lines || []).reduce(function(s, l) { return s + (Number(l.fixedAmount) || 0); }, 0);
+    }
+
+    // Delta between the RC's live milestone total and the linked Estimation's Gross
+    // Revenue — Spec 4.8 Req 3. Positive means the RC total exceeds the Estimation.
+    milestoneRevenueDelta(lines, estimationGrossRevenue) {
+      return this.milestoneLiveSum(lines) - (Number(estimationGrossRevenue) || 0);
     }
 
     formatDateForDisplay(isoDateStr, appDateFormat) {

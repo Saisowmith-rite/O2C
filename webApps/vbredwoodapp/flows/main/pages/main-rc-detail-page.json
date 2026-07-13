@@ -184,6 +184,10 @@
       "type": "any",
       "defaultValue": []
     },
+    "estimationRevenueInfo": {
+      "type": "any",
+      "defaultValue": { "linked": false, "estimationId": null, "estimationNumber": "", "grossRevenue": 0, "startDate": null, "endDate": null }
+    },
     "uomChangeWarning": {
       "type": "boolean",
       "defaultValue": false

@@ -192,12 +192,25 @@ BEGIN
     p_source_type => ORDS.source_type_plsql,
     p_source => q'~
 DECLARE
-  v_status oc_rate_card.status%TYPE;
+  v_status  oc_rate_card.status%TYPE;
+  v_ref_cnt NUMBER;
 BEGIN
   SELECT status INTO v_status FROM oc_rate_card WHERE rate_card_id = :id;
   IF v_status != 'Draft' THEN
     :status_code := 400;
     HTP.P('{"error":"Labour lines can only be deleted while rate card is in Draft status"}');
+    RETURN;
+  END IF;
+
+  -- Refuse with a clear message instead of letting FK_OC_ERLS_LABOR_LINE
+  -- raise a raw ORA-02292 if an estimation's Resource Loading still uses
+  -- this line.
+  SELECT COUNT(*) INTO v_ref_cnt
+    FROM oc_est_rls_line WHERE rc_labor_line_id = :line_id;
+  IF v_ref_cnt > 0 THEN
+    :status_code := 400;
+    HTP.P('{"error":"This labour line is in use by ' || v_ref_cnt ||
+          ' estimation resource(s) and cannot be deleted."}');
     RETURN;
   END IF;
 
