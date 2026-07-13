@@ -148,6 +148,18 @@
       }
     },
 
+    "/oc/accrual/calendar/bulk": {
+      "post": {
+        "operationId": "upsertCalendarBulk",
+        "summary": "Create or update many calendar days in one request (datesCsv)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CalendarBulkPayload" } } }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusResponse" } } } } }
+      }
+    },
+
     "/oc/accrual/timesheet/{projectId}/{year}/{month}": {
       "get": {
         "operationId": "getTimesheetHeaders",
@@ -390,7 +402,7 @@
     "schemas": {
 
       "IdResponse":     { "type": "object", "properties": { "allocationId": { "type": "integer" }, "accrualId": { "type": "integer" }, "tsHeaderId": { "type": "integer" }, "tsLineId": { "type": "integer" }, "error": { "type": "string" } } },
-      "StatusResponse": { "type": "object", "properties": { "status": { "type": "string" }, "error": { "type": "string" } } },
+      "StatusResponse": { "type": "object", "properties": { "status": { "type": "string" }, "count": { "type": "integer" }, "error": { "type": "string" } } },
       "ConfirmResponse":{ "type": "object", "properties": { "accrualId": { "type": "integer" }, "totalCalcRevenue": { "type": "number" }, "status": { "type": "string" }, "error": { "type": "string" } } },
 
       "ProjectHeaderItem": {
@@ -462,6 +474,15 @@
         "properties": {
           "customerId": { "type": "integer" }, "countryId": { "type": "integer" }, "opportunityId": { "type": "integer" },
           "calDate": { "type": "string" }, "isWorkday": { "type": "string" }, "description": { "type": "string" },
+          "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+      "CalendarBulkPayload": {
+        "type": "object",
+        "properties": {
+          "customerId": { "type": "integer" }, "countryId": { "type": "integer" }, "opportunityId": { "type": "integer" },
+          "datesCsv": { "type": "string", "description": "Comma-separated ISO dates, e.g. 2026-06-01,2026-06-02" },
+          "isWorkday": { "type": "string" }, "description": { "type": "string" },
           "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
         }
       },

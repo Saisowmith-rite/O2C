@@ -4,10 +4,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   'use strict';
 
   /**
-   * Upserts calendar days via ORDS (POST calendar). Supports a single date or a
-   * date range filtered by weekday (e.g. Mon–Fri for a work-week), upserting each
-   * matching day. Client/location names are resolved to customer_id / country_id
-   * via the lookup maps.
+   * Upserts calendar days via ORDS in a SINGLE bulk request (POST calendar/bulk).
+   * Supports a single date or a date range filtered by weekday (e.g. Mon–Fri for
+   * a work-week) — every matching day is sent as one comma-separated ISO list and
+   * upserted server-side in one MERGE (no per-day round-trips). Client/location
+   * names are resolved to customer_id / country_id via the lookup maps.
    */
   class saveCalEntryChain extends ActionChain {
 
@@ -86,55 +87,40 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         ? String(rec.description).trim()
         : (rec.workday === 'Yes' ? '' : 'Holiday');
 
-      var ok = 0;
-      var failed = [];
-      for (var i = 0; i < dates.length; i++) {
-        var calDate = dates[i];
-        try {
-          const resp = await Actions.callRest(context, {
-            endpoint: 'oc_accrual/upsertCalendarEntry',
-            body: {
-              customerId: custId, countryId: ctryId,
-              calDate: calDate, isWorkday: isWorkday,
-              description: description,
-              createdBy: actor
-            }
-          });
-          if (!resp.ok) {
-            throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
-          }
-          ok++;
-        } catch (err) {
-          failed.push(calDate);
-        }
-      }
-
       $page.variables.selectedLocation = rec.location;
       $page.variables.selectedClient = rec.client;
 
-      if (ok > 0) {
+      // One bulk request for every date (single day or full range) — the server
+      // upserts them all in a single MERGE.
+      try {
+        const resp = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/upsertCalendarBulk',
+          body: {
+            customerId: custId, countryId: ctryId,
+            datesCsv: dates.join(','),
+            isWorkday: isWorkday,
+            description: description,
+            createdBy: actor
+          }
+        });
+        if (!resp.ok) {
+          throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);
+        }
+
         document.getElementById('calEntryDialog').close();
         await Actions.callChain(context, { chain: 'ccReloadChain' });
-      }
-
-      if (failed.length && ok > 0) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Partially Saved',
-          message: 'Saved ' + ok + ' of ' + dates.length + ' day(s) for ' + rec.location + '. Failed: ' + failed.join(', ') + '.',
-          type: 'warning', displayMode: 'transient'
-        });
-      } else if (failed.length) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Save Failed', message: 'Failed to save calendar entries for ' + rec.location + '.',
-          type: 'error', displayMode: 'transient'
-        });
-      } else {
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved',
-          message: ok === 1
+          message: dates.length === 1
             ? 'Calendar entry for ' + dates[0] + ' (' + rec.location + ') saved.'
-            : ok + ' calendar entries (' + rec.location + ') saved.',
+            : dates.length + ' calendar entries (' + rec.location + ') saved.',
           type: 'confirmation', displayMode: 'transient'
+        });
+      } catch (err) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Save Failed',
+          message: err.message || 'Failed to save calendar entries for ' + rec.location + '.',
+          type: 'error', displayMode: 'transient'
         });
       }
     }
