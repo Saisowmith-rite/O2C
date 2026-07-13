@@ -206,6 +206,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               return sum + (Number(ln.fixedAmount) || 0);
             }, 0);
             $page.variables.headerRecord.estimatedRevenue = lineTotal;
+
+            /* Spec 4.8 Billing Milestones reqs 2-4: fetch the linked Estimation's
+               Gross Revenue + date range so the Milestones tab can show a live
+               delta and validate Target Dates against the Estimation's dates. */
+            try {
+              var estRevResp = await fetch(
+                'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/estimation-revenue',
+                { credentials: 'include', headers: { 'Accept': 'application/json' } }
+              );
+              if (estRevResp.ok) {
+                var estRevBody = await estRevResp.json();
+                $page.variables.estimationRevenueInfo = {
+                  linked:           !!estRevBody.linked,
+                  estimationId:     estRevBody.estimationId || null,
+                  estimationNumber: estRevBody.estimationNumber || '',
+                  grossRevenue:     estRevBody.grossRevenue || 0,
+                  startDate:        estRevBody.startDate || null,
+                  endDate:          estRevBody.endDate || null
+                };
+              }
+            } catch (e) { /* non-fatal */ }
           }
 
           $page.variables.isDirty       = false;

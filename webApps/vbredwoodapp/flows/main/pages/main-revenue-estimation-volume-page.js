@@ -3,6 +3,86 @@
 define([], () => {
   'use strict';
 
+  /* Derive each ARC/RRC tier's volume band from its % Change, since the Rate
+     Card screen never captures an explicit Volume From/To for tiers (from/to
+     always arrive null here). % Change is validated at save time to be a
+     whole multiple of Upside %/Downside %, so tier N covers the Nth
+     baseline-width band beyond the deadband boundary. Mirrors
+     pkg_oc_calc.compute_flat_tier_db in scripts/cumulative_scripts/02_packages.sql —
+     keep both in sync if this changes. */
+  function deriveTierBands(tiers, baseline, upPct, dnPct, vUp, vLo, useBLVol, rate) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var maxArcPct = null, maxRrcPct = null;
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC') maxArcPct = (maxArcPct == null) ? t.pct : Math.max(maxArcPct, t.pct);
+      else if (dir === 'RRC') maxRrcPct = (maxRrcPct == null) ? t.pct : Math.max(maxRrcPct, t.pct);
+    });
+    list.forEach(function(t) {
+      if (t.from != null || t.pct == null) return;
+      var dir = (t.direction || '').toUpperCase();
+      if (dir === 'ARC' && upPct > 0) {
+        var width = baseline * upPct / 100;
+        var n = Math.round(t.pct / upPct);
+        if (n >= 1) {
+          t.from = vUp + (n - 1) * width + 1;
+          if (t.pct !== maxArcPct) t.to = vUp + n * width;
+        }
+      } else if (dir === 'RRC' && dnPct > 0) {
+        var widthR = baseline * dnPct / 100;
+        var nR = Math.round(t.pct / dnPct);
+        if (nR >= 1) {
+          t.to = vLo - (nR - 1) * widthR;
+          t.from = (t.pct === maxRrcPct) ? 1 : (vLo - nR * widthR + 1);
+        }
+      }
+    });
+    /* When counting from Baseline Volume, the zone between baseline and the
+       boundary itself -- normally "free" inside the deadband -- must now be
+       billed/credited at the plain Rate. Synthesize it as an extra tier. */
+    if (useBLVol) {
+      var gapArcWidth = vUp - baseline, gapRrcWidth = baseline - vLo;
+      list.push({ direction: 'ARC', from: baseline + 1, to: vUp, unitRate: rate, amount: Math.round(gapArcWidth * rate * 100) / 100 });
+      list.push({ direction: 'RRC', from: vLo + 1, to: baseline, unitRate: rate, amount: Math.round(gapRrcWidth * rate * 100) / 100 });
+    }
+    return list;
+  }
+
+  /* Derive each ARC/RRC tier's volume band by ORDER (tierNo), not by dividing
+     % Change by Upside/Downside % -- used for Fixed Amount + Tier deadband
+     only. Fixed Amount has no per-unit Rate to auto-bill the baseline-to-
+     boundary gap at (unlike Flat Rate, see deriveTierBands above), so under
+     Revenue Calc From = Baseline Volume the user adds an extra leading tier
+     to cover it -- and that tier's % Change commonly duplicates the next
+     tier's (e.g. both "10%"), which breaks % Change-based positioning (both
+     would map to the same band). Ordering by tierNo sidesteps that entirely.
+     Mirrors pkg_oc_calc.compute_fixed_tier_db -- keep both in sync. */
+  function deriveFixedTierBands(tiers, baseline, upPct, dnPct, vUp, vLo) {
+    var list = (tiers || []).map(function(t) { return { direction: t.direction, from: t.from, to: t.to, tierNo: t.tierNo, unitRate: t.unitRate, amount: t.amount, pct: t.pct }; });
+    var arc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'ARC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    var rrc = list.filter(function(t) { return t.from == null && t.pct != null && (t.direction || '').toUpperCase() === 'RRC'; })
+                  .sort(function(a, b) { return (a.tierNo || 0) - (b.tierNo || 0); });
+    if (upPct > 0) {
+      var width = baseline * upPct / 100;
+      arc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.from = vUp + (k - 1) * width + 1;
+        if (k !== arc.length) t.to = vUp + k * width;
+      });
+    }
+    if (dnPct > 0) {
+      var widthR = baseline * dnPct / 100;
+      rrc.forEach(function(t, idx) {
+        var k = idx + 1;
+        t.to = vLo - (k - 1) * widthR;
+        t.from = (k === rrc.length) ? 1 : (vLo - k * widthR + 1);
+      });
+    }
+    return list;
+  }
+
   class MainRevenueEstimationVolumePage {
 
     formatCurrency(amount, currencyCode) {
@@ -33,11 +113,18 @@ define([], () => {
       return (volLines || []).map(function (line, i) {
         var ev = line.uniformVolume != null ? line.uniformVolume : null;
         var total = 0;
+        var totalVol = 0;
         var hasAnyVol = false;
         (line.months || []).forEach(function (mk) {
           var m = line.monthly[mk] || {};
           total += (m.r != null ? m.r : 0);
-          if (m.v != null) hasAnyVol = true;
+          if (m.v != null) { hasAnyVol = true; totalVol += Number(m.v); }
+        });
+        var monthCount = (line.months || []).length;
+        var firstV = ((line.monthly || {})[(line.months || [])[0]] || {}).v;
+        var allSame = firstV != null && (line.months || []).every(function (mk) {
+          var mv = line.monthly[mk] || {};
+          return mv.v != null && Number(mv.v) === Number(firstV);
         });
         return {
           line_id: line.line_id,
@@ -47,6 +134,8 @@ define([], () => {
           baseline_total: line.baseline || 0,
           est_volume: (ev == null ? null : Number(ev)),
           mixed_volumes: (ev == null && hasAnyVol),
+          months_differ: (hasAnyVol && !allSame),
+          avg_volume: (hasAnyVol && monthCount) ? Math.round(totalVol / monthCount) : null,
           total_est_revenue: total
         };
       });
@@ -98,6 +187,7 @@ define([], () => {
         var map = {};
         (volLines || []).forEach(function (line) {
           map[line.line_id] = {};
+          if (line.uniformVolume != null) map[line.line_id].__uniform = line.uniformVolume;
           (line.months || []).forEach(function (mk) {
             var m = line.monthly[mk];
             if (m && m.v != null) map[line.line_id][mk] = { v: m.v, m: !!m.m };
@@ -116,6 +206,10 @@ define([], () => {
         var map = {};
         try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
         map[lineId] = map[lineId] || {};
+        /* __uniform remembers the value the user typed in the list cell, so the
+           list keeps displaying it after month-wise edits and after Save+reload.
+           Month keys are YYYY-MM strings, so this key can never collide. */
+        if (v != null) map[lineId].__uniform = v; else delete map[lineId].__uniform;
         (months || []).forEach(function(m) {
           var mk = (m && typeof m === 'object' && m.key) ? m.key : String(m);
           if (v != null) map[lineId][mk] = { v: v, r: (rev != null ? rev : null), m: false };
@@ -138,6 +232,18 @@ define([], () => {
         window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
         console.log('[saveMonthToSession] lineId:', lineId, '| mk:', monthKey, '| v:', v, '| r:', rev);
       } catch (e) { console.warn('[saveMonthToSession] error:', e); }
+    }
+
+    /* Update only the remembered typed-uniform value (__uniform) for one line,
+       leaving the per-month entries untouched. */
+    saveUniformMarkerToSession(estId, lineId, v) {
+      try {
+        var map = {};
+        try { var s = window.sessionStorage.getItem('volEst_' + estId); if (s) map = JSON.parse(s); } catch (e2) {}
+        if (!map[lineId]) map[lineId] = {};
+        if (v != null) map[lineId].__uniform = v; else delete map[lineId].__uniform;
+        window.sessionStorage.setItem('volEst_' + estId, JSON.stringify(map));
+      } catch (e) { /* sessionStorage unavailable — non-fatal */ }
     }
 
     // ── Revenue Calculation Engine ─────────────────────────────────────────────
@@ -297,38 +403,67 @@ define([], () => {
         return mbg(r2(v * (line.rate || 0)));
       }
 
-      /* ── Flat + Flat deadband ── */
+      /* ── Flat + Flat deadband ──
+         Base is always baseline x rate (take-or-pay), same as Flat+Tier.
+         ARC/RRC Unit Rate are reductions off the plain Rate, not the
+         excess/shortfall rate itself. revenue_calc_from switches the
+         ARC/RRC reference point (matches pkg_oc_calc.compute_flat_flat_db). */
       if (rt === 'Flat' && dt === 'Flat') {
-        var rcf  = line.revenueCalcFrom || 'Entered Volume';
+        var useBLVol7 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var base = r2((rcf === 'Baseline Volume' ? (line.baseline || 0) : v) * (line.rate || 0));
-        var adj  = v > vUp ?  r2((v - vUp) * (line.arcRate || 0))
-                 : v < vLo ? -r2((vLo - v) * (line.rrcRate || 0)) : 0;
+        var base = r2((line.baseline || 0) * (line.rate || 0));
+        var refArc7 = useBLVol7 ? (line.baseline || 0) : vUp;
+        var refRrc7 = useBLVol7 ? (line.baseline || 0) : vLo;
+        var effArc7 = (line.rate || 0) - (line.arcRate || 0);
+        var effRrc7 = (line.rate || 0) - (line.rrcRate || 0);
+        var adj  = v > vUp ?  r2((v - refArc7) * effArc7)
+                 : v < vLo ? -r2((refRrc7 - v) * effRrc7) : 0;
         return mbg(r2(base + adj));
       }
 
-      /* ── Flat + Tier deadband (Tier Based / Tier Range Based) ── */
+      /* ── Flat + Tier deadband (Tier Based / Tier Range Based) ──
+         Base is always baseline x rate (take-or-pay), same as Flat+Flat
+         deadband — matches pkg_oc_calc.compute_flat_tier_db. Tier bands are
+         derived from % Change since Volume From/To are never captured by
+         the Rate Card screen (see deriveTierBands above). */
       if (rt === 'Flat' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
-        var rcf2  = line.revenueCalcFrom || 'Deadband';
+        var useBLVol2 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp2  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo2  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var base2 = r2(v * (line.rate || 0));
+        var base2 = r2((line.baseline || 0) * (line.rate || 0));
         if (v >= vLo2 && v <= vUp2) return mbg(base2);
         var isArc2 = v > vUp2;
-        var ref2   = isArc2 ? (rcf2 === 'Baseline' ? (line.baseline || 0) : vUp2)
-                            : (rcf2 === 'Baseline' ? (line.baseline || 0) : vLo2);
-        var off2   = isArc2 ? v - ref2 : ref2 - v;
         var adj2   = 0;
         var range2 = dt === 'Tier Range Based';
-        (line.tiers || []).forEach(function (t) {
+        var bands2 = deriveTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, vUp2, vLo2, useBLVol2, line.rate || 0);
+        bands2.forEach(function (t) {
           if ((isArc2 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
-          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off2 : t.to;
-          if (off2 < fr) return;
-          var u = Math.min(off2, to) - fr + 1;
-          if (u <= 0) return;
-          var tr = range2 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
-          adj2 += isArc2 ? tr : -tr;
+          if (t.from == null) return;
+          /* Tier Range Based is a single bulk match -- the volume must fall
+             strictly WITHIN [from,to], not merely clear "from". The per-unit
+             math below (u/uR) is for Tier Based accumulation only; reusing
+             its ">from" gate for range mode let every tier below the true
+             match also "match" and sum its amount in (e.g. volume past
+             Tier 1's upper bound still counted Tier 1's amount). */
+          if (range2) {
+            if (v >= t.from && (t.to == null || v <= t.to)) {
+              adj2 += isArc2 ? r2(t.amount || 0) : -r2(t.amount || 0);
+            }
+            return;
+          }
+          if (isArc2) {
+            var effTo = t.to != null ? t.to : v;
+            if (v < t.from) return;
+            var u = Math.min(v, effTo) - t.from + 1;
+            if (u <= 0) return;
+            adj2 += r2(u * (t.unitRate || 0));
+          } else {
+            var effToR = t.to != null ? t.to : vLo2;
+            var uR = Math.min(effToR, vLo2) - Math.max(v, t.from - 1);
+            if (uR <= 0) return;
+            adj2 -= r2(uR * (t.unitRate || 0));
+          }
         });
         return mbg(r2(base2 + adj2));
       }
@@ -359,35 +494,68 @@ define([], () => {
         return mbg(r2(line.fixedAmount || 0));
       }
 
-      /* ── Fixed Amount + Flat deadband ── */
+      /* ── Fixed Amount + Flat deadband ──
+         ARC/RRC Unit Rate are reductions off the plain Rate (same as
+         Flat+Flat), and revenue_calc_from switches the reference point
+         (matches pkg_oc_calc.compute_fixed_flat_db). */
       if (rt === 'Fixed Amount' && dt === 'Flat') {
+        var useBLVol5 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp5 = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo5 = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
-        var adj5 = v > vUp5 ?  r2((v - vUp5) * (line.arcRate || 0))
-                 : v < vLo5 ? -r2((vLo5 - v) * (line.rrcRate || 0)) : 0;
+        var refArc5 = useBLVol5 ? (line.baseline || 0) : vUp5;
+        var refRrc5 = useBLVol5 ? (line.baseline || 0) : vLo5;
+        var effArc5 = (line.rate || 0) - (line.arcRate || 0);
+        var effRrc5 = (line.rate || 0) - (line.rrcRate || 0);
+        var adj5 = v > vUp5 ?  r2((v - refArc5) * effArc5)
+                 : v < vLo5 ? -r2((refRrc5 - v) * effRrc5) : 0;
         return mbg(r2((line.fixedAmount || 0) + adj5));
       }
 
-      /* ── Fixed Amount + Tier deadband ── */
+      /* ── Fixed Amount + Tier deadband ──
+         Tier bands are derived by ORDER (tierNo), not by dividing % Change
+         (see deriveFixedTierBands above). No separate flat-rate gap tier
+         here -- Fixed Amount has no per-unit Rate to bill that zone at.
+         Instead, when Revenue Calc From = Baseline Volume, the whole ladder
+         is re-anchored to start right after Baseline (instead of right
+         after the deadband boundary), so Tier 1 itself absorbs the
+         baseline-to-boundary gap at its own tier rate
+         (matches pkg_oc_calc.compute_fixed_tier_db). */
       if (rt === 'Fixed Amount' && (dt === 'Tier Based' || dt === 'Tier Range Based')) {
-        var rcf6  = line.revenueCalcFrom || 'Deadband';
+        var useBLVol6 = (line.revenueCalcFrom || '').indexOf('Baseline') !== -1;
         var vUp6  = (line.baseline || 0) * (1 + (line.upPct  || 0) / 100);
         var vLo6  = (line.baseline || 0) * (1 - (line.dnPct  || 0) / 100);
         if (v >= vLo6 && v <= vUp6) return mbg(r2(line.fixedAmount || 0));
         var isArc6 = v > vUp6;
-        var ref6   = isArc6 ? (rcf6 === 'Baseline' ? (line.baseline || 0) : vUp6)
-                             : (rcf6 === 'Baseline' ? (line.baseline || 0) : vLo6);
-        var off6   = isArc6 ? v - ref6 : ref6 - v;
         var adj6   = 0;
         var range6 = dt === 'Tier Range Based';
-        (line.tiers || []).forEach(function (t) {
+        var anchorUp6 = useBLVol6 ? (line.baseline || 0) : vUp6;
+        var anchorLo6 = useBLVol6 ? (line.baseline || 0) : vLo6;
+        var bands6 = deriveFixedTierBands(line.tiers, line.baseline || 0, line.upPct || 0, line.dnPct || 0, anchorUp6, anchorLo6);
+        bands6.forEach(function (t) {
           if ((isArc6 ? t.direction === 'ARC' : t.direction === 'RRC') === false) return;
-          var fr = t.from == null ? 1 : t.from, to = t.to == null ? off6 : t.to;
-          if (off6 < fr) return;
-          var u = Math.min(off6, to) - fr + 1;
-          if (u <= 0) return;
-          var tr = range6 ? r2(t.amount || 0) : r2(u * (t.unitRate || 0));
-          adj6 += isArc6 ? tr : -tr;
+          if (t.from == null) return;
+          /* Tier Range Based is a single bulk match -- the volume must fall
+             strictly WITHIN [from,to], not merely clear "from" (see the
+             matching comment on the Flat + Tier deadband branch above,
+             where this exact bug was caught via live testing). */
+          if (range6) {
+            if (v >= t.from && (t.to == null || v <= t.to)) {
+              adj6 += isArc6 ? r2(t.amount || 0) : -r2(t.amount || 0);
+            }
+            return;
+          }
+          if (isArc6) {
+            var effTo6 = t.to != null ? t.to : v;
+            if (v < t.from) return;
+            var u6 = Math.min(v, effTo6) - t.from + 1;
+            if (u6 <= 0) return;
+            adj6 += r2(u6 * (t.unitRate || 0));
+          } else {
+            var effToR6 = t.to != null ? t.to : anchorLo6;
+            var uR6 = Math.min(effToR6, anchorLo6) - Math.max(v, t.from - 1);
+            if (uR6 <= 0) return;
+            adj6 -= r2(uR6 * (t.unitRate || 0));
+          }
         });
         return mbg(r2((line.fixedAmount || 0) + adj6));
       }

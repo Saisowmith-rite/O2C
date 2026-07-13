@@ -2212,6 +2212,7 @@ DECLARE
   l_bph             NUMBER;
   l_hours           NUMBER;
   l_processed_lines SYS.ODCINUMBERLIST := SYS.ODCINUMBERLIST();
+  l_processed_labor_lines SYS.ODCINUMBERLIST := SYS.ODCINUMBERLIST();
 BEGIN
   SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
     INTO l_prev_status, l_prev_ver, l_model
@@ -2335,8 +2336,12 @@ BEGIN
 
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
-  -- Labor and milestone lines have no FK references from estimations — safe to delete/re-insert
-  DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+  -- Milestone lines have no FK references from estimations — safe to delete/re-insert.
+  -- Labor lines DO have an FK (FK_OC_ERLS_LABOR_LINE, oc_est_rls_line) and are
+  -- exclusively managed within the 'Labor / T&M' branch below via UPSERT (same
+  -- technique already used for Volume lines above) — never blanket-deleted
+  -- here, since a deleted-then-reinserted line_id would invalidate that FK
+  -- (and raise ORA-02292 whenever an estimation still references the line).
   DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
   IF l_new_model = 'Volume' THEN
@@ -2521,16 +2526,46 @@ BEGIN
           END IF;
         END IF;
       END IF;
-      INSERT INTO oc_rc_labor_line (
-        rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-        country, uom, uom_bill_rate, bill_rate_per_hour,
-        effective_start_date, effective_end_date, created_by, created_on)
-      VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-              ln.country, ln.uom, ln.uom_bill_rate, l_bph,
-              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
-              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
-              l_user, SYSTIMESTAMP);
+      -- UPSERT: update existing line (preserves line_id so FK_OC_ERLS_LABOR_LINE
+      -- from estimations stays valid); insert only when line_no is new on this RC.
+      UPDATE oc_rc_labor_line
+         SET role_catalogue_id    = ln.role_catalogue_id,
+             role_name            = ln.role_name,
+             band_grade           = ln.band_grade,
+             country              = ln.country,
+             uom                  = ln.uom,
+             uom_bill_rate        = ln.uom_bill_rate,
+             bill_rate_per_hour   = l_bph,
+             effective_start_date = CASE WHEN ln.eff_start_str IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+             effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+             updated_by           = l_user,
+             updated_on           = SYSTIMESTAMP
+       WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
+
+      IF SQL%ROWCOUNT = 0 THEN
+        INSERT INTO oc_rc_labor_line (
+          rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+          country, uom, uom_bill_rate, bill_rate_per_hour,
+          effective_start_date, effective_end_date, created_by, created_on)
+        VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+                ln.country, ln.uom, ln.uom_bill_rate, l_bph,
+                CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+                CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                l_user, SYSTIMESTAMP);
+      END IF;
+
+      l_processed_labor_lines.EXTEND;
+      l_processed_labor_lines(l_processed_labor_lines.LAST) := ln.line_no;
     END LOOP;
+
+    -- Drop labor lines removed from the payload only when they are not
+    -- referenced by any estimation's Resource Loading (FK_OC_ERLS_LABOR_LINE).
+    DELETE FROM oc_rc_labor_line ll
+     WHERE ll.rate_card_id = l_rc_id
+       AND ll.line_no NOT IN (SELECT COLUMN_VALUE FROM TABLE(l_processed_labor_lines))
+       AND NOT EXISTS (SELECT 1 FROM oc_est_rls_line rls WHERE rls.rc_labor_line_id = ll.line_id);
 
   ELSIF l_new_model = 'Capacity' THEN
     FOR ln IN (
@@ -2691,16 +2726,6 @@ BEGIN
       JOIN oc_rc_vol_line_location loc ON loc.line_id = ol.line_id
      WHERE ol.rate_card_id = :id;
 
-  ELSIF l_src.revenue_model = 'Labor / T&M' THEN
-    INSERT INTO oc_rc_labor_line (
-      rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-      country, uom, uom_bill_rate, bill_rate_per_hour,
-      effective_start_date, effective_end_date, created_by, created_on)
-    SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
-           country, uom, uom_bill_rate, bill_rate_per_hour,
-           effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
-      FROM oc_rc_labor_line WHERE rate_card_id = :id;
-
   ELSIF l_src.revenue_model = 'Capacity' THEN
     INSERT INTO oc_rc_milestone (
       rate_card_id, line_no, milestone_name, target_date,
@@ -2719,6 +2744,24 @@ BEGIN
            percent_of_total, accrual_status, l_user, SYSTIMESTAMP
       FROM oc_rc_milestone WHERE rate_card_id = :id;
   END IF;
+
+  -- Labour rates exist on every model: primary lines on Labor / T&M cards,
+  -- Labour Rates tab on Volume / Capacity / Milestone cards — copy them
+  -- regardless of revenue model.
+  INSERT INTO oc_rc_labor_line (
+    rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+    country, uom, uom_bill_rate, bill_rate_per_hour,
+    effective_start_date, effective_end_date, created_by, created_on)
+  SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
+         country, uom, uom_bill_rate, bill_rate_per_hour,
+         effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
+    FROM oc_rc_labor_line WHERE rate_card_id = :id;
+
+  -- Per-rate-card UOM billable-hours overrides feed the bill_rate_per_hour
+  -- derivation when labour lines are edited later — copy them with the card.
+  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by, created_on)
+  SELECT l_new, country, billable_hours, l_user, SYSTIMESTAMP
+    FROM oc_rc_uom_billable WHERE rate_card_id = :id;
 
   INSERT INTO oc_rate_card_approval (rate_card_id, action, prev_status, new_status, performed_by, comments)
   VALUES (l_new, 'Copy', NULL, 'Draft', l_user, 'Copied from rate_card_id=' || :id);
@@ -3553,7 +3596,18 @@ BEGIN
     p_module_name => 'oc.tm', p_pattern => ':rc_id/labor-lines/:line_id/delete', p_method => 'POST',
     p_source_type => ORDS.source_type_plsql,
     p_source => q'[
+DECLARE
+  v_ref_cnt NUMBER;
 BEGIN
+  SELECT COUNT(*) INTO v_ref_cnt
+    FROM oc_est_rls_line WHERE rc_labor_line_id = :line_id;
+  IF v_ref_cnt > 0 THEN
+    :status_code := 400;
+    HTP.P('{"error":"This labour line is in use by ' || v_ref_cnt ||
+          ' estimation resource(s) and cannot be deleted."}');
+    RETURN;
+  END IF;
+
   DELETE FROM oc_rc_labor_line WHERE line_id = :line_id AND rate_card_id = :rc_id;
   IF SQL%ROWCOUNT = 0 THEN
     :status_code := 404; HTP.P('{"error":"Labor line not found"}');
@@ -8082,6 +8136,7 @@ DECLARE
   l_lines_json  CLOB;
   l_bph         NUMBER;
   l_hours       NUMBER;
+  l_processed_labor_lines SYS.ODCINUMBERLIST := SYS.ODCINUMBERLIST();
 BEGIN
   SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
     INTO l_prev_status, l_prev_ver, l_model
@@ -8288,8 +8343,11 @@ BEGIN
     END LOOP;
 
   ELSE
-    -- Non-Volume models have no estimation FK: safe to DELETE+INSERT
-    DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+    -- Milestone lines have no estimation FK: safe to DELETE+INSERT.
+    -- Labor lines DO have an FK (FK_OC_ERLS_LABOR_LINE, oc_est_rls_line) and
+    -- are handled via UPSERT in the 'Labor / T&M' branch below — never
+    -- blanket-deleted here (would raise ORA-02292 whenever an estimation
+    -- still references the line).
     DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
     IF l_new_model = 'Labor / T&M' THEN
@@ -8326,16 +8384,47 @@ BEGIN
             IF l_hours IS NOT NULL AND l_hours > 0 THEN l_bph := ROUND(ln.uom_bill_rate / l_hours, 2); END IF;
           END IF;
         END IF;
-        INSERT INTO oc_rc_labor_line (
-          rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-          country, uom, uom_bill_rate, bill_rate_per_hour,
-          effective_start_date, effective_end_date, created_by, created_on)
-        VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-                ln.country, ln.uom, ln.uom_bill_rate, l_bph,
-                CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
-                CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
-                l_user, SYSTIMESTAMP);
+
+        -- UPSERT: update existing line (preserves line_id so FK_OC_ERLS_LABOR_LINE
+        -- from estimations stays valid); insert only when line_no is new on this RC.
+        UPDATE oc_rc_labor_line
+           SET role_catalogue_id    = ln.role_catalogue_id,
+               role_name            = ln.role_name,
+               band_grade           = ln.band_grade,
+               country              = ln.country,
+               uom                  = ln.uom,
+               uom_bill_rate        = ln.uom_bill_rate,
+               bill_rate_per_hour   = l_bph,
+               effective_start_date = CASE WHEN ln.eff_start_str IS NULL THEN NULL
+                                           ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+               effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL
+                                           ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+               updated_by           = l_user,
+               updated_on           = SYSTIMESTAMP
+         WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
+
+        IF SQL%ROWCOUNT = 0 THEN
+          INSERT INTO oc_rc_labor_line (
+            rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+            country, uom, uom_bill_rate, bill_rate_per_hour,
+            effective_start_date, effective_end_date, created_by, created_on)
+          VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+                  ln.country, ln.uom, ln.uom_bill_rate, l_bph,
+                  CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+                  CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                  l_user, SYSTIMESTAMP);
+        END IF;
+
+        l_processed_labor_lines.EXTEND;
+        l_processed_labor_lines(l_processed_labor_lines.LAST) := ln.line_no;
       END LOOP;
+
+      -- Drop labor lines removed from the payload only when they are not
+      -- referenced by any estimation's Resource Loading (FK_OC_ERLS_LABOR_LINE).
+      DELETE FROM oc_rc_labor_line ll
+       WHERE ll.rate_card_id = l_rc_id
+         AND ll.line_no NOT IN (SELECT COLUMN_VALUE FROM TABLE(l_processed_labor_lines))
+         AND NOT EXISTS (SELECT 1 FROM oc_est_rls_line rls WHERE rls.rc_labor_line_id = ll.line_id);
 
     ELSIF l_new_model IN ('Capacity','Milestone') THEN
       FOR ln IN (
@@ -8591,6 +8680,7 @@ DECLARE
   l_lines_json  CLOB;
   l_bph         NUMBER;
   l_hours       NUMBER;
+  l_processed_labor_lines SYS.ODCINUMBERLIST := SYS.ODCINUMBERLIST();
 BEGIN
   SELECT status, NVL(version_no,1), NVL(revenue_model,'Volume')
     INTO l_prev_status, l_prev_ver, l_model
@@ -8703,7 +8793,10 @@ BEGIN
   l_new_model := NVL(JSON_VALUE(l_body,'$.revenueModel'), l_model);
 
   DELETE FROM oc_rc_vol_line   WHERE rate_card_id = l_rc_id;
-  DELETE FROM oc_rc_labor_line WHERE rate_card_id = l_rc_id;
+  -- Labor lines DO have an FK (FK_OC_ERLS_LABOR_LINE, oc_est_rls_line) and are
+  -- handled via UPSERT in the 'Labor / T&M' branch below — never
+  -- blanket-deleted here (would raise ORA-02292 whenever an estimation
+  -- still references the line).
   DELETE FROM oc_rc_milestone  WHERE rate_card_id = l_rc_id;
 
   IF l_new_model = 'Volume' THEN
@@ -8823,16 +8916,46 @@ BEGIN
           END IF;
         END IF;
       END IF;
-      INSERT INTO oc_rc_labor_line (
-        rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-        country, uom, uom_bill_rate, bill_rate_per_hour,
-        effective_start_date, effective_end_date, created_by, created_on)
-      VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
-              ln.country, ln.uom, ln.uom_bill_rate, l_bph,
-              CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
-              CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
-              l_user, SYSTIMESTAMP);
+      -- UPSERT: update existing line (preserves line_id so FK_OC_ERLS_LABOR_LINE
+      -- from estimations stays valid); insert only when line_no is new on this RC.
+      UPDATE oc_rc_labor_line
+         SET role_catalogue_id    = ln.role_catalogue_id,
+             role_name            = ln.role_name,
+             band_grade           = ln.band_grade,
+             country              = ln.country,
+             uom                  = ln.uom,
+             uom_bill_rate        = ln.uom_bill_rate,
+             bill_rate_per_hour   = l_bph,
+             effective_start_date = CASE WHEN ln.eff_start_str IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+             effective_end_date   = CASE WHEN ln.eff_end_str   IS NULL THEN NULL
+                                         ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+             updated_by           = l_user,
+             updated_on           = SYSTIMESTAMP
+       WHERE rate_card_id = l_rc_id AND line_no = ln.line_no;
+
+      IF SQL%ROWCOUNT = 0 THEN
+        INSERT INTO oc_rc_labor_line (
+          rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+          country, uom, uom_bill_rate, bill_rate_per_hour,
+          effective_start_date, effective_end_date, created_by, created_on)
+        VALUES (l_rc_id, ln.line_no, ln.role_catalogue_id, ln.role_name, ln.band_grade,
+                ln.country, ln.uom, ln.uom_bill_rate, l_bph,
+                CASE WHEN ln.eff_start_str IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_start_str,1,10),'YYYY-MM-DD') END,
+                CASE WHEN ln.eff_end_str   IS NULL THEN NULL ELSE TO_DATE(SUBSTR(ln.eff_end_str,  1,10),'YYYY-MM-DD') END,
+                l_user, SYSTIMESTAMP);
+      END IF;
+
+      l_processed_labor_lines.EXTEND;
+      l_processed_labor_lines(l_processed_labor_lines.LAST) := ln.line_no;
     END LOOP;
+
+    -- Drop labor lines removed from the payload only when they are not
+    -- referenced by any estimation's Resource Loading (FK_OC_ERLS_LABOR_LINE).
+    DELETE FROM oc_rc_labor_line ll
+     WHERE ll.rate_card_id = l_rc_id
+       AND ll.line_no NOT IN (SELECT COLUMN_VALUE FROM TABLE(l_processed_labor_lines))
+       AND NOT EXISTS (SELECT 1 FROM oc_est_rls_line rls WHERE rls.rc_labor_line_id = ll.line_id);
 
   ELSIF l_new_model = 'Capacity' THEN
     FOR ln IN (
@@ -13144,6 +13267,131 @@ BEGIN
     ]');
   COMMIT;
   DBMS_OUTPUT.PUT_LINE('POST calendar/bulk defined.');
+END;
+/
+
+-- ============================================================
+-- SOURCE: migrations/64_vol_monthly_estimated_volume.sql (2026-07-09)  [ORDS handlers only]
+-- Typed list-cell volume (oc_est_vol_line.monthly_estimated_volume) carried
+-- through vol-lines GET / vol-lines upsert / vol-monthly GET.
+-- ============================================================
+
+PROMPT -- GET :id/vol-lines — include monthly_estimated_volume
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/vol-lines');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/vol-lines', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT v.line_id, v.estimation_id, v.line_no,
+             v.item_id, ci.item_name,
+             v.unit_id, cu.unit_name,
+             v.rate_card_line_id,
+             v.monthly_estimated_volume,
+             rcl.rate_type, rcl.baseline_volume, rcl.rate AS flat_rate,
+             rcl.fixed_amount, rcl.deadband_applicable, rcl.deadband_type,
+             v.is_active
+        FROM oc_est_vol_line    v
+        LEFT JOIN oc_catalogue_item ci  ON v.item_id          = ci.item_id
+        LEFT JOIN oc_catalogue_unit cu  ON v.unit_id          = cu.unit_id
+        LEFT JOIN oc_rc_vol_line    rcl ON v.rate_card_line_id = rcl.line_id
+       WHERE v.estimation_id = :id AND v.is_active = 'Y'
+       ORDER BY v.line_no
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET :id/vol-lines redefined with monthly_estimated_volume.');
+END;
+/
+
+PROMPT -- POST :id/vol-lines/upsert — accept lines[*].monthlyEstimatedVolume
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/vol-lines/upsert');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name   => 'oc.estimation',
+    p_pattern       => ':id/vol-lines/upsert', p_method => 'POST',
+    p_source_type   => ORDS.source_type_plsql,
+    p_mimes_allowed => 'application/json',
+    p_source => q'~
+DECLARE
+  l_body CLOB   := :body_text;
+  l_user VARCHAR2(100) := NVL(JSON_VALUE(l_body,'$.user'),'system');
+  l_cnt  NUMBER := 0;
+BEGIN
+  FOR rec IN (
+    SELECT jt.*
+      FROM JSON_TABLE(l_body, '$.lines[*]' COLUMNS (
+        line_no           NUMBER PATH '$.lineNo',
+        item_id           NUMBER PATH '$.itemId',
+        unit_id           NUMBER PATH '$.unitId',
+        rate_card_line_id NUMBER PATH '$.rateCardLineId',
+        monthly_est_vol   NUMBER PATH '$.monthlyEstimatedVolume',
+        has_mev           VARCHAR2(5) EXISTS PATH '$.monthlyEstimatedVolume'
+      )) jt
+  ) LOOP
+    MERGE INTO oc_est_vol_line dest
+    USING (SELECT :id AS estimation_id, rec.line_no AS ln FROM DUAL) src
+    ON (dest.estimation_id = src.estimation_id AND dest.line_no = src.ln)
+    WHEN MATCHED THEN UPDATE SET
+      item_id           = NVL(rec.item_id,           dest.item_id),
+      unit_id           = NVL(rec.unit_id,           dest.unit_id),
+      rate_card_line_id = NVL(rec.rate_card_line_id, dest.rate_card_line_id),
+      -- written only when the key is present: explicit null clears the value,
+      -- payloads that omit monthlyEstimatedVolume leave the stored value untouched
+      monthly_estimated_volume = CASE WHEN rec.has_mev = 'true'
+                                      THEN rec.monthly_est_vol
+                                      ELSE dest.monthly_estimated_volume END,
+      updated_by = l_user, updated_on = SYSTIMESTAMP
+    WHEN NOT MATCHED THEN INSERT (
+      estimation_id, line_no, item_id, unit_id, rate_card_line_id,
+      monthly_estimated_volume, created_by
+    ) VALUES (
+      :id, rec.line_no, rec.item_id, rec.unit_id, rec.rate_card_line_id,
+      rec.monthly_est_vol, l_user
+    );
+    l_cnt := l_cnt + 1;
+  END LOOP;
+  COMMIT; :status_code := 201; HTP.P('{"upserted":' || l_cnt || '}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK; :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
+END;
+    ~');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('POST :id/vol-lines/upsert redefined with monthlyEstimatedVolume.');
+END;
+/
+
+PROMPT -- GET :id/vol-monthly — include monthly_estimated_volume on every row
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.estimation', p_pattern => ':id/vol-monthly');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name => 'oc.estimation', p_pattern => ':id/vol-monthly', p_method => 'GET',
+    p_source_type => ORDS.source_type_collection_feed,
+    p_source => q'[
+      SELECT vm.monthly_id,
+             vm.line_id,
+             vl.line_no,
+             vl.rate_card_line_id,
+             vl.monthly_estimated_volume,
+             vm.period_year,
+             vm.period_month,
+             vm.month_index,
+             vm.est_volume,
+             vm.est_revenue
+        FROM oc_est_vol_monthly vm
+        JOIN oc_est_vol_line    vl ON vm.line_id = vl.line_id
+       WHERE vl.estimation_id = :id
+         AND vl.is_active = 'Y'
+       ORDER BY vl.line_no, vm.period_year, vm.period_month
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET :id/vol-monthly redefined with monthly_estimated_volume.');
 END;
 /
 

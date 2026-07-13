@@ -20,7 +20,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
           Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',       uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } }),
-          Actions.callRest(context, { endpoint: 'oc_lov/lovOpportunities' })
+          Actions.callRest(context, { endpoint: 'oc_masters/listOpportunities' })
         ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
@@ -220,8 +220,9 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         // Opportunity date range — bounds the editable project dates (input min/max)
         // and backs the Save/Submit validation that estimation dates stay within the
         // opportunity period. opportunity_name is globally unique, so match by name.
-        // (Requires the LOV to expose opportunity_start_date/opportunity_end_date —
-        // migration 63. Absent/older opportunities simply leave the range blank.)
+        // Sourced from oc_masters/listOpportunities — the master feed carries the
+        // opportunity's own start/end dates (the oc_lov LOV does not on this
+        // instance). Absent/older opportunities simply leave the range blank.
         try {
           var oppsBody = (oppsResp && oppsResp.ok) ? (oppsResp.body || {}) : {};
           if (typeof oppsBody === 'string') { try { oppsBody = JSON.parse(oppsBody); } catch (e) { oppsBody = {}; } }

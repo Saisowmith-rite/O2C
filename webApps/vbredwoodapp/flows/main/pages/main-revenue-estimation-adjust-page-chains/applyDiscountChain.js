@@ -12,13 +12,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
          Volume model:
            1. RC versioning — clones RC if status is PendingL1/L2/Approved;
               re-links estimation + est vol lines to new Draft RC
-           2. Reduces RC vol line rates (rate, fixed_amount, arc/rrc_unit_rate,
-              slab_rate, tier_unit_rate/tier_amount)
+           2. Vol line rates are NOT touched — Volume Revenue is the fixed
+              reconciliation target that Labor Revenue must be adjusted
+              down to meet; discounting it too would move the target.
          All models:
            3. Reduces RC labour line rates (uom_bill_rate, bill_rate_per_hour)
-           4. Reduces RLS bill_rate_per_hr for all active lines
+           4. Reduces RLS bill_rate_per_hr for all active lines — flows into
+              the Estimation's Resource Loading so Labor Revenue recomputes
+              against the discounted rates
          Capacity / Milestone:
-           5. Reduces RC milestone fixed_amount + updates estimated_revenue
+           5. Milestone fixed_amount is NOT touched — the Milestone total is
+              the fixed reconciliation target, same reasoning as Volume above
          All:
            6. Sets discount_pct=0 in oc_est_adjust_revenue (discount baked into rates)
            7. Calls pkg_estimation.save_estimation to recompute PNL
@@ -72,7 +76,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var msg = discountPct.toFixed(2) + '% discount applied. ';
 
         if (model === 'Volume') {
-          msg += 'Volume RC line rates, RC labour rates, RLS bill rates updated.';
+          msg += 'RC labour rates and RLS bill rates updated (Volume line rates left unchanged — Volume Revenue is the reconciliation target).';
           if (result && result.newRcId) {
             msg += ' New RC version v' + result.newRcVersion + ' created (RC #' + result.newRcId + ').' +
                    (result.newRcVersion > 1 ? ' Previous version marked Superseded.' : '');
@@ -80,7 +84,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             $page.variables.rateCardId = result.newRcId;
           }
         } else if (model === 'Capacity' || model === 'Milestone') {
-          msg += 'RC labour rates, RLS bill rates, and milestone amounts updated.';
+          msg += 'RC labour rates and RLS bill rates updated (Milestone amounts left unchanged — the Milestone total is the reconciliation target).';
         } else {
           msg += 'RC labour rates and RLS bill rates updated.';
         }

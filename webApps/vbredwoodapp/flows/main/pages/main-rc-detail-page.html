@@ -60,7 +60,7 @@
         <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
                      // Validate all mandatory fields BEFORE showing the confirmation dialog.
-                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || []);
+                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || [], $page.variables.estimationRevenueInfo);
                      if (preErr) {
                        $page.variables.submitValidationError = preErr;
                        document.getElementById('submitValidationDialog').open();
@@ -674,7 +674,7 @@
                   Effective Start Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -684,7 +684,7 @@
                   Effective End Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -730,6 +730,10 @@
                            if (!$page.functions.checkValidationGroup('labourTracker')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from the role options ADP
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
@@ -898,6 +902,26 @@
               </oj-bind-if>
             </oj-bind-if>
           </div>
+
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
 
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
@@ -1117,6 +1141,26 @@
             </oj-bind-if>
           </div>
 
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
+
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
           <div class="tbl-wrap" style="overflow-x:auto;">
@@ -1323,7 +1367,7 @@
                   Effective Start Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -1333,7 +1377,7 @@
                   Effective End Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -1379,6 +1423,10 @@
                            if (!$page.functions.checkValidationGroup('labourTrackerCM')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from role options (same pattern as Volume dialog)
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
                            var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });

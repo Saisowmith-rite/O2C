@@ -124,8 +124,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // If the user saved an adjusted revenue target, gross revenue must equal
       // it before submission. Blocks when the user chose "manual" but hasn't
       // yet adjusted bill rates to reach the target.
+      // ADJ_REVENUE_TOLERANCE mirrors the Volume Labor-vs-Volume gate above:
+      // the discount-% round-trip (target -> discountPct rounded to 3dp ->
+      // rates rounded to 4dp -> per-month/per-line revenue rounded to 2dp,
+      // summed across every RLS line and month) produces a few dollars of
+      // unavoidable float drift on larger estimations — 0.01 flags that as a
+      // real mismatch when it isn't.
       if (action === 'submit') {
         try {
+          var ADJ_REVENUE_TOLERANCE = 2.0;
           var adjResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/getAdjustRevenue',
             uriParams: { id: estimationId }
@@ -137,7 +144,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             if (adjRow && adjRow.adjusted_revenue != null) {
               var adjRev   = Number(adjRow.adjusted_revenue);
               var grossRev = Number($page.variables.estGrossRevenue || 0);
-              if (Math.abs(adjRev - grossRev) > 0.01) {
+              if (Math.abs(adjRev - grossRev) > ADJ_REVENUE_TOLERANCE) {
                 var fmtAdj = function(n) {
                   return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };

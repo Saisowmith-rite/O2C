@@ -178,7 +178,9 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
 
     // Returns the first blocking submit-validation message, or '' when valid.
     // Mirrors saveAndSubmitChain so the same rules can run BEFORE the confirm dialog.
-    firstSubmitValidationError(hdr, lines) {
+    // estRevInfo (optional) is $page.variables.estimationRevenueInfo — the linked
+    // Estimation's date range, used for the Spec 4.8 Req 4 milestone-date check.
+    firstSubmitValidationError(hdr, lines, estRevInfo) {
       hdr = hdr || {}; lines = lines || [];
       if (!hdr.revenueModel) return 'Revenue Model is required.';
       if (!hdr.clientId) return 'Client is required.';
@@ -197,8 +199,33 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
         if (Math.abs(sum - est) > 0.001) return 'Milestone values must sum to Estimated Revenue (' + est.toLocaleString() + '). Current sum: ' + sum.toLocaleString() + '.';
         var names = lines.map(function(l){ return (l.itemName || '').trim().toLowerCase(); });
         if (names.some(function(n, i){ return n && names.indexOf(n) !== i; })) return 'Milestone names must be unique.';
+        // Spec 4.8 Req 4: every milestone Target Date must fall within the linked
+        // Estimation's date range, else Estimation submission cannot proceed.
+        if (estRevInfo && estRevInfo.linked && estRevInfo.startDate && estRevInfo.endDate) {
+          var estS = new Date(estRevInfo.startDate), estE = new Date(estRevInfo.endDate);
+          for (var mi = 0; mi < lines.length; mi++) {
+            var ln = lines[mi];
+            if (!ln.effectiveEndDate) continue;
+            var td = new Date(ln.effectiveEndDate);
+            if (td < estS || td > estE) {
+              return 'Milestone "' + (ln.itemName || 'Untitled') + '" Target Date must fall within the Estimation dates (' +
+                this.formatDateForDisplay(estRevInfo.startDate) + ' - ' + this.formatDateForDisplay(estRevInfo.endDate) + ').';
+            }
+          }
+        }
       }
       return '';
+    }
+
+    // Live (unsaved-edits-included) sum of milestone Values — Spec 4.8 Req 2/3.
+    milestoneLiveSum(lines) {
+      return (lines || []).reduce(function(s, l) { return s + (Number(l.fixedAmount) || 0); }, 0);
+    }
+
+    // Delta between the RC's live milestone total and the linked Estimation's Gross
+    // Revenue — Spec 4.8 Req 3. Positive means the RC total exceeds the Estimation.
+    milestoneRevenueDelta(lines, estimationGrossRevenue) {
+      return this.milestoneLiveSum(lines) - (Number(estimationGrossRevenue) || 0);
     }
 
     formatDateForDisplay(isoDateStr, appDateFormat) {
@@ -214,6 +241,29 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
       if (fmt === 'yyyy-MM-dd')   return year + '-' + month + '-' + day;
       if (fmt === 'dd-MMM-yyyy')  return day + '-' + months[d.getMonth()] + '-' + year;
       return month + '/' + day + '/' + year;
+    }
+
+    // Labour Rate dialog effective dates must sit inside the rate card header's
+    // effective range (same rules the line dialog enforces in saveLineToLocalChain).
+    // Returns { startMsgs, endMsgs } for the two fields' messages-custom.
+    validateLabourRateDates(effStart, effEnd, hdr, appFmt) {
+      var startMsgs = [];
+      var endMsgs   = [];
+      var self = this;
+      function fmtD(d) { return self.formatDateForDisplay(d, appFmt); }
+      if (effStart && effEnd && new Date(effEnd) <= new Date(effStart)) {
+        endMsgs.push({ severity: 'error', summary: 'Invalid Date', detail: 'End Date must be after Start Date.' });
+      }
+      if (hdr && hdr.effectiveStartDate && effStart && new Date(effStart) < new Date(hdr.effectiveStartDate)) {
+        startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be before Rate Card start (' + fmtD(hdr.effectiveStartDate) + ').' });
+      }
+      if (hdr && hdr.effectiveEndDate && effStart && new Date(effStart) > new Date(hdr.effectiveEndDate)) {
+        startMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+      }
+      if (hdr && hdr.effectiveEndDate && effEnd && new Date(effEnd) > new Date(hdr.effectiveEndDate)) {
+        endMsgs.push({ severity: 'error', summary: 'Out of Range', detail: 'Cannot be after Rate Card end (' + fmtD(hdr.effectiveEndDate) + ').' });
+      }
+      return { startMsgs: startMsgs, endMsgs: endMsgs };
     }
 
     calcRatePerHourByName(rate, uomName) {

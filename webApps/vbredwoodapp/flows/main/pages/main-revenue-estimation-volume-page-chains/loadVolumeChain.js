@@ -95,6 +95,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Read previously-saved volumes from DB (keyed by rate_card_line_id → monthKey → {v,m}) */
         var saved = {};
+        var savedUniform = {};   /* rate_card_line_id → typed uniform volume (DB) */
         try {
           var monthResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/getAllVolMonthly',
@@ -110,6 +111,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               if (!saved[rcId]) saved[rcId] = {};
               var mk = row.period_year + '-' + pad2(row.period_month);
               saved[rcId][mk] = { v: row.est_volume, r: row.est_revenue, m: false };
+              /* line-level typed volume (migration 64) — same value on every row */
+              if (row.monthly_estimated_volume != null) savedUniform[rcId] = Number(row.monthly_estimated_volume);
             });
           }
         } catch (e) { console.warn('[loadVolume] vol-monthly DB fetch failed:', e && (e.message || e)); }
@@ -163,18 +166,24 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             rrcRate: num(ln.rrcUnitRate) || 0,
             revenueCalcFrom: ln.revenueCalcFrom || null,
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
-            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
+            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, tierNo: num(t.tierNo), from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0, pct: num(t.unitRateChangePct) }; }),
             months: lineMonthKeys,
             monthLabels: lineMonthLabels,
             monthly: monthly,
             uniformVolume: (function() {
               var fv = monthly[lineMonthKeys[0]] ? monthly[lineMonthKeys[0]].v : null;
-              if (fv == null) return null;
-              var allSame = lineMonthKeys.every(function(mk) {
+              var allSame = fv != null && lineMonthKeys.every(function(mk) {
                 var mv = monthly[mk];
                 return mv && mv.v != null && Number(mv.v) === Number(fv);
               });
-              return allSame ? fv : null;
+              if (allSame) return Number(fv);
+              /* Months differ — keep showing the volume the user typed in the
+                 list cell: unsaved intent (session) wins over the saved DB
+                 value (migration 64). Null means "never typed" → the list
+                 falls back to the per-month average. */
+              if (sessLine.__uniform != null) return Number(sessLine.__uniform);
+              if (savedUniform[lineId] != null) return savedUniform[lineId];
+              return null;
             })()
           };
         });
@@ -188,24 +197,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         );
 
         /* Build the list rows */
-        $page.variables.listRowsADP.data = volLines.map(function (line, i) {
-          var ev = line.uniformVolume != null ? line.uniformVolume : null;
-          var total = 0;
-          var hasAnyVol = false;
-          line.months.forEach(function (mk) {
-            var m = line.monthly[mk] || {};
-            total += (m.r != null ? m.r : 0);
-            if (m.v != null) hasAnyVol = true;
-          });
-          return {
-            line_id: line.line_id, line_idx: i,
-            item_name: line.item_name || '—', unit_name: line.unit_name || '—',
-            baseline_total: line.baseline || 0,
-            est_volume: (ev == null ? null : Number(ev)),
-            mixed_volumes: (ev == null && hasAnyVol),
-            total_est_revenue: total
-          };
-        });
+        $page.variables.listRowsADP.data = $page.functions.buildListRows(volLines, months);
 
         $page.variables.activeView = 'list';
 

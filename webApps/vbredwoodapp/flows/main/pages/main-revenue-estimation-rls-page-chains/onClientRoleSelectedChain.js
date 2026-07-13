@@ -9,8 +9,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       const { $page } = context;
       var clientRole  = $page.variables.newRls_clientRole;
       var countryId   = $page.variables.newRls_country;
-      var staffedName = $page.variables.newRls_roleName;
-      var staffedGrade = $page.variables.newRls_grade;
 
       /* --- Bill Rate: look up from RC labour line by client role name + country --- */
       if (clientRole && countryId) {
@@ -38,22 +36,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
-      /* --- Corp Rate: look up from corpRateMasterRaw by staffed role + grade + country ---
-         Only overwrite if not already set (e.g. edit mode pre-populates it). */
-      if (staffedName && countryId) {
-        var corpRows = $page.variables.corpRateMasterRaw || [];
-        var matched  = null;
-        for (var i = 0; i < corpRows.length; i++) {
-          var r = corpRows[i];
-          if (r.role_name === staffedName && r.country_id == countryId) {
-            if (!staffedGrade || r.grade === staffedGrade) { matched = r; break; }
-            if (!matched) matched = r; // fallback: role+country without grade
-          }
-        }
-        if (matched && matched.cost_per_hr != null) {
-          $page.variables.newRls_corpRate = String(matched.cost_per_hr);
-        }
-      }
+      /* --- Corp Rate: resolve via resolveCorpRateChain (role + grade + country,
+         preferring the Rate Card's currency, converting or warning otherwise) --- */
+      await Actions.callChain(context, { chain: 'resolveCorpRateChain' });
     }
   }
 

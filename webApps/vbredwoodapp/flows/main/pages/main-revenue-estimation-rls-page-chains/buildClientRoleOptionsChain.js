@@ -50,26 +50,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         if (!stillValid) { $page.variables.newRls_clientRole = null; }
       }
 
-      /* Corp Rate: look up as soon as staffed role + country are both known.
+      /* Corp Rate: resolve as soon as staffed role + country are both known.
          Corp cost = f(staffed role, country) — independent of client role selection.
          This fires after auto-cascade (role→grade→country) and on manual country change,
-         so PM and Scrum Master both get their correct rate without waiting for client role. */
-      var staffedName  = $page.variables.newRls_roleName;
-      var staffedGrade = $page.variables.newRls_grade;
-      if (staffedName && countryId) {
-        var corpRows = $page.variables.corpRateMasterRaw || [];
-        var corpMatch = null;
-        for (var ci = 0; ci < corpRows.length; ci++) {
-          var cr = corpRows[ci];
-          if (cr.role_name === staffedName && cr.country_id == countryId) {
-            if (!staffedGrade || cr.grade === staffedGrade) { corpMatch = cr; break; }
-            if (!corpMatch) corpMatch = cr;
-          }
-        }
-        if (corpMatch && corpMatch.cost_per_hr != null) {
-          $page.variables.newRls_corpRate = String(corpMatch.cost_per_hr);
-        }
-      }
+         so PM and Scrum Master both get their correct rate without waiting for client role.
+         Delegates to resolveCorpRateChain (role + grade + country, preferring the Rate
+         Card's currency, converting or warning otherwise). */
+      await Actions.callChain(context, { chain: 'resolveCorpRateChain' });
     }
   }
 
