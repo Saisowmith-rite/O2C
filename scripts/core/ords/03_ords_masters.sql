@@ -5,13 +5,13 @@
   -- Base path: /oc/masters/
   -- Endpoints: POST + PUT for all master entities
   --
-  --   customer-groups          POST, PUT /:group_id
-  --   customers                POST, PUT /:customer_id
-  --   countries                POST, PUT /:country_id
+  --   customer-groups          GET, POST, PUT /:group_id
+  --   customers                GET, POST, PUT /:customer_id
+  --   countries                GET, POST, PUT /:country_id
   --   currencies               POST, PUT /:currency_id
   --   conversion-factors       POST, PUT /:conversion_id
-  --   catalogue-items          POST, PUT /:item_id
-  --   catalogue-units          POST, PUT /:unit_id
+  --   catalogue-items          GET, POST, PUT /:item_id
+  --   catalogue-units          GET, POST, PUT /:unit_id
   --   item-groupings           POST, PUT /:grouping_id, DELETE /:grouping_id
   --   in-use-items             GET
   --   in-use-units             GET
@@ -204,6 +204,28 @@
   /
 
 
+  PROMPT -- GET /oc/masters/countries  (full list — auto-REST /oc_countries/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'countries');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'countries', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT country_id, continent, country_name, country_code,
+         TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+         status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_country
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
+
   PROMPT -- POST /oc/masters/countries
   BEGIN
     ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'countries');
@@ -374,6 +396,28 @@
   /
 
 
+  PROMPT -- GET /oc/masters/catalogue-items  (full list — auto-REST /oc_catalogue_items/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'catalogue-items', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT item_id, item_name, description, item_grouping_id, unit_id,
+         TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+         status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_catalogue_item
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
+
   PROMPT -- POST /oc/masters/catalogue-items
   BEGIN
     ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-items');
@@ -436,6 +480,28 @@
   END;
   /
 
+
+  PROMPT -- GET /oc/masters/catalogue-units  (full list — auto-REST /oc_catalogue_units/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'catalogue-units');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'catalogue-units', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT unit_id, unit_name, description,
+         TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+         status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_catalogue_unit
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
 
   PROMPT -- POST /oc/masters/catalogue-units
   BEGIN
