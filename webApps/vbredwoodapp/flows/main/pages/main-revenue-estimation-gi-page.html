@@ -415,7 +415,7 @@
                   <oj-input-text label-edge="none" converter='{"type":"number","options":{"useGrouping":false,"minimumFractionDigits":0,"maximumFractionDigits":2}}' value="[[ ($variables.gi_values&&$variables.gi_values.annualRateDiscount?$variables.gi_values.annualRateDiscount[5]:0)||0 ]]" on-value-changed="[[ function(e){ $page.variables.gi_values=$page.functions.setGiValue($page.variables.gi_values,'annualRateDiscount',5,e.detail.value); } ]]" style="width:108px;"></oj-input-text>
                 </div>
               </oj-bind-if>
-              <!-- Countries — multi-select sourced from Country master (oc_masters/getCountries) -->
+              <!-- Countries — multi-select limited to the rate card's countries (see loadCountriesChain) -->
               <div style="flex:0 0 240px; min-width:240px; padding:4px 8px;">
                 <oj-combobox-many label-hint="Countries" label-edge="inside"
                                   options="[[ $variables.gi_countries ]]"
