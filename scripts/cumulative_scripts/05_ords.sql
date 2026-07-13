@@ -13342,3 +13342,89 @@ BEGIN
 END;
 /
 
+
+-- ── SOURCE: migrations/71_masters_list_countries_units_items.sql ──
+-- GET /oc/masters/countries, /oc/masters/catalogue-units and
+-- /oc/masters/catalogue-items with p_items_per_page => 0 so the full
+-- lists return in one response. The Countries / Units / Items pages
+-- previously read the auto-REST collections (/oc_countries/ etc.),
+-- which always page at 25 rows — new records (sorted last by
+-- created_on) never appeared and rows past 25 were never fetched.
+-- Same pattern as migration 55 (customers / customer-groups).
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'countries');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'countries',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT country_id, continent, country_name, country_code,
+             TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+             status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_country
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/countries defined (items_per_page 0).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'catalogue-units');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'catalogue-units',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT unit_id, unit_name, description,
+             TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+             status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_catalogue_unit
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/catalogue-units defined (items_per_page 0).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'catalogue-items');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'catalogue-items',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT item_id, item_name, description, item_grouping_id, unit_id,
+             TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+             status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_catalogue_item
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/catalogue-items defined (items_per_page 0).');
+END;
+/
