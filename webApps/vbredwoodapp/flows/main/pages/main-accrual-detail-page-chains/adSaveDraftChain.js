@@ -47,6 +47,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           await Actions.callChain(context, { chain: 'saveCapacityAdjustChain' });
         }
 
+        // Volume model: persist the per-line ACTUAL VOLUME entered on the Volume
+        // Revenue tab so it survives Save Draft / reload.
+        if ($page.variables.ad_modelKey === 'volume') {
+          await Actions.callChain(context, { chain: 'saveVolActualsChain' });
+        }
+
         await Actions.fireNotificationEvent(context, {
           summary: 'Saved', message: 'Accrual draft saved.',
           type: 'confirmation', displayMode: 'transient'

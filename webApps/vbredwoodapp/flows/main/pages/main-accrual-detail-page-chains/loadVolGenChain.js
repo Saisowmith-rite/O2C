@@ -120,6 +120,27 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           };
         });
 
+        // Overlay any SAVED actual volumes for this accrual (from a prior Save
+        // Draft) so reopening the accrual shows the PM's entered actuals instead
+        // of resetting each line back to the monthly estimate.
+        if (accrualId != null) {
+          try {
+            var ORDS_BASE2 = $application.variables.ordsBaseUrl;
+            var aResp = await fetch(ORDS_BASE2 + '/oc/accrual/accruals/' + accrualId + '/vol-actuals', {
+              method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json' }
+            });
+            if (aResp.ok) {
+              var ab = await aResp.json();
+              var savedByLine = {};
+              (ab.items || []).forEach(function (it) { savedByLine[Number(it.rate_card_line_id)] = it; });
+              rows.forEach(function (r) {
+                var sv = savedByLine[Number(r.line_id)];
+                if (sv && sv.actual_volume != null) { r.actual_vol = num(sv.actual_volume); }
+              });
+            }
+          } catch (e) { /* no saved actuals yet — keep the estimate default */ }
+        }
+
         $page.variables.volGenRows = rows;
         $page.variables.volGenRowsADP.data = rows;
         $page.variables.volGenLoaded = true;
