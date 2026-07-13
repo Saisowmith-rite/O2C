@@ -212,7 +212,7 @@
   <oj-dialog drag-affordance="title-bar" id="addOcrDialog" initial-visibility="show"
              style="min-width:680px; max-width:720px;"
              cancel-behavior="icon"
-             on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; $page.variables.editOcrId = null; } ]]">
+             on-oj-close="[[ function(){ $page.variables.addLineDialogOpen = false; } ]]">
     <div slot="header">
       <h4 style="margin:0;">
         <oj-bind-text value="[[ $variables.editOcrId ? 'Edit Other Cost / Revenue Line' : 'Add Other Cost / Revenue Line' ]]"></oj-bind-text>
@@ -313,6 +313,7 @@
       <oj-button label="Save Line" chroming="callToAction"
                  on-oj-action="[[ function(){
                    if (!$page.functions.checkValidationGroup('ocrTracker')) return;
+                   $page.variables.savingOcrId = $page.variables.editOcrId || null;
                    $page.variables.addLineDialogOpen = false;
                    $page.variables.saveOcrTrigger = ($page.variables.saveOcrTrigger || 0) + 1;
                  } ]]"></oj-button>

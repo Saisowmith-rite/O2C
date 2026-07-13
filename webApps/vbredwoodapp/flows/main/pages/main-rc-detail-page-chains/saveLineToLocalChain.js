@@ -282,6 +282,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var lineObj = JSON.parse(JSON.stringify(cl));
 
+      // MBG Amount only applies when MBG is Yes — otherwise it is 0, even if a
+      // value was typed before flipping MBG Applicable back to No.
+      if (!isMilestoneModel && revenueModel === 'Volume' && lineObj.mbgApplicable !== 'Yes') {
+        lineObj.mbgAmount = 0;
+      }
+
       var isSlabType = !isMilestoneModel && revenueModel === 'Volume' && (lineObj.rateType === 'Slab Incremental' || lineObj.rateType === 'Slab Bulk');
       if (isSlabType) {
         lineObj.deadbandApplicable = 'No';
