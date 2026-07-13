@@ -115,7 +115,12 @@
             ]'>
             <template slot="revTmpl" data-oj-as="cell"><strong><oj-bind-text value="[[ cell.row.calc_rev ]]"></oj-bind-text></strong></template>
             <template slot="tsTmpl" data-oj-as="cell">
-              <oj-button label="View Timesheet" chroming="borderless" on-oj-action="[[$listeners.viewTimesheet]]"></oj-button>
+              <oj-button label="View Timesheet" chroming="borderless"
+                         on-oj-action="[[ function(){
+                           $page.variables.adViewEmpId = cell.row.emp_id;
+                           $page.variables.adViewEmp = cell.row.emp;
+                           $page.variables.adViewTsTrigger = ($page.variables.adViewTsTrigger||0)+1;
+                         } ]]"></oj-button>
             </template>
           </oj-table>
         </div>
