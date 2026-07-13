@@ -33,6 +33,7 @@
     "addLineDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "deleteConfirmOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "editOcrId":          { "type": "any",     "defaultValue": null,  "input": "none" },
+    "savingOcrId":        { "type": "any",     "defaultValue": null,  "input": "none" },
     "ocrTrackerValid":    { "type": "string",  "defaultValue": "",    "input": "none" },
     "pendingDeleteOcrId": { "type": "any",     "defaultValue": null,  "input": "none" },
 

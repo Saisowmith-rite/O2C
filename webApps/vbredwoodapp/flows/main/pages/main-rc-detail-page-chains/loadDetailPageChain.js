@@ -49,14 +49,51 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               $page.variables.labourRatesData      = draft.labourRatesData || [];
               $page.variables.labourLinesADP.data  = draft.labourRatesData || [];
               if (draft.volumeActiveTab) { $page.variables.volumeActiveTab = draft.volumeActiveTab; }
+              // Restore the Opportunity Name input mode — without this the page falls
+              // back to the select-existing dropdown and a typed new-opportunity name
+              // becomes invisible after a Role Catalogue / UOM Billable round trip.
+              $page.variables.isNewOpp = !!draft.isNewOpp;
               if (draftMatchesExisting) {
                 $page.variables.isEditMode = true;
+                // canEdit defaults to true and is otherwise computed only in the
+                // non-draft branch — recompute it here or a read-only viewer's
+                // sub-page round trip would expose every edit/submit affordance.
+                var dEmail = context.$application && context.$application.variables && context.$application.variables.currentEmail;
+                var dRole  = context.$application && context.$application.variables && context.$application.variables.currentRole;
+                $page.variables.canEdit = ((draft.headerRecord && draft.headerRecord.createdBy) === dEmail) || dRole === 'Admin';
               }
               try {
                 var bDraft = sessionStorage.getItem('rcUomBillableDraft');
-                if (bDraft) { $page.variables.uomBillableEntries = JSON.parse(bDraft); }
+                if (bDraft) {
+                  $page.variables.uomBillableEntries = JSON.parse(bDraft);
+                } else if (rcId) {
+                  // No billable-hours blob this session: re-fetch from the DB.
+                  // Without this, entries stay [] after a Role Catalogue /
+                  // Additional Info round trip, the hard-coded 160/8/40 fallbacks
+                  // replace the real hours in Conv. Hrs / Bill Rate/Hr, and the
+                  // next Save persists the wrong bill_rate_per_hour.
+                  var billableResp = await Actions.callRest(context, {
+                    endpoint: 'oc_ratecard/getUomBillableHours',
+                    uriParams: { id: rcId }
+                  });
+                  if (billableResp.ok && billableResp.body && billableResp.body.items) {
+                    $page.variables.uomBillableEntries = billableResp.body.items.map(function(e, idx) {
+                      return { entryNo: idx + 1, country: e.country, billableHours: e.billable_hours };
+                    });
+                  }
+                }
               } catch (e) { /* no-op */ }
-              if (rcId) {
+              var draftLabour = Array.isArray(draft.labourRatesData) ? draft.labourRatesData : null;
+              if (draftLabour) {
+                // The draft's labour rows are the source of truth — they can hold
+                // unsaved adds/edits/deletes that a DB fetch cannot see, so never
+                // overwrite them from the DB here. Recompute the id counter (page
+                // vars reset on re-entry) so the next added row cannot collide
+                // with a restored one, and re-arm labourRatesLoaded so Save still
+                // syncs these rows to the DB (the sync is skipped without it).
+                $page.variables.labourIdCounter   = draftLabour.reduce(function(m, r) { return Math.max(m, Number(r.id) || 0); }, 0) + 1;
+                $page.variables.labourRatesLoaded = !!draft.labourRatesLoaded || draftLabour.length > 0;
+              } else if (rcId) {
                 try {
                   var draftLabourResp = await fetch(
                     'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/labor-lines',
@@ -159,7 +196,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               billRatePerHour:    ln.billRatePerHour || null,
               fixedAmount:        ln.fixedAmount,
               mbgApplicable:      ln.mbgApplicable || 'No',
-              mbgAmount:          ln.mbgAmount,
+              mbgAmount:          (rc.revenueModel === 'Volume' && ln.mbgApplicable !== 'Yes') ? 0 : ln.mbgAmount,
               deadbandApplicable: ln.deadbandApplicable || 'No',
               deadbandType:       ln.deadbandType,
               baselineVolume:     ln.baselineVolume,
