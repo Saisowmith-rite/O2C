@@ -61,6 +61,12 @@
       "type": "string", "defaultValue": "time",
       "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
     },
+    "adViewEmpId": { "type": "any", "defaultValue": null, "input": "none" },
+    "adViewEmp": { "type": "string", "defaultValue": "", "input": "none" },
+    "adViewTsTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "viewTimesheetChain" }] }
+    },
     "capRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
@@ -149,7 +155,6 @@
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "adLoadChain" }] },
     "goBack": { "chains": [{ "chain": "adBackChain" }] },
-    "viewTimesheet": { "chains": [{ "chain": "viewTimesheetChain" }] },
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
     "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] },
     "reconfirmRevenue": { "chains": [{ "chain": "adReconfirmChain" }] },
