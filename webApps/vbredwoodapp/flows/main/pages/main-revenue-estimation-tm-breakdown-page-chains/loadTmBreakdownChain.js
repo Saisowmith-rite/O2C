@@ -232,8 +232,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               { headerText: 'Role',         field: 'role_name', width: '180px', frozenEdge: 'start' },
               { headerText: 'Grade',        field: 'grade',     width: '80px'  },
               { headerText: 'Country',      field: 'country',   width: '110px' },
-              { headerText: 'Type',         field: 'res_type',  width: '110px' },
-              { headerText: 'Alloc %',      field: 'alloc_pct', width: '80px'  },
+              { headerText: 'Type',            field: 'res_type',       width: '110px' },
+              { headerText: 'Billable Status', field: 'billing_status', width: '110px' },
+              { headerText: 'Alloc %',         field: 'alloc_pct',      width: '80px'  },
               { headerText: 'Corp Rate/hr', field: 'corp_rate', width: '110px' },
               { headerText: 'Bill Rate/hr', field: 'bill_rate', width: '110px' }
             ];
@@ -251,6 +252,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 grade:     item.grade     || '—',
                 country:   item.country_name || '—',
                 res_type:  item.resource_type || '—',
+                billing_status: item.billing_status || '—',
                 alloc_pct: (item.allocation_pct != null ? item.allocation_pct : 100) + '%',
                 corp_rate: num(item.corp_rate_per_hr).toFixed(2),
                 bill_rate: num(item.bill_rate_per_hr).toFixed(2)
