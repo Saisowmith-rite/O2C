@@ -171,19 +171,17 @@
              style="--oj-dialog-width:440px;">
     <div slot="body" style="padding:4px 8px 12px;">
       <p style="margin:0 0 12px; font-size:14px; color:#1E293B; line-height:1.5;">
-        A discount of
-        <strong><oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text></strong>
-        would reduce gross revenue from
+        This brings Gross Revenue from
         <strong><oj-bind-text value="[[ $page.functions.formatCurrency($variables.grossRevenue, $variables.currencyCode) ]]"></oj-bind-text></strong>
         to
-        <strong><oj-bind-text value="[[ $page.functions.formatCurrency(Number($variables.adjustedRevenue || 0), $variables.currencyCode) ]]"></oj-bind-text></strong>.
-        Milestone amounts / RC Estimated Revenue are never changed automatically either way —
-        they're the contract figure you're reconciling against.
+        <strong><oj-bind-text value="[[ $page.functions.formatCurrency(Number($variables.adjustedRevenue || 0), $variables.currencyCode) ]]"></oj-bind-text></strong>
+        (<oj-bind-text value="[[ $page.functions.discountPct($variables.adjustedRevenue, $variables.grossRevenue) ]]"></oj-bind-text> discount).
+        Milestones / RC Estimated Revenue never change automatically — that's the fixed target.
       </p>
       <p style="margin:0; font-size:13px; color:#64748B; line-height:1.5;">
-        Apply this discount <strong>uniformly</strong> to all role bill rates automatically and stay here,
-        or save this as a target and go adjust bill rates <strong>manually</strong> in the Rate Card yourself
-        (changes flow into Resource Loading automatically when you save there)?
+        <strong>Apply Uniformly</strong> discounts every bill rate automatically.
+        <strong>Adjust Manually</strong> just saves the target — you edit bill rates yourself in the Rate Card
+        (changes flow into Resource Loading when you save there).
       </p>
     </div>
     <div slot="footer" style="display:flex; gap:8px; justify-content:flex-end; padding:8px 8px 0;">
