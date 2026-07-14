@@ -70,7 +70,9 @@ END;
 --   effectiveStartDate, effectiveEndDate},...]}
 --
 -- Bill rate per hour is derived server-side from:
---   uom_bill_rate / oc_billable_hours(country, uom)
+--   uom_bill_rate / billable_hours, where billable_hours prefers the
+--   rate-card-specific override (oc_rc_uom_billable) over the global
+--   default (oc_billable_hours(country, uom)) — see recompute-labor-rates.
 -- ================================================================
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/labor-lines/upsert');
@@ -119,22 +121,36 @@ BEGIN
       END IF;
     END IF;
 
-    -- Derive bill_rate_per_hour from UOM billable hours
+    -- Derive bill_rate_per_hour from UOM billable hours. Mirrors
+    -- 45_ords_recompute_labor_bill_rates.sql: rate-card-specific override
+    -- (oc_rc_uom_billable) takes priority over the global default
+    -- (oc_billable_hours) so a newly-saved line never disagrees with what
+    -- the UOM Billable Hours page has configured for this rate card.
     v_bh  := NULL;
     v_bph := NULL;
     BEGIN
-      SELECT NVL(billable_hours, 0)
-        INTO v_bh
-        FROM oc_billable_hours
-       WHERE country = rec.country
-         AND uom     = rec.uom
-         AND status  = 'Active'
-         AND ROWNUM  = 1;
-      IF v_bh > 0 THEN
-        v_bph := ROUND(rec.uom_bill_rate / v_bh, 4);
-      END IF;
-    EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
-    END;
+      SELECT billable_hours INTO v_bh
+        FROM oc_rc_uom_billable
+       WHERE rate_card_id   = :id
+         AND LOWER(country) = LOWER(rec.country)
+         AND ROWNUM         = 1;
+    EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
+
+    IF v_bh IS NULL THEN
+      BEGIN
+        SELECT NVL(billable_hours, 0)
+          INTO v_bh
+          FROM oc_billable_hours
+         WHERE country = rec.country
+           AND uom     = rec.uom
+           AND status  = 'Active'
+           AND ROWNUM  = 1;
+      EXCEPTION WHEN NO_DATA_FOUND THEN v_bh := NULL; END;
+    END IF;
+
+    IF NVL(v_bh, 0) > 0 THEN
+      v_bph := ROUND(rec.uom_bill_rate / v_bh, 4);
+    END IF;
 
     MERGE INTO oc_rc_labor_line dest
     USING (SELECT :id AS rate_card_id, l_next_no AS line_no FROM DUAL) src
