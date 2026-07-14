@@ -221,12 +221,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
 
           try {
-            var billableResp = await Actions.callRest(context, {
-              endpoint: 'oc_ratecard/getUomBillableHours',
-              uriParams: { id: rcId }
-            });
-            if (billableResp.ok && billableResp.body && billableResp.body.items) {
-              $page.variables.uomBillableEntries = billableResp.body.items.map(function(e, idx) {
+            /* Actions.callRest cannot reliably resolve this endpoint — same class of
+               issue worked around for getPnl, saveEstimation, apply-discount,
+               adjust-revenue/save, saveUomBillableHours elsewhere in this app. Without
+               this fix, uomBillableEntries silently stays empty and every Bill Rate
+               Per Hour / UOM Billable Hours column falls back to the hardcoded
+               per-UOM default (160 for Monthly) even when the RC has a real,
+               correctly-saved override in oc_rc_uom_billable. */
+            var billableResp = await fetch(
+              'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/billable-hours',
+              { credentials: 'include', headers: { 'Accept': 'application/json' } }
+            );
+            if (billableResp.ok) {
+              var billableBody = await billableResp.json();
+              var billableItems = (billableBody && billableBody.items) || [];
+              $page.variables.uomBillableEntries = billableItems.map(function(e, idx) {
                 return { entryNo: idx + 1, country: e.country, billableHours: e.billable_hours };
               });
             }

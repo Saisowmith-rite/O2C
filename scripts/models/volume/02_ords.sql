@@ -1474,27 +1474,34 @@ END;
 
 
 -- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
--- getUomBillableHours: return billable-hours rows for the RC's UOM
+-- getUomBillableHours: per-RC billable hours (oc_rc_uom_billable)
+--
+-- 2026-07-11: this handler previously read from oc_billable_hours (a GLOBAL
+-- table keyed only by country+uom, shared across every rate card with the
+-- same UOM) instead of oc_rc_uom_billable (the rate-card-specific override
+-- table every other part of the app expects — see 08_ords_est_rc_bill_rate_lookup.sql,
+-- 07_ords_rc_labor_lines_sync.sql, 45_ords_recompute_labor_bill_rates.sql).
+-- Because ORDS.DEFINE_HANDLER replaces whichever handler ran last, if this
+-- file ran after cumulative_scripts/05_ords.sql's correct version, it silently
+-- put the wrong (global, non-RC-scoped) handler back in charge — one RC's
+-- saved hours would then overwrite every other RC's using the same UOM.
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'GET',
     p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT bh.country, bh.billable_hours, bh.uom
-        FROM oc_billable_hours bh
-        JOIN oc_rate_card rc ON rc.uom = bh.uom
-       WHERE rc.rate_card_id = :id
-         AND bh.status = 'Active'
-         AND bh.effective_to IS NULL
-       ORDER BY bh.country
+      SELECT country, billable_hours
+        FROM oc_rc_uom_billable
+       WHERE rate_card_id = :id
+       ORDER BY country
     ]');
   COMMIT;
 END;
 /
 
 -- ── POST /oc/ratecards/:id/billable-hours ─────────────────────
--- saveUomBillableHours: upsert billable hours per country for the RC's UOM
+-- saveUomBillableHours: replace per-RC billable hours (oc_rc_uom_billable)
 BEGIN
   ORDS.DEFINE_HANDLER(
     p_module_name   => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'POST',
@@ -1503,37 +1510,24 @@ BEGIN
     p_source => q'~
 DECLARE
   l_body VARCHAR2(32767) := :body_text;
-  l_uom  VARCHAR2(30)    := JSON_VALUE(l_body, '$.uom');
+  l_user VARCHAR2(100)  := NVL(JSON_VALUE(l_body, '$.createdBy'), 'VBCS_USER');
 BEGIN
-  FOR e IN (
-    SELECT j.country, j.billable_hours
-      FROM JSON_TABLE(l_body, '$.entries[*]'
-        COLUMNS (
-          country        VARCHAR2(50)  PATH '$.country',
-          billable_hours NUMBER        PATH '$.billableHours'
-        )
-      ) j
-     WHERE j.country IS NOT NULL AND j.billable_hours > 0
-  ) LOOP
-    UPDATE oc_billable_hours
-       SET billable_hours = e.billable_hours,
-           updated_by     = 'VBCS_USER',
-           updated_on     = SYSTIMESTAMP
-     WHERE country      = e.country
-       AND uom          = l_uom
-       AND effective_to IS NULL
-       AND status       = 'Active';
+  DELETE FROM oc_rc_uom_billable WHERE rate_card_id = :id;
 
-    IF SQL%ROWCOUNT = 0 THEN
-      INSERT INTO oc_billable_hours
-        (country, uom, billable_hours, effective_from, status, created_by)
-      VALUES
-        (e.country, l_uom, e.billable_hours, SYSDATE, 'Active', 'VBCS_USER');
-    END IF;
-  END LOOP;
+  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by)
+  SELECT :id, j.country, j.billable_hours, l_user
+    FROM JSON_TABLE(l_body, '$.entries[*]' COLUMNS (
+      country        VARCHAR2(50) PATH '$.country',
+      billable_hours NUMBER       PATH '$.billableHours'
+    )) j
+   WHERE j.country IS NOT NULL AND j.billable_hours > 0;
 
   COMMIT;
   HTP.P('{"status":"ok"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
 ~');
   COMMIT;
