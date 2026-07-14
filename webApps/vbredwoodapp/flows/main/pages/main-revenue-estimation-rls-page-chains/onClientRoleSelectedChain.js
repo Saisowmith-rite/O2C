@@ -10,8 +10,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var clientRole  = $page.variables.newRls_clientRole;
       var countryId   = $page.variables.newRls_country;
 
-      /* --- Bill Rate: look up from RC labour line by client role name + country --- */
-      if (clientRole && countryId) {
+      /* --- Bill Rate: look up from RC labour line by client role name + country ---
+         Skip entirely for Non-Billable resources — onBillingStatusChangedChain already
+         forces the bill rate to 0, and this lookup would otherwise silently overwrite
+         that 0 with the RC rate whenever Client Role/Country changes afterward. */
+      if (clientRole && countryId && $page.variables.newRls_billingStatus !== 'Non-Billable') {
         try {
           var ORDS_BASE    = 'https://ords-sit.rite.digital/ords/o2c_dev';
           var estimationId = $page.variables.estimationId;
