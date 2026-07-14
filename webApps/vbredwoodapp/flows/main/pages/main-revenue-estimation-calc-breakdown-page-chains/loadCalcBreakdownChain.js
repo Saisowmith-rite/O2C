@@ -587,6 +587,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
                 row[m.field] = hc > 0 ? hc : '';
               });
+              /* Key each row by its ENTIRE content so same-role resources that differ in
+                 any column (billing status, dates, rates, monthly HC) are NOT collapsed
+                 by the ADP; only truly identical rows dedup. */
+              row.rowKey = JSON.stringify(row);
               return row;
             });
 
