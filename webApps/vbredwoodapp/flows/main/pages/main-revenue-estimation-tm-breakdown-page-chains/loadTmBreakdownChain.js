@@ -203,11 +203,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ── 3. Resource Loading (same as Volume Billing breakdown) ─── */
         try {
-          var rlsResp = await Actions.callRest(context, {
-            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
-          });
+          /* Cache-busted native fetch (like the RLS page): Actions.callRest is served
+             from VBCS offline-persistence cache, so just-added/removed resources were
+             missing here until the cache expired. ?nocache= forces a fresh read. */
+          var rlsResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
+            { credentials: 'include', headers: { 'Accept': 'application/json' } });
           if (rlsResp.ok) {
-            var rlsBody  = rlsResp.body || {};
+            var rlsBody  = await rlsResp.json();
             var rlsItems = Array.isArray(rlsBody.items) ? rlsBody.items
                          : (Array.isArray(rlsBody) ? rlsBody : []);
 
@@ -361,11 +363,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* ── 6. T&M Labor Billing Breakdown ─────────────────────────── */
         /*  Re-read RLS from existing store (already fetched above)       */
         try {
-          var tmResp = await Actions.callRest(context, {
-            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
-          });
+          /* Cache-busted native fetch — keep this section in sync with the fresh RLS list. */
+          var tmResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
+            { credentials: 'include', headers: { 'Accept': 'application/json' } });
           if (tmResp.ok) {
-            var tmBody  = tmResp.body || {};
+            var tmBody  = await tmResp.json();
             var tmItems = Array.isArray(tmBody.items) ? tmBody.items
                         : (Array.isArray(tmBody) ? tmBody : []);
 

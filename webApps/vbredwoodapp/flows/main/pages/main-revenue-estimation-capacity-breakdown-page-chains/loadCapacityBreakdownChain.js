@@ -193,11 +193,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ── 3. Resource Loading ─────────────────────────────────────── */
         try {
-          var rlsResp = await Actions.callRest(context, {
-            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
-          });
+          /* Cache-busted native fetch — see note on the RLS page: Actions.callRest can
+             serve a stale cached list, dropping just-added resources. ?nocache= = fresh. */
+          var rlsResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
+            { credentials: 'include', headers: { 'Accept': 'application/json' } });
           if (rlsResp.ok) {
-            var rlsBody  = rlsResp.body || {};
+            var rlsBody  = await rlsResp.json();
             var rlsItems = Array.isArray(rlsBody.items) ? rlsBody.items
                          : (Array.isArray(rlsBody) ? rlsBody : []);
 
