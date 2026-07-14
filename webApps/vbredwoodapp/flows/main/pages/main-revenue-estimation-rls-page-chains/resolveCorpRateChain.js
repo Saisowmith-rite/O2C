@@ -69,21 +69,23 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }));
 
       if (directFactor || inverseFactor) {
-        /* Direct row (source → rate card currency): amount * multiplier / divisor.
-           Inverse row (rate card currency → source): amount / multiplier — the
-           multiplier alone is the rate to invert; divisor is not part of that. */
-        var factor    = directFactor || inverseFactor;
+        /* multiplier and divisor are independent, standalone rates for the two
+           directions (not a fraction to combine) — divide by whichever field
+           matches the direction actually needed:
+             Direct row  (source → rate card currency): amount / divisor.
+             Inverse row (rate card currency → source):  amount / multiplier. */
+        var factor     = directFactor || inverseFactor;
         var multiplier = Number(factor.multiplier_rate);
         var divisor    = Number(factor.divisor) || 1;
         var converted  = directFactor
-          ? Math.round((otherMatch.cost_per_hr * multiplier / divisor) * 100) / 100
+          ? Math.round((otherMatch.cost_per_hr / divisor)    * 100) / 100
           : Math.round((otherMatch.cost_per_hr / multiplier) * 100) / 100;
         $page.variables.newRls_corpRate = String(converted);
         await Actions.fireNotificationEvent(context, {
           summary: 'Corporate cost converted',
           message: 'Converted from ' + otherMatch.currency_code + ' to ' + rateCardCurrency +
                     ' using ' + factor.currency_from + '→' + factor.currency_to +
-                    ' rate ' + multiplier + (directFactor ? '/' + divisor : '') + '.',
+                    ' rate (' + (directFactor ? 'divisor ' + divisor : 'multiplier ' + multiplier) + ').',
           type: 'info',
           displayMode: 'transient'
         });
