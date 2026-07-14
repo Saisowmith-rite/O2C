@@ -80,12 +80,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
             return sorted[0];
           };
-          /* Direct row (USD -> local): rate (local per 1 USD) = multiplier_rate / divisor. */
+          /* multiplier_rate and divisor are independent, standalone rates for the
+             two directions a conversion_factor row can be used in (not a fraction
+             to combine) — same rule as resolveCorpRateChain.js. _convert() divides
+             the local-currency value by this rate to get USD, so:
+               Direct row  (USD -> local): converting local -> USD is the REVERSE
+                 of this row's own direction, so divide by multiplier alone.
+               Inverse row (local -> USD): converting local -> USD IS this row's
+                 own direction, so divide by divisor alone. */
           var directFactor = latestCf(cfRows.filter(function (f) {
             return f.currency_from === 'USD' && f.currency_to === localCurrency && f.status === 'Active';
           }));
-          /* Inverse row (local -> USD): that row's own rate is USD per 1 local unit, so
-             invert it (divisor / multiplier_rate) to get local per 1 USD. */
           var inverseFactor = latestCf(cfRows.filter(function (f) {
             return f.currency_from === localCurrency && f.currency_to === 'USD' && f.status === 'Active';
           }));
@@ -93,7 +98,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           if (cfFactor) {
             var multiplier = Number(cfFactor.multiplier_rate);
             var divisor    = Number(cfFactor.divisor) || 1;
-            var rate = directFactor ? (multiplier / divisor) : (divisor / multiplier);
+            var rate = directFactor ? multiplier : divisor;
             $page.functions.setExchangeRate(rate);
           } else {
             console.warn('[loadFsData] no active USD<->' + localCurrency + ' conversion factor found');
