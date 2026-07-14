@@ -202,29 +202,6 @@
       }
     },
 
-    "/oc_currencies/": {
-      "get": {
-        "operationId": "getCurrencies",
-        "summary": "List all currencies",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Currency list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcCurrencyCollection" }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/oc_currencies/{currency_id}": {
       "get": {
         "operationId": "getCurrencyById",
@@ -288,29 +265,6 @@
           }
         },
         "responses": { "200": { "description": "Updated" } }
-      }
-    },
-
-    "/oc_conversion_factors/": {
-      "get": {
-        "operationId": "getConversionFactors",
-        "summary": "List all conversion factors",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Conversion factor list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcConversionFactorCollection" }
-              }
-            }
-          }
-        }
       }
     },
 
@@ -546,10 +500,10 @@
       }
     },
 
-    "/oc_item_groupings/": {
+    "/oc/masters/item-groupings": {
       "get": {
         "operationId": "getItemGroupings",
-        "summary": "List all item groupings",
+        "summary": "List all item groupings (module endpoint, items_per_page 0 — returns all rows)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
@@ -566,10 +520,7 @@
             }
           }
         }
-      }
-    },
-
-    "/oc/masters/item-groupings": {
+      },
       "post": {
         "operationId": "createItemGrouping",
         "summary": "Create an item grouping",
@@ -875,6 +826,26 @@
     },
 
     "/oc/masters/currencies": {
+      "get": {
+        "operationId": "getCurrencies",
+        "summary": "List all currencies (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCurrencyCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createCurrency",
         "summary": "Create a currency",
@@ -902,6 +873,26 @@
     },
 
     "/oc/masters/conversion-factors": {
+      "get": {
+        "operationId": "getConversionFactors",
+        "summary": "List all conversion factors (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion factor list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcConversionFactorCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createConversionFactor",
         "summary": "Create a conversion factor",
@@ -1024,10 +1015,10 @@
       }
     },
 
-    "/oc_customer_audit/": {
+    "/oc/masters/customer-audit": {
       "get": {
         "operationId": "getCustomerAudit",
-        "summary": "List customer audit log entries",
+        "summary": "List customer audit log entries (module endpoint, items_per_page 0 — all rows, newest first)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
@@ -1044,10 +1035,7 @@
             }
           }
         }
-      }
-    },
-
-    "/oc/masters/customer-audit": {
+      },
       "post": {
         "operationId": "createCustomerAudit",
         "summary": "Create a customer audit log entry",

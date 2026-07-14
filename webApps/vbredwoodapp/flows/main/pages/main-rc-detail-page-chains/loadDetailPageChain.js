@@ -270,9 +270,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           setTimeout(function() { $page.variables.isDirty = false; }, 500);
 
           try {
+            /* Module endpoint GET /oc/ratecards/:id/approvals — full trail, no
+               25-row auto-REST cap (the old q-filter call truncated long trails). */
             var approvalsResp = await Actions.callRest(context, {
               endpoint: 'oc_ratecard/getRateCardApprovals',
-              queryParams: { q: JSON.stringify({ rate_card_id: rcId }) }
+              uriParams: { id: rcId }
             });
             if (approvalsResp.ok && approvalsResp.body && approvalsResp.body.items) {
               $page.variables.approvalsADP.data = approvalsResp.body.items;
