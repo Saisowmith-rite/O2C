@@ -6,13 +6,22 @@
 --
 -- Change: bill_rate_per_hr now reads LIVE from oc_rc_labor_line.
 --
--- Priority order (COALESCE):
+-- Priority order (COALESCE), Billable lines only:
 --   1. ll.bill_rate_per_hour  — exact RC labour line via rc_labor_line_id FK
 --   2. Correlated subquery    — matches oc_rc_labor_line.role_catalogue_id
 --                               directly to r.client_role_id (both reference
 --                               oc_role_catalogue — see migration 44).
 --                               ROWNUM=1 picks first when multiple lines exist.
 --   3. r.bill_rate_per_hr     — stored fallback (no RC link, no role match)
+--
+-- Non-Billable lines always display 0, regardless of the above lookup or
+-- whatever happens to be stored in r.bill_rate_per_hr — compute_pnl (see
+-- pkg_estimation) already ignores bill_rate_per_hr entirely for any line
+-- where billing_status != 'Billable', so 0 is the only value consistent
+-- with the revenue calc. Before this fix, the live rate-card lookup ran
+-- unconditionally, so a Non-Billable resource whose role still matched an
+-- RC labour line displayed that RC rate instead of 0 (revenue was still
+-- correct — only the on-screen bill rate column was wrong).
 --
 -- Safe to re-run: DEFINE_HANDLER replaces existing handler.
 -- Depends on: scripts/models/estimation/09_ords.sql
@@ -34,16 +43,20 @@ BEGIN
              r.country_id, oc.country_name, r.city,
              r.resource_count,
              r.allocation_pct, r.billable_hrs_per_day, r.utilization_pct,
-             COALESCE(
-               ll.bill_rate_per_hour,
-               (SELECT lbl.bill_rate_per_hour
-                  FROM oc_rc_labor_line lbl
-                 WHERE lbl.rate_card_id      = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
-                   AND lbl.role_catalogue_id = r.client_role_id
-                   AND lbl.bill_rate_per_hour > 0
-                   AND ROWNUM = 1),
-               r.bill_rate_per_hr
-             ) AS bill_rate_per_hr,
+             CASE
+               WHEN r.billing_status = 'Billable' THEN
+                 COALESCE(
+                   ll.bill_rate_per_hour,
+                   (SELECT lbl.bill_rate_per_hour
+                      FROM oc_rc_labor_line lbl
+                     WHERE lbl.rate_card_id      = (SELECT rate_card_id FROM oc_estimation WHERE estimation_id = r.estimation_id)
+                       AND lbl.role_catalogue_id = r.client_role_id
+                       AND lbl.bill_rate_per_hour > 0
+                       AND ROWNUM = 1),
+                   r.bill_rate_per_hr
+                 )
+               ELSE 0
+             END AS bill_rate_per_hr,
              r.base_bill_rate_per_hr,
              r.corp_rate_per_hr,
              r.cost_rate_per_hr, r.contractor_cost_per_hr,

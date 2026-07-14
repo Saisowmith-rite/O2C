@@ -394,8 +394,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var alloc    = num(item.allocation_pct) || 100;
               var corpRate = num(item.corp_rate_per_hr);
               var utilPct  = num(item.utilization_pct) != null ? num(item.utilization_pct) : 100;
-              /* uom_bill_rate comes directly from getRlsLines (LEFT JOIN oc_rc_labor_line) */
-              var uomBillRate = num(item.uom_bill_rate) || num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS;
+              /* uom_bill_rate comes directly from getRlsLines (LEFT JOIN oc_rc_labor_line).
+                 That join is not billing_status-aware, so a Non-Billable resource whose role
+                 still matches an RC labour line would otherwise show/bill the RC rate here —
+                 force 0 to match compute_pnl's own Billable-only gate (08_pkg_estimation.sql). */
+              var uomBillRate = item.billing_status === 'Billable'
+                ? (num(item.uom_bill_rate) || num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS)
+                : 0;
 
               var roleLabRev  = 0;
               var roleResCost = 0;
