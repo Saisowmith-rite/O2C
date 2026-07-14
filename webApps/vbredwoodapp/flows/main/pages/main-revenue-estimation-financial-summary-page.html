@@ -126,14 +126,23 @@
         </oj-bind-if>
 
         <!-- Only offer a currency toggle when the rate card's local currency differs
-             from USD. A USD rate card has nothing to convert, so show USD only. -->
+             from USD. A USD rate card has nothing to convert, so show USD only.
+             Two oj-buttons (not an oj-buttonset-one with a dynamically-valued
+             oj-option) — oj-buttonset-one snapshots its options at init, so an
+             option whose value/label is a late-bound expression renders empty. -->
         <oj-bind-if test="[[ $variables.currencyCode !== 'USD' ]]">
-          <oj-buttonset-one value="{{ $variables.activeCurrency }}" chroming="outlined">
-            <oj-option value="[[ $variables.currencyCode ]]">
+          <div style="display:inline-flex; gap:0;">
+            <oj-button
+              chroming="[[ $variables.activeCurrency === 'USD' ? 'outlined' : 'solid' ]]"
+              on-oj-action="[[ function(){ $page.variables.activeCurrency = $page.variables.currencyCode; } ]]">
               <oj-bind-text value="[[ $variables.currencyCode ]]"></oj-bind-text>
-            </oj-option>
-            <oj-option value="USD">USD</oj-option>
-          </oj-buttonset-one>
+            </oj-button>
+            <oj-button
+              chroming="[[ $variables.activeCurrency === 'USD' ? 'solid' : 'outlined' ]]"
+              on-oj-action="[[ function(){ $page.variables.activeCurrency = 'USD'; } ]]">
+              USD
+            </oj-button>
+          </div>
         </oj-bind-if>
 
       </div>
