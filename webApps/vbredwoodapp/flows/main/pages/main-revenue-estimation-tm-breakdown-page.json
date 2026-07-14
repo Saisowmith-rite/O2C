@@ -45,7 +45,7 @@
     },
     "rlsTableADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "any", "keyAttributes": "role_name", "data": [] }
+      "defaultValue": { "itemType": "any", "keyAttributes": "rowKey", "data": [] }
     },
     "ocrTableADP": {
       "type": "vb/ArrayDataProvider2",
