@@ -128,11 +128,11 @@
 </oj-dialog>
 
 <!-- Currency Dialog (Add / Edit) -->
-<oj-dialog id="addCurrencyDialog" dialog-title="[[ $variables.editingCurrencyId ? 'Edit Currency' : 'Add Currency' ]]"
-  cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="addCurrencyDialog" dialog-title="[[ $variables.editingCurrencyId ? 'Edit Currency' : 'Add Currency' ]]"
+  cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="currencyTracker" valid="{{ $variables.currencyTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]"
                         value="{{ $variables.newCurrencyRecord.country_id }}"
                         item-text="country_name" required translations.required.message-detail="Country is required." placeholder="Select a country"></oj-select-single>

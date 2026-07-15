@@ -1,10 +1,7 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-smart-search-page
-  id="clientCalendarHome"
-  page-title="Client Calendar"
-  page-subtitle="Revenue Accrual — working-day &amp; holiday calendar per client and location"
-  display-mode="mixed">
+<oj-sp-smart-search-page id="clientCalendarHome" page-title="Client Calendar"
+  page-subtitle="Revenue Accrual — working-day &amp; holiday calendar per client and location" display-mode="mixed">
 
   <div style="padding:20px 24px 36px;">
 
@@ -12,37 +9,37 @@
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
-      <oj-button label="Get Calendar" chroming="callToAction" on-oj-action="[[$listeners.getCalendar]]" style="margin-right:8px;"></oj-button>
       <oj-button label="+ Add Entry" chroming="solid" on-oj-action="[[$listeners.openAddEntry]]"></oj-button>
     </div>
 
     <!-- Filter -->
     <div class="detail-section" style="margin-top:14px;">
-      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Filter</h2>
-      <oj-form-layout max-columns="3" label-edge="top">
+      <h2
+        style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+        Filter</h2>
+      <oj-form-layout max-columns="2" label-edge="top">
         <oj-select-single label-hint="Client Name" data="[[ $variables.clientOptionsADP ]]"
-                          value="{{ $variables.selectedClient }}" item-text="label"></oj-select-single>
-        <oj-select-single label-hint="Opportunity Name" data="[[ $variables.oppOptionsADP ]]"
-                          value="{{ $variables.selectedOpp }}" item-text="label"></oj-select-single>
+          value="{{ $variables.selectedClient }}" item-text="label"></oj-select-single>
         <oj-select-single label-hint="Location" data="[[ $variables.locationOptionsADP ]]"
-                          value="{{ $variables.selectedLocation }}" item-text="label"></oj-select-single>
+          value="{{ $variables.selectedLocation }}" item-text="label"></oj-select-single>
       </oj-form-layout>
     </div>
 
     <!-- Calendar table -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:8px;">
-        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+      <div
+        style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:8px;">
+        <h2
+          style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
           <oj-bind-text value="[[ $variables.calendarTitle ]]"></oj-bind-text>
         </h2>
         <div style="flex:1;"></div>
-        <oj-button label="&#9664; May" chroming="outlined" on-oj-action="[[$listeners.prevMonth]]"></oj-button>
-        <oj-button label="Jul &#9654;" chroming="outlined" on-oj-action="[[$listeners.nextMonth]]"></oj-button>
+        <oj-button label="&#9664; Previous" chroming="outlined" on-oj-action="[[$listeners.prevMonth]]"></oj-button>
+        <oj-button label="Next &#9654;" chroming="outlined" on-oj-action="[[$listeners.nextMonth]]"></oj-button>
       </div>
       <div class="tbl-wrap">
-        <oj-table id="calendarTable" aria-label="Client Calendar" data="[[ $variables.calendarADP ]]"
-          layout="fixed" style="width:100%;"
-          columns='[
+        <oj-table id="calendarTable" aria-label="Client Calendar" data="[[ $variables.calendarADP ]]" layout="fixed"
+          style="width:100%;" columns='[
             {"headerText":"Date","field":"date","width":"16%"},
             {"headerText":"Day","field":"day","width":"16%"},
             {"headerText":"Location","field":"location","width":"14%"},
@@ -52,18 +49,22 @@
           ]'>
           <template slot="workTmpl" data-oj-as="cell">
             <span class="chip"
-                  :style="[[ cell.row.work ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF2F2;color:#991B1B;' ]]">
+              :style="[[ cell.row.work ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF2F2;color:#991B1B;' ]]">
               <oj-bind-text value="[[ cell.row.work ? 'Yes' : 'No' ]]"></oj-bind-text>
             </span>
           </template>
           <template slot="actionsTmpl" data-oj-as="cell">
-            <oj-button label="Toggle Workday" chroming="borderless" display="icons"
-                       title="Toggle workday"
-                       on-oj-action="[[ function(){
-                         $page.variables.pendingToggleDate = cell.row.date;
-                         $page.variables.ccToggleTrigger = ($page.variables.ccToggleTrigger || 0) + 1;
+            <oj-button label="Set Day" chroming="borderless" display="icons" title="Set working day / holiday"
+              on-oj-action="[[ function(){
+                         $page.variables.setDayRecord = {
+                           iso: cell.row.iso,
+                           dateLabel: cell.row.date + ' (' + cell.row.day + ')',
+                           workday: cell.row.work ? 'Yes' : 'No',
+                           description: (cell.row.desc === 'Working Day' || cell.row.desc === 'Weekend') ? '' : cell.row.desc
+                         };
+                         document.getElementById('setDayDialog').open();
                        } ]]">
-              <span slot="startIcon" class="oj-ux-ico-refresh"></span>
+              <span slot="startIcon" class="oj-ux-ico-edit"></span>
             </oj-button>
           </template>
         </oj-table>
@@ -75,39 +76,90 @@
 </oj-sp-smart-search-page>
 
 <!-- Add Calendar Entry -->
-<oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon" style="min-width:460px;">
+<oj-dialog drag-affordance="title-bar" id="calEntryDialog" dialog-title="Add Calendar Entry" cancel-behavior="icon"
+  style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="calTracker" valid="{{ $variables.calTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
-      <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.client }}" item-text="label" required
-                        translations.required.message-detail="Client Name is required."
-                        on-value-changed="[[ function(e){
-                          var cid = ($page.variables.ccClientMap || {})[e.detail.value];
-                          var opps = ($page.variables.ccOppList || []).filter(function(o){ return Number(o.client_id) === Number(cid); })
-                                       .map(function(o){ return { value:o.opportunity_name, label:o.opportunity_name }; });
-                          $page.variables.dlgOppOptionsADP.data = opps;
-                          $page.variables.newCalEntry = Object.assign({}, $page.variables.newCalEntry, { opp: opps.length ? opps[0].value : '' });
-                        } ]]"></oj-select-single>
-      <oj-select-single label-hint="Opportunity Name *" data="[[ $variables.dlgOppOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.opp }}" item-text="label" required
-                        translations.required.message-detail="Opportunity Name is required."></oj-select-single>
-      <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.location }}" item-text="label" required
-                        translations.required.message-detail="Location is required."></oj-select-single>
-      <oj-input-date label-hint="Date" value="{{ $variables.newCalEntry.date }}" required
-                     translations.required.message-detail="Date is required."
-                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-select-single label-hint="Workday? *" data="[[ $variables.workdayOptionsADP ]]"
-                        value="{{ $variables.newCalEntry.workday }}" item-text="label" required
-                        translations.required.message-detail="Workday? is required."></oj-select-single>
-      <oj-input-text label-hint="Description" value="{{ $variables.newCalEntry.description }}"
-                     placeholder="e.g. Independence Day"></oj-input-text>
-    </oj-form-layout>
+      <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+        <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
+          value="{{ $variables.newCalEntry.client }}" item-text="label" required></oj-select-single>
+        <oj-select-single label-hint="Location *" data="[[ $variables.locationOptionsADP ]]"
+          value="{{ $variables.newCalEntry.location }}" item-text="label" required
+          translations.required.message-detail="Location is required."></oj-select-single>
+      </oj-form-layout>
+
+      <!-- Apply to: a single date or a whole date range (optionally filtered by weekday) -->
+      <oj-form-layout max-columns="1" label-edge="top" class="rw-dlg-form" style="margin-top:6px;">
+        <oj-radioset label-hint="Apply To" value="{{ $variables.newCalEntry.mode }}" direction="row">
+          <oj-option value="single">Single Date</oj-option>
+          <oj-option value="range">Date Range</oj-option>
+        </oj-radioset>
+      </oj-form-layout>
+
+      <!-- Single-date mode -->
+      <oj-bind-if test="[[ $variables.newCalEntry.mode !== 'range' ]]">
+        <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+          <oj-input-date label-hint="Date" value="{{ $variables.newCalEntry.date }}" required
+            translations.required.message-detail="Date is required."
+            date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        </oj-form-layout>
+      </oj-bind-if>
+
+      <!-- Date-range mode -->
+      <oj-bind-if test="[[ $variables.newCalEntry.mode === 'range' ]]">
+        <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+          <oj-input-date label-hint="From Date *" value="{{ $variables.newCalEntry.dateFrom }}" required
+            translations.required.message-detail="From Date is required."
+            date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+          <oj-input-date label-hint="To Date *" value="{{ $variables.newCalEntry.dateTo }}" required
+            translations.required.message-detail="To Date is required."
+            date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+        </oj-form-layout>
+        <oj-form-layout max-columns="1" label-edge="top" class="rw-dlg-form">
+          <oj-checkboxset label-hint="Apply to Weekdays" value="{{ $variables.newCalEntry.weekdays }}"
+            help.instruction="Only the selected weekdays within the range are updated (e.g. Mon–Fri for a work-week).">
+            <oj-option value="1">Mon</oj-option>
+            <oj-option value="2">Tue</oj-option>
+            <oj-option value="3">Wed</oj-option>
+            <oj-option value="4">Thu</oj-option>
+            <oj-option value="5">Fri</oj-option>
+            <oj-option value="6">Sat</oj-option>
+            <oj-option value="0">Sun</oj-option>
+          </oj-checkboxset>
+        </oj-form-layout>
+      </oj-bind-if>
+
+      <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+        <oj-select-single label-hint="Workday? *" data="[[ $variables.workdayOptionsADP ]]"
+          value="{{ $variables.newCalEntry.workday }}" item-text="label" required
+          translations.required.message-detail="Workday? is required."></oj-select-single>
+        <oj-input-text label-hint="Description" value="{{ $variables.newCalEntry.description }}"
+          placeholder="e.g. Independence Day"></oj-input-text>
+      </oj-form-layout>
     </oj-validation-group>
   </div>
   <div slot="footer">
-    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('calEntryDialog').close(); } ]]"></oj-button>
+    <oj-button label="Cancel" chroming="outlined"
+      on-oj-action="[[ function(){ document.getElementById('calEntryDialog').close(); } ]]"></oj-button>
     <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveCalEntry]]"></oj-button>
+  </div>
+</oj-dialog>
+
+<!-- Set Day (per-day working/holiday + holiday type) -->
+<oj-dialog drag-affordance="title-bar" id="setDayDialog"
+  dialog-title="[[ 'Set Day — ' + ($variables.setDayRecord.dateLabel || '') ]]" cancel-behavior="icon"
+  style="min-width:600px;">
+  <div slot="body">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+      <oj-select-single label-hint="Working Day? *" data="[[ $variables.workdayOptionsADP ]]"
+        value="{{ $variables.setDayRecord.workday }}" item-text="label" required></oj-select-single>
+      <oj-input-text label-hint="Holiday Type" value="{{ $variables.setDayRecord.description }}"
+        placeholder="e.g. Independence Day (only for holidays)"></oj-input-text>
+    </oj-form-layout>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined"
+      on-oj-action="[[ function(){ document.getElementById('setDayDialog').close(); } ]]"></oj-button>
+    <oj-button label="Save" chroming="solid" on-oj-action="[[$listeners.saveSetDay]]"></oj-button>
   </div>
 </oj-dialog>

@@ -7,18 +7,42 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page, $application } = context;
-      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+      var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
       const action       = $page.variables.workflowAction;
       const estimationId = $page.variables.estimationId;
       if (!action || !estimationId) return;
 
       var actor = $application.variables.currentEmail || $application.variables.userName || 'system';
 
-      // ── Revenue alignment gate (saveDraft + submit) ───────────────────────
-      // Block save/submit if the estimation's gross revenue does not match the
-      // linked Rate Card's estimated_revenue. The user must update the Rate Card
-      // (adjust milestone amounts or the estimated_revenue field) before saving.
+      // ── Project dates within the Opportunity date range (saveDraft + submit) ─
+      // The estimation's project period must stay within the opportunity's own
+      // start/end dates. Enforced whenever the estimation is persisted. The range
+      // is loaded in loadEstimationDetailChain; blank (older opportunities with no
+      // dates) means no constraint. YYYY-MM-DD strings compare chronologically.
       if (action === 'saveDraft' || action === 'submit') {
+        var d10  = function(v) { return v ? String(v).substring(0, 10) : ''; };
+        var oppS = d10($page.variables.estOppStartDate);
+        var oppE = d10($page.variables.estOppEndDate);
+        var estS = d10($page.variables.estStartDate);
+        var estE = d10($page.variables.estEndDate);
+        if ((oppS && estS && estS < oppS) || (oppE && estE && estE > oppE)) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Dates Outside Opportunity Range',
+            message: 'Project dates must fall within the opportunity period (' +
+                     (oppS || '—') + ' to ' + (oppE || '—') + ').',
+            type: 'error', displayMode: 'transient'
+          });
+          return;
+        }
+      }
+
+      // ── Revenue alignment gate (SUBMIT only) ──────────────────────────────
+      // Block submission if the estimation's gross revenue does not match the
+      // linked Rate Card's estimated_revenue. The user must update the Rate Card
+      // (adjust milestone amounts or the estimated_revenue field) before submitting.
+      // NOT enforced on Save Draft — a draft may be saved (e.g. after editing the
+      // project dates) while revenue is still being aligned.
+      if (action === 'submit') {
         var rcId    = $page.variables.estRateCardId;
         var model   = $page.variables.estRevenueModel || '';
         var modelsToCheck = ['Labor / T&M', 'Capacity', 'Milestone'];
@@ -36,9 +60,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                   return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };
                 await Actions.fireNotificationEvent(context, {
-                  summary: 'Revenue Mismatch — Cannot Save',
+                  summary: 'Revenue Mismatch — Cannot Submit',
                   message: 'Estimation gross revenue (' + fmt(grossRev) + ') does not match the Rate Card estimated revenue (' + fmt(rcEstRev) + '). ' +
-                           'Update the Rate Card to match before saving.',
+                           'Update the Rate Card to match before submitting.',
                   type: 'error', displayMode: 'transient'
                 });
                 return;
@@ -50,12 +74,65 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
       }
 
+      // ── Volume model: Resource Revenue vs Volume Revenue alignment gate ─────
+      // (SUBMIT only — a Volume draft may be saved while the two revenue figures
+      // are still being aligned, e.g. after a project-date edit.)
+      // labor_revenue (RLS bill-rate revenue) must equal volume_revenue (volume-
+      // line revenue) within REVENUE_TOLERANCE. Floating-point rounding across
+      // monthly volumes and rates can produce sub-unit drift — 1.0 covers that
+      // without hiding real mismatches.
+      if (action === 'submit') {
+        var volModel = $page.variables.estRevenueModel || '';
+        if (volModel === 'Volume') {
+          try {
+            var REVENUE_TOLERANCE = 2.0;
+            var volPnlResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl', {
+              credentials: 'include', headers: { 'Accept': 'application/json' }
+            });
+            if (volPnlResp.ok) {
+              var volPnlJson = await volPnlResp.json();
+              var volPnlRows = Array.isArray(volPnlJson.items) ? volPnlJson.items : [];
+              var totalLaborRev  = 0, totalVolumeRev = 0;
+              volPnlRows.forEach(function(r) {
+                totalLaborRev  += (r.labor_revenue  != null ? Number(r.labor_revenue)  : 0);
+                totalVolumeRev += (r.volume_revenue != null ? Number(r.volume_revenue) : 0);
+              });
+              totalLaborRev  = Math.round(totalLaborRev  * 100) / 100;
+              totalVolumeRev = Math.round(totalVolumeRev * 100) / 100;
+              if ((totalLaborRev > 0 || totalVolumeRev > 0) &&
+                  Math.abs(totalLaborRev - totalVolumeRev) > REVENUE_TOLERANCE) {
+                var fmtVol = function(n) {
+                  return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
+                await Actions.fireNotificationEvent(context, {
+                  summary: 'Revenue Mismatch — Cannot Submit',
+                  message: 'Resource Revenue (' + fmtVol(totalLaborRev) + ') does not match Volume Revenue (' +
+                           fmtVol(totalVolumeRev) + '). ' +
+                           'Align resource bill rates or volume line rates before submitting.',
+                  type: 'error', displayMode: 'transient'
+                });
+                return;
+              }
+            }
+          } catch (volMismatchErr) {
+            console.warn('[handleWorkflowActionChain] Volume revenue check non-fatal:', volMismatchErr && volMismatchErr.message);
+          }
+        }
+      }
+
       // ── Adjusted revenue target gate (submit only) ────────────────────────
       // If the user saved an adjusted revenue target, gross revenue must equal
       // it before submission. Blocks when the user chose "manual" but hasn't
       // yet adjusted bill rates to reach the target.
+      // ADJ_REVENUE_TOLERANCE mirrors the Volume Labor-vs-Volume gate above:
+      // the discount-% round-trip (target -> discountPct rounded to 3dp ->
+      // rates rounded to 4dp -> per-month/per-line revenue rounded to 2dp,
+      // summed across every RLS line and month) produces a few dollars of
+      // unavoidable float drift on larger estimations — 0.01 flags that as a
+      // real mismatch when it isn't.
       if (action === 'submit') {
         try {
+          var ADJ_REVENUE_TOLERANCE = 2.0;
           var adjResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/getAdjustRevenue',
             uriParams: { id: estimationId }
@@ -67,7 +144,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             if (adjRow && adjRow.adjusted_revenue != null) {
               var adjRev   = Number(adjRow.adjusted_revenue);
               var grossRev = Number($page.variables.estGrossRevenue || 0);
-              if (Math.abs(adjRev - grossRev) > 0.01) {
+              if (Math.abs(adjRev - grossRev) > ADJ_REVENUE_TOLERANCE) {
                 var fmtAdj = function(n) {
                   return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };
@@ -88,8 +165,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       // ── Save Draft ────────────────────────────────────────────────────────
-      // Header fields on this page are read-only; calling updateEstimation
-      // with the current values confirms the save and refreshes calculated totals.
+      // Persists the editable header fields (project Start/End/Transition dates)
+      // via updateEstimation, then recomputes PNL and reloads. Duration is derived
+      // from Start/End on reload (getEstimationById returns no stored duration).
       if (action === 'saveDraft') {
         try {
           var saveResp = await Actions.callRest(context, {
@@ -140,21 +218,38 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       // ── Copy ─────────────────────────────────────────────────────────────
       if (action === 'copy') {
         try {
+          // Pass the (possibly changed) revenue model. The server keeps the source
+          // model when newModel is null/equal, and rejects a change when a contract
+          // is tied to the estimation.
           var copyResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/copyEstimation',
-            uriParams: { id: estimationId }
+            uriParams: { id: estimationId },
+            body: {
+              user:     actor,
+              newModel: $page.variables.copyNewModel || null
+            }
           });
           if (!copyResp.ok) {
             throw new Error((copyResp.body && copyResp.body.error) || 'HTTP ' + copyResp.status);
           }
-          var newNum = (copyResp.body && copyResp.body.estimation_number) || '';
+          // The copy keeps the same estimation NUMBER; only version_no differs.
+          // Open the new (latest, editable) version so the user is not left on the
+          // now-superseded source. newEstimationId is the new version's row id.
+          var newId = copyResp.body && copyResp.body.newEstimationId;
           await Actions.fireNotificationEvent(context, {
             summary: 'Copied',
-            message: 'New draft created' + (newNum ? ': ' + newNum : '.'),
+            message: 'New draft version created.',
             type: 'confirmation',
             displayMode: 'transient'
           });
-          await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+          if (newId) {
+            await Actions.navigateToPage(context, {
+              page: 'main-revenue-estimation-detail',
+              params: { estimationId: newId }
+            });
+          } else {
+            await Actions.callChain(context, { chain: 'loadEstimationDetailChain' });
+          }
         } catch (err) {
           await Actions.fireNotificationEvent(context, {
             summary: 'Copy Failed',

@@ -4,17 +4,36 @@
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estIsLatest":      { "type": "boolean", "input": "fromCaller", "defaultValue": true },
+    "versionNo":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "backTrigger":      { "type": "number", "defaultValue": 0, "input": "none", "onValueChanged": { "chains": [{ "chain": "navigateBackChain" }] } },
     "totalCost":        { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
     "revenueModel":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectStartDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectTransitionEndDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "projectEndDate": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "clientName":      { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "opportunityName": { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "contractNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "projectNumber":   { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
+    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
     "isFetching": { "type": "boolean", "defaultValue": false },
 
     "rlsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
     },
+
+    "roleNameFilterADP":        { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "gradeFilterADP":           { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "clientRoleFilterADP":      { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "countryFilterADP":         { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
+    "cityFilterADP":            { "type": "vb/ArrayDataProvider2", "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [] } },
 
     "filterCriterion": { "type": "any", "defaultValue": null },
     "searchConfiguration": {
@@ -28,10 +47,17 @@
       "defaultValue": {
         "$search": {
           "filters": {
-            "BillingStatusFilter": {
-              "label": "Billing Status",
+            "RoleNameFilter": {
+              "label": "Role Name",
               "options": {
-                "optionsData": "[[ $page.variables.billingStatusOptions ]]",
+                "optionsData": "[[ $page.variables.roleNameFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "GradeFilter": {
+              "label": "Grade",
+              "options": {
+                "optionsData": "[[ $page.variables.gradeFilterADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
             },
@@ -39,6 +65,34 @@
               "label": "Resource Type",
               "options": {
                 "optionsData": "[[ $page.variables.resourceTypeOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "BillingStatusFilter": {
+              "label": "Billing Status",
+              "options": {
+                "optionsData": "[[ $page.variables.billingStatusOptions ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "ClientRoleFilter": {
+              "label": "Client Role",
+              "options": {
+                "optionsData": "[[ $page.variables.clientRoleFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CountryFilter": {
+              "label": "Country",
+              "options": {
+                "optionsData": "[[ $page.variables.countryFilterADP ]]",
+                "optionsKeys": { "label": "label", "value": "value" }
+              }
+            },
+            "CityFilter": {
+              "label": "City",
+              "options": {
+                "optionsData": "[[ $page.variables.cityFilterADP ]]",
                 "optionsKeys": { "label": "label", "value": "value" }
               }
             }
@@ -68,11 +122,22 @@
       "defaultValue": { "itemType": "any", "keyAttributes": "row_label", "data": [] }
     },
     "monthlySummaryColumns": { "type": "any", "defaultValue": [], "input": "none" },
+    "monthlySummaryYearOptions": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "value", "data": [{ "value": "all", "label": "All Years" }] }
+    },
+    "monthlySummaryYearFilter": { "type": "string", "defaultValue": "all", "input": "none" },
 
     "addResourceDialogOpen": { "type": "boolean", "defaultValue": false, "input": "none" },
     "deleteConfirmOpen":     { "type": "boolean", "defaultValue": false, "input": "none" },
     "editRlsRow":            { "type": "any",     "defaultValue": null,  "input": "none" },
     "rlsTrackerValid":       { "type": "string",  "defaultValue": "",    "input": "none" },
+    "newRls_ovrLineId":      { "type": "any",     "defaultValue": null,  "input": "none" },
+    "newRls_ovrMap":         { "type": "object",  "defaultValue": {},    "input": "none" },
+    "hcEditTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "recalcHcTotalsChain" }] }
+    },
 
     "pendingDeleteRlsId": { "type": "any", "defaultValue": null, "input": "none" },
     "deleteTrigger": {
@@ -101,10 +166,9 @@
       "type": "any", "defaultValue": null,
       "onValueChanged": { "chains": [{ "chain": "onResourceTypeChangedChain" }] }
     },
-    "newRls_clientInterview": { "type": "any",    "defaultValue": "Yes" },
     "newRls_country": {
       "type": "any", "defaultValue": null,
-      "onValueChanged": { "chains": [{ "chain": "onClientRoleSelectedChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "buildClientRoleOptionsChain" }, { "chain": "onClientRoleSelectedChain" }] }
     },
     "newRls_city":            { "type": "string", "defaultValue": "" },
     "newRls_billingStatus": {
@@ -118,7 +182,7 @@
 
     "newRls_effStart": {
       "type": "string", "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }, { "chain": "buildClientRoleOptionsChain" }] }
     },
     "newRls_transEnd": {
       "type": "string", "defaultValue": "",
@@ -126,7 +190,7 @@
     },
     "newRls_effEnd": {
       "type": "string", "defaultValue": "",
-      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }] }
+      "onValueChanged": { "chains": [{ "chain": "calculateMonthlyHeadcountChain" }, { "chain": "buildClientRoleOptionsChain" }] }
     },
     "newRls_resCount": {
       "type": "string", "defaultValue": "1",
@@ -153,13 +217,19 @@
 
     "masterCorpRolesRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
     "corpRateMasterRaw":  { "type": "any[]", "defaultValue": [], "input": "none" },
+    "conversionFactorsRaw": { "type": "any[]", "defaultValue": [], "input": "none" },
+    "rcClientRolesRaw":   { "type": "any[]", "defaultValue": [], "input": "none" },
 
+    "newRls_resCountNum":   { "type": "number",  "defaultValue": 1,     "input": "none" },
     "newRls_hasHeadcount":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "newRls_totalCost":     { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_totalRevenue":  { "type": "string",  "defaultValue": "",    "input": "none" },
     "newRls_headcountYears": { "type": "any", "defaultValue": [], "input": "none" },
+    "newRls_hcView":         { "type": "any", "defaultValue": [], "input": "none" },
+    "newRls_hcWarning":      { "type": "string", "defaultValue": "", "input": "none" },
     "newRls_hcYearOptions":  { "type": "any", "defaultValue": [], "input": "none" },
-    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "" },
+    "newRls_hcYearFilter":   { "type": "string", "defaultValue": "",
+      "onValueChanged": { "chains": [{ "chain": "buildHcViewChain" }] } },
 
     "resourceTypeOptions": {
       "type": "vb/ArrayDataProvider2",
@@ -168,16 +238,6 @@
         "data": [
           { "value": "Employee",   "label": "Employee" },
           { "value": "Contractor", "label": "Contractor" }
-        ]
-      }
-    },
-    "clientInterviewOptions": {
-      "type": "vb/ArrayDataProvider2",
-      "defaultValue": {
-        "itemType": "any", "keyAttributes": "value",
-        "data": [
-          { "value": "Yes", "label": "Yes" },
-          { "value": "No",  "label": "No" }
         ]
       }
     },
@@ -222,6 +282,7 @@
     "components": {
       "oj-button":               { "path": "ojs/ojbutton" },
       "oj-input-text":           { "path": "ojs/ojinputtext" },
+      "oj-input-number":         { "path": "ojs/ojinputnumber" },
       "oj-text-area":            { "path": "ojs/ojinputtext" },
       "oj-input-date":           { "path": "ojs/ojdatetimepicker" },
       "oj-select-single":        { "path": "ojs/ojselectsingle" },

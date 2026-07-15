@@ -7,12 +7,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
     async run(context) {
       const { $page, $application } = context;
+      var pk = $page.variables.pendingOpenProjectPk;
       var name = $page.variables.pendingOpenProject;
-      if (!name) return;
+      if (pk == null) return;
       $application.variables.activeNav = 'main-accrual-list';
+      // Open the per-project accruals screen (Create Accrual + that project's accruals).
       await Actions.navigateToPage(context, {
-        page: 'main-accrual-detail',
-        params: { projectName: name }
+        page: 'main-accrual-project',
+        params: { projectId: pk, projectName: name }
       });
     }
   }

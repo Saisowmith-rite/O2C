@@ -134,10 +134,10 @@
 
 <!-- Item Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addItemDialog" dialog-title="[[ $variables.editingItemId ? 'Edit Item' : 'Add Item' ]]"
-           cancel-behavior="icon" style="min-width:400px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="itemTracker" valid="{{ $variables.itemTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label-hint="Item Name *" value="{{ $variables.newItemRecord.item_name }}"
                      required translations.required.message-detail="Item Name is required." placeholder="e.g. Cloud Hosting"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newItemRecord.description }}"

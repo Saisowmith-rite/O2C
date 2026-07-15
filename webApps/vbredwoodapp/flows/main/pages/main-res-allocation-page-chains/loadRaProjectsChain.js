@@ -62,9 +62,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.raProjectsMap = map;
         $page.variables.projectNameOptionsADP.data = opts;
 
-        // Do NOT auto-select a project — the user picks one. Selecting a project
-        // (selectedProjectName onValueChanged) triggers raSelectProjectChain to
-        // load that project's header + resource lines.
+        // If opened from the projects list with a projectName param, preselect it
+        // (selectedProjectName onValueChanged → raSelectProjectChain loads that
+        // project's header + resources). Otherwise the user picks from the dropdown.
+        if ($page.variables.projectName && map[$page.variables.projectName]) {
+          $page.variables.selectedProjectName = $page.variables.projectName;
+        }
       } catch (err) {
         if (err.name === 'AbortError') return;
         await Actions.fireNotificationEvent(context, {

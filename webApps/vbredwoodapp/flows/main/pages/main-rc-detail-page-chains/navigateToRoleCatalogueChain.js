@@ -14,7 +14,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           headerRecord:    $page.variables.headerRecord,
           linesArray:      $page.variables.linesArray,
           labourRatesData: $page.variables.labourRatesData || [],
-          volumeActiveTab: $page.variables.volumeActiveTab || 'rateCardLines'
+          volumeActiveTab: $page.variables.volumeActiveTab || 'rateCardLines',
+          isNewOpp:         !!$page.variables.isNewOpp,
+          uomChangeWarning: $page.variables.uomChangeWarning || false,
+          labourRatesLoaded: !!$page.variables.labourRatesLoaded
         }));
       } catch (e) { /* non-fatal */ }
 

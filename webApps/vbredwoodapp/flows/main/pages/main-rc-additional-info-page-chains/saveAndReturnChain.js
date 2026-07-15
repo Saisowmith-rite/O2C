@@ -40,7 +40,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!rcId) {
         // Deep-clone to strip VB reactive proxies before storing across page navigation
         try { window._pendingAdditionalInfo = JSON.parse(JSON.stringify(payload)); } catch(e) { window._pendingAdditionalInfo = payload; }
-        await Actions.navigateToPage(context, { page: 'main-rc-detail' });
+        await Actions.navigateToPage(context, {
+          page: 'main-rc-detail',
+          params: {
+            returnEstimationId:     $page.variables.returnEstimationId || null,
+            returnEstimationNumber: $page.variables.returnEstimationNumber || ''
+          }
+        });
         return;
       }
 
@@ -76,7 +82,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       await Actions.navigateToPage(context, {
         page: 'main-rc-detail',
-        params: { rateCardId: rcId }
+        params: {
+          rateCardId:             rcId,
+          returnEstimationId:     $page.variables.returnEstimationId || null,
+          returnEstimationNumber: $page.variables.returnEstimationNumber || ''
+        }
       });
     }
   }

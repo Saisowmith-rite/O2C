@@ -95,6 +95,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Read previously-saved volumes from DB (keyed by rate_card_line_id → monthKey → {v,m}) */
         var saved = {};
+        var savedUniform = {};   /* rate_card_line_id → typed uniform volume (DB) */
         try {
           var monthResp = await Actions.callRest(context, {
             endpoint:  'oc_estimation/getAllVolMonthly',
@@ -110,9 +111,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               if (!saved[rcId]) saved[rcId] = {};
               var mk = row.period_year + '-' + pad2(row.period_month);
               saved[rcId][mk] = { v: row.est_volume, r: row.est_revenue, m: false };
+              /* line-level typed volume (migration 64) — same value on every row */
+              if (row.monthly_estimated_volume != null) savedUniform[rcId] = Number(row.monthly_estimated_volume);
             });
           }
         } catch (e) { console.warn('[loadVolume] vol-monthly DB fetch failed:', e && (e.message || e)); }
+
+        /* Read unsaved user inputs from sessionStorage — session wins over DB nulls */
+        var sessData = {};
+        try {
+          var sessRaw = window.sessionStorage.getItem('volEst_' + estimationId);
+          if (sessRaw) sessData = JSON.parse(sessRaw);
+        } catch (e) { console.warn('[loadVolume] sessionStorage read failed:', e && (e.message || e)); }
 
         /* Build engine-ready line objects with a per-month estimate map */
         var volLines = cfgLines.map(function (ln, i) {
@@ -125,9 +135,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
           var monthly = {};
           var savedLine = saved[lineId] || {};
+          var sessLine  = sessData[lineId] || {};
           lineMonthKeys.forEach(function (mk) {
             var sv = savedLine[mk];
-            monthly[mk] = sv ? { v: sv.v, r: sv.r, m: !!sv.m } : { v: null, r: null, m: false };
+            var se = sessLine[mk];
+            if (se && se.v != null) {
+              monthly[mk] = { v: se.v, r: (se.r != null ? se.r : (sv ? sv.r : null)), m: false };
+            } else {
+              monthly[mk] = sv ? { v: sv.v, r: sv.r, m: !!sv.m } : { v: null, r: null, m: false };
+            }
           });
           return {
             line_id: lineId,        // oc_rc_vol_line.LINE_ID — used as rateCardLineId in upsert
@@ -150,10 +166,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             rrcRate: num(ln.rrcUnitRate) || 0,
             revenueCalcFrom: ln.revenueCalcFrom || null,
             slabs: (ln.slabs || []).map(function (s) { return { from: num(s.volumeFrom) || 0, to: (s.volumeTo == null ? null : Number(s.volumeTo)), rate: num(s.slabRate) || 0 }; }),
-            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0 }; }),
+            tiers: (ln.tiers || []).map(function (t) { return { direction: t.direction, tierNo: num(t.tierNo), from: num(t.volumeFrom), to: (t.volumeTo == null ? null : Number(t.volumeTo)), unitRate: num(t.tierUnitRate) || 0, amount: num(t.tierAmount) || 0, pct: num(t.unitRateChangePct) }; }),
             months: lineMonthKeys,
             monthLabels: lineMonthLabels,
-            monthly: monthly
+            monthly: monthly,
+            uniformVolume: (function() {
+              var fv = monthly[lineMonthKeys[0]] ? monthly[lineMonthKeys[0]].v : null;
+              var allSame = fv != null && lineMonthKeys.every(function(mk) {
+                var mv = monthly[mk];
+                return mv && mv.v != null && Number(mv.v) === Number(fv);
+              });
+              if (allSame) return Number(fv);
+              /* Months differ — keep showing the volume the user typed in the
+                 list cell: unsaved intent (session) wins over the saved DB
+                 value (migration 64). Null means "never typed" → the list
+                 falls back to the per-month average. */
+              if (sessLine.__uniform != null) return Number(sessLine.__uniform);
+              if (savedUniform[lineId] != null) return savedUniform[lineId];
+              return null;
+            })()
           };
         });
 
@@ -166,20 +197,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         );
 
         /* Build the list rows */
-        var mc = monthKeys.length;
-        $page.variables.listRowsADP.data = volLines.map(function (line, i) {
-          var firstKey = line.months[0];
-          var ev = (firstKey && line.monthly[firstKey]) ? line.monthly[firstKey].v : null;
-          var total = 0;
-          line.months.forEach(function (mk) { var m = line.monthly[mk] || {}; total += (m.r != null ? m.r : 0); });
-          return {
-            line_id: line.line_id, line_idx: i,
-            item_name: line.item_name || '—', unit_name: line.unit_name || '—',
-            baseline_total: line.baseline || 0,
-            est_volume: (ev == null ? null : Number(ev)),
-            total_est_revenue: total
-          };
-        });
+        $page.variables.listRowsADP.data = $page.functions.buildListRows(volLines, months);
 
         $page.variables.activeView = 'list';
 

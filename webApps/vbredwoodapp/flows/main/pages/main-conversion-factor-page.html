@@ -135,10 +135,10 @@
 
 <!-- Conversion Factor Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addCFDialog" dialog-title="[[ $variables.editingCFId ? 'Edit Conversion Factor' : 'Add Conversion Factor' ]]"
-           cancel-behavior="icon" style="min-width:450px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="cfTracker" valid="{{ $variables.cfTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-select-single label-hint="Currency From *"
                         data="[[ $variables.currencyFromOptionsADP ]]"
                         item-text="label"
@@ -149,7 +149,7 @@
                         item-text="label"
                         value="{{ $variables.newCFRecord.currency_to }}"
                         required translations.required.message-detail="Currency To is required." placeholder="Select currency"></oj-select-single>
-      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ')' ]]"
+      <oj-input-date label-hint="[[ 'Effective Start Date (' + $application.variables.appDateDisplay + ') *' ]]"
                      value="{{ $variables.newCFRecord.effective_start_date }}"
                      converter="[[ $page.functions.getDateConverter($application.variables.appDateFormat) ]]"
                      converter-hint="none" user-assistance-density="reflow" required="true"

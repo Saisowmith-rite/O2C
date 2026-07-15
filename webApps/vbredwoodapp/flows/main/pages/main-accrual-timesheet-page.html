@@ -9,13 +9,20 @@
   <div style="padding:20px 24px 36px;">
 
     <!-- Toolbar -->
-    <div class="rw-page-toolbar" style="padding-top:32px;">
+    <div class="rw-page-toolbar" style="padding-top:32px; align-items:flex-end; gap:12px;">
       <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
       <div style="flex:1;"></div>
-      <oj-button label="Sync Time" chroming="callToAction"
-                 on-oj-action="[[$listeners.getTimesheet]]" style="margin-right:8px;"></oj-button>
-      <oj-button label="Generate Timesheets" chroming="outlined"
-                 on-oj-action="[[$listeners.generateTimesheets]]"></oj-button>
+      <!-- Sync Time: only while the period is editable (Draft, or Submitted + reopened for resubmit). -->
+      <oj-bind-if test="[[ $variables.tsEditMode ]]">
+        <oj-button label="Sync Time" chroming="callToAction"
+                   on-oj-action="[[$listeners.getTimesheet]]"></oj-button>
+      </oj-bind-if>
+      <!-- Generate PDF: only once the timesheet is Submitted (and not reopened for edit). -->
+      <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' && !$variables.tsEditMode ]]">
+        <oj-button label="Generate PDF" chroming="outlined" on-oj-action="[[$listeners.exportTsPdf]]">
+          <span slot="startIcon" class="oj-ux-ico-file-pdf"></span>
+        </oj-button>
+      </oj-bind-if>
     </div>
 
     <!-- Project & Employee Header -->
@@ -25,133 +32,105 @@
            oj-form-layout (direction=row) lays each oj-label-value pair into one column. Uppercase
            label goes in slot="label"; the label-edge=none field goes in slot="value".
            oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
-      <oj-form-layout max-columns="3" direction="row" label-edge="top" class="ts-hdr-form">
-
-        <!-- Project Name -->
+      <!-- Static, read-only project header (project is chosen on the projects list;
+           the period is selected via the Month/Year controls above). -->
+      <oj-form-layout max-columns="4" direction="row" label-edge="top" class="ts-hdr-form">
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project Name <span style="color:#C74634;">*</span>
-          </div>
-          <div slot="value">
-            <oj-select-single label-hint="Project Name" label-edge="none" data="[[ $variables.projectNameOptionsADP ]]"
-                              value="{{ $variables.selectedProjectName }}" item-text="label" placeholder="Select project…"></oj-select-single>
-          </div>
+          <span slot="label" class="form-label">Project Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.selectedProjectName ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Project ID -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project ID
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Project ID" label-edge="none" value="[[ $variables.ts_projId ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Project ID *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_projId ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Client Name -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Client Name
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Client Name" label-edge="none" value="[[ $variables.ts_client ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Client Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_client ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Opportunity Name -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Opportunity Name
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Opportunity Name" label-edge="none" value="[[ $variables.ts_opp ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Opportunity Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_opp ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Revenue Model -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Revenue Model" label-edge="none" value="[[ $variables.ts_model ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Revenue Model *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_model ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Currency -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Currency
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Currency" label-edge="none" value="[[ $variables.ts_currency ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Currency</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_currency ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Project Start -->
         <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project Start
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Project Start" label-edge="none" value="[[ $variables.ts_start ]]" readonly="true"></oj-input-text>
-          </div>
+          <span slot="label" class="form-label">Project Period</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ts_start ]]"></oj-bind-text> &#8594; <oj-bind-text value="[[ $variables.ts_end ]]"></oj-bind-text></span>
         </oj-label-value>
-
-        <!-- Project End -->
-        <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Project End
-          </div>
-          <div slot="value">
-            <oj-input-text label-hint="Project End" label-edge="none" value="[[ $variables.ts_end ]]" readonly="true"></oj-input-text>
-          </div>
-        </oj-label-value>
-
       </oj-form-layout>
     </div>
 
     <!-- Timesheet table -->
     <div class="page-floating-card" style="margin-top:14px;">
-      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center; gap:12px;">
-        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
-          <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
-        </h2>
-        <div style="flex:1;"></div>
-        <span style="font-size:12px; color:var(--rw-slate);"
-              :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
+      <!-- Filter block: row 1 = title (left) + last-synced (extreme right);
+           row 2 = Month & Year side-by-side below the title, left-aligned.
+           Each select sits in its own single-column oj-form-layout in a fixed-width
+           block so they render and align reliably. -->
+      <div style="padding:18px 18px 16px; border-bottom:1px solid var(--rw-border);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+          <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">
+            <oj-bind-text value="[[ $variables.tsToolbarTitle ]]"></oj-bind-text>
+          </h2>
+          <span style="font-size:12px; color:var(--rw-slate);"
+                :style="[[ $variables.tsLastSynced ? '' : 'display:none' ]]">Last synced: <oj-bind-text value="[[ $variables.tsLastSynced ]]"></oj-bind-text></span>
+        </div>
+        <div style="display:flex; gap:16px; align-items:flex-end; margin-top:14px;">
+          <div style="width:190px;">
+            <oj-form-layout label-edge="top">
+              <oj-select-single label-hint="Month" data="[[ $variables.monthOptionsADP ]]"
+                                value="{{ $variables.tsMonth }}" item-text="label" placeholder="Month"
+                                on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+            </oj-form-layout>
+          </div>
+          <div style="width:190px;">
+            <oj-form-layout label-edge="top">
+              <oj-select-single label-hint="Year" data="[[ $variables.yearOptionsADP ]]"
+                                value="{{ $variables.tsYear }}" item-text="label" placeholder="Year"
+                                on-value-changed="[[ function(e){ if(e.detail && e.detail.updatedFrom==='internal'){ $page.variables.tsReloadTrigger = ($page.variables.tsReloadTrigger||0)+1; } } ]]"></oj-select-single>
+            </oj-form-layout>
+          </div>
+        </div>
       </div>
+      <!-- Model-specific edit hint (tsEditHint) is intentionally not shown in the
+           header. The variable is still computed for any downstream logic. -->
       <div class="tbl-wrap" style="overflow-x:auto;">
         <oj-table id="timesheetTable" aria-label="Timesheet" data="[[ $variables.tsRowsADP ]]"
-          layout="fixed" style="width:100%; min-width:1080px;"
+          layout="fixed" style="width:100%; min-width:1180px;"
           columns='[
-            {"headerText":"Employee","field":"emp","width":"14%"},
+            {"headerText":"Employee","field":"emp","width":"15%"},
             {"headerText":"Client Role","field":"role","width":"13%"},
-            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"9%","sortable":"disabled"},
-            {"headerText":"Cap Hrs","field":"cap","width":"8%"},
+            {"headerText":"Bill Rate/hr","template":"rateTmpl","width":"10%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Cap Hrs","field":"cap","width":"8%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
             {"headerText":"Leave","template":"leaveTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Billable Hrs","template":"billTmpl","width":"11%","sortable":"disabled"},
             {"headerText":"Non-Billable Hrs","template":"nonbillTmpl","width":"12%","sortable":"disabled"},
-            {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"10%","sortable":"disabled"}
+            {"headerText":"Revenue","template":"revTmpl","width":"12%","sortable":"disabled","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
           ]'>
           <template slot="rateTmpl" data-oj-as="cell">
-            <oj-bind-text value="[[ $variables.tsCurrencySym + cell.row.rate_num ]]"></oj-bind-text>
+            <oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, cell.row.rate_num) ]]"></oj-bind-text>
           </template>
           <template slot="leaveTmpl" data-oj-as="cell">
-            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].leave }}"
-                           style="max-width:100px;"
-                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
+            <!-- Leave is read-only on the monthly grid for every model (T&M adjusts at day level). -->
+            <oj-input-text class="ts-edit-box" value="[[ $variables.tsRows[cell.index].leave ]]"
+                           style="max-width:120px;" readonly="true"></oj-input-text>
           </template>
           <template slot="billTmpl" data-oj-as="cell">
+            <!-- Billable Hrs is editable only for Capacity (month level). Other models: read-only. -->
             <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].billable }}"
-                           style="max-width:100px;"
+                           style="max-width:120px;" readonly="[[ !$variables.tsBillableEditable ]]"
                            on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
           </template>
           <template slot="nonbillTmpl" data-oj-as="cell">
-            <oj-input-text class="ts-edit-box" value="{{ $variables.tsRows[cell.index].nonbill }}"
-                           style="max-width:100px;"
-                           on-value-changed="[[ function(){ $page.variables.tsRecalcTrigger = ($page.variables.tsRecalcTrigger||0)+1; } ]]"></oj-input-text>
+            <!-- Non-Billable Hrs is never directly editable; for Capacity it auto-derives as total − billable. -->
+            <oj-input-text class="ts-edit-box" value="[[ $variables.tsRows[cell.index].nonbill ]]"
+                           style="max-width:120px;" readonly="true"></oj-input-text>
           </template>
           <template slot="revTmpl" data-oj-as="cell">
             <strong><oj-bind-text value="[[ $page.functions.fmtMoney($variables.tsCurrencySym, ($variables.tsRows[cell.index].billable||0) * ($variables.tsRows[cell.index].rate_num||0)) ]]"></oj-bind-text></strong>
@@ -169,12 +148,58 @@
         <span style="font-size:13px; color:var(--rw-slate);">Total Revenue</span>
         <strong style="font-size:15px; color:var(--rw-coal);"><oj-bind-text value="[[ $variables.tsTotalDisplay ]]"></oj-bind-text></strong>
       </div>
-      <div style="padding:0 20px 16px; display:flex; justify-content:flex-end; gap:8px;">
-        <oj-button label="Save Draft" chroming="outlined" on-oj-action="[[$listeners.saveDraft]]"></oj-button>
-        <oj-button label="Submit" chroming="solid" on-oj-action="[[$listeners.submitTimesheet]]"></oj-button>
+      <div style="padding:0 20px 16px; display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+        <!-- Submitted → locked, awaiting the approver's decision (Approve / Reject).
+             No self-service reopen; a sheet reopens only when the approver rejects it. -->
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Submitted' ]]">
+          <span class="chip" style="background:#FEF9C3;color:#854D0E; margin-right:auto;">Submitted — awaiting approval</span>
+          <!-- Approve / Reject are available to Admin and Finance only. -->
+          <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' || $application.variables.currentRole === 'Finance' ]]">
+            <oj-button label="Reject" chroming="outlined" on-oj-action="[[ function(){ $page.variables.tsRejectReason = ''; document.getElementById('tsRejectDialog').open(); } ]]"></oj-button>
+            <oj-button label="Approve" chroming="solid" on-oj-action="[[$listeners.approveTimesheet]]"></oj-button>
+          </oj-bind-if>
+          <oj-bind-if test="[[ !($application.variables.currentRole === 'Admin' || $application.variables.currentRole === 'Finance') ]]">
+            <span style="font-size:12px; color:var(--rw-slate);">
+              <span class="oj-ux-ico-lock-locked" style="font-size:13px; margin-right:6px;"></span>
+              Awaiting approval by Admin / Finance.
+            </span>
+          </oj-bind-if>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Approved' ]]">
+          <span class="chip" style="background:#F0FDF4;color:#166534; margin-right:auto;">Approved — locked</span>
+          <span style="font-size:12px; color:var(--rw-slate);">
+            <span class="oj-ux-ico-lock-locked" style="font-size:13px; margin-right:6px;"></span>
+            Approved. No further changes allowed.
+          </span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsPeriodStatus === 'Rejected' ]]">
+          <span class="chip" style="background:#FEE2E2;color:#991B1B; margin-right:auto;">Rejected by approver — editable</span>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.tsEditMode ]]">
+          <oj-button label="Save Draft" chroming="outlined"
+                     on-oj-action="[[ function(){ $page.variables.tsSaveDraftTrigger = ($page.variables.tsSaveDraftTrigger||0)+1; } ]]"></oj-button>
+          <oj-button label="Submit" chroming="solid"
+                     on-oj-action="[[ function(){ $page.variables.tsSubmitTrigger = ($page.variables.tsSubmitTrigger||0)+1; } ]]"></oj-button>
+        </oj-bind-if>
       </div>
     </div>
 
   </div>
 
 </oj-sp-smart-search-page>
+
+<!-- Approver: Reject reason dialog -->
+<oj-dialog id="tsRejectDialog" drag-affordance="title-bar" dialog-title="Reject Timesheet" cancel-behavior="icon" style="min-width:460px;">
+  <div slot="body" style="padding:8px 16px;">
+    <p style="margin:0 0 10px; font-size:13px; color:var(--rw-slate);">
+      Rejecting returns the timesheet to the owner for edits and resubmission.
+    </p>
+    <oj-text-area label-hint="Reason for rejection" value="{{ $variables.tsRejectReason }}" rows="3"
+                  placeholder="Briefly explain what needs to change…"></oj-text-area>
+  </div>
+  <div slot="footer">
+    <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ document.getElementById('tsRejectDialog').close(); } ]]"></oj-button>
+    <oj-button label="Reject" chroming="solid"
+               on-oj-action="[[ function(){ document.getElementById('tsRejectDialog').close(); $page.variables.rejectTrigger = ($page.variables.rejectTrigger || 0) + 1; } ]]"></oj-button>
+  </div>
+</oj-dialog>

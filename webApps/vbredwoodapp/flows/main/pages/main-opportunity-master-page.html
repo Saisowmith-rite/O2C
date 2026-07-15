@@ -64,11 +64,13 @@
           <oj-table id="opportunitiesTable" aria-label="Opportunity Master Table"
             data="[[ $variables.opportunitiesDPV.instance ]]"
             columns='[
-              {"headerText":"Opportunity Code","field":"opportunity_code","width":"20%"},
-              {"headerText":"Opportunity Name","field":"opportunity_name","width":"30%"},
-              {"headerText":"Client","field":"client_name","width":"26%"},
-              {"headerText":"Status","template":"oppStatusTemplate","width":"14%","sortable":"disabled"},
-              {"headerText":"Actions","template":"oppActionsTemplate","width":"10%","sortable":"disabled"}
+              {"headerText":"Opportunity Code","field":"opportunity_code","width":"14%"},
+              {"headerText":"Opportunity Name","field":"opportunity_name","width":"20%"},
+              {"headerText":"Client","field":"client_name","width":"14%"},
+              {"headerText":"Effective Start Date","field":"opportunity_start_date","width":"15%"},
+              {"headerText":"Effective End Date","field":"opportunity_end_date","width":"15%"},
+              {"headerText":"Status","template":"oppStatusTemplate","width":"11%","sortable":"disabled"},
+              {"headerText":"Actions","template":"oppActionsTemplate","width":"11%","sortable":"disabled"}
             ]'
             style="width:100%;">
 
@@ -91,7 +93,9 @@
                            $page.variables.newOppRecord = {
                              opportunity_name: row.opportunity_name || '',
                              client_id:        row.client_id        || null,
-                             status:           row.status           || 'Open'
+                             status:           row.status           || 'Open',
+                             opportunity_start_date: row.opportunity_start_date || '',
+                             opportunity_end_date:   row.opportunity_end_date   || ''
                            };
                            document.getElementById('addOpportunityDialog').open();
                          } ]]">
@@ -138,10 +142,10 @@
 <!-- Add / Edit Opportunity Dialog -->
 <oj-dialog drag-affordance="title-bar" id="addOpportunityDialog"
            dialog-title="[[ $variables.editingOpportunityId ? 'Edit Opportunity' : 'Add Opportunity' ]]"
-           cancel-behavior="icon" style="min-width:500px;">
+           cancel-behavior="icon" style="min-width:600px;">
   <div slot="body">
     <oj-validation-group id="oppTracker" valid="{{ $variables.oppTrackerValid }}">
-    <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
       <oj-input-text label-hint="Opportunity Name *"
                      value="{{ $variables.newOppRecord.opportunity_name }}"
                      required
@@ -160,6 +164,12 @@
                         value="{{ $variables.newOppRecord.status }}"
                         item-text="label"
                         placeholder="Select status…"></oj-select-single>
+      <oj-input-date label-hint="Effective Start Date"
+                     value="{{ $variables.newOppRecord.opportunity_start_date }}"
+                     placeholder="dd-mm-yyyy"></oj-input-date>
+      <oj-input-date label-hint="Effective End Date"
+                     value="{{ $variables.newOppRecord.opportunity_end_date }}"
+                     placeholder="dd-mm-yyyy"></oj-input-date>
     </oj-form-layout>
     </oj-validation-group>
   </div>

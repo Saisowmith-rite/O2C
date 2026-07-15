@@ -1,0 +1,131 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<style>
+  #projAccrualsTable .oj-table-body-row { cursor: default; }
+</style>
+
+<oj-sp-smart-search-page
+  id="accrualProjectHome"
+  :page-title="[[ 'Accrual Confirmation — ' + $variables.ap_projName ]]"
+  page-subtitle="Revenue Accrual — create and open accruals for this project"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+      <oj-button label="Create Accrual" chroming="solid"
+                 on-oj-action="[[ function(){ document.getElementById('createAccrualDialog').open(); } ]]"></oj-button>
+    </div>
+
+    <!-- Project Header -->
+    <div class="detail-section" style="margin-top:14px;">
+      <h2 style="margin:0 0 14px 0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Project Header</h2>
+      <oj-form-layout max-columns="4" direction="row" label-edge="top">
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projName ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Number *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Contract Number *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_contract ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Opportunity Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_opp ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Customer Name *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_client ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Revenue Model *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Currency *</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text></span>
+        </oj-label-value>
+        <oj-label-value>
+          <span slot="label" class="form-label">Project Period</span>
+          <span slot="value" style="font-size:13px;"><oj-bind-text value="[[ $variables.ap_start ]]"></oj-bind-text> &#8594; <oj-bind-text value="[[ $variables.ap_end ]]"></oj-bind-text></span>
+        </oj-label-value>
+      </oj-form-layout>
+    </div>
+
+    <!-- Accruals table -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Accruals</h2>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="projAccrualsTable" aria-label="Project Accruals" data="[[ $variables.accrualsADP ]]"
+          layout="fixed" style="width:100%; min-width:880px;"
+          columns='[
+            {"headerText":"Accrual ID","field":"accrual_number","width":"20%"},
+            {"headerText":"Period","field":"period_label","width":"14%"},
+            {"headerText":"Revenue Model","field":"revenue_model","width":"14%"},
+            {"headerText":"Calculated Revenue","field":"revenue_disp","width":"16%"},
+            {"headerText":"Resources","field":"resources","width":"10%"},
+            {"headerText":"Status","template":"statusTmpl","width":"14%","sortable":"disabled"},
+            {"headerText":"Actions","template":"openTmpl","width":"12%","sortable":"disabled"}
+          ]'>
+          <template slot="statusTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.status === 'Confirmed' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
+              <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+            </span>
+          </template>
+          <template slot="openTmpl" data-oj-as="cell">
+            <oj-button label="Open" chroming="callToAction"
+                       on-oj-action="[[ function(){
+                         $page.variables.ap_pendingAccrualId = cell.row.accrual_id;
+                         $page.variables.openAccrualTrigger = ($page.variables.openAccrualTrigger||0)+1;
+                       } ]]"></oj-button>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Create Accrual dialog -->
+  <oj-dialog id="createAccrualDialog" drag-affordance="title-bar"
+             dialog-title="Create Accrual" cancel-behavior="icon" style="min-width:520px; max-width:95vw;">
+    <div slot="body">
+      <div style="font-size:12px; color:var(--rw-slate); margin-bottom:12px;">
+        Creating an accrual for <strong><oj-bind-text value="[[ $variables.ap_projName ]]"></oj-bind-text></strong>
+        (<oj-bind-text value="[[ $variables.ap_projNum ]]"></oj-bind-text>) — <oj-bind-text value="[[ $variables.ap_model ]]"></oj-bind-text>,
+        <oj-bind-text value="[[ $variables.ap_currency ]]"></oj-bind-text>. It pulls the submitted timesheets for the chosen month.
+      </div>
+      <oj-validation-group id="caTracker" valid="{{ $variables.caTrackerValid }}">
+      <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+        <oj-select-single label-hint="Month *"
+                          data="[[ $variables.caMonthOptions ]]"
+                          value="{{ $variables.caMonth }}"
+                          item-text="label"
+                          required translations.required.message-detail="Month is required."
+                          placeholder="Select month"></oj-select-single>
+        <oj-select-single label-hint="Year *"
+                          data="[[ $variables.caYearOptions ]]"
+                          value="{{ $variables.caYear }}"
+                          item-text="label"
+                          required translations.required.message-detail="Year is required."
+                          placeholder="Select year"></oj-select-single>
+      </oj-form-layout>
+      </oj-validation-group>
+    </div>
+    <div slot="footer">
+      <oj-button label="Cancel" chroming="outlined"
+                 on-oj-action="[[ function(){ document.getElementById('createAccrualDialog').close(); } ]]"></oj-button>
+      <oj-button label="Create" chroming="solid" on-oj-action="[[$listeners.createAccrual]]"></oj-button>
+    </div>
+  </oj-dialog>
+
+</oj-sp-smart-search-page>

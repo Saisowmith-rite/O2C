@@ -36,16 +36,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           return;
         }
 
-        var response = await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/getUomBillableHours',
-          uriParams: { id: rcId }
-        });
+        /* Actions.callRest cannot reliably resolve this endpoint — same class of
+           issue worked around for getPnl, saveEstimation, apply-discount,
+           adjust-revenue/save, saveUomBillableHours elsewhere in this app. */
+        var response = await fetch(
+          'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + rcId + '/billable-hours',
+          { credentials: 'include', headers: { 'Accept': 'application/json' } }
+        );
 
         if (!response.ok) {
-          throw new Error((response.body && response.body.error) || 'HTTP ' + response.status);
+          var errBody;
+          try { errBody = await response.json(); } catch (e) { errBody = null; }
+          throw new Error((errBody && errBody.error) || 'HTTP ' + response.status);
         }
 
-        var items = (response.body.items || []).map(function(e, idx) {
+        var responseBody = await response.json();
+        var items = (responseBody.items || []).map(function(e, idx) {
           return { entryNo: idx + 1, country: e.country, billableHours: e.billable_hours };
         });
 

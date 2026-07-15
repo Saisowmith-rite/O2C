@@ -101,6 +101,8 @@
     "projClientMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "projOppCodeMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppModelMap": { "type": "object", "defaultValue": {}, "input": "none" },
+    "projOppOrderMap": { "type": "object", "defaultValue": {}, "input": "none" },
     "allOpps": { "type": "any", "defaultValue": [], "input": "none" },
     "projIdCounter": { "type": "number", "defaultValue": 4, "input": "none" },
     "pendingDeleteProjectId": { "type": "any", "defaultValue": null, "input": "none" },
@@ -126,7 +128,7 @@
       "defaultValue": {
         "itemType": "lovOptionType", "keyAttributes": "value",
         "data": [
-          { "value": "T&M", "label": "T&M" },
+          { "value": "Labor / T&M", "label": "Labor / T&M" },
           { "value": "Capacity", "label": "Capacity" },
           { "value": "Milestone", "label": "Milestone" },
           { "value": "Volume", "label": "Volume" }

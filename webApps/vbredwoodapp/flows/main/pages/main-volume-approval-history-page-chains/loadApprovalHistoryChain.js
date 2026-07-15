@@ -17,12 +17,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
+        /* Module endpoint GET /oc/ratecards/:id/approvals (items_per_page 0) —
+           returns the card's complete approval trail in one response. Replaces
+           the auto-REST q-filter call, which paged at 25 rows and needed a
+           client-side fallback filter. */
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_ratecard/getRateCardApprovals',
-          queryParams: {
-            q: JSON.stringify({ rate_card_id: rcId }),
-            limit: 100
-          }
+          uriParams: { id: rcId }
         });
 
         if (!resp.ok) {
@@ -30,18 +31,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         var items = (resp.body && resp.body.items) || [];
-
-        if (items.length === 0) {
-          var respAll = await Actions.callRest(context, {
-            endpoint: 'oc_ratecard/getRateCardApprovals',
-            queryParams: { limit: 500 }
-          });
-          if (respAll.ok && respAll.body && respAll.body.items) {
-            items = respAll.body.items.filter(function(r) {
-              return String(r.rate_card_id) === String(rcId);
-            });
-          }
-        }
 
         var plain = items.map(function(r) { return Object.assign({}, r); });
 
