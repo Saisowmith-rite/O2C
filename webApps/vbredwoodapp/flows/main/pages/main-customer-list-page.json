@@ -187,6 +187,21 @@
       "defaultValue": "",
       "input": "none"
     },
+    "deleteCustomerTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "customerId": "{{ $page.variables.pendingDeleteCustomerId }}"
+            },
+            "chain": "deleteCustomerChain"
+          }
+        ]
+      }
+    },
     "auditOldRecord": {
       "type": "object",
       "defaultValue": {
