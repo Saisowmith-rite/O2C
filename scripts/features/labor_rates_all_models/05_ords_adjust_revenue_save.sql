@@ -42,6 +42,7 @@ DECLARE
   l_adj_rev    NUMBER        := TO_NUMBER(JSON_VALUE(l_body,'$.adjustedRevenue'));
   l_apply_uni  VARCHAR2(1)   := JSON_VALUE(l_body,'$.applyUniformly');
 BEGIN
+  pkg_oc_estimation.assert_editable(:id);
   -- [1] Save / update the discount header record
   MERGE INTO oc_est_adjust_revenue dest
   USING (SELECT :id AS estimation_id FROM DUAL) src

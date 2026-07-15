@@ -23,6 +23,30 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!client || (!opportunityId && !opportunity) || !model || !currency || !startDate || !endDate) return;
 
+      var d10 = function(v) { return v ? String(v).substring(0, 10) : null; };
+
+      // Estimation dates must fall within the selected opportunity's date range.
+      // Only an EXISTING opportunity is checked — a typed (new) opportunity adopts
+      // these very dates as its own start/end below, so it is always in range.
+      var selectedOpp = (($page.variables.opportunityOptionsForNew
+                          && $page.variables.opportunityOptionsForNew.data) || [])
+                        .find(function(o) { return o.opportunity_name === opportunity; });
+      if (selectedOpp) {
+        var oppS = d10(selectedOpp.opportunity_start_date);
+        var oppE = d10(selectedOpp.opportunity_end_date);
+        var estS = d10(startDate);
+        var estE = d10(endDate);
+        if ((oppS && estS && estS < oppS) || (oppE && estE && estE > oppE)) {
+          await Actions.fireNotificationEvent(context, {
+            summary: 'Dates Outside Opportunity Range',
+            message: 'Project dates must fall within the opportunity period (' +
+                     (oppS || '—') + ' to ' + (oppE || '—') + ').',
+            type: 'error', displayMode: 'transient'
+          });
+          return;
+        }
+      }
+
       try {
         // If opportunity was typed (not selected from list) — create it first
         if (!opportunityId && opportunity && opportunity.trim()) {
@@ -38,12 +62,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             });
             return;
           }
+          // Persist the Project Start / End dates as the new opportunity's own
+          // effective start / end dates (YYYY-MM-DD), so a typed opportunity is
+          // created complete — matching the Opportunity Master create flow.
           var oppCreateResp = await Actions.callRest(context, {
             endpoint: 'oc_masters/createOpportunity',
             body: {
               opportunityName: opportunity.trim(),
               clientId: Number(clientRecord.customer_id),
               status: 'Open',
+              opportunityStartDate: d10(startDate),
+              opportunityEndDate:   d10(endDate),
               createdBy: $application.variables.currentEmail || $application.variables.userName || ''
             }
           });

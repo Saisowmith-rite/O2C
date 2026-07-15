@@ -60,7 +60,7 @@
         <oj-button label="Submit for Approval" chroming="outlined"
                    on-oj-action="[[ function(){
                      // Validate all mandatory fields BEFORE showing the confirmation dialog.
-                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || []);
+                     var preErr = $page.functions.firstSubmitValidationError($page.variables.headerRecord, $page.variables.linesArray || [], $page.variables.estimationRevenueInfo);
                      if (preErr) {
                        $page.variables.submitValidationError = preErr;
                        document.getElementById('submitValidationDialog').open();
@@ -140,28 +140,6 @@
            note/links go in slot="value" so notes/links sit directly under their own field.
            oj-label-value must be declared in this page's .json imports.components (ojs/ojlabelvalue). -->
       <oj-form-layout max-columns="3" direction="row" label-edge="top" class="rc-hdr-form">
-
-        <!-- Revenue Model -->
-        <oj-label-value>
-          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
-            Revenue Model <span style="color:#C74634;">*</span>
-          </div>
-          <div slot="value">
-          <oj-select-single
-            label-hint="Revenue Model"
-            label-edge="none"
-            data="[[ $variables.revenueModelsADP ]]"
-            value="{{ $variables.headerRecord.revenueModel }}"
-            item-text="display_name"
-            required
-            translations.required.message-detail="Revenue Model is required."
-            readonly="[[ $variables.isEditMode ]]"
-            placeholder="Select a revenue model"
-            on-oj-value-action="[[$listeners.revenueModelChanged]]"
-            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
-          </oj-select-single>
-        </div>
-        </oj-label-value>
 
         <!-- Client Name -->
         <oj-label-value>
@@ -256,6 +234,31 @@
                 $page.variables.isDirty = true;
               } ]]">← Select existing</div>
           </oj-bind-if>
+        </div>
+        </oj-label-value>
+
+        <!-- Revenue Model (placed after Client + Opportunity to match the header order
+             used on the New Estimation dialog and Estimation Lite: Client → Opportunity
+             → Revenue Model. Position is cosmetic — the revenueModelChanged listener and
+             the Rate Card Lines gating below are unaffected.) -->
+        <oj-label-value>
+          <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+            Revenue Model <span style="color:#C74634;">*</span>
+          </div>
+          <div slot="value">
+          <oj-select-single
+            label-hint="Revenue Model"
+            label-edge="none"
+            data="[[ $variables.revenueModelsADP ]]"
+            value="{{ $variables.headerRecord.revenueModel }}"
+            item-text="display_name"
+            required
+            translations.required.message-detail="Revenue Model is required."
+            readonly="[[ $variables.isEditMode ]]"
+            placeholder="Select a revenue model"
+            on-oj-value-action="[[$listeners.revenueModelChanged]]"
+            on-value-changed="[[ function(){ $page.variables.isDirty = true; } ]]">
+          </oj-select-single>
         </div>
         </oj-label-value>
 
@@ -369,7 +372,8 @@
             on-value-changed="[[ function(event){
               $page.variables.isDirty = true;
               var newUom = event && event.detail && event.detail.value;
-              if (newUom && ($page.variables.linesArray || []).length > 0) {
+              var prevUom = event && event.detail && event.detail.previousValue;
+              if (newUom && prevUom != null && newUom !== prevUom && ($page.variables.linesArray || []).length > 0) {
                 $page.variables.uomChangeWarning = true;
                 $page.variables.uomWarnPendingSubmit = false;
                 document.getElementById('uomChangeWarningDialog').open();
@@ -451,6 +455,11 @@
 
           <!-- Tab 1: Rate Card Lines (existing table, unchanged) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
+          <!-- Volume frequency note — volumes entered on these lines are always treated as monthly -->
+          <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin:4px 0 12px; font-size:12px; color:#1E40AF;">
+            <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+            <span>All volumes are to be considered for monthly frequency.</span>
+          </div>
           <div class="tbl-wrap" style="overflow-x:auto;">
             <oj-table
               id="linesTable"
@@ -585,8 +594,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId || null, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -604,8 +620,9 @@
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialog').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -621,16 +638,14 @@
         <!-- Add / Edit Labour Rate dialog -->
         <oj-dialog drag-affordance="title-bar" id="labourRateDialog"
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
-                   cancel-behavior="icon" style="min-width:1100px;">
+                   cancel-behavior="icon" style="min-width:760px;">
           <div slot="body">
             <oj-validation-group id="labourTracker" valid="{{ $variables.labourGroupValid }}">
-            <!-- 3-column dialog body, mirroring the page header pattern. oj-form-layout decides its
-                 column count as min(max-columns, floor(width / column-min-width)); at the old 900px
-                 dialog width each column fell under the default threshold and it collapsed to 2.
-                 Lowering --oj-form-layout-column-min-width to 16rem, plus the wider 1100px dialog,
-                 keeps all 3 columns. Each field is an oj-label-value: uppercase label in slot="label",
-                 label-edge=none field in slot="value" so every row aligns identically. -->
-            <oj-form-layout max-columns="3" direction="row" label-edge="top" class="labour-dlg-form"
+            <!-- 2-column dialog body. oj-form-layout decides its column count as
+                 min(max-columns, floor(width / column-min-width)); the 760px dialog plus a 16rem
+                 column-min-width keeps exactly 2 columns. Each field is an oj-label-value: uppercase
+                 label in slot="label", label-edge=none field in slot="value" so every row aligns. -->
+            <oj-form-layout max-columns="2" direction="row" label-edge="top" class="labour-dlg-form"
                             style="--oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
 
               <!-- Client Role -->
@@ -639,7 +654,7 @@
                   Client Role <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-select-single label-hint="Client Role" label-edge="none" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+                  <oj-select-single label-hint="Client Role" label-edge="none" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="item_name" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
                 </div>
               </oj-label-value>
 
@@ -659,7 +674,7 @@
                   Effective Start Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -669,7 +684,7 @@
                   Effective End Date <span style="color:#C74634;">*</span>
                 </div>
                 <div slot="value">
-                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
                 </div>
               </oj-label-value>
 
@@ -715,10 +730,14 @@
                            if (!$page.functions.checkValidationGroup('labourTracker')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from the role options ADP
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                           var roleOpt  = roleOpts.find(function(o){ return o.value === rec.roleCatalogueId; });
-                           var roleLbl  = roleOpt ? roleOpt.label : (rec.clientRole || '');
+                           var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
+                           var roleLbl  = roleOpt ? roleOpt.item_name : (rec.clientRole || '');
                            var entry = Object.assign({}, rec, { clientRole: roleLbl });
                            var arr = ($page.variables.labourRatesData || []).slice();
                            if ($page.variables.editingLabourId != null) {
@@ -884,6 +903,26 @@
             </oj-bind-if>
           </div>
 
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
+
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
           <div class="tbl-wrap" style="overflow-x:auto;">
@@ -973,16 +1012,17 @@
             <oj-table
               id="labourRatesTableCap"
               aria-label="Labour Rates Table"
+              columns-default='{"resizable": {"width": "enabled"}}'
               data="[[ $variables.labourLinesADP ]]"
               columns='[
-                {"headerText": "Client Role",          "field": "clientRole",                                "sortable": "disabled"},
+                {"headerText": "Client Role",          "field": "clientRole",         "width": "240px",      "sortable": "disabled"},
                 {"headerText": "Country",              "field": "country",            "width": "120px",      "sortable": "disabled"},
                 {"headerText": "Effective Start Date", "template": "labourStartTemplate", "width": "160px",   "sortable": "disabled"},
                 {"headerText": "Effective End Date",   "template": "labourEndTemplate",   "width": "160px",   "sortable": "disabled"},
                 {"headerText": "UOM Bill Rate",        "field": "uomBillRate",        "width": "120px",      "sortable": "disabled"},
                 {"headerText": "UOM Billable Hours",   "template": "labourConvHoursTemplate",   "width": "160px", "sortable": "disabled"},
                 {"headerText": "Bill Rate Per Hour",   "template": "labourRatePerHourTemplate", "width": "160px", "sortable": "disabled"},
-                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "120px", "sortable": "disabled"}
+                {"headerText": "Actions",              "template": "labourActionsTemplate", "width": "160px", "sortable": "disabled"}
               ]'
               style="width:100%; height:calc(100vh - 455px);">
 
@@ -1004,8 +1044,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1019,12 +1066,30 @@
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-trash"></span>
                     </oj-button>
+                    <oj-button label="Copy" chroming="outlined" display="icons" title="Copy"
+                               on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
+                                 // Copy => pre-fill a NEW labour rate from this row; editingLabourId stays
+                                 // null so the dialog's Add branch pushes a fresh (duplicated) entry.
+                                 $page.variables.editingLabourId = null;
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 document.getElementById('labourRateDialogCM').open();
+                               } ]]">
+                      <span slot="startIcon" class="oj-ux-ico-copy"></span>
+                    </oj-button>
                   </oj-bind-if>
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1075,6 +1140,26 @@
               </oj-bind-if>
             </oj-bind-if>
           </div>
+
+          <!-- Spec 4.8 Billing Milestones reqs 2-4: Estimation Gross Revenue + live delta -->
+          <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' && $variables.estimationRevenueInfo && $variables.estimationRevenueInfo.linked ]]">
+            <div class="page-floating-card" style="margin:12px 0; padding:12px 16px; display:flex; gap:32px; align-items:center; background:#f8fafc;">
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Estimation Gross Revenue</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ ($variables.estimationRevenueInfo.grossRevenue || 0).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">RC Milestone Total</div>
+                <div style="font-size:16px; font-weight:700;"><oj-bind-text value="[[ $page.functions.milestoneLiveSum($variables.linesArray).toLocaleString() ]]"></oj-bind-text></div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:.03em;">Delta</div>
+                <div :style="[[ 'font-size:16px; font-weight:700; color:' + (Math.abs($page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue)) > 0.01 ? '#dc2626' : '#16a34a') ]]">
+                  <oj-bind-text value="[[ $page.functions.milestoneRevenueDelta($variables.linesArray, $variables.estimationRevenueInfo.grossRevenue).toLocaleString() ]]"></oj-bind-text>
+                </div>
+              </div>
+            </div>
+          </oj-bind-if>
 
           <!-- Tab 1: Milestones (existing table) -->
           <oj-bind-if test="[[ $variables.volumeActiveTab === 'rateCardLines' ]]">
@@ -1200,8 +1285,15 @@
                   <oj-bind-if test="[[ $variables.canEdit ]]">
                     <oj-button label="Edit" chroming="outlined" display="icons" title="Edit"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 if (rid && cell.row.clientRole) {
+                                   var opts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
+                                   if (!opts.some(function(o){ return Number(o.item_id) === rid; })) {
+                                     $page.variables.labourRoleOptionsADP.data = [{ item_id: rid, item_name: cell.row.clientRole }].concat(opts);
+                                   }
+                                 }
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-edit"></span>
@@ -1219,8 +1311,9 @@
                   <oj-bind-if test="[[ !$variables.canEdit ]]">
                     <oj-button label="View" chroming="outlined" display="icons" title="View"
                                on-oj-action="[[ function(){
+                                 var rid = cell.row.roleCatalogueId ? Number(cell.row.roleCatalogueId) : null;
                                  $page.variables.editingLabourId = cell.row.id;
-                                 $page.variables.newLabourRate = { roleCatalogueId: cell.row.roleCatalogueId, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
+                                 $page.variables.newLabourRate = { roleCatalogueId: rid, clientRole: cell.row.clientRole, country: cell.row.country, effStart: cell.row.effStart, effEnd: cell.row.effEnd, uomBillRate: cell.row.uomBillRate };
                                  document.getElementById('labourRateDialogCM').open();
                                } ]]">
                       <span slot="startIcon" class="oj-ux-ico-view"></span>
@@ -1238,16 +1331,76 @@
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Capacity' || $variables.headerRecord.revenueModel === 'Milestone' ]]">
         <oj-dialog drag-affordance="title-bar" id="labourRateDialogCM"
                    dialog-title="[[ $variables.editingLabourId != null ? ($variables.canEdit ? 'Edit Labour Rate' : 'Labour Rate') : 'Add Labour Rate' ]]"
-                   cancel-behavior="icon" style="min-width:640px;">
+                   cancel-behavior="icon" style="min-width:760px;">
           <div slot="body">
             <oj-validation-group id="labourTrackerCM" valid="{{ $variables.labourGroupValidCM }}">
-            <oj-form-layout max-columns="2" label-edge="top">
-              <oj-select-single label-hint="Client Role *" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="label" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-select-single label-hint="Country *" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required translations.required.message-detail="Country is required." placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
-              <oj-input-date label-hint="Effective Start Date" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-date label-hint="Effective End Date" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-              <oj-input-number label-hint="[[ 'UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required translations.required.message-detail="UOM Bill Rate is required." readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
-              <oj-input-number label-hint="Rate Per Hour (auto-calculated)" value="[[ $page.functions.calcRatePerHourWithCountry($variables.newLabourRate.uomBillRate, $variables.headerRecord.uom, $variables.newLabourRate.country, $page.variables.uomBillableEntries) ]]" readonly="true" placeholder="&#8212;" step="0.01"></oj-input-number>
+            <!-- 2-column dialog body (mirrors the Labor / T&M dialog). oj-form-layout picks
+                 min(max-columns, floor(width / column-min-width)); the 760px dialog plus a 16rem
+                 column-min-width and direction=row keeps exactly 2 fields per row. Each field is an
+                 oj-label-value: uppercase label in slot="label", label-edge=none field in slot="value". -->
+            <oj-form-layout max-columns="2" direction="row" label-edge="top" class="labour-dlg-form"
+                            style="--oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
+
+              <!-- Client Role -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  Client Role <span style="color:#C74634;">*</span>
+                </div>
+                <div slot="value">
+                  <oj-select-single label-hint="Client Role" label-edge="none" data="[[ $variables.labourRoleOptionsADP ]]" value="{{ $variables.newLabourRate.roleCatalogueId }}" item-text="item_name" required translations.required.message-detail="Client Role is required." placeholder="Select a role" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+                </div>
+              </oj-label-value>
+
+              <!-- Country -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  Country <span style="color:#C74634;">*</span>
+                </div>
+                <div slot="value">
+                  <oj-select-single label-hint="Country" label-edge="none" data="[[ $variables.countriesADP ]]" value="{{ $variables.newLabourRate.country }}" item-text="label" required translations.required.message-detail="Country is required." placeholder="Select a country" readonly="[[ !$variables.canEdit ]]"></oj-select-single>
+                </div>
+              </oj-label-value>
+
+              <!-- Effective Start Date -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  Effective Start Date <span style="color:#C74634;">*</span>
+                </div>
+                <div slot="value">
+                  <oj-input-date label-hint="Effective Start Date" label-edge="none" value="{{ $variables.newLabourRate.effStart }}" required translations.required.message-detail="Effective Start Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourStartDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourStartDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                </div>
+              </oj-label-value>
+
+              <!-- Effective End Date -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  Effective End Date <span style="color:#C74634;">*</span>
+                </div>
+                <div slot="value">
+                  <oj-input-date label-hint="Effective End Date" label-edge="none" value="{{ $variables.newLabourRate.effEnd }}" required translations.required.message-detail="Effective End Date is required." min="[[ $variables.headerRecord.effectiveStartDate || null ]]" max="[[ $variables.headerRecord.effectiveEndDate || null ]]" messages-custom="[[ $variables.labourEndDateMessages ]]" on-value-changed="[[ function(){ $page.variables.labourEndDateMessages = []; } ]]" readonly="[[ !$variables.canEdit ]]" placeholder="DD-MMM-YYYY" date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+                </div>
+              </oj-label-value>
+
+              <!-- UOM Bill Rate -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  <oj-bind-text value="[[ 'UOM Bill Rate (' + ($variables.headerRecord.uom || 'UOM') + ')' ]]"></oj-bind-text> <span style="color:#C74634;">*</span>
+                </div>
+                <div slot="value">
+                  <oj-input-number label-hint="UOM Bill Rate" label-edge="none" value="{{ $variables.newLabourRate.uomBillRate }}" min="0" step="0.01" required translations.required.message-detail="UOM Bill Rate is required." readonly="[[ !$variables.canEdit ]]" placeholder="e.g. 25.50"></oj-input-number>
+                </div>
+              </oj-label-value>
+
+              <!-- Rate Per Hour (auto-calculated) -->
+              <oj-label-value>
+                <div slot="label" style="font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px;">
+                  Rate Per Hour <span style="font-size:10px; color:#716E6B; font-weight:400; text-transform:none; margin-left:4px;">auto-calculated</span>
+                </div>
+                <div slot="value">
+                  <oj-input-number label-hint="Rate Per Hour" label-edge="none" value="[[ $page.functions.calcRatePerHourWithCountry($variables.newLabourRate.uomBillRate, $variables.headerRecord.uom, $variables.newLabourRate.country, $page.variables.uomBillableEntries) ]]" readonly="true" placeholder="&#8212;" step="0.01"></oj-input-number>
+                </div>
+              </oj-label-value>
+
             </oj-form-layout>
             </oj-validation-group>
             <!-- Info banner: Rate Per Hour explanation (mirrors Labor / T&M) -->
@@ -1270,10 +1423,14 @@
                            if (!$page.functions.checkValidationGroup('labourTrackerCM')) return;
                            var rec = $page.variables.newLabourRate || {};
                            if (!rec.roleCatalogueId) return;
+                           var dm = $page.functions.validateLabourRateDates(rec.effStart, rec.effEnd, $page.variables.headerRecord, $application.variables.appDateFormat);
+                           $page.variables.labourStartDateMessages = dm.startMsgs;
+                           $page.variables.labourEndDateMessages   = dm.endMsgs;
+                           if (dm.startMsgs.length || dm.endMsgs.length) return;
                            // Resolve display label from role options (same pattern as Volume dialog)
                            var roleOpts = ($page.variables.labourRoleOptionsADP && $page.variables.labourRoleOptionsADP.data) || [];
-                           var roleOpt  = roleOpts.find(function(o){ return o.value === rec.roleCatalogueId; });
-                           var roleLbl  = roleOpt ? roleOpt.label : (rec.clientRole || '');
+                           var roleOpt  = roleOpts.find(function(o){ return Number(o.item_id) === Number(rec.roleCatalogueId); });
+                           var roleLbl  = roleOpt ? roleOpt.item_name : (rec.clientRole || '');
                            var entry = Object.assign({}, rec, { clientRole: roleLbl });
                            var arr = ($page.variables.labourRatesData || []).slice();
                            if ($page.variables.editingLabourId != null) {
@@ -1329,8 +1486,8 @@
 
 <!-- LINE DIALOG (Add / Edit) -->
 <oj-dialog id="lineDialog"
-           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
-           cancel-behavior="icon" style="min-width:990px;"
+           dialog-title="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Edit ' + e + ' ' + $page.variables.editingLineNo : 'Add ' + e; })() ]]"
+           cancel-behavior="icon" style="min-width:990px;" :class="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? 'rc-line-dlg-labor' : '' ]]"
            on-oj-close="[[ function(){
              if ($page.variables.isCopiedLine) {
                var copiedNo = $page.variables.copiedLineNo;
@@ -1343,12 +1500,20 @@
                $page.variables.editingLineNo = null;
              }
            } ]]" drag-affordance="title-bar">
-  <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px;">
+  <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px; --oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
 
     <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
       <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
         <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
         <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+      </div>
+    </oj-bind-if>
+
+    <!-- Volume frequency note — volumes entered on this line are always treated as monthly -->
+    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
+      <div style="display:flex; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 14px; margin-bottom:12px; font-size:12px; color:#1E40AF;">
+        <span class="oj-ux-ico-information-s" style="flex-shrink:0;"></span>
+        <span>All volumes are to be considered for monthly frequency.</span>
       </div>
     </oj-bind-if>
 
@@ -1422,23 +1587,39 @@
             on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]">
           </oj-select-single>
         </oj-bind-if>
-        <!-- Location: multi-select (one or more countries) — beside Rate Type -->
-        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
-          <oj-combobox-many
-            label-hint="Location"
-            options="[[ $variables.locationOptions ]]"
-            value="{{ $variables.currentLine.location }}"
+        <!-- Rate / Fixed Amount sits BESIDE Rate Type (Volume only). Slab types render no field here (slab table below). -->
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' && $variables.currentLine.rateType === 'Flat' ]]">
+          <oj-input-number
+            label-hint="Rate *"
+            value="{{ $variables.currentLine.rate }}"
+            required
+            translations.required.message-detail="Rate is required."
             readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
-            placeholder="Select location(s)"
+            placeholder="e.g. 25.50"
+            step="0.01"
+            min="0"
             on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
-          </oj-combobox-many>
+          </oj-input-number>
+        </oj-bind-if>
+        <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' && $variables.currentLine.rateType === 'Fixed Amount' ]]">
+          <oj-input-number
+            label-hint="Fixed Amount *"
+            value="{{ $variables.currentLine.fixedAmount }}"
+            required
+            translations.required.message-detail="Fixed Amount is required."
+            readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
+            placeholder="e.g. 5000.00"
+            step="0.01"
+            min="0"
+            on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
+          </oj-input-number>
         </oj-bind-if>
       </oj-form-layout>
     </oj-bind-if>
 
-    <!-- Milestone / Capacity: free-text Milestone Name (full width) -->
-    <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
-      <oj-form-layout max-columns="1" label-edge="top">
+    <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      <!-- Milestone Name: pairs with Target Date so Milestone/Capacity render 2 fields per row -->
+      <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' || $variables.headerRecord.revenueModel === 'Capacity' ]]">
         <oj-input-text
           label-hint="Milestone Name *"
           value="{{ $variables.currentLine.itemName }}"
@@ -1448,10 +1629,7 @@
           placeholder="e.g. Phase 1"
           on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
         </oj-input-text>
-      </oj-form-layout>
-    </oj-bind-if>
-
-    <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
+      </oj-bind-if>
       <!-- Start Date: hidden for Milestone and Capacity (only Target Date needed) -->
       <oj-bind-if test="[[ $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
         <oj-input-date
@@ -1531,8 +1709,8 @@
       </div>
     </oj-bind-if>
 
-    <!-- Rate: Flat only (Volume / L/T&M only) -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
+    <!-- Rate: Flat only — Labor/T&M only (Volume Rate now renders beside Rate Type above) -->
+    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Flat' && $variables.headerRecord.revenueModel === 'Labor / T&M' ]]">
       <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
         <oj-input-number
           label-hint="[[ $variables.headerRecord.revenueModel === 'Labor / T&M' ? ('UOM Bill Rate * (' + ($variables.headerRecord.uom || 'UOM') + ')') : 'Rate *' ]]"
@@ -1582,22 +1760,7 @@
       </oj-bind-if>
     </oj-bind-if>
 
-    <!-- Fixed Amount: Volume / non-milestone models with Fixed Amount rate type only -->
-    <oj-bind-if test="[[ $variables.currentLine.rateType === 'Fixed Amount' && $variables.headerRecord.revenueModel !== 'Milestone' && $variables.headerRecord.revenueModel !== 'Capacity' ]]">
-      <oj-form-layout max-columns="2" label-edge="top" class="oj-sm-margin-2x-top">
-        <oj-input-number
-          label-hint="Fixed Amount *"
-          value="{{ $variables.currentLine.fixedAmount }}"
-          required
-          translations.required.message-detail="Fixed Amount is required."
-          readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]"
-          placeholder="e.g. 5000.00"
-          step="0.01"
-          min="0"
-          on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]">
-        </oj-input-number>
-      </oj-form-layout>
-    </oj-bind-if>
+    <!-- Fixed Amount (Volume) now renders beside Rate Type above; no separate grid needed. -->
 
     <!-- Sign Off: Milestone (FPP) only -->
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Milestone' ]]">
@@ -1661,14 +1824,13 @@
     <oj-bind-if test="[[ $variables.headerRecord.revenueModel === 'Volume' ]]">
       <div style="margin-top:20px;">
         <h3 style="margin:0 0 8px 0; font-size:13px; font-weight:600; color:var(--rw-coal);">Minimum Business Guarantee</h3>
+        <!-- MBG Applicable and MBG Amount share one form-layout so they sit side by side (2 per row) -->
         <oj-form-layout max-columns="2" label-edge="top">
           <oj-select-single label-hint="MBG Applicable" data="[[ $variables.yesNoADP ]]" value="{{ $variables.currentLine.mbgApplicable }}" item-text="label" readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="Select" on-oj-value-action="[[ function(){ $page.variables.isDirty = true; } ]]"></oj-select-single>
-        </oj-form-layout>
-        <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
-          <oj-form-layout max-columns="2" label-edge="top">
+          <oj-bind-if test="[[ $variables.currentLine.mbgApplicable === 'Yes' ]]">
             <oj-input-number label-hint="MBG Amount" value="{{ $variables.currentLine.mbgAmount }}" required translations.required.message-detail="MBG Amount is required." readonly="[[ $page.functions.lineLocked($variables.isEditMode, $variables.headerRecord.status, $variables.editingLineNo) ]]" placeholder="e.g. 10000" step="0.01" min="0.01" on-value-changed="[[ function(){ if ($page.variables.lineDialogReady) $page.variables.isDirty = true; } ]]"></oj-input-number>
-          </oj-form-layout>
-        </oj-bind-if>
+          </oj-bind-if>
+        </oj-form-layout>
       </div>
     </oj-bind-if>
 
@@ -1777,7 +1939,7 @@
     </oj-button>
     <oj-bind-if test="[[ $variables.canEdit ]]">
       <oj-button
-        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return $page.variables.editingLineNo ? 'Update ' + e : 'Add ' + e; })() ]]"
+        label="[[ (function(){ var rm = $page.variables.headerRecord.revenueModel; var e = rm === 'Labor / T&M' ? 'Labor Rate' : (rm === 'Milestone' || rm === 'Capacity' ? 'Milestone' : 'Line'); return ($page.variables.editingLineNo && !$page.variables.isCopiedLine) ? 'Update ' + e : 'Add ' + e; })() ]]"
         chroming="outlined"
         on-oj-action="[[$listeners.saveLine]]">
       </oj-button>
@@ -1786,7 +1948,7 @@
 </oj-dialog>
 
 <!-- Delete Slab Confirm Dialog -->
-<oj-dialog drag-affordance="title-bar" id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:420px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteSlabDialog" dialog-title="Delete Slab" cancel-behavior="icon" style="min-width:440px;" on-oj-open="[[ function(){ $page.variables.slabDeleteError = ''; } ]]">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Slab #<oj-bind-text value="[[ $variables.pendingDeleteSlabNo ]]"></oj-bind-text></strong>?</p>
     <oj-bind-if test="[[ $variables.slabDeleteError ]]">
@@ -1813,7 +1975,7 @@
 </oj-dialog>
 
 <!-- Delete Line Confirm Dialog -->
-<oj-dialog drag-affordance="title-bar" id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="confirmDeleteLineDialog" dialog-title="Delete Line" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Are you sure you want to delete <strong>Line <oj-bind-text value="[[ $variables.pendingDeleteLineNo ]]"></oj-bind-text></strong>? This will save the rate card immediately.</p>
   </div>
@@ -1825,7 +1987,7 @@
 </oj-dialog>
 
 <!-- UOM Change Warning Dialog -->
-<oj-dialog drag-affordance="title-bar" id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="uomChangeWarningDialog" dialog-title="UOM Changed" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;">Please revisit the rate line items and UOM billable hours to ensure that the bill rate/hr is populated accurately.</p>
   </div>
@@ -1890,7 +2052,7 @@
 </oj-dialog>
 
 <!-- Line Saved Dialog -->
-<oj-dialog drag-affordance="title-bar" id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:400px;">
+<oj-dialog drag-affordance="title-bar" id="lineSavedDialog" dialog-title="Success" cancel-behavior="icon" style="min-width:440px;">
   <div slot="body" style="padding:8px 16px; color:var(--rw-ink-2);">
     <p style="margin:0;"><oj-bind-text value="[[ $variables.lineSavedMessage ]]"></oj-bind-text></p>
   </div>
@@ -1932,7 +2094,7 @@
 </oj-dialog>
 
 <!-- Submit Validation Error Dialog -->
-<oj-dialog drag-affordance="title-bar" id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:480px;">
+<oj-dialog drag-affordance="title-bar" id="submitValidationDialog" dialog-title="Cannot Submit for Approval" cancel-behavior="none" style="min-width:440px;">
   <div slot="body" style="padding:16px;">
     <div style="display:flex; align-items:flex-start; gap:12px;">
       <span class="oj-ux-ico-warning-s" style="color:#d97706; font-size:24px; flex-shrink:0; margin-top:2px;"></span>
@@ -1953,7 +2115,7 @@
 </oj-dialog>
 
 <!-- Reject Rate Card Dialog -->
-<oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:480px;" cancel-behavior="icon">
+<oj-dialog drag-affordance="title-bar" id="rejectDetailDialog" dialog-title="Reject Rate Card" style="min-width:440px;" cancel-behavior="icon">
   <div slot="body" style="padding:8px 16px;">
     <oj-validation-group id="rejectTracker" valid="{{ $variables.rejectGroupValid }}">
     <oj-form-layout max-columns="1" label-edge="top">

@@ -1,0 +1,53 @@
+<!-- Copyright (c) 2026, Oracle and/or its affiliates -->
+
+<oj-sp-smart-search-page
+  id="accrualVersionHistoryHome"
+  :page-title="[[ 'Version History' + ($variables.vh_accrualNumber ? ' — ' + $variables.vh_accrualNumber : '') ]]"
+  :page-subtitle="[[ $variables.vh_projName ? 'Accrual snapshots · ' + $variables.vh_projName : 'Accrual snapshots' ]]"
+  display-mode="mixed">
+
+  <div style="padding:20px 24px 36px;">
+
+    <!-- Toolbar -->
+    <div class="rw-page-toolbar" style="padding-top:32px;">
+      <button class="rw-toolbar-back" on-click="[[$listeners.goBack]]">&#8592; Back</button>
+      <div style="flex:1;"></div>
+    </div>
+
+    <!-- Loading spinner -->
+    <oj-bind-if test="[[ $variables.isFetching ]]">
+      <div style="display:flex; justify-content:center; padding:48px;">
+        <oj-progress-circle value="-1" size="md"></oj-progress-circle>
+      </div>
+    </oj-bind-if>
+
+    <!-- Version History card -->
+    <div class="page-floating-card" style="margin-top:14px;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border);">
+        <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Version History</h2>
+      </div>
+      <div class="tbl-wrap" style="overflow-x:auto;">
+        <oj-table id="accrualVersionTable" aria-label="Accrual Version History" data="[[ $variables.historyADP ]]"
+          layout="fixed" style="width:100%; min-width:880px;"
+          columns='[
+            {"headerText":"Version","field":"version_no","width":"10%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Action","field":"action","width":"15%"},
+            {"headerText":"Status","template":"statusTmpl","width":"20%","sortable":"disabled"},
+            {"headerText":"Calculated Revenue","field":"revenue_disp","width":"17%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"Resources","field":"resources","width":"10%","className":"oj-helper-text-align-end","headerClassName":"oj-helper-text-align-end"},
+            {"headerText":"By","field":"action_by","width":"14%"},
+            {"headerText":"When","field":"action_on_disp","width":"14%"}
+          ]'>
+          <template slot="statusTmpl" data-oj-as="cell">
+            <span class="chip"
+                  :style="[[ cell.row.status === 'Confirmed' ? 'background:#F0FDF4;color:#166534;' : 'background:#FEF9C3;color:#854D0E;' ]]">
+              <oj-bind-text value="[[ cell.row.status ]]"></oj-bind-text>
+            </span>
+          </template>
+        </oj-table>
+      </div>
+    </div>
+
+  </div>
+
+</oj-sp-smart-search-page>

@@ -167,7 +167,7 @@
           <div class="tbl-wrap" style="overflow-x:auto;">
             <div style="border:1px solid #E2E8F0; border-radius:6px; overflow:hidden;">
               <div style="display:grid; grid-template-columns:2fr 160px 1fr 160px 160px 60px; background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
-                <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Country</div>
+                <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Countries</div>
                 <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">COLA %</div>
                 <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">Description</div>
                 <div style="padding:10px 14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.3px;">From Date</div>
@@ -178,9 +178,9 @@
                 <template data-oj-as="cola">
                   <div style="display:grid; grid-template-columns:2fr 160px 1fr 160px 160px 60px; border-bottom:1px solid #F1F5F9; align-items:center;">
                     <div style="padding:8px 14px;">
-                      <oj-select-single data="[[ $variables.colaCountriesADP ]]" value="{{ cola.data.country }}"
-                                        label-hint="Country" label-edge="none" item-text="label"
-                                        placeholder="Select country" style="width:100%;"></oj-select-single>
+                      <oj-combobox-many options="[[ $variables.colaCountryList ]]" value="{{ cola.data.countries }}"
+                                        label-hint="Countries" label-edge="none"
+                                        placeholder="Select one or more countries" style="width:100%;"></oj-combobox-many>
                     </div>
                     <div style="padding:8px 14px;">
                       <oj-input-number value="{{ cola.data.colaPercent }}" label-hint="COLA %" label-edge="none"

@@ -5,9 +5,10 @@ define(['vb/action/actionChain'], (ActionChain) => {
 
   // New Estimation dialog — runs when the Revenue Model (newEst_model) changes.
   // The Client + Opportunity + Model triple identifies a specific rate card, whose
-  // currency / contract / effective dates are auto-filled here (and the project
-  // number is looked up via newEst_autofillTrigger -> onClientSelectedChain).
-  // Clearing the model (e.g. when the opportunity changes) clears those fields.
+  // currency / contract are auto-filled here (and the project number is looked up
+  // via newEst_autofillTrigger -> onClientSelectedChain). The Project Start / End
+  // dates are NOT sourced from the rate card — they default from the opportunity in
+  // filterModelsByOpportunityChain. Clearing the model clears the rate-card fields.
   class autofillFromModelChain extends ActionChain {
 
     async run(context) {
@@ -18,15 +19,11 @@ define(['vb/action/actionChain'], (ActionChain) => {
       var model  = $page.variables.newEst_model;
 
       if (!model) {
-        // Model cleared — drop the rate-card-derived fields. (Clearing the dates
-        // recalculates the duration via calculateDurationChain.)
-        $page.variables.newEst_rateCardId        = null;
-        $page.variables.newEst_currency          = null;
-        $page.variables.newEst_contractNumber    = '';
-        $page.variables.newEst_startDate         = '';
-        $page.variables.newEst_endDate           = '';
-        $page.variables.newEst_transitionEndDate = '';
-        $page.variables.newEst_durationMonths    = '';
+        // Model cleared — drop the rate-card-derived fields only. The project dates
+        // belong to the opportunity (filterModelsByOpportunityChain), so leave them.
+        $page.variables.newEst_rateCardId     = null;
+        $page.variables.newEst_currency       = null;
+        $page.variables.newEst_contractNumber = '';
         return;
       }
 
@@ -48,13 +45,11 @@ define(['vb/action/actionChain'], (ActionChain) => {
         return;
       }
 
-      var toDate = function(v) { return v ? String(v).substring(0, 10) : ''; };
-
       $page.variables.newEst_rateCardId = rc.rate_card_id;
       if (rc.currency_code)        { $page.variables.newEst_currency      = rc.currency_code; }
       $page.variables.newEst_contractNumber = rc.contract_number || '';
-      if (rc.effective_start_date) { $page.variables.newEst_startDate     = toDate(rc.effective_start_date); }
-      if (rc.effective_end_date)   { $page.variables.newEst_endDate       = toDate(rc.effective_end_date); }
+      // Project Start / End dates intentionally NOT taken from the rate card — they
+      // default from the opportunity (filterModelsByOpportunityChain).
 
       // Look up the project number for this client.
       $page.variables.newEst_autofillTrigger = ($page.variables.newEst_autofillTrigger || 0) + 1;

@@ -390,6 +390,7 @@
     "editEst_opportunityId":      { "type": "any",     "defaultValue": null },
     "editEst_currency":           { "type": "any",     "defaultValue": null },
     "editEst_contractNumber":     { "type": "string",  "defaultValue": "" },
+    "editEst_origStartDate":      { "type": "string",  "defaultValue": "",    "input": "none" },
     "editEst_startDate": {
       "type": "string",
       "defaultValue": "",
@@ -452,7 +453,9 @@
       "client_id": "number",
       "client_name": "string",
       "status": "string",
-      "rate_card_id": "number"
+      "rate_card_id": "number",
+      "opportunity_start_date": "string",
+      "opportunity_end_date": "string"
     },
     "oppRcOptionType": {
       "rate_card_id": "number",

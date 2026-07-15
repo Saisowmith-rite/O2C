@@ -16,6 +16,21 @@
       "defaultValue": "",
       "input": "fromCaller"
     },
+    "labourCountries": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
+    "returnEstimationId": {
+      "type": "any",
+      "defaultValue": null,
+      "input": "fromCaller"
+    },
+    "returnEstimationNumber": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller"
+    },
     "activeTab": {
       "type": "string",
       "defaultValue": "flat-discount"
@@ -87,6 +102,12 @@
         "keyAttributes": "value",
         "data": []
       }
+    },
+
+    "colaCountryList": {
+      "type": "any[]",
+      "defaultValue": [],
+      "input": "none"
     },
 
     "billingCapPeriod": {
@@ -221,6 +242,9 @@
       },
       "oj-select-single": {
         "path": "ojs/ojselectsingle"
+      },
+      "oj-combobox-many": {
+        "path": "ojs/ojselectcombobox"
       },
       "oj-table": {
         "path": "ojs/ojtable"

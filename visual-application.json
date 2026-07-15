@@ -1,5 +1,5 @@
 {
-    "vbcs.dt.version": "20250610-26.04.0",
+    "vbcs.dt.version": "20260518-26.07.0",
     "dependencies": {
         "upgrade": "none",
         "paths": {

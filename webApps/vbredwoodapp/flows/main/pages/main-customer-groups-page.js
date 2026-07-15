@@ -3,7 +3,7 @@
 define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
   'use strict';
 
-  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var BASE_URL = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   class MainCustomerGroupsPage {
 

@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   var MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -193,11 +193,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ── 3. Resource Loading ─────────────────────────────────────── */
         try {
-          var rlsResp = await Actions.callRest(context, {
-            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
-          });
+          /* Cache-busted native fetch — see note on the RLS page: Actions.callRest can
+             serve a stale cached list, dropping just-added resources. ?nocache= = fresh. */
+          var rlsResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
+            { credentials: 'include', headers: { 'Accept': 'application/json' } });
           if (rlsResp.ok) {
-            var rlsBody  = rlsResp.body || {};
+            var rlsBody  = await rlsResp.json();
             var rlsItems = Array.isArray(rlsBody.items) ? rlsBody.items
                          : (Array.isArray(rlsBody) ? rlsBody : []);
 
@@ -222,9 +223,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               { headerText: 'Role',         field: 'role_name', width: '180px', frozenEdge: 'start' },
               { headerText: 'Grade',        field: 'grade',     width: '80px'  },
               { headerText: 'Country',      field: 'country',   width: '110px' },
-              { headerText: 'Type',         field: 'res_type',  width: '110px' },
-              { headerText: 'Alloc %',      field: 'alloc_pct', width: '80px'  },
-              { headerText: 'Corp Rate/hr', field: 'corp_rate', width: '110px' }
+              { headerText: 'Type',            field: 'res_type',       width: '110px' },
+              { headerText: 'Billable Status', field: 'billing_status', width: '110px' },
+              { headerText: 'Alloc %',         field: 'alloc_pct',      width: '80px'  },
+              { headerText: 'Corp Rate/hr',    field: 'corp_rate',      width: '110px' }
             ];
             rlsMonthCols.forEach(function(m) {
               rlsCols.push({ headerText: m.label, field: m.field, width: '80px' });
@@ -240,6 +242,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 grade:     item.grade     || '—',
                 country:   item.country_name || '—',
                 res_type:  item.resource_type || '—',
+                billing_status: item.billing_status || '—',
                 alloc_pct: (item.allocation_pct != null ? item.allocation_pct : 100) + '%',
                 corp_rate: num(item.corp_rate_per_hr).toFixed(2)
               };
@@ -254,6 +257,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
                 row[m.field] = hc > 0 ? hc : '';
               });
+              /* Key each row by its ENTIRE content so same-role resources that differ in
+                 any column (billing status, dates, rates, monthly HC) are NOT collapsed
+                 by the ADP; only truly identical rows dedup. */
+              row.rowKey = JSON.stringify(row);
               return row;
             });
 

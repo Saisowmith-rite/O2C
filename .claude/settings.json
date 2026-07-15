@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(k,'->',v.get\\('servers',[{}]\\)[0].get\\('url',''\\) if v.get\\('servers'\\) else '', [\\(m.upper\\(\\),k2\\) for k2,v2 in v.get\\('paths',{}\\).items\\(\\) for m in v2]\\) for k,v in d.items\\(\\) if 'vol' in k.lower\\(\\) or 'monthly' in k.lower\\(\\)]\")",
+      "Read(//d/D Drive Data/Prod/O2C/Dev19/Deployments/O2C_UAT_29062026_afternoon/**)",
+      "Bash(dir \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Dev19\\\\Deployments\\\\O2C_UAT_29062026_afternoon\")",
+      "Bash(PGPASSWORD=145913_Mss psql -h 129.80.100.183 -p 5000 -U postgres -d o2c_demo -c \"\\\\d projects\")",
+      "Bash(git pull *)",
+      "Bash(find \"D:/D Drive Data/Prod/O2C/Dev19/Deployments/DEMO/O2C_DEMO_30062026_Afternoon\" -iname \"*role-catalogue*\" -type d 2>/dev/null)",
+      "Read(//d/D Drive Data/Prod/O2C/Dev19/Deployments/DEMO/O2C_DEMO_30062026_Afternoon/**)",
+      "Read(//d/D Drive Data/Prod/O2C/Deployments/Dev/built-assets \\(27\\)/webApps/vbredwoodapp/version_1782904687819/flows/main/pages/**)",
+      "Read(//d/D Drive Data/Prod/O2C/Deployments/Dev/built-assets \\(27\\)/webApps/vbredwoodapp/version_1782904687819/bundles/**)",
+      "Bash(sed -i 's/newRls_clientRole      = r\\\\.role_id || null/newRls_clientRole      = r.client_role_id || null/' \"plain/vb-app-bundle.js\")",
+      "Bash(sed -i 's/newRls_clientRole      = r\\\\.role_id || null/newRls_clientRole      = r.client_role_id || null/' \"vb-app-bundle.js\")",
+      "Bash(cd \"/c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/pptx_extract/extracted/ppt/slides\" && cat _rels/slide9.xml.rels; echo \"---sizes---\"; grep -o '<a:off[^/]*/>' slide9.xml | head -50; echo \"---ext---\"; grep -o '<a:ext[^/]*/>' slide9.xml | head -50)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/pptx_extract/extracted/ppt/slides/**)",
+      "Bash(SCRATCH=\"C:\\\\Users\\\\SANTOSHKUMARKANALA\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--D-Drive-Data-Prod-O2C-Dev19-O2C-new\\\\143142e8-76db-46f5-8cbe-b6dfc522b2ff\\\\scratchpad\" *)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/docx/**)",
+      "Bash(python -c \"import PyPDF2; print\\('ok'\\)\")",
+      "Bash(python -c \"import pdfminer; print\\('ok'\\)\")",
+      "Bash(python -c \"import fitz; print\\('ok'\\)\")",
+      "Bash(pip install *)",
+      "Bash(cat)",
+      "Bash(python pdfextract.py \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Documentation\\\\O2C_Document_V1_16052026.pdf\" o2c_doc_v1.txt)",
+      "Bash(python pdfextract.py \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Documentation\\\\v1.2.pdf\" o2c_v1_2.txt)",
+      "Bash(grep -E '^main-.*-page\\\\.json$')",
+      "Bash(ls -la \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Documentation\\\\\" 2>&1; echo \"---BRDs---\"; ls -la \"D:\\\\D Drive Data\\\\Prod\\\\O2C\\\\Documentation\\\\O2C_BRDs\\\\\" 2>&1)",
+      "Read(//d/D Drive Data/Prod/O2C/**)",
+      "Bash(mkdir -p /c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/extract)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/**)",
+      "Bash(/c/Users/SANTOSHKUMARKANALA/AppData/Local/Programs/Python/Python311/python -c 'print\\('\\\\''hello world test'\\\\''\\)')",
+      "Bash(/c/Users/SANTOSHKUMARKANALA/AppData/Local/Programs/Python/Python311/python --version)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/extract/RMD08_root/**)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/extract/EstBRD/**)",
+      "Read(//c/Users/SANTOSHKUMARKANALA/AppData/Local/Temp/claude/d--D-Drive-Data-Prod-O2C-Dev19-O2C-new/143142e8-76db-46f5-8cbe-b6dfc522b2ff/scratchpad/extract/RevAccrual/**)"
+    ],
+    "additionalDirectories": [
+      "D:\\D Drive Data\\Prod\\O2C\\Deployments\\Dev\\built-assets (27)\\webApps\\vbredwoodapp\\version_1782904687819\\flows\\main\\pages"
+    ]
+  }
+}

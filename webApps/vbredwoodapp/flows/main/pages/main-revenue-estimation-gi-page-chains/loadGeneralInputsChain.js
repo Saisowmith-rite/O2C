@@ -48,9 +48,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           contractorCOLA:     [0,0,0,0,0,0]
         };
 
-        Object.keys(COL_MAP).forEach(function(f) {
-          vals[f] = rows.map(function(r) { return Number(r[COL_MAP[f]]) || 0; })
-                        .concat([0,0,0,0,0,0]).slice(0,6);
+        rows.forEach(function(r) {
+          var yi = Number(r.year_index) || 0;
+          if (yi >= 0 && yi <= 5) {
+            Object.keys(COL_MAP).forEach(function(f) {
+              vals[f][yi] = Number(r[COL_MAP[f]]) || 0;
+            });
+          }
         });
 
         $page.variables.gi_values = vals;

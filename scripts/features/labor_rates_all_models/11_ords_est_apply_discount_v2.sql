@@ -4,9 +4,15 @@
 -- Replaces: 09_ords_est_apply_discount.sql
 -- Body: { "discountPct": 10.0, "adjustedRevenue": 54000, "user": "..." }
 --
--- Single-pass discount application.  For Volume model, rates are
--- reduced in the Rate Card (vol lines, slabs, tiers, labour lines)
--- and the RC is versioned according to its current status:
+-- Single-pass discount application. Volume line rates and RC Milestone
+-- amounts are DELIBERATELY NOT discounted: for the Volume model, Volume
+-- Revenue is the fixed reconciliation target; for Capacity/Milestone,
+-- the Milestone total is. Either way, Labor/Gross Revenue must be
+-- adjusted down to meet that target — discounting the target itself
+-- would move it too (a uniform % cut applied to both sides preserves
+-- their ratio and can never bring them to parity). The RC is still
+-- versioned so the new discounted labour rates land on an editable
+-- Draft copy when the current RC isn't already Draft:
 --
 --   RC = Draft        → apply discount directly to existing RC
 --   RC = PendingL1/L2 → clone RC to new Draft (version+1),
@@ -17,20 +23,21 @@
 --                        re-link estimation + est vol lines to new RC
 --
 -- Steps for ALL models:
---   1. RC versioning   (Volume only, based on RC status above)
---   2. Vol line rates  (Volume only): rate, fixed_amount,
---                      arc_unit_rate, rrc_unit_rate, slab_rate,
---                      tier_unit_rate, tier_amount
+--   1. RC versioning   (Volume only, based on RC status above) — clones
+--                      vol lines/slabs/tiers/labour lines UNCHANGED
+--   2. Vol line rates  — NOT discounted (fixed reconciliation target)
 --   3. RC Labour Lines (all models): uom_bill_rate, bill_rate_per_hour
---   4. RLS Bill Rates  (all models): bill_rate_per_hr
---   5. RC Milestones   (Capacity/Milestone): fixed_amount + RC header
+--   4. RLS Bill Rates  (all models): bill_rate_per_hr — flows into the
+--                      Estimation's Resource Loading Sheet so recomputed
+--                      Labor Revenue reflects the discounted rates
+--   5. RC Milestones   — NOT discounted (fixed reconciliation target)
 --   6. Adjust Revenue  (all): discount_pct=0 so compute_pnl won't
 --                      double-deduct the baked-in discount
 --   7. PNL Recompute   (all): pkg_oc_estimation.save_estimation
 --
 -- Response:
 --   { "status":"applied", "rlsRows":N, "labourLineRows":N,
---     "milestoneRows":N, "volLineRows":N,
+--     "milestoneRows":0, "volLineRows":0,
 --     "newRcId": N|null, "newRcVersion": N|null }
 --
 -- Safe to re-run: DEFINE_HANDLER replaces existing handler.
@@ -73,8 +80,10 @@ DECLARE
   l_lab_rows     NUMBER := 0;
   l_mil_rows     NUMBER := 0;
   l_vol_rows     NUMBER := 0;
-  l_mil_total    NUMBER := 0;
 BEGIN
+  /* ── Version lock: reject edits to a superseded / non-editable version ── */
+  pkg_oc_estimation.assert_editable(:id);
+
   /* ── Input validation ─────────────────────────────────────── */
   IF l_disc_pct < 0 OR l_disc_pct >= 100 THEN
     :status_code := 400;
@@ -247,37 +256,11 @@ BEGIN
     END IF; -- RC status branch
   END IF; -- Volume model versioning
 
-  /* ── [2] VOL LINE RATES (Volume model only) ───────────────── */
-  IF l_model = 'Volume' AND l_rc_id IS NOT NULL THEN
-
-    /* Reduce primary rate columns on vol lines */
-    UPDATE oc_rc_vol_line
-       SET rate          = CASE WHEN NVL(rate,0)          > 0 THEN ROUND(rate          * l_factor, 4) ELSE rate          END,
-           fixed_amount  = CASE WHEN NVL(fixed_amount,0)  > 0 THEN ROUND(fixed_amount  * l_factor, 2) ELSE fixed_amount  END,
-           arc_unit_rate = CASE WHEN NVL(arc_unit_rate,0) > 0 THEN ROUND(arc_unit_rate * l_factor, 4) ELSE arc_unit_rate END,
-           rrc_unit_rate = CASE WHEN NVL(rrc_unit_rate,0) > 0 THEN ROUND(rrc_unit_rate * l_factor, 4) ELSE rrc_unit_rate END,
-           updated_by    = l_user,
-           updated_on    = SYSTIMESTAMP
-     WHERE rate_card_id  = l_rc_id;
-
-    l_vol_rows := SQL%ROWCOUNT;
-
-    /* Reduce slab rates */
-    UPDATE oc_rc_vol_slab s
-       SET s.slab_rate  = CASE WHEN NVL(s.slab_rate,0) > 0 THEN ROUND(s.slab_rate * l_factor, 4) ELSE s.slab_rate END,
-           s.updated_by = l_user,
-           s.updated_on = SYSTIMESTAMP
-     WHERE s.line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
-
-    /* Reduce tier rates */
-    UPDATE oc_rc_vol_tier t
-       SET t.tier_unit_rate = CASE WHEN NVL(t.tier_unit_rate,0) > 0 THEN ROUND(t.tier_unit_rate * l_factor, 4) ELSE t.tier_unit_rate END,
-           t.tier_amount    = CASE WHEN NVL(t.tier_amount,0)    > 0 THEN ROUND(t.tier_amount    * l_factor, 2) ELSE t.tier_amount    END,
-           t.updated_by     = l_user,
-           t.updated_on     = SYSTIMESTAMP
-     WHERE t.line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
-
-  END IF;
+  /* ── [2] VOL LINE RATES — intentionally NOT discounted ────── */
+  -- Volume Revenue is the fixed reconciliation target for the Volume
+  -- model; discounting the volume rate here would move the target
+  -- itself, and a uniform % applied to both Labor and Volume can never
+  -- bring them to parity (it preserves their ratio). l_vol_rows stays 0.
 
   /* ── [3] RC LABOUR LINES (all models) ────────────────────── */
   IF l_rc_id IS NOT NULL THEN
@@ -309,29 +292,13 @@ BEGIN
      AND NVL(bill_rate_per_hr,0) > 0;
   l_rls_rows := SQL%ROWCOUNT;
 
-  /* ── [5] RC MILESTONES (Capacity / Milestone only) ────────── */
-  IF l_rc_id IS NOT NULL AND l_model IN ('Capacity','Milestone') THEN
-    UPDATE oc_rc_milestone
-       SET fixed_amount  = ROUND(fixed_amount * l_factor, 2),
-           updated_by    = l_user,
-           updated_on    = SYSTIMESTAMP
-     WHERE rate_card_id  = l_rc_id
-       AND accrual_status NOT IN ('Cancelled')
-       AND fixed_amount   > 0;
-    l_mil_rows := SQL%ROWCOUNT;
-
-    SELECT NVL(SUM(fixed_amount), 0)
-      INTO l_mil_total
-      FROM oc_rc_milestone
-     WHERE rate_card_id   = l_rc_id
-       AND accrual_status NOT IN ('Cancelled');
-
-    UPDATE oc_rate_card
-       SET estimated_revenue = l_mil_total,
-           updated_by        = l_user,
-           updated_on        = SYSTIMESTAMP
-     WHERE rate_card_id      = l_rc_id;
-  END IF;
+  /* ── [5] RC MILESTONES — intentionally NOT discounted ────── */
+  -- Same reasoning as Volume line rates (step 2): the Milestone fixed_amount
+  -- total is the fixed reconciliation target for Capacity/Milestone models
+  -- (Labor Revenue must be discounted down to meet it), not something to
+  -- discount itself. A uniform % applied to both Labor and the Milestone
+  -- target preserves their ratio and can never bring them to parity.
+  -- l_mil_rows stays 0; oc_rate_card.estimated_revenue is left untouched.
 
   /* ── [6] RECORD ADJUSTED REVENUE ─────────────────────────── */
   -- discount_pct = 0: discount is baked into rates;

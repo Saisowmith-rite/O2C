@@ -193,7 +193,11 @@
     },
     "newCalEntry": {
       "type": "object",
-      "defaultValue": { "client": "", "opp": "", "location": "", "date": "", "workday": "Yes" }
+      "defaultValue": { "client": "", "location": "", "mode": "single", "date": "", "dateFrom": "", "dateTo": "", "weekdays": ["1", "2", "3", "4", "5", "6", "0"], "workday": "Yes", "description": "" }
+    },
+    "setDayRecord": {
+      "type": "object",
+      "defaultValue": { "iso": "", "dateLabel": "", "workday": "Yes", "description": "" }
     },
     "calTrackerValid": { "type": "string", "defaultValue": "", "input": "none" },
     "pendingToggleDate": { "type": "string", "defaultValue": "", "input": "none" },
@@ -204,7 +208,7 @@
   },
   "types": {
     "calRowType": {
-      "rowKey": "string", "date": "string", "day": "string", "location": "string", "desc": "string", "work": "boolean"
+      "rowKey": "string", "iso": "string", "date": "string", "day": "string", "location": "string", "desc": "string", "work": "boolean"
     },
     "lovOptionType": { "value": "string", "label": "string" }
   },
@@ -212,16 +216,19 @@
     "vbEnter": { "chains": [{ "chain": "loadCcMastersChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddEntry": { "chains": [{ "chain": "openAddEntryChain" }] },
-    "getCalendar": { "chains": [{ "chain": "ccSyncFromRitePulseChain" }] },
     "saveCalEntry": { "chains": [{ "chain": "saveCalEntryChain" }] },
-    "prevMonth": { "chains": [{ "parameters": { "month": "May 2026" }, "chain": "ccMonthNavChain" }] },
-    "nextMonth": { "chains": [{ "parameters": { "month": "Jul 2026" }, "chain": "ccMonthNavChain" }] }
+    "saveSetDay": { "chains": [{ "chain": "saveSetDayChain" }] },
+    "prevMonth": { "chains": [{ "parameters": { "dir": -1 }, "chain": "ccMonthNavChain" }] },
+    "nextMonth": { "chains": [{ "parameters": { "dir": 1 }, "chain": "ccMonthNavChain" }] }
   },
   "imports": {
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
+      "oj-radioset": { "path": "ojs/ojradioset" },
+      "oj-checkboxset": { "path": "ojs/ojcheckboxset" },
+      "oj-option": { "path": "ojs/ojoption" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
       "oj-validation-group": { "path": "ojs/ojvalidationgroup" },
       "oj-table": { "path": "ojs/ojtable" },
