@@ -12,7 +12,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var actor      = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
       var currRow    = ($page.variables.allCurrencies || []).find(function(c) { return c.currency_id === currencyId; });
-      var currLabel  = currRow ? currRow.currency_code : String(currencyId);
+      // Currencies are identified by their country on the audit page.
+      var currLabel  = currRow ? (currRow.country_name || currRow.currency_code) : String(currencyId);
 
       try {
         const response = await Actions.callRest(context, {

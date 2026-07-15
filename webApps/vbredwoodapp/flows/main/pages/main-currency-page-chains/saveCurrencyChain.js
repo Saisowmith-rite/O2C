@@ -63,6 +63,14 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         }
 
+        // Capture audit values BEFORE the dialog record is reset below —
+        // newCurrencyRecord is a live page variable, so reading rec.* after the
+        // reset returns the cleared values (the audit POST then failed with 400
+        // because entityName/newValue arrived empty).
+        var auditCode    = (rec.currency_code || '').toUpperCase();
+        var auditCountry = ($page.variables.countriesMap || {})[rec.country_id] || '';
+        var auditId      = editId || (createResp && createResp.body && (createResp.body.currencyId || createResp.body.currency_id)) || 0;
+
         $page.variables.newCurrencyRecord = { country_id: null, currency_code: '' };
         $page.variables.editingCurrencyId = null;
         document.getElementById('addCurrencyDialog').close();
@@ -79,11 +87,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             endpoint: 'oc_masters/createCustomerAudit',
             body: {
               entityType:  'Currency',
-              entityId:    editId || (createResp && createResp.body && (createResp.body.currencyId || createResp.body.currency_id)) || 0,
-              entityName:  rec.currency_code.toUpperCase(),
+              entityId:    auditId,
+              // Currencies are identified by their country on the audit page —
+              // pass the country name as the entity name (code as fallback).
+              entityName:  auditCountry || auditCode,
               action:      editId ? 'Updated' : 'Created',
               oldValue:    oldCurrRow ? 'Code: ' + oldCurrRow.currency_code + (oldCurrRow.country_name ? ' | Country: ' + oldCurrRow.country_name : '') : null,
-              newValue:    'Code: ' + rec.currency_code.toUpperCase(),
+              newValue:    'Code: ' + auditCode + (auditCountry ? ' | Country: ' + auditCountry : ''),
               performedBy: actor
             }
           });
