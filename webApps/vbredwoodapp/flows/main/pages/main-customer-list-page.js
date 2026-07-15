@@ -40,7 +40,11 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
     }
 
     async refreshCustomers(page) {
-      var resp = await fetch(BASE_URL + '/oc_customers/', { credentials: 'include' });
+      // Same endpoint as fetchCustomersChain (module GET, items_per_page 0,
+      // cache-busted) — the old /oc_customers/ auto-REST call served a stale
+      // 304 from cache after deletes and capped the list at 25 rows.
+      var resp = await fetch(BASE_URL + '/oc/masters/customers?nocache=' + Date.now(),
+        { credentials: 'include', headers: { 'Accept': 'application/json' } });
       var customers = ((await resp.json()).items || []).sort(function(a, b) {
         return (a.created_on || '').localeCompare(b.created_on || '');
       });
