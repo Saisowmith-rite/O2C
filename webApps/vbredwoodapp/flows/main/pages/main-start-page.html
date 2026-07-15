@@ -1,8 +1,6 @@
 <!-- Copyright (c) 2026, Oracle and/or its affiliates -->
 
-<oj-sp-smart-search-page
-  id="o2cHome"
-  :page-title="[[ 'Good day, ' + ($application.variables.userName || 'User') ]]"
+<oj-sp-smart-search-page id="o2cHome" :page-title="[[ 'Good day, ' + ($application.variables.userName || 'User') ]]"
   display-mode="mixed">
 
   <div style="padding:20px 24px 36px;">
@@ -10,9 +8,9 @@
     <!-- Page Toolbar -->
     <div class="rw-page-toolbar">
       <div style="flex:1;"></div>
-      <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
-        <button class="btn btn-outline btn-sm"
-                on-click="[[$listeners.goBilling]]">
+      <oj-bind-if
+        test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
+        <button class="btn btn-outline btn-sm" on-click="[[$listeners.goBilling]]">
           View Rate Cards
         </button>
       </oj-bind-if>
@@ -21,12 +19,11 @@
     <!-- Quick Navigation Cards -->
     <div class="grid-3 mt-4">
 
-      <!-- Configuration - Admin only -->
+      <!-- Configuration - Admin only can access -->
       <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
         <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-             on-click="[[$listeners.goConfiguration]]"
-             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
-             onmouseout="this.style.boxShadow='none'">
+          on-click="[[$listeners.goConfiguration]]" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+          onmouseout="this.style.boxShadow='none'">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
             <span class="oj-ux-ico-settings" style="font-size:22px; color:var(--rw-red);"></span>
             <div class="stat-label" style="margin:0;">Configuration</div>
@@ -41,10 +38,8 @@
       </oj-bind-if>
 
       <!-- Billing - all roles -->
-      <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-           on-click="[[$listeners.goBilling]]"
-           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
-           onmouseout="this.style.boxShadow='none'">
+      <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;" on-click="[[$listeners.goBilling]]"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
           <span class="oj-ux-ico-currency" style="font-size:22px; color:var(--rw-red);"></span>
           <div class="stat-label" style="margin:0;">Billing</div>
@@ -59,9 +54,8 @@
 
       <!-- Revenue Calc - all roles -->
       <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-           on-click="[[$listeners.goRevenueCalc]]"
-           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
-           onmouseout="this.style.boxShadow='none'">
+        on-click="[[$listeners.goRevenueCalc]]" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
+        onmouseout="this.style.boxShadow='none'">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
           <span class="oj-ux-ico-chart-bar" style="font-size:22px; color:var(--rw-red);"></span>
           <div class="stat-label" style="margin:0;">Revenue Calc</div>
@@ -76,10 +70,8 @@
 
       <!-- User Management - Admin only -->
       <oj-bind-if test="[[ $application.variables.currentRole === 'Admin' ]]">
-        <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;"
-             on-click="[[$listeners.navUsers]]"
-             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'"
-             onmouseout="this.style.boxShadow='none'">
+        <div class="stat-card" style="cursor:pointer; transition:box-shadow 0.15s;" on-click="[[$listeners.navUsers]]"
+          onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12)'" onmouseout="this.style.boxShadow='none'">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
             <span class="oj-ux-ico-user" style="font-size:22px; color:var(--rw-red);"></span>
             <div class="stat-label" style="margin:0;">User Management</div>
