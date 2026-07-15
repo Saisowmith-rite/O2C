@@ -2,8 +2,8 @@
 
 <oj-sp-smart-search-page
   id="auditHome"
-  page-title="Customer Audit History"
-  page-subtitle="View a complete history of all customer data changes"
+  page-title="Audit History"
+  page-subtitle="View a complete history of all master data changes"
   display-mode="mixed">
 
   <div slot="search" style="display:flex; align-items:center; gap:12px; width:100%;">
@@ -73,7 +73,7 @@
         <div id="auditTblWrap" class="tbl-wrap" style="overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none;">
           <oj-table
             id="auditHistoryTable"
-            aria-label="Customer Audit History"
+            aria-label="Audit History"
             data="[[ $variables.auditLogsDPV.instance ]]"
             scroll-policy="loadMoreOnScroll"
             scroll-policy-options='{"fetchSize": 15}'
