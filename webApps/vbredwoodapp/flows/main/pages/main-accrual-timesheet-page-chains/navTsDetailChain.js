@@ -21,8 +21,19 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         params: {
           projectCode:  $page.variables.ts_projId,
           projectName:  $page.variables.selectedProjectName,
+          // Carry the period so Back can restore the same month's timesheet.
+          year:         $page.variables.tsYear,
+          month:        $page.variables.tsMonth,
+          revenueModel: $page.variables.ts_model,
+          // "submitted" = locked (no edit / no submit) for Submitted and Approved.
+          submitted:    (row.status === 'Submitted' || row.status === 'Approved'),
+          // Rule: day-level hours are editable while Draft (until submitted) or after
+          // the approver rejects it (Rejected).
+          editable:     (row.status === 'Draft' || row.status === 'Rejected'),
           employeeId:   row.emp_id != null ? String(row.emp_id) : '',
           employeeName: row.emp,
+          // Resource billing status from Resource Allocation (via the timesheet header).
+          billingStatus: row.billing || '',
           clientRole:   row.role || '',
           billRate:     row.rate_num != null ? Number(row.rate_num) : 0,
           currency:     $page.variables.ts_currency,

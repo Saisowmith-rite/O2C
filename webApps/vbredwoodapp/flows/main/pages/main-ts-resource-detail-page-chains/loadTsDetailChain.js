@@ -40,12 +40,28 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var empId    = $page.variables.employeeId;
       var sym      = $page.variables.currencySym || '';
       var rate     = num($page.variables.billRate);
-      $page.variables.tsdResBillStatus = '';
+      // Prefer the resource's allocation billing status (passed from the timesheet);
+      // the RitePulse-derived value below is only a fallback.
+      $page.variables.tsdResBillStatus = fmtBill($page.variables.billingStatus) || '';
 
-      // ----- Resolve the date range from the preset -----
-      var preset = $page.variables.tsdPreset || 'thisMonth';
+      // ----- Resolve the date range -----
       var now = new Date();
       var fromD, toD;
+      // Default: the whole month carried from the monthly timesheet page. The
+      // preset-based Date Range picker is only used when the filter is shown
+      // (tsdShowFilter), which stays wired up but hidden for now.
+      var monthLabel = '';
+      if (!$page.variables.tsdShowFilter) {
+        var y = parseInt($page.variables.year, 10);
+        var m = parseInt($page.variables.month, 10); // 1-12
+        if (isNaN(y)) y = now.getFullYear();
+        if (isNaN(m) || m < 1 || m > 12) m = now.getMonth() + 1;
+        fromD = new Date(y, m - 1, 1);
+        toD = new Date(y, m, 0); // last calendar day of the selected month
+        monthLabel = MON[m - 1] + ' ' + y;
+      } else {
+      // ----- Resolve the date range from the preset -----
+      var preset = $page.variables.tsdPreset || 'thisMonth';
 
       if (preset === 'thisMonth') {
         fromD = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -77,6 +93,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         fromD = new Date(cf + 'T00:00:00');
         toD = new Date(ct + 'T00:00:00');
       }
+      } // end preset branch (tsdShowFilter)
 
       // Clamp every range to the project's own start/end — never show dates
       // before the project started or after it ended.
@@ -99,7 +116,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var toIso = iso(toD);
       $page.variables.tsdFrom = fromIso;
       $page.variables.tsdTo = toIso;
-      $page.variables.tsdRangeLabel = pretty(fromIso) + ' – ' + pretty(toIso);
+      $page.variables.tsdRangeLabel = monthLabel || (pretty(fromIso) + ' – ' + pretty(toIso));
 
       if (!projCode || !empId) {
         $page.variables.tsdLinesADP.data = [];
@@ -187,7 +204,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           };
         });
 
-        $page.variables.tsdResBillStatus = fmtBill(resBill);
+        $page.variables.tsdResBillStatus = fmtBill($page.variables.billingStatus) || fmtBill(resBill);
 
         $page.variables.tsdLines = out;
         $page.variables.tsdLinesADP.data = out;
@@ -197,7 +214,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.tsdTotRevenue = sym + (Math.round(totRev)).toLocaleString('en-US');
 
         if (out.length === 0) {
-          $page.variables.tsdRangeLabel = pretty(fromIso) + ' – ' + pretty(toIso) + ' · no hours';
+          $page.variables.tsdRangeLabel = (monthLabel || (pretty(fromIso) + ' – ' + pretty(toIso))) + ' · no hours';
         }
       } catch (err) {
         if (err.name === 'AbortError') return;

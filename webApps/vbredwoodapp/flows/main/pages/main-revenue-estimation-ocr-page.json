@@ -4,6 +4,9 @@
     "estimationId":     { "type": "number", "input": "fromCaller", "required": true },
     "estimationNumber": { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "estimationStatus": { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "estIsLatest":      { "type": "boolean", "input": "fromCaller", "defaultValue": true },
+    "versionNo":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
+    "backTrigger":      { "type": "number", "defaultValue": 0, "input": "none", "onValueChanged": { "chains": [{ "chain": "navigateBackChain" }] } },
     "startDate":        { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "transEndDate":     { "type": "string", "input": "fromCaller", "defaultValue": "" },
     "endDate":          { "type": "string", "input": "fromCaller", "defaultValue": "" },
@@ -11,6 +14,14 @@
     "grossRevenue":     { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "grossMarginPct":   { "type": "number", "input": "fromCaller", "defaultValue": 0 },
     "currencyCode":     { "type": "string", "input": "fromCaller", "defaultValue": "INR" },
+    "revenueModel":    { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "clientName":      { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "opportunityName": { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "rateCardNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "contractNumber":  { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "projectNumber":   { "type": "string",  "input": "fromCaller", "defaultValue": "" },
+    "durationMonths":  { "type": "number",  "input": "fromCaller", "defaultValue": 0 },
+    "headerExpanded":  { "type": "boolean", "defaultValue": false,  "input": "none" },
 
     "isFetching": { "type": "boolean", "defaultValue": false },
 
@@ -22,6 +33,7 @@
     "addLineDialogOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "deleteConfirmOpen":  { "type": "boolean", "defaultValue": false, "input": "none" },
     "editOcrId":          { "type": "any",     "defaultValue": null,  "input": "none" },
+    "savingOcrId":        { "type": "any",     "defaultValue": null,  "input": "none" },
     "ocrTrackerValid":    { "type": "string",  "defaultValue": "",    "input": "none" },
     "pendingDeleteOcrId": { "type": "any",     "defaultValue": null,  "input": "none" },
 

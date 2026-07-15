@@ -155,29 +155,6 @@
       }
     },
 
-    "/oc_countries/": {
-      "get": {
-        "operationId": "getCountries",
-        "summary": "List all countries",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Country list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcCountryCollection" }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/oc_countries/{country_id}": {
       "get": {
         "operationId": "getCountryById",
@@ -222,29 +199,6 @@
           { "name": "country_id", "in": "path", "required": true, "schema": { "type": "integer" } }
         ],
         "responses": { "204": { "description": "Deleted" } }
-      }
-    },
-
-    "/oc_currencies/": {
-      "get": {
-        "operationId": "getCurrencies",
-        "summary": "List all currencies",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Currency list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcCurrencyCollection" }
-              }
-            }
-          }
-        }
       }
     },
 
@@ -314,29 +268,6 @@
       }
     },
 
-    "/oc_conversion_factors/": {
-      "get": {
-        "operationId": "getConversionFactors",
-        "summary": "List all conversion factors",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Conversion factor list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcConversionFactorCollection" }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/oc_conversion_factors/{conversion_id}": {
       "get": {
         "operationId": "getConversionFactorById",
@@ -400,29 +331,6 @@
           }
         },
         "responses": { "200": { "description": "Updated" } }
-      }
-    },
-
-    "/oc_catalogue_items/": {
-      "get": {
-        "operationId": "getCatalogueItems",
-        "summary": "List all catalogue items",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Catalogue item list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcCatalogueItemCollection" }
-              }
-            }
-          }
-        }
       }
     },
 
@@ -526,29 +434,6 @@
       }
     },
 
-    "/oc_catalogue_units/": {
-      "get": {
-        "operationId": "getCatalogueUnits",
-        "summary": "List all catalogue units",
-        "x-vb": { "actionHint": "getMany" },
-        "parameters": [
-          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
-          { "name": "q",      "in": "query", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Catalogue unit list",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/OcCatalogueUnitCollection" }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/oc_catalogue_units/{unit_id}": {
       "get": {
         "operationId": "getCatalogueUnitById",
@@ -615,10 +500,10 @@
       }
     },
 
-    "/oc_item_groupings/": {
+    "/oc/masters/item-groupings": {
       "get": {
         "operationId": "getItemGroupings",
-        "summary": "List all item groupings",
+        "summary": "List all item groupings (module endpoint, items_per_page 0 — returns all rows)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
@@ -635,10 +520,7 @@
             }
           }
         }
-      }
-    },
-
-    "/oc/masters/item-groupings": {
+      },
       "post": {
         "operationId": "createItemGrouping",
         "summary": "Create an item grouping",
@@ -896,6 +778,27 @@
     },
 
     "/oc/masters/countries": {
+      "get": {
+        "operationId": "getCountries",
+        "summary": "List all countries (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Country list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCountryCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createCountry",
         "summary": "Create a country",
@@ -923,6 +826,26 @@
     },
 
     "/oc/masters/currencies": {
+      "get": {
+        "operationId": "getCurrencies",
+        "summary": "List all currencies (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCurrencyCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createCurrency",
         "summary": "Create a currency",
@@ -950,6 +873,26 @@
     },
 
     "/oc/masters/conversion-factors": {
+      "get": {
+        "operationId": "getConversionFactors",
+        "summary": "List all conversion factors (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversion factor list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcConversionFactorCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createConversionFactor",
         "summary": "Create a conversion factor",
@@ -977,6 +920,27 @@
     },
 
     "/oc/masters/catalogue-items": {
+      "get": {
+        "operationId": "getCatalogueItems",
+        "summary": "List all catalogue items (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue item list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueItemCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createCatalogueItem",
         "summary": "Create a catalogue item",
@@ -1004,6 +968,27 @@
     },
 
     "/oc/masters/catalogue-units": {
+      "get": {
+        "operationId": "getCatalogueUnits",
+        "summary": "List all catalogue units (module endpoint, items_per_page 0 — returns all rows)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q",      "in": "query", "schema": { "type": "string" } },
+          { "name": "nocache", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Cache-buster; ignored by ORDS, forces a fresh fetch." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue unit list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OcCatalogueUnitCollection" }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createCatalogueUnit",
         "summary": "Create a catalogue unit",
@@ -1030,10 +1015,10 @@
       }
     },
 
-    "/oc_customer_audit/": {
+    "/oc/masters/customer-audit": {
       "get": {
         "operationId": "getCustomerAudit",
-        "summary": "List customer audit log entries",
+        "summary": "List customer audit log entries (module endpoint, items_per_page 0 — all rows, newest first)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
           { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
@@ -1050,10 +1035,7 @@
             }
           }
         }
-      }
-    },
-
-    "/oc/masters/customer-audit": {
+      },
       "post": {
         "operationId": "createCustomerAudit",
         "summary": "Create a customer audit log entry",

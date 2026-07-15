@@ -70,7 +70,7 @@ SELECT ra.allocation_id,
        ra.allocation_pct,
        ra.status
   FROM oc_resource_allocation ra
-  JOIN oc_country co ON co.country_id = ra.country_id
+  LEFT JOIN oc_country co ON co.country_id = ra.country_id
  WHERE ra.status = 'Active';
 /
 

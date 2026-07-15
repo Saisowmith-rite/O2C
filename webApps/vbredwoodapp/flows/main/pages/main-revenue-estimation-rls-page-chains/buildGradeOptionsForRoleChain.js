@@ -22,6 +22,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return { value: g, label: g };
       });
 
+      // Corp rate depends on staffed role — clear so onClientRoleSelectedChain re-fetches it
+      $page.variables.newRls_corpRate = null;
+
       // Keep the selected grade valid for the chosen role (each role maps to one grade)
       var current = $page.variables.newRls_grade;
       if (grades.length === 1) {

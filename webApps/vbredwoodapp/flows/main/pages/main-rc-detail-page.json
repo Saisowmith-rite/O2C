@@ -184,6 +184,10 @@
       "type": "any",
       "defaultValue": []
     },
+    "estimationRevenueInfo": {
+      "type": "any",
+      "defaultValue": { "linked": false, "estimationId": null, "estimationNumber": "", "grossRevenue": 0, "startDate": null, "endDate": null }
+    },
     "uomChangeWarning": {
       "type": "boolean",
       "defaultValue": false
@@ -226,6 +230,14 @@
       "defaultValue": []
     },
     "lineEndDateMessages": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "labourStartDateMessages": {
+      "type": "any",
+      "defaultValue": []
+    },
+    "labourEndDateMessages": {
       "type": "any",
       "defaultValue": []
     },
@@ -607,9 +619,14 @@
     },
     "volumeActiveTab": {
       "type": "string",
-      "defaultValue": "rateCardLines",
+      "defaultValue": "labourRates",
       "input": "none",
       "onValueChanged": { "chains": [{ "chain": "loadLabourRolesChain" }] }
+    },
+    "labourRoleOptionsClientKey": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "none"
     },
     "labourRatesData": {
       "type": "any",
@@ -652,7 +669,7 @@
     },
     "labourRoleOptionsADP": {
       "type": "vb/ArrayDataProvider2",
-      "defaultValue": { "itemType": "lovLabelType", "keyAttributes": "value", "data": [] }
+      "defaultValue": { "itemType": "itemLovType", "keyAttributes": "item_id", "data": [] }
     }
   },
   "types": {

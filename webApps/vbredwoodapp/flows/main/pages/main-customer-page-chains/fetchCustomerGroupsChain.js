@@ -6,14 +6,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class fetchCustomerGroupsChain extends ActionChain {
 
     async run(context) {
-      const { $page } = context;
+      const { $page, $application } = context;
 
       $page.variables.isFetching = true;
 
       try {
-        const response = await Actions.callRest(context, {
-          endpoint: 'oc_masters/getCustomerGroups'
-        });
+        var ORDS_BASE = $application.variables.ordsBaseUrl;
+        const resp = await fetch(ORDS_BASE + '/oc/masters/customer-groups?nocache=' + Date.now(),
+          { credentials: 'include', headers: { 'Accept': 'application/json' } });
+        const response = { ok: resp.ok, status: resp.status, statusText: resp.statusText,
+          body: resp.ok ? await resp.json() : {} };
 
         if (response.ok) {
           var groups = response.body.items || [];

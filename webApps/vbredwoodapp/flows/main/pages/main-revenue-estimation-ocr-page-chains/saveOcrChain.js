@@ -3,14 +3,19 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   class saveOcrChain extends ActionChain {
 
     async run(context) {
       const { $page, $application } = context;
       var estimationId = $page.variables.estimationId;
-      var editOcrId    = $page.variables.editOcrId;
+      /* savingOcrId is stashed by the Save Line button at click time — editOcrId
+         alone is unreliable here because closing the dialog can reset it before
+         this chain runs, turning an edit into a duplicate insert. */
+      var editOcrId    = $page.variables.savingOcrId != null
+                           ? $page.variables.savingOcrId
+                           : $page.variables.editOcrId;
 
       /* Build months array: [{label: "JUN 26", amount: 1000}, ...] */
       var flatMonths = $page.variables.newOcr_flatMonths || [];
@@ -62,7 +67,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         $page.variables.addLineDialogOpen = false;
-        $page.variables.editOcrId = null;
+        $page.variables.editOcrId   = null;
+        $page.variables.savingOcrId = null;
 
         /* Recompute P&L so the KPI cards reflect the change */
         try {

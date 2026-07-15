@@ -148,6 +148,18 @@
       }
     },
 
+    "/oc/accrual/calendar/bulk": {
+      "post": {
+        "operationId": "upsertCalendarBulk",
+        "summary": "Create or update many calendar days in one request (datesCsv)",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CalendarBulkPayload" } } }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusResponse" } } } } }
+      }
+    },
+
     "/oc/accrual/timesheet/{projectId}/{year}/{month}": {
       "get": {
         "operationId": "getTimesheetHeaders",
@@ -244,6 +256,16 @@
       }
     },
 
+    "/oc/accrual/accruals/generate": {
+      "post": {
+        "operationId": "generateAccrual",
+        "summary": "Generate (upsert) an accrual header + per-resource lines from submitted timesheets for a project + month",
+        "x-vb": { "actionHint": "create" },
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateAccrualPayload" } } } },
+        "responses": { "200": { "description": "Generated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdResponse" } } } } }
+      }
+    },
+
     "/oc/accrual/accruals/{id}": {
       "get": {
         "operationId": "getAccrualById",
@@ -285,13 +307,54 @@
     "/oc/accrual/accruals/{id}/confirm": {
       "post": {
         "operationId": "confirmAccrual",
-        "summary": "Confirm revenue accrual (Draft -> Confirmed)",
+        "summary": "Confirm revenue accrual (Draft/Pending Confirmation -> Confirmed)",
         "x-vb": { "actionHint": "create" },
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
         ],
         "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmAccrualPayload" } } } },
         "responses": { "200": { "description": "Confirmed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/reconfirm": {
+      "post": {
+        "operationId": "reconfirmAccrual",
+        "summary": "Re-open a Confirmed accrual (Confirmed -> Pending Confirmation); records a version",
+        "x-vb": { "actionHint": "create" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReconfirmAccrualPayload" } } } },
+        "responses": { "200": { "description": "Reopened", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfirmResponse" } } } } }
+      }
+    },
+
+    "/oc/accrual/accruals/by-project/{projectId}": {
+      "get": {
+        "operationId": "getAccrualsByProject",
+        "summary": "List a project's accruals (newest period first)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Project accruals", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualByProjectCollection" } } } }
+        }
+      }
+    },
+
+    "/oc/accrual/accruals/{id}/versions": {
+      "get": {
+        "operationId": "getAccrualVersions",
+        "summary": "Version history for an accrual (newest first)",
+        "x-vb": { "actionHint": "getMany" },
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Version history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccrualVersionCollection" } } } }
+        }
       }
     },
 
@@ -339,7 +402,7 @@
     "schemas": {
 
       "IdResponse":     { "type": "object", "properties": { "allocationId": { "type": "integer" }, "accrualId": { "type": "integer" }, "tsHeaderId": { "type": "integer" }, "tsLineId": { "type": "integer" }, "error": { "type": "string" } } },
-      "StatusResponse": { "type": "object", "properties": { "status": { "type": "string" }, "error": { "type": "string" } } },
+      "StatusResponse": { "type": "object", "properties": { "status": { "type": "string" }, "count": { "type": "integer" }, "error": { "type": "string" } } },
       "ConfirmResponse":{ "type": "object", "properties": { "accrualId": { "type": "integer" }, "totalCalcRevenue": { "type": "number" }, "status": { "type": "string" }, "error": { "type": "string" } } },
 
       "ProjectHeaderItem": {
@@ -411,6 +474,15 @@
         "properties": {
           "customerId": { "type": "integer" }, "countryId": { "type": "integer" }, "opportunityId": { "type": "integer" },
           "calDate": { "type": "string" }, "isWorkday": { "type": "string" }, "description": { "type": "string" },
+          "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
+        }
+      },
+      "CalendarBulkPayload": {
+        "type": "object",
+        "properties": {
+          "customerId": { "type": "integer" }, "countryId": { "type": "integer" }, "opportunityId": { "type": "integer" },
+          "datesCsv": { "type": "string", "description": "Comma-separated ISO dates, e.g. 2026-06-01,2026-06-02" },
+          "isWorkday": { "type": "string" }, "description": { "type": "string" },
           "createdBy": { "type": "string" }, "updatedBy": { "type": "string" }
         }
       },
@@ -526,7 +598,29 @@
 
       "CreateAccrualPayload": { "type": "object", "properties": { "projectId": { "type": "integer" }, "periodYear": { "type": "integer" }, "periodMonth": { "type": "integer" }, "createdBy": { "type": "string" } } },
       "SaveAccrualPayload": { "type": "object", "properties": { "revenueSource": { "type": "string" }, "totalCalcRevenue": { "type": "number" }, "totalMilestoneRevenue": { "type": "number" }, "totalResources": { "type": "integer" }, "updatedBy": { "type": "string" } } },
-      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" } } }
+      "ConfirmAccrualPayload": { "type": "object", "properties": { "confirmedBy": { "type": "string" }, "revenueSource": { "type": "string" } } },
+      "ReconfirmAccrualPayload": { "type": "object", "properties": { "reopenedBy": { "type": "string" } } },
+      "AccrualVersionItem": {
+        "type": "object",
+        "properties": {
+          "version_id": { "type": "integer" }, "accrual_id": { "type": "integer" }, "version_no": { "type": "integer" },
+          "action": { "type": "string" }, "status": { "type": "string" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" },
+          "total_resources": { "type": "integer" }, "action_by": { "type": "string" }, "action_on": { "type": "string" }
+        }
+      },
+      "AccrualVersionCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualVersionItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } },
+      "AccrualByProjectItem": {
+        "type": "object",
+        "properties": {
+          "accrual_id": { "type": "integer" }, "accrual_number": { "type": "string" }, "project_number": { "type": "string" },
+          "period_year": { "type": "integer" }, "period_month": { "type": "integer" }, "period_label": { "type": "string" },
+          "revenue_model": { "type": "string" }, "currency_code": { "type": "string" }, "status": { "type": "string" },
+          "total_calc_revenue": { "type": "number" }, "total_milestone_revenue": { "type": "number" }, "total_resources": { "type": "integer" },
+          "confirmed_by": { "type": "string" }, "confirmed_on": { "type": "string" }
+        }
+      },
+      "AccrualByProjectCollection": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/AccrualByProjectItem" } }, "hasMore": { "type": "boolean" }, "count": { "type": "integer" } } }
 
     }
   }

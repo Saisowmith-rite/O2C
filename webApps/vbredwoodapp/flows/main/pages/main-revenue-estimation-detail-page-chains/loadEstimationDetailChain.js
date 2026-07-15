@@ -4,7 +4,7 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
        (ActionChain, Actions, ArrayDataProvider2) => {
   'use strict';
 
-  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   class loadEstimationDetailChain extends ActionChain {
 
@@ -16,10 +16,11 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
       $page.variables.isFetching = true;
 
       try {
-        var [response, rlsCountResp, ocrCountResp] = await Promise.all([
+        var [response, rlsCountResp, ocrCountResp, oppsResp] = await Promise.all([
           Actions.callRest(context, { endpoint: 'oc_estimation/getEstimationById', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines',       uriParams: { id: estimationId } }),
-          Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } })
+          Actions.callRest(context, { endpoint: 'oc_estimation/getOtherCosts',     uriParams: { id: estimationId } }),
+          Actions.callRest(context, { endpoint: 'oc_masters/listOpportunities' })
         ]);
 
         // 304 = Not Modified — VB offline-persistence can expose this raw;
@@ -57,6 +58,21 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         var rlsBody  = (rlsCountResp && rlsCountResp.ok) ? (rlsCountResp.body || {}) : {};
         var rlsLines = Array.isArray(rlsBody.items) ? rlsBody.items
                      : (Array.isArray(rlsBody) ? rlsBody : []);
+
+        /* Sync RC bill rates → stored oc_est_rls_line.bill_rate_per_hr before
+         * compute_pnl runs, so PNL reflects the current Rate Card rates. */
+        var rcIdForSync = src.rate_card_id || src.rateCardId || null;
+        if (rcIdForSync && (src.status || '') === 'Draft') {
+          try {
+            await fetch(ORDS_BASE + '/oc/ratecards/' + rcIdForSync + '/sync-rls-bill-rates', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ user: 'VBCS' })
+            });
+          } catch (syncErr) {
+            console.warn('[detailChain] sync-rls-bill-rates non-fatal:', syncErr && syncErr.message);
+          }
+        }
 
         /* Recompute PNL on load for Draft estimations so KPIs are always current
          * (RC milestone changes, RLS edits, etc. are reflected without a manual save). */
@@ -195,9 +211,31 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/ArrayDataProvider2'],
         $page.variables.estTransitionEndDate = src.transitionEndDate || src.transition_end_date || src.transition_end || '';
         $page.variables.estDurationMonths    = durMonths || 0;
         $page.variables.estStatus            = src.status            || '';
+        // Superseded (non-latest) versions are read-only: a newer copy exists.
+        $page.variables.estIsLatest          = (String(src.isLatest || src.is_latest || 'Y').toUpperCase() !== 'N');
         $page.variables.estTotalCost         = tcost;
         $page.variables.estGrossRevenue      = grev;
         $page.variables.estGrossMarginPct    = gmPct;
+
+        // Opportunity date range — bounds the editable project dates (input min/max)
+        // and backs the Save/Submit validation that estimation dates stay within the
+        // opportunity period. opportunity_name is globally unique, so match by name.
+        // Sourced from oc_masters/listOpportunities — the master feed carries the
+        // opportunity's own start/end dates (the oc_lov LOV does not on this
+        // instance). Absent/older opportunities simply leave the range blank.
+        try {
+          var oppsBody = (oppsResp && oppsResp.ok) ? (oppsResp.body || {}) : {};
+          if (typeof oppsBody === 'string') { try { oppsBody = JSON.parse(oppsBody); } catch (e) { oppsBody = {}; } }
+          var oppRows = Array.isArray(oppsBody.items) ? oppsBody.items
+                      : (Array.isArray(oppsBody) ? oppsBody : []);
+          var oppName = $page.variables.estOpportunityName || '';
+          var oppRow  = oppRows.find(function (o) { return (o.opportunity_name || '') === oppName; });
+          var d10     = function (v) { return v ? String(v).substring(0, 10) : ''; };
+          $page.variables.estOppStartDate = oppRow ? d10(oppRow.opportunity_start_date) : '';
+          $page.variables.estOppEndDate   = oppRow ? d10(oppRow.opportunity_end_date)   : '';
+        } catch (oppErr) {
+          console.warn('[detailChain] opportunity date lookup non-fatal:', oppErr && oppErr.message);
+        }
 
         // ── TYPED VARIABLE (deep KO sub-observables; isolated so any failure
         //    here cannot roll back the flat-variable assignments above) ─────────

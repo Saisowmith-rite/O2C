@@ -102,6 +102,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         await Actions.callChain(context, { chain: 'fetchCustomersChain' });
+        await Actions.callChain(context, { chain: 'fetchCustomerNamesChain' });
         await Actions.callChain(context, { chain: 'fetchCustomerAuditChain' });
 
       } catch (err) {

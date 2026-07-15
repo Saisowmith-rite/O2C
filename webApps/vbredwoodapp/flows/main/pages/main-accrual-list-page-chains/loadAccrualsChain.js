@@ -4,19 +4,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   'use strict';
 
   /**
-   * Loads the Accrual Confirmation List from ORDS (oc.accrual / V_OC_ACCRUAL_LIST)
-   * and maps the DB columns onto the row shape the screen already binds to.
+   * Loads the Accrual Confirmation List = ALL active projects from Project Master
+   * (oc.accrual / getAccrualProjects -> v_oc_project_header). Selecting a project
+   * opens its per-project accruals screen (Create Accrual + that project's
+   * accruals). DB columns are mapped onto the row shape the table binds to.
    *
-   *   DB column            -> UI attribute
-   *   project_number       -> project_id   (display + table key)
-   *   project_name         -> project_name
-   *   customer_name        -> client
-   *   opportunity_name     -> opportunity
-   *   contract_number      -> contract
-   *   currency_code        -> currency
-   *   revenue_model        -> model
-   *   status               -> status
-   *   accrual_id           -> accrual_id   (carried through for the detail page)
+   *   DB column         -> UI attribute
+   *   project_id        -> project_pk   (numeric PK; table key + navigation)
+   *   project_number    -> project_number (display)
+   *   project_name      -> project_name
+   *   customer_name     -> client
+   *   opportunity_name  -> opportunity
+   *   contract_id       -> contract
+   *   currency_code     -> currency
+   *   revenue_model     -> model
    *
    * Setting $page.variables.allAccruals fires buildAccrualFilterOptionsChain
    * via its onValueChanged binding, so the filter dropdowns rebuild from live data.
@@ -28,21 +29,20 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       try {
         const response = await Actions.callRest(context, {
-          endpoint: 'oc_accrual/getAccruals'
+          endpoint: 'oc_accrual/getAccrualProjects'
         });
 
         if (response.ok) {
           const rows = (response.body.items || []).map(function (r) {
             return {
-              project_id:   r.project_number,
-              project_name: r.project_name,
-              client:       r.customer_name,
-              opportunity:  r.opportunity_name,
-              contract:     r.contract_number,
-              currency:     r.currency_code,
-              model:        r.revenue_model,
-              status:       r.status,
-              accrual_id:   r.accrual_id
+              project_pk:     r.project_id,
+              project_number: r.project_number,
+              project_name:   r.project_name,
+              client:         r.customer_name,
+              opportunity:    r.opportunity_name,
+              contract:       r.contract_id,
+              currency:       r.currency_code,
+              model:          r.revenue_model
             };
           });
           $page.variables.accrualsADP.data = rows;

@@ -978,16 +978,6 @@ BEGIN
       JOIN oc_rc_vol_line_location loc ON loc.line_id = ol.line_id
      WHERE ol.rate_card_id = :id;
 
-  ELSIF l_src.revenue_model = 'Labor / T&M' THEN
-    INSERT INTO oc_rc_labor_line (
-      rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
-      country, uom, uom_bill_rate, bill_rate_per_hour,
-      effective_start_date, effective_end_date, created_by, created_on)
-    SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
-           country, uom, uom_bill_rate, bill_rate_per_hour,
-           effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
-      FROM oc_rc_labor_line WHERE rate_card_id = :id;
-
   ELSIF l_src.revenue_model = 'Capacity' THEN
     INSERT INTO oc_rc_milestone (
       rate_card_id, line_no, milestone_name, target_date,
@@ -1007,6 +997,24 @@ BEGIN
       FROM oc_rc_milestone WHERE rate_card_id = :id;
   END IF;
 
+  -- Labour rates exist on every model: primary lines on Labor / T&M cards,
+  -- Labour Rates tab on Volume / Capacity / Milestone cards — copy them
+  -- regardless of revenue model.
+  INSERT INTO oc_rc_labor_line (
+    rate_card_id, line_no, role_catalogue_id, role_name, band_grade,
+    country, uom, uom_bill_rate, bill_rate_per_hour,
+    effective_start_date, effective_end_date, created_by, created_on)
+  SELECT l_new, line_no, role_catalogue_id, role_name, band_grade,
+         country, uom, uom_bill_rate, bill_rate_per_hour,
+         effective_start_date, effective_end_date, l_user, SYSTIMESTAMP
+    FROM oc_rc_labor_line WHERE rate_card_id = :id;
+
+  -- Per-rate-card UOM billable-hours overrides feed the bill_rate_per_hour
+  -- derivation when labour lines are edited later — copy them with the card.
+  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by, created_on)
+  SELECT l_new, country, billable_hours, l_user, SYSTIMESTAMP
+    FROM oc_rc_uom_billable WHERE rate_card_id = :id;
+
   INSERT INTO oc_rate_card_approval (rate_card_id, action, prev_status, new_status, performed_by, comments)
   VALUES (l_new, 'Copy', NULL, 'Draft', l_user, 'Copied from rate_card_id=' || :id);
 
@@ -1019,6 +1027,30 @@ EXCEPTION WHEN OTHERS THEN
   HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
     ~');
+  COMMIT;
+END;
+/
+
+
+-- ── GET /oc/ratecards/:id/approvals — full approval trail for one card ──
+-- The Approval History page and rate card detail previously read the
+-- auto-REST /oc_rate_card_approvals/ collection (25-row pages, q filter);
+-- this returns the card's complete trail in one response.
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.ratecard', p_pattern=>':id/approvals');
+  ORDS.DEFINE_HANDLER(
+    p_module_name=>'oc.ratecard', p_pattern=>':id/approvals', p_method=>'GET',
+    p_source_type=>ORDS.source_type_collection_feed,
+    p_items_per_page=>0,
+    p_source=>q'[
+  SELECT approval_id, rate_card_id, action, prev_status, new_status,
+         performed_by,
+         TO_CHAR(performed_on,'YYYY-MM-DD"T"HH24:MI:SS') AS performed_on,
+         comments
+    FROM oc_rate_card_approval
+   WHERE rate_card_id = :id
+   ORDER BY performed_on, approval_id
+    ]');
   COMMIT;
 END;
 /
@@ -1466,27 +1498,34 @@ END;
 
 
 -- ── GET /oc/ratecards/:id/billable-hours ─────────────────────
--- getUomBillableHours: return billable-hours rows for the RC's UOM
+-- getUomBillableHours: per-RC billable hours (oc_rc_uom_billable)
+--
+-- 2026-07-11: this handler previously read from oc_billable_hours (a GLOBAL
+-- table keyed only by country+uom, shared across every rate card with the
+-- same UOM) instead of oc_rc_uom_billable (the rate-card-specific override
+-- table every other part of the app expects — see 08_ords_est_rc_bill_rate_lookup.sql,
+-- 07_ords_rc_labor_lines_sync.sql, 45_ords_recompute_labor_bill_rates.sql).
+-- Because ORDS.DEFINE_HANDLER replaces whichever handler ran last, if this
+-- file ran after cumulative_scripts/05_ords.sql's correct version, it silently
+-- put the wrong (global, non-RC-scoped) handler back in charge — one RC's
+-- saved hours would then overwrite every other RC's using the same UOM.
 BEGIN
   ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours');
   ORDS.DEFINE_HANDLER(
     p_module_name => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'GET',
     p_source_type => ORDS.source_type_collection_feed,
     p_source => q'[
-      SELECT bh.country, bh.billable_hours, bh.uom
-        FROM oc_billable_hours bh
-        JOIN oc_rate_card rc ON rc.uom = bh.uom
-       WHERE rc.rate_card_id = :id
-         AND bh.status = 'Active'
-         AND bh.effective_to IS NULL
-       ORDER BY bh.country
+      SELECT country, billable_hours
+        FROM oc_rc_uom_billable
+       WHERE rate_card_id = :id
+       ORDER BY country
     ]');
   COMMIT;
 END;
 /
 
 -- ── POST /oc/ratecards/:id/billable-hours ─────────────────────
--- saveUomBillableHours: upsert billable hours per country for the RC's UOM
+-- saveUomBillableHours: replace per-RC billable hours (oc_rc_uom_billable)
 BEGIN
   ORDS.DEFINE_HANDLER(
     p_module_name   => 'oc.ratecard', p_pattern => ':id/billable-hours', p_method => 'POST',
@@ -1495,37 +1534,24 @@ BEGIN
     p_source => q'~
 DECLARE
   l_body VARCHAR2(32767) := :body_text;
-  l_uom  VARCHAR2(30)    := JSON_VALUE(l_body, '$.uom');
+  l_user VARCHAR2(100)  := NVL(JSON_VALUE(l_body, '$.createdBy'), 'VBCS_USER');
 BEGIN
-  FOR e IN (
-    SELECT j.country, j.billable_hours
-      FROM JSON_TABLE(l_body, '$.entries[*]'
-        COLUMNS (
-          country        VARCHAR2(50)  PATH '$.country',
-          billable_hours NUMBER        PATH '$.billableHours'
-        )
-      ) j
-     WHERE j.country IS NOT NULL AND j.billable_hours > 0
-  ) LOOP
-    UPDATE oc_billable_hours
-       SET billable_hours = e.billable_hours,
-           updated_by     = 'VBCS_USER',
-           updated_on     = SYSTIMESTAMP
-     WHERE country      = e.country
-       AND uom          = l_uom
-       AND effective_to IS NULL
-       AND status       = 'Active';
+  DELETE FROM oc_rc_uom_billable WHERE rate_card_id = :id;
 
-    IF SQL%ROWCOUNT = 0 THEN
-      INSERT INTO oc_billable_hours
-        (country, uom, billable_hours, effective_from, status, created_by)
-      VALUES
-        (e.country, l_uom, e.billable_hours, SYSDATE, 'Active', 'VBCS_USER');
-    END IF;
-  END LOOP;
+  INSERT INTO oc_rc_uom_billable (rate_card_id, country, billable_hours, created_by)
+  SELECT :id, j.country, j.billable_hours, l_user
+    FROM JSON_TABLE(l_body, '$.entries[*]' COLUMNS (
+      country        VARCHAR2(50) PATH '$.country',
+      billable_hours NUMBER       PATH '$.billableHours'
+    )) j
+   WHERE j.country IS NOT NULL AND j.billable_hours > 0;
 
   COMMIT;
   HTP.P('{"status":"ok"}');
+EXCEPTION WHEN OTHERS THEN
+  ROLLBACK;
+  :status_code := 400;
+  HTP.P('{"error":"' || REPLACE(SQLERRM,'"','\"') || '"}');
 END;
 ~');
   COMMIT;

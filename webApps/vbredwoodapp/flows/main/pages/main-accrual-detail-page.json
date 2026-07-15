@@ -1,7 +1,13 @@
 {
   "description": "Accrual Detail — Revenue Accrual. Model-specific revenue confirmation (front-end seed data).",
   "variables": {
-    "projectName": { "type": "string", "defaultValue": "O2C Implementation Phase 1", "input": "fromCaller" },
+    "projectName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
+    "accrualId": { "type": "number", "defaultValue": null, "input": "fromCaller" },
+    "ad_accrualNumber": { "type": "string", "defaultValue": "" },
+    "ad_projPk": { "type": "number", "defaultValue": null, "input": "none" },
+    "ad_msTab": { "type": "string", "defaultValue": "timesheet", "input": "none" },
+    "ad_volTab": { "type": "string", "defaultValue": "tsheet", "input": "none" },
+    "ad_capTab": { "type": "string", "defaultValue": "cap_ts", "input": "none" },
     "AD_DATA": {
       "type": "object",
       "input": "none",
@@ -19,6 +25,8 @@
     "ad_currency":     { "type": "string", "defaultValue": "" },
     "ad_status":       { "type": "string", "defaultValue": "" },
     "ad_month":        { "type": "string", "defaultValue": "2026-06" },
+    "ad_periodYear":   { "type": "number", "defaultValue": null, "input": "none" },
+    "ad_periodMonth":  { "type": "number", "defaultValue": null, "input": "none" },
     "ad_model":        { "type": "string", "defaultValue": "" },
     "ad_modelKey":     { "type": "string", "defaultValue": "tm" },
     "ad_calcRev":      { "type": "string", "defaultValue": "" },
@@ -28,6 +36,8 @@
     "ad_accrualId":    { "type": "number", "defaultValue": null, "input": "none" },
     "ad_btgTotal":     { "type": "number", "defaultValue": null },
     "ad_btgToGo":      { "type": "number", "defaultValue": null },
+    "ad_estLiteStatus":   { "type": "string",  "defaultValue": "", "input": "none" },
+    "ad_estLiteApproved": { "type": "boolean", "defaultValue": false, "input": "none" },
 
     "tmRowsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -47,7 +57,16 @@
       "defaultValue": { "itemType": "capRowType", "keyAttributes": "emp_id", "data": [] }
     },
     "capTotalDisplay": { "type": "string", "defaultValue": "" },
-    "capRevSource": { "type": "string", "defaultValue": "time" },
+    "capRevSource": {
+      "type": "string", "defaultValue": "time",
+      "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
+    },
+    "adViewEmpId": { "type": "any", "defaultValue": null, "input": "none" },
+    "adViewEmp": { "type": "string", "defaultValue": "", "input": "none" },
+    "adViewTsTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "viewTimesheetChain" }] }
+    },
     "capRecalcTrigger": {
       "type": "number", "defaultValue": 0, "input": "none",
       "onValueChanged": { "chains": [{ "chain": "capRecalcChain" }] }
@@ -60,6 +79,7 @@
         "data": []
       }
     },
+    "msMilestones": { "type": "any", "defaultValue": [], "input": "none" },
     "msMilestonesADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -69,6 +89,14 @@
     },
     "msPmConfirm": { "type": "string", "defaultValue": "" },
 
+    "btgRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "any", "keyAttributes": "label",
+        "data": []
+      }
+    },
+
     "volRowsADP": {
       "type": "vb/ArrayDataProvider2",
       "defaultValue": {
@@ -77,6 +105,25 @@
       }
     },
     "volTotalDisplay": { "type": "string", "defaultValue": "" },
+    "adTsRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "adTsRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "ts_header_id", "data": [] }
+    },
+    "adTsTotalDisplay": { "type": "string", "defaultValue": "" },
+
+    "volGenRows": { "type": "any", "defaultValue": [], "input": "none" },
+    "volGenRowsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "any", "keyAttributes": "line_id", "data": [] }
+    },
+    "volGenTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenEstTotalDisplay": { "type": "string", "defaultValue": "" },
+    "volGenLoaded": { "type": "boolean", "defaultValue": false, "input": "none" },
+    "volGenRecalcTrigger": {
+      "type": "number", "defaultValue": 0, "input": "none",
+      "onValueChanged": { "chains": [{ "chain": "volGenRecalcChain" }] }
+    },
 
     "revSourceOptionsADP": {
       "type": "vb/ArrayDataProvider2",
@@ -87,33 +134,50 @@
           { "value": "milestone", "label": "Revenue from Milestone" }
         ]
       }
-    }
+    },
+    "accrualVersionsADP": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": { "itemType": "versionRowType", "keyAttributes": "version_id", "data": [] }
+    },
+    "ad_hasVersions": { "type": "boolean", "defaultValue": false },
+    "ad_lines": { "type": "any", "defaultValue": [], "input": "none" },
+    "ad_versions": { "type": "any", "defaultValue": [], "input": "none" }
   },
   "types": {
     "tmRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "country": "string", "rate_disp": "string", "calc_rev": "string" },
-    "capRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "role": "string", "rate": "number" },
+    "capRowType": { "line_id": "number", "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "total": "number", "role": "string", "rate": "number" },
     "msRowType": { "emp_id": "string", "emp": "string", "cap_type": "string", "cap_hrs": "number", "total_ts": "number", "billable": "number", "nonbill": "number", "role": "string", "rate_disp": "string", "pq_rev": "string" },
-    "msMileType": { "name": "string", "due": "string", "amount": "string", "billed": "string" },
+    "msMileType": { "milestone_id": "number", "name": "string", "due": "string", "amount": "string", "amount_num": "number", "billed": "string", "confirm_state": "string", "status_label": "string", "confirmArr": "any", "confirm_date": "string" },
     "volRowType": { "emp_id": "string", "emp": "string", "total_ts": "number", "billable": "number", "role": "string", "tier": "string", "eff_rate": "string", "vol_rev": "string" },
+    "versionRowType": { "version_id": "number", "version_no": "number", "action": "string", "status": "string", "revenue_disp": "string", "resources": "number", "action_by": "string", "action_on_disp": "string" },
     "lovOptionType": { "value": "string", "label": "string" }
   },
   "eventListeners": {
     "vbEnter": { "chains": [{ "chain": "adLoadChain" }] },
-    "goBack": { "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "accrualNavChain" }] },
-    "viewTimesheet": { "chains": [{ "parameters": { "page": "main-accrual-timesheet", "nav": "main-accrual-timesheet" }, "chain": "accrualNavChain" }] },
+    "goBack": { "chains": [{ "chain": "adBackChain" }] },
     "saveDraft": { "chains": [{ "chain": "adSaveDraftChain" }] },
-    "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] }
+    "confirmRevenue": { "chains": [{ "chain": "adConfirmChain" }] },
+    "reconfirmRevenue": { "chains": [{ "chain": "adReconfirmChain" }] },
+    "exportPdf": { "chains": [{ "chain": "adExportPdfChain" }] },
+    "openVersionHistory": { "chains": [{ "chain": "openVersionHistoryChain" }] }
   },
   "imports": {
     "components": {
       "oj-button": { "path": "ojs/ojbutton" },
       "oj-input-text": { "path": "ojs/ojinputtext" },
+      "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-input-number": { "path": "ojs/ojinputnumber" },
       "oj-radioset": { "path": "ojs/ojradioset" },
+      "oj-checkboxset": { "path": "ojs/ojcheckboxset" },
+      "oj-option": { "path": "ojs/ojoption" },
       "oj-option": { "path": "ojs/ojoption" },
       "oj-table": { "path": "ojs/ojtable" },
+      "oj-tab-bar": { "path": "ojs/ojtabbar" },
+      "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-if": { "path": "ojs/ojbindif" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },
+      "oj-form-layout": { "path": "ojs/ojformlayout" },
+      "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-sp-smart-search-page": { "path": "oj-sp/smart-search-page/loader" }
     }
   }
