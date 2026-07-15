@@ -47,13 +47,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return null;
       }
 
-      /* Inclusive month count — must match the app-wide duration convention used
-         elsewhere (e.g. loadEstimationDetailChain.js): 01-Jan → 31-Jan next year
-         is 13 months, not 12. Without the +1, a project just over a year
-         boundary (e.g. 13 months) rounds down to a single Year 1 instead of
-         spilling into Year 2. */
       function monthsBetween(from, to) {
-        return (to.year - from.year) * 12 + (to.month - from.month) + 1;
+        return (to.year - from.year) * 12 + (to.month - from.month);
       }
 
       var start = parseDate(startRaw);
@@ -66,7 +61,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         return;
       }
 
-      /* Number of months in each period (inclusive of both endpoints) */
+      /* Number of months in each period (exclusive end → no +1 so year boundary is clear) */
       var totalMonths  = monthsBetween(start, end);
       var transMonths  = (trans && trans.year >= start.year) ? monthsBetween(start, trans) : 0;
       var normalMonths = totalMonths - transMonths;

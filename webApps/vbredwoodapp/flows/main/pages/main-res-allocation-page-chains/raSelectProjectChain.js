@@ -42,57 +42,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.resourcesADP.data = [];
 
       try {
-        const [resResponse, corpRatesResponse] = await Promise.all([
-          Actions.callRest(context, {
-            endpoint: 'oc_accrual/getProjectResources',
-            uriParams: { id: p.projPk },
-            queryParams: { nocache: Date.now() }
-          }),
-          // Corporate Rate Master — source for the auto-populated Corp Cost/hr.
-          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
-        ]);
-
-        // Resolve the rate card: prefer the project FK, but project.rate_card_id is
-        // often null, so fall back to matching by client + opportunity (the same rule
-        // the estimation/volume pages use). Without this the labour lines — and hence
-        // the Client Role dropdown — never load.
-        var resolvedRcId = p.rcId;
-        if (!resolvedRcId) {
-          try {
-            var listResp = await Actions.callRest(context, {
-              endpoint: 'oc_ratecard/listRateCards', uriParams: {},
-              parameters: { client_name: p.client }
-            });
-            if (listResp.ok) {
-              var lb = listResp.body; if (typeof lb === 'string') { try { lb = JSON.parse(lb); } catch (e) { lb = {}; } }
-              var allRc = Array.isArray(lb.items) ? lb.items : (Array.isArray(lb) ? lb : []);
-              var clientL = (p.client || '').toLowerCase();
-              var oppL    = (p.opp || '').toLowerCase();
-              var byOpp = oppL ? allRc.filter(function (rc) {
-                return (rc.client_name || '').toLowerCase() === clientL &&
-                       (rc.opportunity_name || '').toLowerCase() === oppL;
-              }) : [];
-              var matched = byOpp.length ? byOpp[0]
-                : allRc.filter(function (rc) { return rc.status === 'Approved' && (rc.client_name || '').toLowerCase() === clientL; })[0]
-                || allRc.filter(function (rc) { return rc.status === 'Approved'; })[0]
-                || (allRc.length ? allRc[0] : null);
-              if (matched) resolvedRcId = matched.rate_card_id;
-            }
-          } catch (re) { /* leave resolvedRcId null; the empty-list branch below handles it */ }
-        }
-
-        var labourResponse = resolvedRcId ? await Actions.callRest(context, {
-          endpoint: 'oc_ratecard/getLabourLines',
-          uriParams: { id: resolvedRcId }
-        }) : null;
-
-        // Stash Corporate Rate Master rows for Corp Cost lookup in the Add dialog.
-        $page.variables.raCorpRatesRaw = (corpRatesResponse && corpRatesResponse.ok)
-          ? ((corpRatesResponse.body && corpRatesResponse.body.items) || [])
-          : [];
-
-        if (resResponse.ok) {
-          $page.variables.resourcesADP.data = (resResponse.body.items || []).map(function (r) {
+        const response = await Actions.callRest(context, {
+          endpoint: 'oc_accrual/getProjectResources',
+          uriParams: { id: p.projPk },
+          queryParams: { nocache: Date.now() }
+        });
+        if (response.ok) {
+          $page.variables.resourcesADP.data = (response.body.items || []).map(function (r) {
             return {
               res_id:      r.resource_number,
               alloc_pk:    r.allocation_id,
@@ -119,15 +75,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (labourResponse && labourResponse.ok) {
-          // Keep the raw labour lines (country + effective dates + bill rate) so the
-          // Add dialog can filter the Client Role list by country + allocation dates
-          // and auto-populate the bill rate. See raBuildRoleOptionsChain / raResolveRatesChain.
-          var labourLines = (labourResponse.body && labourResponse.body.items) || [];
-          $page.variables.raLabourLinesRaw = labourLines;
-
           var seen = {};
           var roleOpts = [];
-          labourLines.forEach(function (ll) {
+          (labourResponse.body.items || []).forEach(function (ll) {
             var name = ll.role_name || ll.catalogue_role_name || '';
             if (name && !seen[name]) {
               seen[name] = true;
@@ -136,14 +86,12 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           });
           $page.variables.roleOptionsADP.data = roleOpts;
         } else {
-          $page.variables.raLabourLinesRaw = [];
           $page.variables.roleOptionsADP.data = [];
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
         $page.variables.resourcesADP.data = [];
         $page.variables.roleOptionsADP.data = [];
-        $page.variables.raLabourLinesRaw = [];
       }
     }
   }

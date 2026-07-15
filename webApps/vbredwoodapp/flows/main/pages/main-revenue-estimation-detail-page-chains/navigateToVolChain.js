@@ -24,8 +24,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           estimationId:     estimationId,
           estimationNumber: estimationNumber || $page.variables.estEstimationNumber || '',
           estimationStatus: estimationStatus || $page.variables.estStatus || '',
-          estIsLatest:      ($page.variables.estIsLatest !== false),
-          versionNo:        (estimation && estimation.version_no) || '',
           clientName:       $page.variables.estClientName      || '',
           opportunityName:  $page.variables.estOpportunityName || '',
           revenueModel:     $page.variables.estRevenueModel    || '',
@@ -37,9 +35,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost:        totalCost      || 0,
           grossRevenue:     grossRevenue   || 0,
           grossMarginPct:   grossMarginPct || 0,
-          currencyCode:     currencyCode   || 'INR',
-          rateCardNumber:  $page.variables.estRateCardNumber  || '',
-          durationMonths:  $page.variables.estDurationMonths  || 0
+          currencyCode:     currencyCode   || 'INR'
         }
       });
     }

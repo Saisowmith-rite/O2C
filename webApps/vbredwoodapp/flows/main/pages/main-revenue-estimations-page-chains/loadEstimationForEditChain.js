@@ -63,9 +63,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.editEst_currency         = src.currencyCode     || src.currency_code      || null;
         $page.variables.editEst_contractNumber   = src.contractNumber   || src.contract_number    || '';
         $page.variables.editEst_startDate        = sd;
-        // Remember the start date as loaded, so updateEstimationChain can detect a
-        // postponement and re-anchor resources that were pinned to the old start.
-        $page.variables.editEst_origStartDate    = sd;
         $page.variables.editEst_endDate          = ed;
         $page.variables.editEst_transitionEndDate = td;
         // editEst_durationMonths is recomputed reactively by calculateEditDurationChain.

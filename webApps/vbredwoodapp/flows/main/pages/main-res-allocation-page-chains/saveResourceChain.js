@@ -26,23 +26,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!$page.functions.checkValidationGroup('resTracker')) {
         return;
       }
-      var allocStart = String(rec.alloc_start).substring(0, 10);
-      var allocEnd   = String(rec.alloc_end).substring(0, 10);
-      if (allocEnd < allocStart) {
+      if (String(rec.alloc_end).substring(0, 10) < String(rec.alloc_start).substring(0, 10)) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Validation',
           message: 'Allocation End Date must be on or after the Allocation Start Date.',
-          type: 'warning', displayMode: 'transient'
-        });
-        return;
-      }
-      // Allocation dates must fall within the project dates.
-      var projStart = String($page.variables.ra_start || '').substring(0, 10);
-      var projEnd   = String($page.variables.ra_end   || '').substring(0, 10);
-      if ((projStart && allocStart < projStart) || (projEnd && allocEnd > projEnd)) {
-        await Actions.fireNotificationEvent(context, {
-          summary: 'Validation',
-          message: 'Allocation dates must be within the project dates (' + projStart + ' to ' + projEnd + ').',
           type: 'warning', displayMode: 'transient'
         });
         return;

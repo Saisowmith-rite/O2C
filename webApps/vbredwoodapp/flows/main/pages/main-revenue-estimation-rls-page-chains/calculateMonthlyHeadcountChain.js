@@ -19,7 +19,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       function clear() {
         $page.variables.newRls_headcountYears    = [];
-        $page.variables.newRls_hcView            = [];
         $page.variables.newRls_hcYearOptions     = [];
         $page.variables.newRls_hcYearFilter      = '';
         $page.variables.newRls_hasHeadcount      = false;
@@ -59,13 +58,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           clear(); return;
         }
 
-        /* Build flat list of all months. The AUTO headcount is a whole number
-           (round(resCount × alloc% × proration)); a manual per-month override may be a
-           decimal (2 dp) and may be 0 — the override paths clamp to 0..cap below. */
+        /* Build flat list of all months */
         var months = [];
-        var cy = start.year, cm = start.month, mIdx = 0;
-        var capHc = resCount;   // cap = Resource Count (a manual override may go up to it)
-        $page.variables.newRls_resCountNum = capHc;   // cap for the editable HC inputs
+        var cy = start.year, cm = start.month;
 
         while (cy < end.year || (cy === end.year && cm <= end.month)) {
           var dim = daysInMonth(cy, cm);
@@ -81,22 +76,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             hc = resCount * (allocPct / 100);
           }
 
-          hc = Math.round(hc);
-          if (hc > capHc) hc = capHc;
-          if (hc < 1) hc = 1;
-          mIdx++;
+          hc = Math.round(hc * 100) / 100;
           var lbl = monthLabel(cy, cm);
 
           months.push({
             label:        lbl,
             field:        fieldName(lbl),
             year:         cy,
-            periodYear:   cy,
-            periodMonth:  cm,
-            monthIndex:   mIdx,
             value:        String(hc),
             hcRaw:        hc,
-            isOverride:   'N',
             isTransition: transEnd
               ? (cy < transEnd.year || (cy === transEnd.year && cm <= transEnd.month))
               : false
@@ -107,46 +95,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         }
 
         if (months.length === 0) { clear(); return; }
-
-        /* Overlay stored monthly-headcount overrides (is_override='Y') when editing an
-           existing line, so persisted values survive reload. Fetched once per line and
-           cached in newRls_ovrLineId / newRls_ovrMap. */
-        var editRow    = $page.variables.editRlsRow;
-        var editLineId = editRow && editRow.line_id;
-        if (editLineId) {
-          if ($page.variables.newRls_ovrLineId !== editLineId) {
-            var ovr = {};
-            try {
-              /* Cache-busted direct fetch — Actions.callRest returns a stale 304 from VB
-                 offline-persistence after a save, so reopening the dialog would show the
-                 pre-edit overrides. A unique ?nocache= forces a fresh read. */
-              var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
-              var mFetch = await fetch(ORDS_BASE + '/oc/estimations/' + $page.variables.estimationId + '/rls/' + editLineId + '/monthly?nocache=' + Date.now(),
-                { credentials: 'include', headers: { 'Accept': 'application/json' } });
-              var mBody = mFetch.ok ? await mFetch.json() : null;
-              if (mBody) {
-                ((mBody.items) || []).forEach(function (row) {
-                  if (String(row.is_override) === 'Y') {
-                    ovr[Number(row.period_year) + '-' + Number(row.period_month)] = Number(row.headcount) || 0;
-                  }
-                });
-              }
-            } catch (e) { /* no overrides available */ }
-            $page.variables.newRls_ovrMap    = ovr;
-            $page.variables.newRls_ovrLineId = editLineId;
-          }
-          var ovrMap = $page.variables.newRls_ovrMap || {};
-          months.forEach(function (m) {
-            var k = m.periodYear + '-' + m.periodMonth;
-            if (Object.prototype.hasOwnProperty.call(ovrMap, k)) {
-              var v = Math.round(ovrMap[k] * 100) / 100; if (v > capHc) v = capHc; if (v < 0) v = 0;
-              m.value = String(v); m.hcRaw = v; m.isOverride = 'Y';
-            }
-          });
-        } else {
-          $page.variables.newRls_ovrLineId = null;
-          $page.variables.newRls_ovrMap    = {};
-        }
 
         /* Group into year bands */
         var transMonths  = transEnd ? months.filter(function(m) { return m.isTransition;  }) : [];
@@ -199,9 +147,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             revenue:      fmt(bandRev),
             firstOpen:    gi === 0,
             months: yg.months.map(function(m, mi) {
-              return { monthId: groupId + '_m' + mi, label: m.label, value: m.value,
-                       periodYear: m.periodYear, periodMonth: m.periodMonth,
-                       monthIndex: m.monthIndex, isOverride: m.isOverride || 'N' };
+              return { monthId: groupId + '_m' + mi, label: m.label, value: m.value };
             })
           };
         });
@@ -223,9 +169,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.newRls_totalCost    = fmt(totalCost);
         $page.variables.newRls_totalRevenue = fmt(totalRevenue);
-
-        /* Build the editable view (page-variable array) for the selected year. */
-        await Actions.callChain(context, { chain: 'buildHcViewChain' });
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

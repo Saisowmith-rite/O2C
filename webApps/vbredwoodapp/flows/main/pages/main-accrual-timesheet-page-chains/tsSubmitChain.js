@@ -6,9 +6,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   /**
    * Submits the timesheet: persists each row's hours and flips status to
    * Submitted via ORDS (PUT timesheet/header/:id). Rows without a server-side
-   * header (no ts_header_id) are skipped. Accruals are NOT created here — they
-   * are created explicitly from the Accrual Confirmation screen (Create Accrual),
-   * which pulls these submitted timesheets for the chosen period.
+   * header (no ts_header_id) are skipped.
    */
   class tsSubmitChain extends ActionChain {
 

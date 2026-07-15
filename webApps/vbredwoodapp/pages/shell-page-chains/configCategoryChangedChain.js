@@ -19,12 +19,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         var subPage = sub === 'customers' ? 'main-customer-list' : 'main-customer-groups';
         await Actions.navigateToFlow(context, { flow: 'main', page: subPage });
       } else if (cat === 'catalogue') {
-        // Default to Item Grouping when Catalogue is first selected (menu order:
-        // Item Grouping, Units, Items).
-        var sub = $page.variables.catalogueSubPage || 'itemGrouping';
+        // Default to Items when Catalogue is first selected
+        var sub = $page.variables.catalogueSubPage || 'items';
         $page.variables.catalogueSubPage = sub;
-        var catMap = { itemGrouping: 'main-item-grouping', units: 'main-units', items: 'main-items' };
-        await Actions.navigateToFlow(context, { flow: 'main', page: catMap[sub] || 'main-item-grouping' });
+        var subPage = sub === 'units' ? 'main-units' : 'main-items';
+        await Actions.navigateToFlow(context, { flow: 'main', page: subPage });
       } else {
         var pageMap = {
           country:          'main-country',

@@ -6,17 +6,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
   class fetchCustomersChain extends ActionChain {
 
     async run(context) {
-      const { $page, $application } = context;
+      const { $page } = context;
 
       try {
-        // Read via the custom oc.masters GET handler (p_items_per_page => 0) so
-        // ALL customers come back in one response — not the 25-row auto-REST page.
-        // nocache: unique URL per fetch (avoids stale browser/offline cache).
-        var ORDS_BASE = $application.variables.ordsBaseUrl;
-        const resp = await fetch(ORDS_BASE + '/oc/masters/customers?nocache=' + Date.now(),
-          { credentials: 'include', headers: { 'Accept': 'application/json' } });
-        const response = { ok: resp.ok, status: resp.status, statusText: resp.statusText,
-          body: resp.ok ? await resp.json() : {} };
+        // nocache cache-buster: unique URL per fetch so the deleted/created row
+        // is never served from the browser / offline-persistence cache.
+        const response = await Actions.callRest(context, {
+          endpoint: 'oc_masters/getCustomers',
+          uriParams: { nocache: Date.now() }
+        });
 
         if (response.ok) {
           var customers = response.body.items || [];

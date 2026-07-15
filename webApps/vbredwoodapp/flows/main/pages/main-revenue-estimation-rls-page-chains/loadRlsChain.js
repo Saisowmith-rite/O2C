@@ -13,31 +13,17 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.isFetching = true;
 
       try {
-        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
+        var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_uat';
 
-        var [response, rolesResp, rcRolesJson, ratesResp, cfResp] = await Promise.all([
-          /* Read RLS lines via a cache-busted direct fetch. Actions.callRest goes through VB
-             offline-persistence, which returns a STALE 304 right after a save — so the reloaded
-             table + monthly summary would show the pre-edit numbers ("reload shows old value").
-             A unique ?nocache= forces a fresh read (same pattern as fetchCustomersChain). */
-          fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
-            { credentials: 'include', headers: { 'Accept': 'application/json' } })
-            .then(function (r) { return r.json().then(
-              function (j) { return { ok: r.ok, status: r.status, body: j }; },
-              function ()  { return { ok: r.ok, status: r.status, body: null }; }); })
-            .catch(function (e) { return { ok: false, status: 0, body: { error: (e && e.message) || 'network error' } }; }),
+        var [response, rolesResp, rcRolesJson, ratesResp] = await Promise.all([
+          Actions.callRest(context, { endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId } }),
           Actions.callRest(context, { endpoint: 'oc_estimation/getCorpRoles' }),
           fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rc-client-roles',
             { credentials: 'include', headers: { 'Accept': 'application/json' } })
             .then(function(r) { return r.ok ? r.json() : null; })
             .catch(function() { return null; }),
-          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' }),
-          /* Conversion rates for Corp Rate Master → Rate Card currency conversion in
-             the Add Resource modal — same table the Conversion Factor admin page uses. */
-          Actions.callRest(context, { endpoint: 'oc_masters/getConversionFactors' })
+          Actions.callRest(context, { endpoint: 'oc_corp_master/listCorpRates' })
         ]);
-
-        $page.variables.conversionFactorsRaw = (cfResp.ok && cfResp.body && cfResp.body.items) || [];
 
         var roleMap = {};
         if (rolesResp.ok) {
@@ -48,22 +34,13 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* Build clientRoleOptions from RC labour lines (filtered to this estimation's
            rate card) so the dropdown only shows roles actually on the rate card.
-           Falls back to all corp roles when the RC has no labour lines yet.
-           The raw rows (incl. country + effective dates per labour line) are kept in
-           rcClientRolesRaw so buildClientRoleOptionsChain can re-filter the dropdown by
-           the selected Country and effective date window. */
+           Falls back to all corp roles when the RC has no labour lines yet. */
         var rcRoles = (rcRolesJson && rcRolesJson.items) || [];
         var roleSource = rcRoles.length > 0
           ? rcRoles
           : (rolesResp.ok ? ((rolesResp.body && rolesResp.body.items) || []) : []);
-        $page.variables.rcClientRolesRaw = roleSource;
-
-        /* Base (unfiltered) option list — deduped by role id + label. */
-        var seenRole = {}, roleOpts = [];
-        roleSource.forEach(function(r) {
-          var label = r.role_name + (r.grade ? ' (' + r.grade + ')' : '');
-          var key   = r.role_id + '|' + label;
-          if (!seenRole[key]) { seenRole[key] = true; roleOpts.push({ value: r.role_id, label: label }); }
+        var roleOpts = roleSource.map(function(r) {
+          return { value: r.role_id, label: r.role_name + (r.grade ? ' (' + r.grade + ')' : '') };
         });
         roleOpts.sort(function(a, b) { return a.label.localeCompare(b.label); });
         $page.variables.clientRoleOptions.data = roleOpts;
@@ -131,19 +108,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var lrEnd   = lr.effective_end_date   || '9999-12-31';
               if (today >= lrStart && today <= lrEnd) { liveMatch = lr; break; }
             }
-            /* Fallback: match by role_name when role_id was saved from oc_role_catalogue
-               (wrong ID space) and the primary match found nothing. */
-            if (!liveMatch && item.role_name) {
-              for (var lri2 = 0; lri2 < liveRates.length; lri2++) {
-                var lr2 = liveRates[lri2];
-                if (!lr2.role_name || lr2.role_name !== item.role_name) continue;
-                if (lr2.country_id != item.country_id)                  continue;
-                if (rlsCurrency && lr2.currency_code !== rlsCurrency)    continue;
-                var lr2Start = lr2.effective_start_date || '0000-01-01';
-                var lr2End   = lr2.effective_end_date   || '9999-12-31';
-                if (today >= lr2Start && today <= lr2End) { liveMatch = lr2; break; }
-              }
-            }
             if (liveMatch) {
               if (liveMatch.cost_per_hr    != null) item.corp_rate_per_hr    = Math.round(liveMatch.cost_per_hr    * 100) / 100;
               if (liveMatch.cost_per_month != null) item.live_cost_per_month = Math.round(liveMatch.cost_per_month * 100) / 100;
@@ -158,60 +122,9 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         $page.variables.rlsADP.data = items;
 
-        /* Stored monthly-headcount OVERRIDES per line (is_override='Y') so the Monthly
-           Headcount summary reflects manual edits, not just resource_count × alloc%. */
-        var ovrByLine = {};
-        try {
-          var ovrResults = await Promise.all(items.map(function (it) {
-            if (it.line_id == null) return Promise.resolve(null);
-            /* Cache-busted fetch (see the getRlsLines note above): offline-persistence would
-               otherwise serve a stale override map, so the summary would ignore just-saved edits. */
-            return fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls/' + it.line_id + '/monthly?nocache=' + Date.now(),
-                { credentials: 'include', headers: { 'Accept': 'application/json' } })
-              .then(function (r) { return r.ok
-                ? r.json().then(function (j) { return { lineId: it.line_id, resp: { ok: true, body: j } }; })
-                : { lineId: it.line_id, resp: { ok: false } }; })
-              .catch(function () { return null; });
-          }));
-          ovrResults.forEach(function (o) {
-            if (o && o.resp && o.resp.ok) {
-              var map = {};
-              ((o.resp.body && o.resp.body.items) || []).forEach(function (row) {
-                if (String(row.is_override) === 'Y') {
-                  map[Number(row.period_year) + '-' + Number(row.period_month)] = Number(row.headcount) || 0;
-                }
-              });
-              ovrByLine[o.lineId] = map;
-            }
-          });
-        } catch (e) { /* summary falls back to computed HC */ }
-
-        /* Smart-search filter options — distinct values pulled straight from the loaded
-           rows so each filter's selected value matches the row field exactly. */
-        (function buildRlsFilterOptions() {
-          function distinct(field) {
-            var seen = {}, out = [];
-            items.forEach(function(it) {
-              var v = it[field];
-              if (v == null || v === '') { return; }
-              v = String(v);
-              if (!seen[v]) { seen[v] = true; out.push({ value: v, label: v }); }
-            });
-            out.sort(function(a, b) { return a.label.localeCompare(b.label); });
-            return out;
-          }
-          $page.variables.roleNameFilterADP.data   = distinct('role_name');
-          $page.variables.gradeFilterADP.data      = distinct('grade');
-          $page.variables.clientRoleFilterADP.data = distinct('client_role_name');
-          $page.variables.countryFilterADP.data    = distinct('country_name');
-          $page.variables.cityFilterADP.data       = distinct('city');
-        })();
-
-        /* KPI totals — use the AUTHORITATIVE P&L (oc_est_pnl_monthly) so the
-           Total Cost / Gross Revenue / Gross Margin cards match the Estimation
-           Detail and every other screen (which all read the P&L). The local
-           per-line estimate is kept only as a fallback for when the P&L hasn't
-           been computed yet (so the cards still show something immediately). */
+        /* KPI totals computed directly from loaded RLS lines so they update
+           immediately on every add/edit/delete without waiting for compute_pnl.
+           Financial Summary uses oc_est_pnl_monthly as the authoritative source. */
         var totalCost = 0, totalRevenue = 0;
         items.forEach(function(item) {
           var start  = item.eff_start_date ? new Date(item.eff_start_date) : null;
@@ -226,35 +139,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           totalCost    += (item.corp_rate_per_hr || 0) * count * hrsPerMonth * allocFactor * months;
           totalRevenue += (item.bill_rate_per_hr || 0) * count * hrsPerMonth * utilFactor  * months;
         });
-        var kCost = Math.round(totalCost    * 100) / 100;
-        var kRev  = Math.round(totalRevenue * 100) / 100;
-        var kPct  = totalRevenue > 0 ? Math.round(((totalRevenue - totalCost) / totalRevenue * 100) * 100) / 100 : 0;
-
-        try {
-          /* Cache-busted like the RLS + monthly fetches above. Without ?nocache= the
-             browser served a stale P&L right after a save, so the KPI cards (Total Cost /
-             Gross Revenue / Gross Margin) kept the pre-edit numbers and only refreshed
-             after navigating away and back. compute_pnl has already run by now (saveRls
-             awaits saveEstimation before calling this chain), so a fresh read is correct. */
-          var pnlFetch = await fetch(
-            ORDS_BASE + '/oc/estimations/' + estimationId + '/pnl?nocache=' + Date.now(),
-            { credentials: 'include', headers: { 'Accept': 'application/json' } }
-          );
-          if (pnlFetch.ok) {
-            var pnlJson = await pnlFetch.json();
-            var pnlRows = Array.isArray(pnlJson.items) ? pnlJson.items : [];
-            if (pnlRows.length > 0) {
-              kRev  = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_revenue) || 0); }, 0) * 100) / 100;
-              kCost = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.total_cost)    || 0); }, 0) * 100) / 100;
-              var kGm = Math.round(pnlRows.reduce(function(s, r) { return s + (Number(r.gross_margin)  || 0); }, 0) * 100) / 100;
-              kPct  = kRev !== 0 ? Math.round((kGm / kRev) * 10000) / 100 : 0;
-            }
-          }
-        } catch (pnlErr) { /* keep the local estimate as fallback */ }
-
-        $page.variables.totalCost      = kCost;
-        $page.variables.grossRevenue   = kRev;
-        $page.variables.grossMarginPct = kPct;
+        var grossMarginPct = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue * 100) : 0;
+        $page.variables.totalCost      = Math.round(totalCost    * 100) / 100;
+        $page.variables.grossRevenue   = Math.round(totalRevenue * 100) / 100;
+        $page.variables.grossMarginPct = Math.round(grossMarginPct * 100) / 100;
 
         /* Build monthly summary from loaded items (computed on frontend) */
         var monthNames = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -300,11 +188,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             var oE   = iEnd   < mE ? iEnd   : mE;
             var days = Math.round((oE - oS) / 86400000) + 1;
             var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
-            /* Manual monthly-headcount override wins over the computed value. */
-            var lineOvr = ovrByLine[item.line_id];
-            if (lineOvr && Object.prototype.hasOwnProperty.call(lineOvr, m.year + '-' + m.month)) {
-              hc = Number(lineOvr[m.year + '-' + m.month]) || 0;
-            }
             row[m.field] = Math.round(((Number(row[m.field]) || 0) + hc) * 100) / 100;
           });
         });
@@ -318,27 +201,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         var cols = [{ headerText: 'Role', field: 'row_label', width: '200px', frozenEdge: 'start' }];
         monthCols.forEach(function(m) {
-          cols.push({ headerText: m.label, field: m.field, width: '90px', year: m.year });
+          cols.push({ headerText: m.label, field: m.field, width: '90px' });
         });
         $page.variables.monthlySummaryColumns = cols;
         $page.variables.monthlySummaryADP.data = monthly;
-
-        /* Year filter dropdown for the summary table — lets the user narrow the
-           (potentially many-month, multi-year) column list down to one year at a time
-           instead of scrolling through every month. */
-        var summaryYears = [], seenSummaryYears = {};
-        monthCols.forEach(function(m) {
-          if (!seenSummaryYears[m.year]) { seenSummaryYears[m.year] = true; summaryYears.push(m.year); }
-        });
-        summaryYears.sort();
-        var summaryYearOpts = [{ value: 'all', label: 'All Years' }];
-        summaryYears.forEach(function(y) { summaryYearOpts.push({ value: String(y), label: String(y) }); });
-        $page.variables.monthlySummaryYearOptions.data = summaryYearOpts;
-        if (summaryYears.length > 0 &&
-            $page.variables.monthlySummaryYearFilter !== 'all' &&
-            summaryYears.indexOf(Number($page.variables.monthlySummaryYearFilter)) < 0) {
-          $page.variables.monthlySummaryYearFilter = 'all';
-        }
 
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

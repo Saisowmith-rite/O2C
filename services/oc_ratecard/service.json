@@ -284,13 +284,15 @@
       }
     },
 
-    "/oc/ratecards/{id}/approvals": {
+    "/oc_rate_card_approvals/": {
       "get": {
         "operationId": "getRateCardApprovals",
-        "summary": "Rate card approval audit trail (module endpoint, items_per_page 0 — full trail for one card)",
+        "summary": "Rate card approval audit trail (auto-REST)",
         "x-vb": { "actionHint": "getMany" },
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          { "name": "q",      "in": "query", "schema": { "type": "string" }, "description": "ORDS filter, e.g. {\"rate_card_id\":1}" },
+          { "name": "limit",  "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
         ],
         "responses": {
           "200": {

@@ -1,36 +1,6 @@
 {
   "description": "Resource Loading Sheet smart search configuration",
   "filters": {
-    "RoleNameFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Role Name",
-      "options": {
-        "field": "role_name",
-        "optionsData": "[[ $search.filters.RoleNameFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.RoleNameFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
-    "GradeFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Grade",
-      "options": {
-        "field": "grade",
-        "optionsData": "[[ $search.filters.GradeFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.GradeFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
-    "ResourceTypeFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Resource Type",
-      "options": {
-        "field": "resource_type",
-        "optionsData": "[[ $search.filters.ResourceTypeFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.ResourceTypeFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
     "BillingStatusFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
       "label": "Billing Status",
@@ -41,33 +11,13 @@
       },
       "data": {}
     },
-    "ClientRoleFilter": {
+    "ResourceTypeFilter": {
       "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Client Role",
+      "label": "Resource Type",
       "options": {
-        "field": "client_role_name",
-        "optionsData": "[[ $search.filters.ClientRoleFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.ClientRoleFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
-    "CountryFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "Country",
-      "options": {
-        "field": "country_name",
-        "optionsData": "[[ $search.filters.CountryFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.CountryFilter.options.optionsKeys ]]"
-      },
-      "data": {}
-    },
-    "CityFilter": {
-      "type": "oj-sp/smart-search/default-filters/SelectSingleFilter",
-      "label": "City",
-      "options": {
-        "field": "city",
-        "optionsData": "[[ $search.filters.CityFilter.options.optionsData ]]",
-        "optionsKeys": "[[ $search.filters.CityFilter.options.optionsKeys ]]"
+        "field": "resource_type",
+        "optionsData": "[[ $search.filters.ResourceTypeFilter.options.optionsData ]]",
+        "optionsKeys": "[[ $search.filters.ResourceTypeFilter.options.optionsKeys ]]"
       },
       "data": {}
     }

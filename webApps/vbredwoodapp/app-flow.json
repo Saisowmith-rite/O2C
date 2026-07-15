@@ -761,16 +761,6 @@
       "type": "string",
       "defaultValue": ""
     },
-    "tsBackOrigin": {
-      "type": "string",
-      "defaultValue": "",
-      "description": "Where the Timesheet page was opened from — 'list' (Timesheet projects list) or 'accrual' (View Timesheet on an accrual). Drives the Timesheet Back destination."
-    },
-    "tsBackAccrualId": {
-      "type": "number",
-      "defaultValue": null,
-      "description": "When the Timesheet was opened from an accrual (tsBackOrigin='accrual'), the accrual id to return to so Back lands on that Accrual Detail page."
-    },
     "activeNav": {
       "type": "string",
       "defaultValue": "main-start"
@@ -794,21 +784,6 @@
     "sessionToken": {
       "type": "string",
       "defaultValue": ""
-    },
-    "estLiteRecords": {
-      "type": "any",
-      "defaultValue": [],
-      "description": "Estimation Lite records (Phase A in-memory store; replaced by ORDS in Phase B)."
-    },
-    "estLiteEditId": {
-      "type": "string",
-      "defaultValue": "",
-      "description": "Estimation Lite ref the detail page should open; empty = new."
-    },
-    "ordsBaseUrl": {
-      "type": "string",
-      "defaultValue": "https://ords-sit.rite.digital/ords/o2c_dev",
-      "description": "ORDS base for direct fetches to endpoints not yet in the VB service catalog. Single place to change per environment; prefer a registered service + callRest where possible."
     },
     "appDateFormat": {
       "type": "string",

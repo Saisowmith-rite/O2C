@@ -9,11 +9,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       if (!rateCardId) return;
 
       // Opening a rate card from the list is not an estimation context — clear any
-      // stale "Back to Estimation" marker so it doesn't show on this card. Also drop
-      // a leftover UOM-billable blob from a previously edited card; it is not keyed
-      // by rateCardId and would otherwise be injected into this card's entries.
+      // stale "Back to Estimation" marker so it doesn't show on this card.
       try { sessionStorage.removeItem('rcReturnEstimation'); } catch (e) { /* no-op */ }
-      try { sessionStorage.removeItem('rcUomBillableDraft'); } catch (e) { /* no-op */ }
 
       await Actions.navigateToPage(context, {
         page: 'main-rc-detail',

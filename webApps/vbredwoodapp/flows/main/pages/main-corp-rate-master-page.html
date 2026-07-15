@@ -69,10 +69,10 @@
               {"headerText":"Grade","field":"grade","width":"6%"},
               {"headerText":"Country","field":"country_name","width":"9%"},
               {"headerText":"Currency","field":"currency_code","width":"8%"},
-              {"headerText":"Cost/Month","field":"cost_per_month","width":"9%","sortable":"disabled","template":"costMonthTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
-              {"headerText":"Cost/hr","field":"cost_per_hr","width":"7%","sortable":"disabled","template":"costHrTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
-              {"headerText":"Margin %","field":"margin_pct","width":"7%","sortable":"disabled","template":"marginTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
-              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"8%","sortable":"disabled","template":"revHrTemplate","headerClassName":"pnl-val-hdr","className":"pnl-val-cell"},
+              {"headerText":"Cost/Month","field":"cost_per_month","width":"9%","sortable":"disabled","template":"costMonthTemplate"},
+              {"headerText":"Cost/hr","field":"cost_per_hr","width":"7%","sortable":"disabled","template":"costHrTemplate"},
+              {"headerText":"Margin %","field":"margin_pct","width":"7%","sortable":"disabled","template":"marginTemplate"},
+              {"headerText":"Revenue/hr","field":"revenue_rate_per_hr","width":"8%","sortable":"disabled","template":"revHrTemplate"},
               {"headerText":"Eff. Start","field":"effective_start_date","width":"8%"},
               {"headerText":"Eff. End","field":"effective_end_date","width":"8%"},
               {"headerText":"Status","template":"statusToggleTemplate","width":"7%","sortable":"disabled"},
@@ -81,22 +81,22 @@
             style="width:100%; min-width:1150px;">
 
             <template slot="costMonthTemplate" data-oj-as="cell">
-              <span>
+              <span style="text-align:right; display:block;">
                 <oj-bind-text value="[[ (cell.row.cost_per_month || 0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0}) ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="costHrTemplate" data-oj-as="cell">
-              <span>
+              <span style="text-align:right; display:block;">
                 <oj-bind-text value="[[ (cell.row.cost_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="marginTemplate" data-oj-as="cell">
-              <span>
+              <span style="text-align:right; display:block;">
                 <oj-bind-text value="[[ (cell.row.margin_pct || 0).toFixed(1) + '%' ]]"></oj-bind-text>
               </span>
             </template>
             <template slot="revHrTemplate" data-oj-as="cell">
-              <span>
+              <span style="text-align:right; display:block;">
                 <oj-bind-text value="[[ (cell.row.revenue_rate_per_hr || 0).toFixed(2) ]]"></oj-bind-text>
               </span>
             </template>
@@ -173,11 +173,11 @@
 <!-- Add / Edit Corp Rate Dialog -->
 <oj-dialog drag-affordance="title-bar" id="addCorpRateDialog"
            dialog-title="[[ $variables.editingRateId ? 'Edit Corporate Rate' : 'Add Corporate Rate' ]]"
-           cancel-behavior="icon" style="min-width:600px;">
+           cancel-behavior="icon" style="min-width:540px;">
   <div slot="body">
 
     <oj-validation-group id="rateTracker" valid="{{ $variables.rateTrackerValid }}">
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+    <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Role *"
                         data="[[ $variables.corpRolesLovADP ]]"
                         value="{{ $variables.newRateRecord.role_id }}"
@@ -192,7 +192,7 @@
                      placeholder="Auto from Role"></oj-input-text>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
       <oj-select-single label-hint="Country *"
                         data="[[ $variables.countriesLovADP ]]"
                         value="{{ $variables.newRateRecord.country_id }}"
@@ -205,7 +205,7 @@
                      required translations.required.message-detail="Currency Code is required." placeholder="e.g. INR" maxlength="10"></oj-input-text>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
       <oj-input-number label-hint="Cost Rate / Month *"
                        value="{{ $variables.newRateRecord.cost_per_month }}"
                        required min="0"
@@ -218,11 +218,10 @@
                        placeholder="costPerMonth ÷ 168"></oj-input-number>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
-      <oj-input-number label-hint="Margin % *"
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-input-number label-hint="Margin %"
                        value="{{ $variables.newRateRecord.margin_pct }}"
-                       required min="0" max="100"
-                       translations.required.message-detail="Margin % is required."
+                       min="0" max="100"
                        on-value-changed="[[$listeners.onMarginChanged]]"
                        placeholder="e.g. 30"></oj-input-number>
       <oj-input-number label-hint="Revenue Rate / hr (auto)"
@@ -231,14 +230,13 @@
                        placeholder="costPerHr × (1 + margin%)"></oj-input-number>
     </oj-form-layout>
 
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form" style="margin-top:4px;">
-      <oj-input-date label-hint="Effective Start Date *"
+    <oj-form-layout max-columns="2" label-edge="top" style="margin-top:4px;">
+      <oj-input-date label-hint="Effective Start Date"
                      value="{{ $variables.newRateRecord.effective_start_date }}"
                      required translations.required.message-detail="Effective Start Date is required." placeholder="YYYY-MM-DD"></oj-input-date>
-      <oj-input-date label-hint="Effective End Date *"
+      <oj-input-date label-hint="Effective End Date"
                      value="{{ $variables.newRateRecord.effective_end_date }}"
-                     required translations.required.message-detail="Effective End Date is required."
-                     placeholder="YYYY-MM-DD"></oj-input-date>
+                     placeholder="YYYY-MM-DD (optional)"></oj-input-date>
     </oj-form-layout>
 
     </oj-validation-group>

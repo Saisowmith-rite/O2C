@@ -39,29 +39,29 @@
       <div style="padding:14px 18px 10px; border-bottom:1px solid var(--rw-border); display:flex; align-items:center;">
         <h2 style="margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--rw-slate);">Projects</h2>
       </div>
-      <div class="tbl-wrap" style="overflow-x:auto;">
+      <div class="tbl-wrap">
         <oj-table id="projectsTable" aria-label="Projects" data="[[ $variables.projectsDPV.instance ]]"
-          style="width:100%; min-width:1790px;"
+          layout="fixed" style="width:100%;"
           columns='[
-            {"headerText":"Client","field":"client","width":"120px"},
-            {"headerText":"Opportunity","field":"opportunity","width":"160px"},
-            {"headerText":"Revenue Model","template":"modelTmpl","width":"140px","sortable":"disabled"},
-            {"headerText":"Project Name","field":"project_name","width":"200px"},
-            {"headerText":"Project Code","field":"project_id","width":"150px"},
-            {"headerText":"Project Start Date","template":"startTmpl","width":"185px"},
-            {"headerText":"Project End Date","template":"endTmpl","width":"185px"},
-            {"headerText":"Contract ID","field":"contract_id","width":"160px"},
-            {"headerText":"Currency","field":"currency","width":"130px"},
-            {"headerText":"Order ID","field":"order_id","width":"220px"},
-            {"headerText":"Actions","template":"actionsTmpl","width":"120px","sortable":"disabled"}
+            {"headerText":"Project Code","field":"project_id","width":"11%"},
+            {"headerText":"Project Name","field":"project_name","width":"16%"},
+            {"headerText":"Client","field":"client","width":"10%"},
+            {"headerText":"Opportunity","field":"opportunity","width":"14%"},
+            {"headerText":"Order ID","field":"order_id","width":"8%"},
+            {"headerText":"Contract ID","field":"contract_id","width":"9%"},
+            {"headerText":"Revenue Model","template":"modelTmpl","width":"9%","sortable":"disabled"},
+            {"headerText":"Start Date","template":"startTmpl","width":"8%"},
+            {"headerText":"End Date","template":"endTmpl","width":"8%"},
+            {"headerText":"Currency","field":"currency","width":"6%"},
+            {"headerText":"Actions","template":"actionsTmpl","width":"8%","sortable":"disabled"}
           ]'>
           <template slot="modelTmpl" data-oj-as="cell">
             <span class="chip"
-                  :style="[[ (cell.row.revenue_model === 'T&M' || cell.row.revenue_model === 'Labor / T&M') ? 'background:#E0F2FE;color:#0369A1;'
+                  :style="[[ cell.row.revenue_model === 'T&M' ? 'background:#E0F2FE;color:#0369A1;'
                           : cell.row.revenue_model === 'Capacity' ? 'background:#F0FDF4;color:#166534;'
                           : cell.row.revenue_model === 'Milestone' ? 'background:#FFF7ED;color:#9A3412;'
                           : 'background:#F3E8FF;color:#6B21A8;' ]]">
-              <oj-bind-text value="[[ cell.row.revenue_model === 'T&M' ? 'Labor / T&M' : cell.row.revenue_model ]]"></oj-bind-text>
+              <oj-bind-text value="[[ cell.row.revenue_model ]]"></oj-bind-text>
             </span>
           </template>
           <template slot="startTmpl" data-oj-as="cell">
@@ -131,10 +131,10 @@
 <!-- Add / Edit Project -->
 <oj-dialog drag-affordance="title-bar" id="projectDialog"
            dialog-title="[[ $variables.editingProjectId ? 'Edit Project' : 'New Project' ]]"
-           cancel-behavior="icon" style="min-width:720px; max-width:95vw;">
+           cancel-behavior="icon" style="min-width:640px;">
   <div slot="body">
     <oj-validation-group id="projTracker" valid="{{ $variables.projTrackerValid }}">
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" colspan-wrap="wrap">
+    <oj-form-layout max-columns="2" label-edge="top">
       <oj-select-single label-hint="Client Name *" data="[[ $variables.clientOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.client }}" item-text="label"
                         required translations.required.message-detail="Client Name is required." placeholder="Select client…"
@@ -150,35 +150,31 @@
                         required translations.required.message-detail="Opportunity Name is required." placeholder="Select opportunity…"
                         on-value-changed="[[ function(ev){
                           var code = ($page.variables.projOppCodeMap || {})[ev.detail.value] || '';
-                          var model = ($page.variables.projOppModelMap || {})[ev.detail.value] || '';
-                          // Order ID is tagged to the opportunity. Show the existing one if any;
-                          // otherwise it is generated and tagged on first project save.
-                          var order = ($page.variables.projOppOrderMap || {})[ev.detail.value] || '';
-                          var patch = { opportunity_id: code, order_id: order };
-                          if (model) patch.revenue_model = model;
                           $page.variables.newProjectRecord =
-                            Object.assign({}, $page.variables.newProjectRecord, patch);
+                            Object.assign({}, $page.variables.newProjectRecord, { opportunity_id: code });
                         } ]]"></oj-select-single>
       <oj-input-text label-hint="Opportunity Code" value="{{ $variables.newProjectRecord.opportunity_id }}"
                      placeholder="Auto from opportunity" readonly="true"></oj-input-text>
-      <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
-                        value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
-                        required translations.required.message-detail="Revenue Model is required." placeholder="Select model…"></oj-select-single>
+      <oj-input-text label-hint="Order ID" value="{{ $variables.newProjectRecord.order_id }}"
+                     placeholder="Auto on save" readonly="true"></oj-input-text>
+      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
+                     required translations.required.message-detail="Contract ID is required." placeholder="e.g. CTR-2026-004"></oj-input-text>
       <oj-input-text label-hint="Project Name *" value="{{ $variables.newProjectRecord.project_name }}"
                      required translations.required.message-detail="Project Name is required." placeholder="Enter project name"></oj-input-text>
       <oj-input-text label-hint="Project Code" value="{{ $variables.newProjectRecord.project_id }}"
                      placeholder="Auto on save" readonly="true"></oj-input-text>
-      <oj-input-date label-hint="Project Start Date *" value="{{ $variables.newProjectRecord.start_date }}"
-                     required translations.required.message-detail="Project Start Date is required." placeholder="dd-mm-yyyy"
-                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-date label-hint="Project End Date *" value="{{ $variables.newProjectRecord.end_date }}"
-                     required translations.required.message-detail="Project End Date is required." placeholder="dd-mm-yyyy"
-                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
-      <oj-input-text label-hint="Contract ID *" value="{{ $variables.newProjectRecord.contract_id }}"
-                     required translations.required.message-detail="Contract ID is required." placeholder="e.g. CTR-2026-004"></oj-input-text>
       <oj-select-single label-hint="Functional Currency *" data="[[ $variables.currencyOptionsADP ]]"
                         value="{{ $variables.newProjectRecord.currency }}" item-text="label"
                         required translations.required.message-detail="Functional Currency is required." placeholder="Select currency…"></oj-select-single>
+      <oj-input-date label-hint="Project Start Date" value="{{ $variables.newProjectRecord.start_date }}"
+                     required translations.required.message-detail="Project Start Date is required." placeholder="dd-mm-yyyy"
+                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      <oj-input-date label-hint="Project End Date" value="{{ $variables.newProjectRecord.end_date }}"
+                     required translations.required.message-detail="Project End Date is required." placeholder="dd-mm-yyyy"
+                     date-picker='{"changeMonth":"select","changeYear":"select"}'></oj-input-date>
+      <oj-select-single label-hint="Revenue Model *" data="[[ $variables.modelOptionsADP ]]"
+                        value="{{ $variables.newProjectRecord.revenue_model }}" item-text="label"
+                        required translations.required.message-detail="Revenue Model is required." placeholder="Select model…"></oj-select-single>
     </oj-form-layout>
     </oj-validation-group>
   </div>

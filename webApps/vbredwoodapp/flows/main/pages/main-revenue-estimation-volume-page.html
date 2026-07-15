@@ -11,7 +11,12 @@
 
     <span title="Back"
           style="font-size:22px; color:#fff; cursor:pointer; font-weight:400; line-height:1; padding:0 4px; user-select:none; flex-shrink:0;"
-          on-click="[[$listeners.backAction]]">&#8592;</span>
+          on-click="[[ function(){
+            if ($page.variables.activeView === 'detail') {
+              $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+              $page.variables.activeView = 'list';
+            } else { history.back(); }
+          } ]]">&#8592;</span>
 
     <span style="font-size:16px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px;">
       <oj-bind-text value="[[ $variables.activeView === 'detail' ? (($variables.selectedItemName || 'Item') + ' — Month-wise Details') : 'Volume Revenue Estimation' ]]"></oj-bind-text>
@@ -25,14 +30,6 @@
       </span>
     </oj-bind-if>
 
-    <oj-bind-if test="[[ $variables.versionNo ]]">
-      <span style="display:inline-block; background:rgba(255,255,255,0.25); color:#fff; font-size:11px; font-weight:700; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.5);">
-        <oj-bind-text value="[[ $variables.versionNo ]]"></oj-bind-text>
-      </span>
-    </oj-bind-if>
-    <oj-bind-if test="[[ $variables.versionNo && $variables.estIsLatest ]]">
-      <span style="display:inline-block; background:#DCFCE7; color:#166534; font-size:10px; font-weight:700; padding:3px 10px; border-radius:10px; letter-spacing:0.3px;">LATEST</span>
-    </oj-bind-if>
     <oj-bind-if test="[[ $variables.estimationStatus ]]">
       <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#fff; font-size:11px; font-weight:600; padding:3px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.4);">
         <oj-bind-text value="[[ $variables.estimationStatus ]]"></oj-bind-text>
@@ -48,14 +45,6 @@
     <oj-bind-if test="[[ $variables.isFetching ]]">
       <div style="display:flex; justify-content:center; padding:60px;">
         <oj-progress-circle value="-1" size="lg"></oj-progress-circle>
-      </div>
-    </oj-bind-if>
-
-    <!-- Locked-version banner: shown when viewing a superseded (non-latest) version -->
-    <oj-bind-if test="[[ !$variables.isFetching && !$variables.estIsLatest ]]">
-      <div style="margin-top:16px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:6px;">
-        <span class="oj-ux-ico-lock-locked" style="color:#B45309;"></span>
-        <span style="font-size:13px; color:#854D0E;">This is a <strong>superseded version</strong> — locked. Open the latest version to make changes.</span>
       </div>
     </oj-bind-if>
 
@@ -78,40 +67,24 @@
         </div>
       </div>
 
-      <!-- HEADER DETAILS (collapsible) -->
-      <div style="background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px; overflow:hidden;">
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 24px; cursor:pointer; user-select:none;"
-             on-click="[[$listeners.toggleHeaderDetails]]">
-          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Header Details</div>
-          <span style="font-size:12px; color:#94A3B8;">
-            <oj-bind-if test="[[ $variables.headerExpanded ]]">&#9650;</oj-bind-if>
-            <oj-bind-if test="[[ !$variables.headerExpanded ]]">&#9660;</oj-bind-if>
-          </span>
-        </div>
-        <oj-bind-if test="[[ $variables.headerExpanded ]]">
-          <div style="padding:0 24px 20px; border-top:1px solid #F1F5F9;">
-            <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-              <oj-input-text label-hint="Client Name"      value="[[ $variables.clientName ]]"      readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Opportunity Name" value="[[ $variables.opportunityName ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Revenue Model"    value="[[ $variables.revenueModel ]]"    readonly="true"></oj-input-text>
-            </oj-form-layout>
-            <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-              <oj-input-text label-hint="Rate Card Currency"                   value="[[ $variables.currencyCode ]]"                     readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Revenue Model Definition (Rate Card)" value="[[ $variables.rateCardNumber || '— not linked' ]]" readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Contract Number"                      value="[[ $variables.contractNumber ]]"                   readonly="true" placeholder="—"></oj-input-text>
-            </oj-form-layout>
-            <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
-              <oj-input-text label-hint="Project Number"     value="[[ $variables.projectNumber ]]" readonly="true" placeholder="—"></oj-input-text>
-              <oj-input-text label-hint="Project Start Date" value="[[ $variables.startDate ]]"     readonly="true"></oj-input-text>
-              <oj-input-text label-hint="Project End Date"   value="[[ $variables.endDate ]]"       readonly="true"></oj-input-text>
-            </oj-form-layout>
-            <oj-form-layout max-columns="3" label-edge="top" style="margin-top:4px;">
-              <oj-input-text label-hint="Transition End Date" value="[[ $variables.transEndDate ]]"   readonly="true" placeholder="—"></oj-input-text>
-              <oj-input-text label-hint="Duration (Months)"   value="[[ $variables.durationMonths ]]" readonly="true"></oj-input-text>
-              <div></div>
-            </oj-form-layout>
-          </div>
-        </oj-bind-if>
+      <!-- CALCULATION HEADER (read-only; no Period) -->
+      <div style="background:#fff; border-radius:10px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:20px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B; margin-bottom:16px;">Calculation Header</div>
+        <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+          <oj-input-text label-hint="Revenue Model"    value="{{ $variables.revenueModel }}"    readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Client Name"       value="{{ $variables.clientName }}"      readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Opportunity Name"  value="{{ $variables.opportunityName }}" readonly="true"></oj-input-text>
+        </oj-form-layout>
+        <oj-form-layout max-columns="3" label-edge="top" style="margin-bottom:4px;">
+          <oj-input-text label-hint="Currency"          value="{{ $variables.currencyCode }}"    readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Contract Number"   value="{{ $variables.contractNumber }}"  readonly="true" placeholder="—"></oj-input-text>
+          <oj-input-text label-hint="Project Number"    value="{{ $variables.projectNumber }}"   readonly="true" placeholder="—"></oj-input-text>
+        </oj-form-layout>
+        <oj-form-layout max-columns="3" label-edge="top">
+          <oj-input-text label-hint="Project Start Date"  value="{{ $variables.startDate }}"     readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Project End Date"    value="{{ $variables.endDate }}"       readonly="true"></oj-input-text>
+          <oj-input-text label-hint="Transition End Date" value="{{ $variables.transEndDate }}"  readonly="true" placeholder="—"></oj-input-text>
+        </oj-form-layout>
       </div>
 
       <!-- VOLUME TABLE -->
@@ -121,10 +94,12 @@
             <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748B;">Volume Revenue Estimation</div>
             <span style="font-size:12px; color:#94A3B8; font-style:italic;">Enter estimated volume to apply across all months · click an item for month-wise customisation</span>
           </div>
-          <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 && $variables.estIsLatest ]]">
+          <oj-bind-if test="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) < 0 ]]">
             <oj-button chroming="callToAction"
                        disabled="[[ $variables.isSaving ]]"
-                       on-oj-action="[[$listeners.saveVolumesAction]]">
+                       on-oj-action="[[ function(){
+                         $page.variables.saveVolTrigger = ($page.variables.saveVolTrigger || 0) + 1;
+                       } ]]">
               <oj-bind-if test="[[ !$variables.isSaving ]]">Save Volumes</oj-bind-if>
               <oj-bind-if test="[[ $variables.isSaving ]]">Saving…</oj-bind-if>
             </oj-button>
@@ -137,17 +112,28 @@
             columns='[
               {"headerText": "Item",                    "template": "itemTmpl", "width": "16%"},
               {"headerText": "Unit",                    "field": "unit_name",   "width": "13%"},
-              {"headerText": "Monthly Baseline Volume",  "template": "baseTmpl", "width": "13%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Monthly Estimated Volume","template": "evTmpl",   "width": "14%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Total Estimated Revenue", "template": "terTmpl",  "width": "16%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Total Actual Volume",     "template": "tavTmpl",  "width": "14%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Total Actual Revenue",    "template": "tarTmpl",  "width": "14%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"}
+              {"headerText": "Monthly Baseline Volume",  "template": "baseTmpl", "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Monthly Estimated Volume","template": "evTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Estimated Revenue", "template": "terTmpl",  "width": "16%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Actual Volume",     "template": "tavTmpl",  "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Total Actual Revenue",    "template": "tarTmpl",  "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"}
             ]'
             style="width:100%; min-height:140px;">
 
             <template slot="itemTmpl" data-oj-as="cell">
               <span style="color:#C74634; font-weight:600; cursor:pointer; text-decoration:underline;"
-                    on-click="[[$listeners.volItemClicked]]">
+                    on-click="[[ function(){
+                      var idx = cell.row.line_idx;
+                      var line = $page.variables.volLines[idx];
+                      if (!line) return;
+                      $page.variables.selectedLineIdx  = idx;
+                      $page.variables.selectedItemName = line.item_name;
+                      $page.variables.selectedUnitName = line.unit_name;
+                      $page.variables.selectedBaseline = line.baseline;
+                      $page.variables.monthFilter = '';
+                      $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, '');
+                      $page.variables.activeView = 'detail';
+                    } ]]">
                 <oj-bind-text value="[[ cell.row.item_name ]]"></oj-bind-text>
               </span>
             </template>
@@ -157,13 +143,24 @@
             </template>
 
             <template slot="evTmpl" data-oj-as="cell">
-              <div style="display:block; text-align:right;">
+              <div style="display:flex; justify-content:flex-end; align-items:center;">
                 <oj-input-text class="oj-form-control-text-align-right"
-                  value="[[ cell.row.mixed_volumes ? (cell.row.avg_volume == null ? '' : ('' + cell.row.avg_volume)) : (cell.row.est_volume == null ? '' : ('' + cell.row.est_volume)) ]]"
+                  value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
                   readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
-                  title="[[ cell.row.mixed_volumes ? 'Average per month — volumes were entered month-wise and differ. Typing a value here applies it to all months; click the item name to edit per month.' : (cell.row.months_differ ? 'Volumes are customised month-wise underneath — this is the volume you last applied to all months. Typing a value applies it to all months; click the item name to edit per month.' : '') ]]"
-                  placeholder="" style="max-width:130px; display:inline-block;"
-                  on-value-changed="[[$listeners.uniformVolumeChanged]]">
+                  placeholder="0" style="max-width:130px;"
+                  on-value-changed="[[ function(e){
+                    var raw = e.detail.value;
+                    var v = (raw == null || raw === '') ? null : Number(raw);
+                    if (v != null && (isNaN(v) || v < 0)) return;
+                    var line = $page.variables.volLines[cell.row.line_idx];
+                    if (!line) return;
+                    var fk = line.months[0];
+                    var cur = (fk && line.monthly[fk]) ? line.monthly[fk].v : null;
+                    if (cur === v) return;
+                    line.months.forEach(function(mk){ line.monthly[mk] = { v: v, r: (line.monthly[mk] || {}).r, m: false }; });
+                    $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
+                    $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                  } ]]">
                 </oj-input-text>
               </div>
             </template>
@@ -187,7 +184,10 @@
       <!-- Toolbar: Back + Month filter -->
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:24px 0 16px;">
         <oj-button label="Back" chroming="outlined"
-                   on-oj-action="[[$listeners.backAction]]">
+                   on-oj-action="[[ function(){
+                     $page.variables.listRowsADP.data = $page.functions.buildListRows($page.variables.volLines, $page.variables.months);
+                     $page.variables.activeView = 'list';
+                   } ]]">
           <span slot="startIcon" class="oj-ux-ico-arrow-left"></span>
         </oj-button>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -195,7 +195,10 @@
           <oj-select-single style="min-width:180px;"
             data="[[ $variables.monthFilterOptions ]]" item-text="label"
             value="{{ $variables.monthFilter }}"
-            on-value-changed="[[$listeners.monthFilterChanged]]"></oj-select-single>
+            on-value-changed="[[ function(e){
+              var line = $page.variables.volLines[$page.variables.selectedLineIdx];
+              if (line) $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, e.detail.value || '');
+            } ]]"></oj-select-single>
         </div>
       </div>
 
@@ -220,11 +223,11 @@
               {"headerText": "#",                 "template": "seqTmpl",   "width": "5%",  "sortable": "disabled"},
               {"headerText": "Month",             "template": "monTmpl",   "width": "13%", "sortable": "disabled"},
               {"headerText": "Rate Type",         "field": "rateType",     "width": "12%", "sortable": "disabled"},
-              {"headerText": "Baseline Volume",   "template": "dBaseTmpl", "width": "13%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Estimated Volume",  "template": "dEvTmpl",   "width": "14%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Estimated Revenue", "template": "dErTmpl",   "width": "14%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Actual Volume",     "template": "dAvTmpl",   "width": "13%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"},
-              {"headerText": "Actual Revenue",    "template": "dArTmpl",   "width": "13%", "sortable": "disabled", "headerClassName": "pnl-val-hdr"}
+              {"headerText": "Baseline Volume",   "template": "dBaseTmpl", "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Estimated Volume",  "template": "dEvTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Estimated Revenue", "template": "dErTmpl",   "width": "14%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Actual Volume",     "template": "dAvTmpl",   "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"},
+              {"headerText": "Actual Revenue",    "template": "dArTmpl",   "width": "13%", "sortable": "disabled", "headerStyle": "text-align:right;"}
             ]'
             style="width:100%; min-height:160px;">
 
@@ -245,19 +248,36 @@
                 <span style="display:block; text-align:right; font-weight:700;"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_volume) ]]"></oj-bind-text></span>
               </oj-bind-if>
               <oj-bind-if test="[[ !cell.row.isTotal ]]">
-                <span style="display:block; text-align:right;">
+                <div style="display:flex; justify-content:flex-end; align-items:center;">
                 <oj-input-text class="oj-form-control-text-align-right"
                   value="[[ cell.row.est_volume == null ? '' : ('' + cell.row.est_volume) ]]"
-                  readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 || !$variables.estIsLatest ]]"
-                  placeholder="0" style="max-width:120px; display:inline-block;"
-                  on-value-changed="[[$listeners.monthVolumeChanged]]">
+                  readonly="[[ ['PendingL1','PendingL2','Approved'].indexOf($variables.estimationStatus) >= 0 ]]"
+                  placeholder="0" style="max-width:120px;"
+                  on-value-changed="[[ function(e){
+                    var raw = e.detail.value;
+                    var v = (raw == null || raw === '') ? null : Number(raw);
+                    if (v != null && (isNaN(v) || v < 0)) return;
+                    var line = $page.variables.volLines[$page.variables.selectedLineIdx];
+                    if (!line) return;
+                    var mk = cell.row.rowKey;
+                    var cur = (line.monthly[mk] || {}).v;
+                    if (cur === v) return;
+                    var fk = line.months[0];
+                    if (mk === fk) {
+                      line.months.forEach(function(k){ var e2 = line.monthly[k] || (line.monthly[k] = {v:null,m:false}); if (!e2.m) e2.v = v; });
+                    } else {
+                      var e2 = line.monthly[mk] || (line.monthly[mk] = {v:null,m:false}); e2.v = v; e2.m = true;
+                    }
+                    $page.functions.saveVolToSession($page.variables.estimationId, $page.variables.volLines);
+                    $page.variables.detailRowsADP.data = $page.functions.buildDetailRows(line, $page.variables.monthFilter);
+                  } ]]">
                 </oj-input-text>
-                </span>
+                </div>
               </oj-bind-if>
             </template>
 
             <template slot="dErTmpl" data-oj-as="cell">
-              <span style="display:block; text-align:right;" :style.fontWeight="[[ cell.row.isTotal ? '700' : '500' ]]"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_revenue) ]]"></oj-bind-text></span>
+              <span style="[[ 'display:block; text-align:right;' + (cell.row.isTotal ? 'font-weight:700;' : 'font-weight:500;') ]]"><oj-bind-text value="[[ $page.functions.fmtNum0(cell.row.est_revenue) ]]"></oj-bind-text></span>
             </template>
 
             <template slot="dAvTmpl" data-oj-as="cell"><span style="display:block; text-align:right; color:#94A3B8;">—</span></template>

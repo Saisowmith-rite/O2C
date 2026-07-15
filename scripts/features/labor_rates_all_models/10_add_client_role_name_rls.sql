@@ -97,7 +97,6 @@ DECLARE
   v_base_rate       NUMBER;
   v_eff_bill_rate   NUMBER;
 BEGIN
-  pkg_oc_estimation.assert_editable(:id);
   BEGIN
     SELECT rate_card_id INTO v_rc_id
       FROM oc_estimation WHERE estimation_id = :id;

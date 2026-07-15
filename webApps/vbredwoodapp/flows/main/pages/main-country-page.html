@@ -130,22 +130,22 @@
 
 <!-- Country Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addCountryDialog" dialog-title="[[ $variables.editingCountryId ? 'Edit Country' : 'Add Country' ]]"
-           cancel-behavior="icon" style="min-width:600px;">
+           cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-validation-group id="countryTracker" valid="{{ $variables.countryTrackerValid }}">
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+    <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Continent *" value="{{ $variables.newCountryRecord.continent }}"
                      required translations.required.message-detail="Continent is required." placeholder="e.g. Asia"></oj-input-text>
       <oj-input-text label-hint="Country Name *" value="{{ $variables.newCountryRecord.country_name }}"
                      required translations.required.message-detail="Country Name is required." placeholder="e.g. India"></oj-input-text>
-      <oj-input-text label-hint="Country Code *" value="{{ $variables.newCountryRecord.country_code }}"
-                     required translations.required.message-detail="Country Code is required." placeholder="e.g. IND"></oj-input-text>
-    </oj-form-layout>
       <oj-bind-if test="[[ $page.variables.countryErrorMessage && $page.variables.countryErrorMessage.trim() !== '' ]]">
         <div style="color:#d93025; background:#fce8e6; border:1px solid #f5c2c0; padding:10px; border-radius:4px; margin-top:10px; font-size:13px;">
           <oj-bind-text value="[[ $page.variables.countryErrorMessage ]]"></oj-bind-text>
         </div>
       </oj-bind-if>
+      <oj-input-text label-hint="Country Code *" value="{{ $variables.newCountryRecord.country_code }}"
+                     required translations.required.message-detail="Country Code is required." placeholder="e.g. IND"></oj-input-text>
+    </oj-form-layout>
     </oj-validation-group>
   </div>
   <div slot="footer">

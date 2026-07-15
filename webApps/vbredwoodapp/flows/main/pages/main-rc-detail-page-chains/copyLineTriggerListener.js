@@ -29,17 +29,10 @@ define(['vb/action/actionChain', 'vb/action/actions', 'vb/action/actionUtils'], 
       $page.variables.isCopiedLine = true;
       $page.variables.copiedLineNo = newRow.lineNo;
 
-      // Open the edit dialog pre-filled with the duplicated row's data.
-      // Call openEditLineChain DIRECTLY rather than poking editLineTrigger:
-      // setting a trigger variable from inside a chain does not reliably re-fire
-      // its onValueChanged listener, so the dialog never opened (copy appeared
-      // to do nothing across all models). Direct invocation matches the pattern
-      // used elsewhere in the app and works regardless of that quirk.
+      // Open the edit dialog pre-filled with the duplicated row's data
+      // Use the same trigger pattern as the edit pencil button
       $page.variables.pendingEditLineNo = newRow.lineNo;
-      await Actions.callChain(context, {
-        chain:  'openEditLineChain',
-        params: { lineNo: newRow.lineNo }
-      });
+      $page.variables.editLineTrigger   = ($page.variables.editLineTrigger || 0) + 1;
     }
   }
 

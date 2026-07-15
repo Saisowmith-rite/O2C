@@ -53,15 +53,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       if (rcId) {
-        // Persist the "Back to Estimation" context so the button survives sub-page
-        // round trips (Role Catalogue, Additional Info, UOM Billable) that reload the
-        // RC page without the returnEstimationId param — loadDetailPageChain restores
-        // it from here. Mirrors navigateToCreateRcChain; cleared by the rate-cards
-        // list / new-card / return-to-estimation chains.
-        try {
-          sessionStorage.setItem('rcReturnEstimation', JSON.stringify({ id: estId, number: estNumber }));
-        } catch (e) { /* non-fatal */ }
-
         // Open the matching Revenue Model Definition (rate card) detail.
         await Actions.navigateToPage(context, {
           page: 'main-rc-detail',

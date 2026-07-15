@@ -3,7 +3,7 @@
 define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) => {
   'use strict';
 
-  var ORDS_BASE   = 'https://ords-sit.rite.digital/ords/o2c_dev';
+  var ORDS_BASE   = 'https://ords-sit.rite.digital/ords/o2c_uat';
   var STD_DAYS    = 21;   // C_STD_DAYS
   var STD_HRS_DAY = 8;    // C_STD_HRS
 
@@ -203,13 +203,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         /* ── 3. Resource Loading (same as Volume Billing breakdown) ─── */
         try {
-          /* Cache-busted native fetch (like the RLS page): Actions.callRest is served
-             from VBCS offline-persistence cache, so just-added/removed resources were
-             missing here until the cache expired. ?nocache= forces a fresh read. */
-          var rlsResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
-            { credentials: 'include', headers: { 'Accept': 'application/json' } });
+          var rlsResp = await Actions.callRest(context, {
+            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
+          });
           if (rlsResp.ok) {
-            var rlsBody  = await rlsResp.json();
+            var rlsBody  = rlsResp.body || {};
             var rlsItems = Array.isArray(rlsBody.items) ? rlsBody.items
                          : (Array.isArray(rlsBody) ? rlsBody : []);
 
@@ -234,9 +232,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               { headerText: 'Role',         field: 'role_name', width: '180px', frozenEdge: 'start' },
               { headerText: 'Grade',        field: 'grade',     width: '80px'  },
               { headerText: 'Country',      field: 'country',   width: '110px' },
-              { headerText: 'Type',            field: 'res_type',       width: '110px' },
-              { headerText: 'Billable Status', field: 'billing_status', width: '110px' },
-              { headerText: 'Alloc %',         field: 'alloc_pct',      width: '80px'  },
+              { headerText: 'Type',         field: 'res_type',  width: '110px' },
+              { headerText: 'Alloc %',      field: 'alloc_pct', width: '80px'  },
               { headerText: 'Corp Rate/hr', field: 'corp_rate', width: '110px' },
               { headerText: 'Bill Rate/hr', field: 'bill_rate', width: '110px' }
             ];
@@ -254,7 +251,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 grade:     item.grade     || '—',
                 country:   item.country_name || '—',
                 res_type:  item.resource_type || '—',
-                billing_status: item.billing_status || '—',
                 alloc_pct: (item.allocation_pct != null ? item.allocation_pct : 100) + '%',
                 corp_rate: num(item.corp_rate_per_hr).toFixed(2),
                 bill_rate: num(item.bill_rate_per_hr).toFixed(2)
@@ -270,10 +266,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
                 var hc   = Math.round((days / mE.getDate()) * rc * alloc * 100) / 100;
                 row[m.field] = hc > 0 ? hc : '';
               });
-              /* Key each row by its ENTIRE content so same-role resources that differ in
-                 any column (billing status, dates, rates, monthly HC) are NOT collapsed
-                 by the ADP; only truly identical rows dedup. */
-              row.rowKey = JSON.stringify(row);
               return row;
             });
 
@@ -367,11 +359,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         /* ── 6. T&M Labor Billing Breakdown ─────────────────────────── */
         /*  Re-read RLS from existing store (already fetched above)       */
         try {
-          /* Cache-busted native fetch — keep this section in sync with the fresh RLS list. */
-          var tmResp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId + '/rls?nocache=' + Date.now(),
-            { credentials: 'include', headers: { 'Accept': 'application/json' } });
+          var tmResp = await Actions.callRest(context, {
+            endpoint: 'oc_estimation/getRlsLines', uriParams: { id: estimationId }
+          });
           if (tmResp.ok) {
-            var tmBody  = await tmResp.json();
+            var tmBody  = tmResp.body || {};
             var tmItems = Array.isArray(tmBody.items) ? tmBody.items
                         : (Array.isArray(tmBody) ? tmBody : []);
 
@@ -402,13 +394,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               var alloc    = num(item.allocation_pct) || 100;
               var corpRate = num(item.corp_rate_per_hr);
               var utilPct  = num(item.utilization_pct) != null ? num(item.utilization_pct) : 100;
-              /* uom_bill_rate comes directly from getRlsLines (LEFT JOIN oc_rc_labor_line).
-                 That join is not billing_status-aware, so a Non-Billable resource whose role
-                 still matches an RC labour line would otherwise show/bill the RC rate here —
-                 force 0 to match compute_pnl's own Billable-only gate (08_pkg_estimation.sql). */
-              var uomBillRate = item.billing_status === 'Billable'
-                ? (num(item.uom_bill_rate) || num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS)
-                : 0;
+              /* uom_bill_rate comes directly from getRlsLines (LEFT JOIN oc_rc_labor_line) */
+              var uomBillRate = num(item.uom_bill_rate) || num(item.bill_rate_per_hr) * STD_HRS_DAY * STD_DAYS;
 
               var roleLabRev  = 0;
               var roleResCost = 0;

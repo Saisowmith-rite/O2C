@@ -167,7 +167,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
            and recompute PNL for all linked estimations. Non-fatal. */
         if (savedRcId && (rcModel === 'Capacity' || rcModel === 'Milestone')) {
           try {
-            var syncResp = await fetch('https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
+            var syncResp = await fetch('https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/sync-milestone-pnl', {
               method: 'POST', credentials: 'include',
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
               body: JSON.stringify({ user: actor })
@@ -210,7 +210,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               })
             };
             var labourSyncResp = await fetch(
-              'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + savedRcId + '/labor-lines/sync',
+              'https://ords-sit.rite.digital/ords/o2c_uat/oc/ratecards/' + savedRcId + '/labor-lines/sync',
               {
                 method: 'POST', credentials: 'include',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -226,24 +226,6 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }
         } catch (labourErr) {
           console.warn('[saveRateCardChain] Labour lines sync non-fatal:', labourErr && labourErr.message);
-        }
-
-        /* Push updated RC bill rates → linked estimation RLS lines (all models).
-           Ensures Resource Loading reflects the latest RC labour rate immediately
-           after every RC save, without requiring the user to re-select roles. */
-        try {
-          if (savedRcId) {
-            await fetch(
-              'https://ords-sit.rite.digital/ords/o2c_dev/oc/ratecards/' + savedRcId + '/sync-rls-bill-rates',
-              {
-                method: 'POST', credentials: 'include',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body: JSON.stringify({ user: actor })
-              }
-            );
-          }
-        } catch (rlsSyncErr) {
-          console.warn('[saveRateCardChain] RLS bill rate sync non-fatal:', rlsSyncErr && rlsSyncErr.message);
         }
 
         if (!isEdit && createdId) {

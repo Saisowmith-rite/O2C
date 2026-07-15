@@ -1,6 +1,6 @@
 # O2C — POST/PUT Payload Reference
 
-Base URL: `https://ords-sit.rite.digital/ords/o2c_dev`
+Base URL: `https://ords-sit.rite.digital/ords/o2c_uat`
 
 All write endpoints accept `application/json`. Field names below are the **exact
 JSON keys** the ORDS handlers read (ORDS auto-binds top-level JSON keys to the

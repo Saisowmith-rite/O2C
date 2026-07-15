@@ -11,7 +11,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       $page.variables.newProjectRecord = {
         client: '', opportunity: '', opportunity_id: '', order_id: '',
         contract_id: '', project_name: '', project_id: '',
-        currency: 'USD', revenue_model: 'Labor / T&M', start_date: '', end_date: ''
+        currency: 'USD', revenue_model: 'T&M', start_date: '', end_date: ''
       };
       // No client selected yet — start with an empty Opportunity dropdown.
       // (projOppMap / projOppCodeMap cover all opportunities and stay intact.)

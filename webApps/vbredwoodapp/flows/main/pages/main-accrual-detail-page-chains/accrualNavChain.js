@@ -5,15 +5,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
   class accrualNavChain extends ActionChain {
 
-    async run(context, { page, nav, projectName, year, month } = {}) {
+    async run(context, { page, nav } = {}) {
       if (!page) return;
       context.$application.variables.activeNav = nav || page;
-      // Forward optional context (e.g. View Timesheet -> project + period).
-      var params = {};
-      if (projectName) params.projectName = projectName;
-      if (year != null && year !== '') params.year = year;
-      if (month != null && month !== '') params.month = month;
-      await Actions.navigateToPage(context, { page: page, params: params });
+      await Actions.navigateToPage(context, { page: page });
     }
   }
 

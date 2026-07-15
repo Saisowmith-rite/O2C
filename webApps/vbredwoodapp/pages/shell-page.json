@@ -38,7 +38,7 @@
     },
     "catalogueSubPage": {
       "type": "any",
-      "defaultValue": "itemGrouping"
+      "defaultValue": "items"
     },
     "customerSubPage": {
       "type": "any",
@@ -138,19 +138,16 @@
       "chains": [{ "parameters": { "page": "main-proj-master", "nav": "main-proj-master" }, "chain": "navigateToPageChain" }]
     },
     "navResAllocation": {
-      "chains": [{ "parameters": { "page": "main-resalloc-list", "nav": "main-resalloc-list" }, "chain": "navigateToPageChain" }]
+      "chains": [{ "parameters": { "page": "main-res-allocation", "nav": "main-res-allocation" }, "chain": "navigateToPageChain" }]
     },
     "navClientCalendar": {
       "chains": [{ "parameters": { "page": "main-client-calendar", "nav": "main-client-calendar" }, "chain": "navigateToPageChain" }]
     },
     "navTimesheet": {
-      "chains": [{ "parameters": { "page": "main-timesheet-list", "nav": "main-timesheet-list" }, "chain": "navigateToPageChain" }]
+      "chains": [{ "parameters": { "page": "main-accrual-timesheet", "nav": "main-accrual-timesheet" }, "chain": "navigateToPageChain" }]
     },
     "navAccrualList": {
       "chains": [{ "parameters": { "page": "main-accrual-list", "nav": "main-accrual-list" }, "chain": "navigateToPageChain" }]
-    },
-    "navEstimationLite": {
-      "chains": [{ "parameters": { "page": "main-estimation-lite-list", "nav": "main-estimation-lite-list" }, "chain": "navigateToPageChain" }]
     },
     "shellNavSelectionChanged": {
       "chains": [{ "parameters": { "event": "{{ $event }}" }, "chain": "shellNavSelectionChangedChain" }]

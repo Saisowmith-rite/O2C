@@ -3,12 +3,6 @@
   "variables": {
     "projectCode":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "projectName":  { "type": "string", "defaultValue": "", "input": "fromCaller" },
-    "year":         { "type": "number", "defaultValue": null, "input": "fromCaller" },
-    "month":        { "type": "number", "defaultValue": null, "input": "fromCaller" },
-    "revenueModel": { "type": "string", "defaultValue": "", "input": "fromCaller" },
-    "submitted":    { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
-    "editable":     { "type": "boolean", "defaultValue": false, "input": "fromCaller" },
-    "billingStatus": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeId":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "employeeName": { "type": "string", "defaultValue": "", "input": "fromCaller" },
     "clientRole":   { "type": "string", "defaultValue": "", "input": "fromCaller" },
@@ -41,8 +35,6 @@
       "defaultValue": { "itemType": "tsdLineType", "keyAttributes": "rowKey", "data": [] }
     },
 
-    "tsdShowTasks": { "type": "boolean", "defaultValue": false },
-    "tsdShowFilter": { "type": "boolean", "defaultValue": false },
     "tsdDayLabel": { "type": "string", "defaultValue": "" },
     "tsdDayTasks": { "type": "any", "defaultValue": [] },
     "tsdDayTasksADP": {
@@ -92,10 +84,7 @@
     "goBack":  { "chains": [{ "chain": "tsdBackChain" }] },
     "applyCustom": { "chains": [{ "chain": "loadTsDetailChain" }] },
     "exportCsv": { "chains": [{ "chain": "exportTsDetailCsvChain" }] },
-    "saveTimesheet": { "chains": [{ "chain": "saveTsDetailChain" }] },
-    "submitTimesheet": { "chains": [{ "chain": "tsdSubmitChain" }] },
-    "syncTime": { "chains": [{ "chain": "loadTsDetailChain" }] },
-    "exportPdf": { "chains": [{ "chain": "tsdExportPdfChain" }] }
+    "saveTimesheet": { "chains": [{ "chain": "saveTsDetailChain" }] }
   },
   "imports": {
     "components": {
@@ -105,7 +94,6 @@
       "oj-input-date": { "path": "ojs/ojdatetimepicker" },
       "oj-select-single": { "path": "ojs/ojselectsingle" },
       "oj-form-layout": { "path": "ojs/ojformlayout" },
-      "oj-label-value": { "path": "ojs/ojlabelvalue" },
       "oj-table": { "path": "ojs/ojtable" },
       "oj-dialog": { "path": "ojs/ojdialog" },
       "oj-bind-text": { "path": "ojs/ojbindtext" },

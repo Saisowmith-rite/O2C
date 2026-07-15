@@ -549,16 +549,7 @@ BEGIN
   DELETE FROM oc_rc_vol_tier WHERE line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
   DELETE FROM oc_rc_vol_slab WHERE line_id IN (SELECT line_id FROM oc_rc_vol_line WHERE rate_card_id = l_rc_id);
   DELETE FROM oc_rc_vol_line           WHERE rate_card_id = l_rc_id;
-  -- NOT deleted here: oc_rc_labor_line has an FK from oc_est_rls_line
-  -- (FK_OC_ERLS_LABOR_LINE) — deleting a line still referenced by an
-  -- estimation raises ORA-02292 and aborts the whole save. The INSERT
-  -- below (item_id/country/rate columns) also predates the current
-  -- oc_rc_labor_line schema (role_catalogue_id/role_name/uom_bill_rate are
-  -- NOT NULL today and aren't populated by it) — this branch appears to be
-  -- dead code from before that migration, left as-is rather than rewritten,
-  -- since the live labor-line save path is main-rc-detail-page's own save
-  -- chain plus labor-lines/sync (07_ords_rc_labor_lines_sync.sql), not this
-  -- legacy handler.
+  DELETE FROM oc_rc_labor_line         WHERE rate_card_id = l_rc_id;
   DELETE FROM oc_rc_capacity_milestone WHERE rate_card_id = l_rc_id;
   DELETE FROM oc_rc_milestone          WHERE rate_card_id = l_rc_id;
 

@@ -138,10 +138,10 @@
 
 <!-- Unit Dialog (Add / Edit) -->
 <oj-dialog drag-affordance="title-bar" id="addUnitDialog" dialog-title="[[ $variables.editingUnitId ? 'Edit Unit' : 'Add Unit' ]]"
-           cancel-behavior="icon" style="min-width:600px;">
+           cancel-behavior="icon" style="min-width:400px;">
   <div slot="body">
     <oj-validation-group id="unitTracker" valid="{{ $variables.unitTrackerValid }}">
-    <oj-form-layout max-columns="2" direction="row" label-edge="top" class="rw-dlg-form">
+    <oj-form-layout max-columns="1" label-edge="top">
       <oj-input-text label-hint="Unit Name *" value="{{ $variables.newUnitRecord.unit_name }}"
                      required translations.required.message-detail="Unit Name is required." placeholder="e.g. Hours"></oj-input-text>
       <oj-input-text label-hint="Description" value="{{ $variables.newUnitRecord.description }}"

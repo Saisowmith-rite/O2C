@@ -317,18 +317,7 @@ BEGIN
     p_module_name => 'oc.tm', p_pattern => ':rc_id/labor-lines/:line_id/delete', p_method => 'POST',
     p_source_type => ORDS.source_type_plsql,
     p_source => q'[
-DECLARE
-  v_ref_cnt NUMBER;
 BEGIN
-  SELECT COUNT(*) INTO v_ref_cnt
-    FROM oc_est_rls_line WHERE rc_labor_line_id = :line_id;
-  IF v_ref_cnt > 0 THEN
-    :status_code := 400;
-    HTP.P('{"error":"This labour line is in use by ' || v_ref_cnt ||
-          ' estimation resource(s) and cannot be deleted."}');
-    RETURN;
-  END IF;
-
   DELETE FROM oc_rc_labor_line WHERE line_id = :line_id AND rate_card_id = :rc_id;
   IF SQL%ROWCOUNT = 0 THEN
     :status_code := 404; HTP.P('{"error":"Labor line not found"}');
