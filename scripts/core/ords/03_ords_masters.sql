@@ -8,11 +8,11 @@
   --   customer-groups          GET, POST, PUT /:group_id
   --   customers                GET, POST, PUT /:customer_id
   --   countries                GET, POST, PUT /:country_id
-  --   currencies               POST, PUT /:currency_id
-  --   conversion-factors       POST, PUT /:conversion_id
+  --   currencies               GET, POST, PUT /:currency_id
+  --   conversion-factors       GET, POST, PUT /:conversion_id
   --   catalogue-items          GET, POST, PUT /:item_id
   --   catalogue-units          GET, POST, PUT /:unit_id
-  --   item-groupings           POST, PUT /:grouping_id, DELETE /:grouping_id
+  --   item-groupings           GET, POST, PUT /:grouping_id, DELETE /:grouping_id
   --   in-use-items             GET
   --   in-use-units             GET
   --   in-use-item-groupings    GET
@@ -282,6 +282,26 @@
   /
 
 
+  PROMPT -- GET /oc/masters/currencies  (full list — auto-REST /oc_currencies/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'currencies');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'currencies', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT currency_id, country_id, currency_code, status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_currency
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
+
   PROMPT -- POST /oc/masters/currencies
   BEGIN
     ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'currencies');
@@ -334,6 +354,29 @@
   END;
   /
 
+
+  PROMPT -- GET /oc/masters/conversion-factors  (full list — auto-REST /oc_conversion_factors/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'conversion-factors');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'conversion-factors', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT conversion_id, currency_from, currency_to,
+         TO_CHAR(effective_start_date,'YYYY-MM-DD')    AS effective_start_date,
+         TO_CHAR(effective_end_date,'YYYY-MM-DD')      AS effective_end_date,
+         multiplier_rate, divisor, status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_conversion_factor
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
 
   PROMPT -- POST /oc/masters/conversion-factors
   BEGIN
@@ -556,6 +599,28 @@
   END;
   /
 
+
+  PROMPT -- GET /oc/masters/item-groupings  (full list — auto-REST /oc_item_groupings/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'item-groupings');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'item-groupings', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT grouping_id, grouping_name, description,
+         TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+         status,
+         created_by,
+         TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+         updated_by,
+         TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+    FROM oc_item_grouping
+   ORDER BY created_on
+      ]');
+    COMMIT;
+  END;
+  /
 
   PROMPT -- POST /oc/masters/item-groupings
   BEGIN
@@ -868,6 +933,24 @@ EXCEPTION WHEN OTHERS THEN
 END;]');
     COMMIT;
     DBMS_OUTPUT.PUT_LINE('PUT /oc/masters/country-locations/:country_id defined.');
+  END;
+  /
+
+  PROMPT -- GET /oc/masters/customer-audit  (full list, newest first — auto-REST /oc_customer_audit/ pages at 25)
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.masters', p_pattern=>'customer-audit');
+    ORDS.DEFINE_HANDLER(
+      p_module_name=>'oc.masters', p_pattern=>'customer-audit', p_method=>'GET',
+      p_source_type=>ORDS.source_type_collection_feed,
+      p_items_per_page=>0,
+      p_source=>q'[
+  SELECT audit_id, entity_type, entity_id, entity_name, action,
+         old_value, new_value, performed_by,
+         TO_CHAR(action_timestamp,'YYYY-MM-DD"T"HH24:MI:SS') AS action_timestamp
+    FROM oc_customer_audit
+   ORDER BY action_timestamp DESC
+      ]');
+    COMMIT;
   END;
   /
 

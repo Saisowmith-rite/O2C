@@ -1032,6 +1032,30 @@ END;
 /
 
 
+-- ── GET /oc/ratecards/:id/approvals — full approval trail for one card ──
+-- The Approval History page and rate card detail previously read the
+-- auto-REST /oc_rate_card_approvals/ collection (25-row pages, q filter);
+-- this returns the card's complete trail in one response.
+BEGIN
+  ORDS.DEFINE_TEMPLATE(p_module_name=>'oc.ratecard', p_pattern=>':id/approvals');
+  ORDS.DEFINE_HANDLER(
+    p_module_name=>'oc.ratecard', p_pattern=>':id/approvals', p_method=>'GET',
+    p_source_type=>ORDS.source_type_collection_feed,
+    p_items_per_page=>0,
+    p_source=>q'[
+  SELECT approval_id, rate_card_id, action, prev_status, new_status,
+         performed_by,
+         TO_CHAR(performed_on,'YYYY-MM-DD"T"HH24:MI:SS') AS performed_on,
+         comments
+    FROM oc_rate_card_approval
+   WHERE rate_card_id = :id
+   ORDER BY performed_on, approval_id
+    ]');
+  COMMIT;
+END;
+/
+
+
 -- ── State transitions: submit / approve-l1 / approve-l2 / reject / cancel ──
 -- Variable injection pattern: ']' closes first q-string, var is concatenated,
 -- q'[' opens next q-string so the loop variable value is baked into the source.

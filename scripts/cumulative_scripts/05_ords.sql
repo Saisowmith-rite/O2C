@@ -13481,3 +13481,134 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('GET /oc/masters/catalogue-items defined (items_per_page 0).');
 END;
 /
+
+-- ── SOURCE: migrations/72_masters_list_currencies_cf_groupings_audit.sql ──
+-- GET /oc/masters/currencies, /oc/masters/conversion-factors,
+-- /oc/masters/item-groupings, /oc/masters/customer-audit and
+-- /oc/ratecards/:id/approvals with p_items_per_page => 0. Same defect
+-- class as migrations 55/71: the pages read auto-REST collections that
+-- page at 25 rows (Customer Audit visibly broken — only the oldest 25
+-- entries returned; approval reads relied on a q filter with the same
+-- 25-row default cap).
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'currencies');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'currencies',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT currency_id, country_id, currency_code, status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_currency
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/currencies defined (items_per_page 0).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'conversion-factors');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'conversion-factors',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT conversion_id, currency_from, currency_to,
+             TO_CHAR(effective_start_date,'YYYY-MM-DD')    AS effective_start_date,
+             TO_CHAR(effective_end_date,'YYYY-MM-DD')      AS effective_end_date,
+             multiplier_rate, divisor, status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_conversion_factor
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/conversion-factors defined (items_per_page 0).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'item-groupings');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'item-groupings',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT grouping_id, grouping_name, description,
+             TO_CHAR(effective_date,'YYYY-MM-DD')          AS effective_date,
+             status,
+             created_by,
+             TO_CHAR(created_on,'YYYY-MM-DD"T"HH24:MI:SS') AS created_on,
+             updated_by,
+             TO_CHAR(updated_on,'YYYY-MM-DD"T"HH24:MI:SS') AS updated_on
+        FROM oc_item_grouping
+       ORDER BY created_on
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/item-groupings defined (items_per_page 0).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.masters', p_pattern => 'customer-audit');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.masters',
+    p_pattern        => 'customer-audit',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT audit_id, entity_type, entity_id, entity_name, action,
+             old_value, new_value, performed_by,
+             TO_CHAR(action_timestamp,'YYYY-MM-DD"T"HH24:MI:SS') AS action_timestamp
+        FROM oc_customer_audit
+       ORDER BY action_timestamp DESC
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/masters/customer-audit defined (items_per_page 0, newest first).');
+END;
+/
+
+BEGIN
+  BEGIN
+    ORDS.DEFINE_TEMPLATE(p_module_name => 'oc.ratecard', p_pattern => ':id/approvals');
+  EXCEPTION WHEN OTHERS THEN NULL; END;
+  ORDS.DEFINE_HANDLER(
+    p_module_name    => 'oc.ratecard',
+    p_pattern        => ':id/approvals',
+    p_method         => 'GET',
+    p_source_type    => ORDS.source_type_collection_feed,
+    p_items_per_page => 0,
+    p_source         => q'[
+      SELECT approval_id, rate_card_id, action, prev_status, new_status,
+             performed_by,
+             TO_CHAR(performed_on,'YYYY-MM-DD"T"HH24:MI:SS') AS performed_on,
+             comments
+        FROM oc_rate_card_approval
+       WHERE rate_card_id = :id
+       ORDER BY performed_on, approval_id
+    ]');
+  COMMIT;
+  DBMS_OUTPUT.PUT_LINE('GET /oc/ratecards/:id/approvals defined (items_per_page 0).');
+END;
+/
