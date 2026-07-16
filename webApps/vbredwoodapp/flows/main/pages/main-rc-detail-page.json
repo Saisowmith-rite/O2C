@@ -216,6 +216,11 @@
       "type": "string",
       "defaultValue": ""
     },
+    "milestoneSuggestedRevenue": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none"
+    },
     "lineSlabError": {
       "type": "string",
       "defaultValue": "",
@@ -837,6 +842,13 @@
       "chains": [
         {
           "chain": "saveLineToLocalChain"
+        }
+      ]
+    },
+    "applyMilestoneRevenue": {
+      "chains": [
+        {
+          "chain": "applyMilestoneRevenueChain"
         }
       ]
     },

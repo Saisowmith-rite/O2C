@@ -1503,9 +1503,18 @@
   <div slot="body" style="max-height:70vh; overflow-y:auto; padding-right:8px; --oj-form-layout-column-min-width:16rem; --oj-form-layout-column-gap:24px;">
 
     <oj-bind-if test="[[ $variables.lineDialogError !== '' ]]">
-      <div style="display:flex; align-items:flex-start; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
-        <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
-        <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+      <div style="display:flex; flex-direction:column; gap:8px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; padding:8px 12px; margin-bottom:12px; color:#92400e; font-size:0.85rem;">
+        <div style="display:flex; align-items:flex-start; gap:8px;">
+          <span style="font-weight:600; flex-shrink:0;">&#9888; Validation:</span>
+          <span style="white-space:pre-line;"><oj-bind-text value="[[ $variables.lineDialogError ]]"></oj-bind-text></span>
+        </div>
+        <oj-bind-if test="[[ $variables.milestoneSuggestedRevenue > 0 ]]">
+          <oj-button label="[[ 'Set Estimated Revenue to ' + $variables.milestoneSuggestedRevenue.toLocaleString() ]]"
+                     chroming="solid"
+                     style="align-self:flex-start; --oj-button-solid-chrome-bg-color:#16a34a;"
+                     on-oj-action="[[$listeners.applyMilestoneRevenue]]">
+          </oj-button>
+        </oj-bind-if>
       </div>
     </oj-bind-if>
 
