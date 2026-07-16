@@ -51,6 +51,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effectiveEndDate:     (rec.effective_end_date || '').trim() || null
       };
 
+      // On a 4xx the server returns a JSON error body (e.g. 409:
+      // {"error":"A corp rate already exists …","existingRateId":94}). callRest may
+      // hand that back as a parsed object OR a raw JSON string, so read it defensively
+      // and surface the server's own message to the user instead of a bare "HTTP 409".
+      var serverError = function(resp) {
+        var b = resp && resp.body;
+        if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { return { error: b }; } }
+        return (b && typeof b === 'object') ? b : {};
+      };
+
       try {
         if (editId) {
           payload.updatedBy = actor;
@@ -60,7 +70,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: payload
           });
           if (!updateResp.ok) {
-            throw new Error((updateResp.body && (updateResp.body.error || updateResp.body.message)) || 'HTTP ' + updateResp.status);
+            var ue = serverError(updateResp);
+            throw new Error(ue.error || ue.message || 'HTTP ' + updateResp.status);
           }
         } else {
           payload.createdBy = actor;
@@ -69,7 +80,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: payload
           });
           if (!createResp.ok) {
-            throw new Error((createResp.body && (createResp.body.error || createResp.body.message)) || 'HTTP ' + createResp.status);
+            var ce = serverError(createResp);
+            throw new Error(ce.error || ce.message || 'HTTP ' + createResp.status);
           }
         }
 
