@@ -94,7 +94,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           var oldRow = editId ? allCorpRates.find(function(r){ return r.rate_id === editId; }) : null;
           var rateLabel = editId
             ? (oldRow ? oldRow.role_name + ' (' + (oldRow.country_name || '') + ')' : String(editId))
-            : (((rec.currency_code || '') + ' ' + (rec.cost_per_month || '')).trim() || 'New rate');
+            : (((payload.currencyCode || '') + ' ' + (payload.costPerMonth || '')).trim() || 'New rate');
           await Actions.callRest(context, {
             endpoint: 'oc_masters/createCustomerAudit',
             body: {
@@ -103,7 +103,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               entityName:  rateLabel,
               action:      editId ? 'Updated' : 'Created',
               oldValue:    oldRow ? 'Cost/Month: ' + oldRow.cost_per_month + ' | Margin: ' + oldRow.margin_pct + '% | Start: ' + oldRow.effective_start_date + ' | End: ' + (oldRow.effective_end_date || '') : null,
-              newValue:    'Cost/Month: ' + rec.cost_per_month + ' | Margin: ' + rec.margin_pct + '% | Start: ' + rec.effective_start_date + ' | End: ' + (rec.effective_end_date || ''),
+              newValue:    'Cost/Month: ' + payload.costPerMonth + ' | Margin: ' + payload.marginPct + '% | Start: ' + payload.effectiveStartDate + ' | End: ' + (payload.effectiveEndDate || ''),
               performedBy: actor
             }
           });

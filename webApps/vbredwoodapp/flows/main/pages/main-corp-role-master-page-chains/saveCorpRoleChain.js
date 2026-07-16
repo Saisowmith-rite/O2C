@@ -12,6 +12,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var roleCode = (rec.role_code || '').trim().toUpperCase();
       var roleName = (rec.role_name || '').trim();
       var grade    = (rec.grade    || '').trim();
+      var skills   = (rec.skills   || '').trim();
       var editId   = $page.variables.editingRoleId;
 
       // Required fields — inline via the dialog's oj-validation-group.
@@ -106,7 +107,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
               entityName:  roleName,
               action:      editId ? 'Updated' : 'Created',
               oldValue:    oldRow ? 'Name: ' + oldRow.role_name + ' | Grade: ' + oldRow.grade + ' | Skills: ' + oldRow.skills : null,
-              newValue:    'Name: ' + roleName + ' | Grade: ' + grade + ' | Skills: ' + (rec.skills || '').trim(),
+              newValue:    'Name: ' + roleName + ' | Grade: ' + grade + ' | Skills: ' + skills,
               performedBy: actor
             }
           });
