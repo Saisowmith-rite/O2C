@@ -31,10 +31,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         $page.variables.allAuditLogs      = items;
         $page.variables.auditLogsADP.data = items;
 
-        // Build distinct filter options for Entity Name, Performed By, Old Value, New Value
-        var seenName = {}, seenBy = {}, seenOld = {}, seenNew = {};
-        var nameOptions = [], byOptions = [], oldOptions = [], newOptions = [];
+        // Build distinct filter options for Entity Type, Entity Name, Performed By, Old Value, New Value
+        // Entity Type is derived from the data (not a fixed list) so every entity that logs
+        // an audit row (Country, Currency, Item Grouping, Opportunity, …) appears automatically.
+        var seenType = {}, seenName = {}, seenBy = {}, seenOld = {}, seenNew = {};
+        var typeOptions = [], nameOptions = [], byOptions = [], oldOptions = [], newOptions = [];
         items.forEach(function(r) {
+          if (r.entity_type && !seenType[r.entity_type]) {
+            seenType[r.entity_type] = true;
+            typeOptions.push({ value: r.entity_type, label: r.entity_type });
+          }
           if (r.entity_name && !seenName[r.entity_name]) {
             seenName[r.entity_name] = true;
             nameOptions.push({ value: r.entity_name, label: r.entity_name });
@@ -52,6 +58,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             newOptions.push({ value: r.new_value, label: r.new_value });
           }
         });
+        typeOptions.sort(function(a, b) { return a.label.localeCompare(b.label); });
+        $page.variables.entityTypeOptionsADP.data  = typeOptions;
         $page.variables.entityNameOptionsADP.data  = nameOptions;
         $page.variables.performedByOptionsADP.data = byOptions;
         $page.variables.oldValueOptionsADP.data    = oldOptions;
