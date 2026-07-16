@@ -10,6 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!rateId) return;
 
+      var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var rateRow = ($page.variables.allCorpRates || []).find(function(r){ return r.rate_id === rateId; });
+      var rateLabel = rateRow ? rateRow.role_name + ' (' + (rateRow.country_name || '') + ')' : String(rateId);
+
       try {
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_corp_master/deleteCorpRate',
@@ -22,6 +26,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             message: 'Corporate rate deleted successfully.',
             type: 'confirmation', displayMode: 'transient'
           });
+
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Rate',
+                entityId:    rateId,
+                entityName:  rateLabel,
+                action:      'Deleted',
+                oldValue:    rateRow ? 'Cost/Month: ' + rateRow.cost_per_month + ' | Margin: ' + rateRow.margin_pct + '% | Start: ' + rateRow.effective_start_date + ' | End: ' + (rateRow.effective_end_date || '') : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log rate delete:', e); }
+
           await Actions.callChain(context, { chain: 'fetchCorpRatesChain' });
         } else {
           var body = resp.body || {};

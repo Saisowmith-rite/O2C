@@ -168,6 +168,9 @@
     }
   },
   "eventListeners": {
+    "navAudit": {
+      "chains": [{ "chain": "navAuditChain" }]
+    },
     "vbEnter": {
       "chains": [{ "chain": "fetchOpportunitiesChain" }]
     },

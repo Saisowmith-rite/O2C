@@ -89,6 +89,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'confirmation', displayMode: 'transient'
         });
 
+        try {
+          var allCorpRates = $page.variables.allCorpRates || [];
+          var oldRow = editId ? allCorpRates.find(function(r){ return r.rate_id === editId; }) : null;
+          var rateLabel = editId
+            ? (oldRow ? oldRow.role_name + ' (' + (oldRow.country_name || '') + ')' : String(editId))
+            : (((rec.currency_code || '') + ' ' + (rec.cost_per_month || '')).trim() || 'New rate');
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Rate',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.rateId || createResp.body.rate_id)) || 0,
+              entityName:  rateLabel,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Cost/Month: ' + oldRow.cost_per_month + ' | Margin: ' + oldRow.margin_pct + '% | Start: ' + oldRow.effective_start_date + ' | End: ' + (oldRow.effective_end_date || '') : null,
+              newValue:    'Cost/Month: ' + rec.cost_per_month + ' | Margin: ' + rec.margin_pct + '% | Start: ' + rec.effective_start_date + ' | End: ' + (rec.effective_end_date || ''),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log rate save:', e); }
+
         await Actions.callChain(context, { chain: 'fetchCorpRatesChain' });
 
       } catch (err) {

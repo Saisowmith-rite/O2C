@@ -18,6 +18,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var rows = $page.variables.allProjects || [];
       var match = rows.find(function (p) { return p.project_id === pid; });
       var pk = match && match.project_pk;
+      var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
 
       $page.variables.pendingDeleteProjectId = null;
       $page.variables.pendingDeleteProjectName = '';
@@ -42,6 +43,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           summary: 'Deleted', message: 'Project "' + name + '" was deleted.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Project',
+              entityId:    pk,
+              entityName:  name,
+              action:      'Deleted',
+              oldValue:    match ? 'Name: ' + match.project_name + ' | Model: ' + match.revenue_model + ' | Start: ' + match.start_date + ' | End: ' + match.end_date : null,
+              newValue:    null,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log project delete:', e); }
+
         await Actions.callChain(context, { chain: 'loadProjectsChain' });
       } catch (err) {
         await Actions.fireNotificationEvent(context, {

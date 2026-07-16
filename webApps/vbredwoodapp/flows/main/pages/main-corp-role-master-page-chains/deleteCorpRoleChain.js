@@ -10,6 +10,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!roleId) return;
 
+      var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var roleRow = ($page.variables.allCorpRoles || []).find(function(r) { return r.role_id === roleId; });
+      var roleLabel = roleRow ? roleRow.role_name : String(roleId);
+
       try {
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_corp_master/deleteCorpRole',
@@ -22,6 +26,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             message: 'Corporate role deleted successfully.',
             type: 'confirmation', displayMode: 'transient'
           });
+
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Role',
+                entityId:    roleId,
+                entityName:  roleLabel,
+                action:      'Deleted',
+                oldValue:    roleRow ? 'Name: ' + roleRow.role_name + ' | Grade: ' + roleRow.grade + ' | Skills: ' + roleRow.skills : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log role delete:', e); }
+
           await Actions.callChain(context, { chain: 'fetchCorpRolesChain' });
         } else {
           var body = resp.body || {};

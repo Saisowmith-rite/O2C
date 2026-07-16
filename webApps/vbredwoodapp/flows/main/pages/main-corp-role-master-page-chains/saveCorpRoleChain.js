@@ -50,6 +50,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var oldRow = editId ? allRoles.find(function(r) { return r.role_id === editId; }) : null;
 
       try {
         if (editId) {
@@ -95,6 +96,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             : 'Corporate role "' + roleName + '" (' + roleCode + ') created.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Role',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.roleId || createResp.body.role_id)) || 0,
+              entityName:  roleName,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Name: ' + oldRow.role_name + ' | Grade: ' + oldRow.grade + ' | Skills: ' + oldRow.skills : null,
+              newValue:    'Name: ' + roleName + ' | Grade: ' + grade + ' | Skills: ' + (rec.skills || '').trim(),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log role save:', e); }
 
         await Actions.callChain(context, { chain: 'fetchCorpRolesChain' });
 

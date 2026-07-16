@@ -221,6 +221,9 @@
     },
     "saveCorpRole": {
       "chains": [{ "chain": "saveCorpRoleChain" }]
+    },
+    "navAudit": {
+      "chains": [{ "chain": "navAuditChain" }]
     }
   },
   "imports": {

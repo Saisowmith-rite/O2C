@@ -109,6 +109,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             : 'Project "' + rec.project_name + '" created.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Project',
+              entityId:    editId ? (match && match.project_pk) : (resp && resp.body && (resp.body.projectId || resp.body.project_id || resp.body.id)) || 0,
+              entityName:  rec.project_name,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    (editId && match) ? 'Name: ' + match.project_name + ' | Model: ' + match.revenue_model + ' | Start: ' + match.start_date + ' | End: ' + match.end_date : null,
+              newValue:    'Name: ' + rec.project_name + ' | Model: ' + (rec.revenue_model || 'Labor / T&M') + ' | Start: ' + String(rec.start_date).substring(0, 10) + ' | End: ' + String(rec.end_date).substring(0, 10),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log project save:', e); }
       } catch (err) {
         await Actions.fireNotificationEvent(context, {
           summary: 'Save Failed', message: err.message || 'Failed to save project.',

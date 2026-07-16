@@ -133,7 +133,11 @@
         "keyAttributes": "value",
         "data": [
           { "value": "Customer", "label": "Customer" },
-          { "value": "Group", "label": "Group" }
+          { "value": "Group", "label": "Group" },
+          { "value": "Opportunity", "label": "Opportunity" },
+          { "value": "Project", "label": "Project" },
+          { "value": "Role", "label": "Role" },
+          { "value": "Rate", "label": "Rate" }
         ]
       }
     },
