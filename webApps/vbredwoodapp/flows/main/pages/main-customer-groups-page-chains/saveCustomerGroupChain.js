@@ -14,9 +14,25 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       var groupName = $page.variables.newGroupRecord.group_name || '';
+      var nameTrim  = groupName.trim();
+      var editId    = $page.variables.editingGroupId;
+
+      // Duplicate name check (client-side, case-insensitive) — surface a clear
+      // message instead of the server's raw HTTP 400 unique-constraint error.
+      var dup = ($page.variables.allCustomerGroups || []).find(function(g) {
+        return g.group_name && g.group_name.trim().toLowerCase() === nameTrim.toLowerCase() &&
+               (!editId || g.group_id !== editId);
+      });
+      if (dup) {
+        await Actions.fireNotificationEvent(context, {
+          summary: 'Duplicate Group',
+          message: 'A customer group named “' + nameTrim + '” already exists. Please use a unique name.',
+          type: 'error', displayMode: 'transient'
+        });
+        return;
+      }
 
       try {
-        var editId = $page.variables.editingGroupId;
         var actor  = (context.$application && context.$application.variables &&
                       context.$application.variables.currentEmail) || 'VBCS_USER';
 
@@ -84,8 +100,18 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         await Actions.callChain(context, { chain: 'fetchCustomerGroupsChain' });
 
       } catch (err) {
+        var errMsg = err.message || 'Failed to save group.';
+        // Group has a single, client-validated field, so a server rejection here
+        // (unique constraint, or a bare HTTP 400 with no body) means the name is taken.
+        var isDup = errMsg.indexOf('ORA-00001') !== -1 ||
+                    errMsg.toLowerCase().indexOf('unique constraint') !== -1 ||
+                    errMsg.toLowerCase().indexOf('already exists') !== -1 ||
+                    errMsg.indexOf('HTTP 400') !== -1;
         await Actions.fireNotificationEvent(context, {
-          summary: 'Error', message: err.message || 'Failed to save group.',
+          summary: isDup ? 'Duplicate Group' : 'Error',
+          message: isDup
+            ? 'A customer group named “' + nameTrim + '” already exists. Please use a unique name.'
+            : errMsg,
           type: 'error', displayMode: 'transient'
         });
       }
