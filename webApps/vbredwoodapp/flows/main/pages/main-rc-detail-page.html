@@ -1510,8 +1510,8 @@
         </div>
         <oj-bind-if test="[[ $variables.milestoneSuggestedRevenue > 0 ]]">
           <oj-button label="[[ 'Set Estimated Revenue to ' + $variables.milestoneSuggestedRevenue.toLocaleString() ]]"
-                     chroming="solid"
-                     style="align-self:flex-start; --oj-button-solid-chrome-bg-color:#16a34a;"
+                     chroming="outlined"
+                     style="align-self:flex-start;"
                      on-oj-action="[[$listeners.applyMilestoneRevenue]]">
           </oj-button>
         </oj-bind-if>
