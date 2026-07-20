@@ -155,6 +155,7 @@
     "ojs/ojlistdataproviderview": { "constructorType": "vb/InstanceFactory" }
   },
   "eventListeners": {
+    "navAudit": { "chains": [{ "chain": "navAuditChain" }] },
     "vbEnter": { "chains": [{ "chain": "loadProjectsChain" }, { "chain": "loadProjLovsChain" }] },
     "goBack": { "chains": [{ "parameters": { "page": "main-start", "nav": "main-start" }, "chain": "accrualNavChain" }] },
     "openAddProject": { "chains": [{ "chain": "openAddProjectChain" }] },

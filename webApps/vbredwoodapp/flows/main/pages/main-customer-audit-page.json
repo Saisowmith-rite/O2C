@@ -131,10 +131,7 @@
       "defaultValue": {
         "itemType": "lovOptionType",
         "keyAttributes": "value",
-        "data": [
-          { "value": "Customer", "label": "Customer" },
-          { "value": "Group", "label": "Group" }
-        ]
+        "data": []
       }
     },
     "actionOptionsADP": {

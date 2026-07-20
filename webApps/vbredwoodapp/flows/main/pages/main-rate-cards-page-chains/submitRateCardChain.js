@@ -26,7 +26,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
         await Actions.fireNotificationEvent(context, {
           summary: 'Submitted',
-          message: 'Rate card submitted for L1 approval. Status: ' + response.body.status,
+          message: 'Rate card submitted for L1 approval. Status: Pending L1.',
           type: 'confirmation',
           displayMode: 'transient'
         });

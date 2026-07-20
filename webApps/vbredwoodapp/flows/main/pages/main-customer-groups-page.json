@@ -125,6 +125,21 @@
       "defaultValue": "",
       "input": "none"
     },
+    "deleteGroupTrigger": {
+      "type": "number",
+      "defaultValue": 0,
+      "input": "none",
+      "onValueChanged": {
+        "chains": [
+          {
+            "parameters": {
+              "groupId": "{{ $page.variables.pendingDeleteGroupId }}"
+            },
+            "chain": "deleteCustomerGroupChain"
+          }
+        ]
+      }
+    },
     "pendingToggleGroupId": {
       "type": "any",
       "defaultValue": null,

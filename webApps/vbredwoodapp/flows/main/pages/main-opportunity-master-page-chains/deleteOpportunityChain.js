@@ -10,6 +10,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       if (!opportunityId) return;
 
+      var actor = (context.$application && context.$application.variables &&
+                   context.$application.variables.currentEmail) || 'VBCS_USER';
+      var opportunityRow = ($page.variables.allOpportunities || []).find(function(o){ return o.opportunity_id === opportunityId; });
+      var opportunityLabel = opportunityRow ? opportunityRow.opportunity_name : String(opportunityId);
+
       try {
         var resp = await Actions.callRest(context, {
           endpoint: 'oc_masters/deleteOpportunity',
@@ -22,6 +27,22 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             message: 'Opportunity deleted successfully.',
             type: 'confirmation', displayMode: 'transient'
           });
+
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Opportunity',
+                entityId:    opportunityId,
+                entityName:  opportunityLabel,
+                action:      'Deleted',
+                oldValue:    opportunityRow ? 'Name: ' + opportunityRow.opportunity_name + ' | Status: ' + opportunityRow.status + ' | Start: ' + opportunityRow.opportunity_start_date + ' | End: ' + opportunityRow.opportunity_end_date : null,
+                newValue:    null,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log opportunity delete:', e); }
+
           await Actions.callChain(context, { chain: 'fetchOpportunitiesChain' });
         } else {
           var body = resp.body || {};

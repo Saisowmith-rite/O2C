@@ -266,6 +266,9 @@
     },
     "onMarginChanged": {
       "chains": [{ "parameters": { "event": "{{$event}}" }, "chain": "recalcCorpRatesChain" }]
+    },
+    "navAudit": {
+      "chains": [{ "chain": "navAuditChain" }]
     }
   },
   "imports": {

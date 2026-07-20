@@ -18,10 +18,11 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var cl = $page.variables.currentLine;
       var revenueModel = ($page.variables.headerRecord && $page.variables.headerRecord.revenueModel) || 'Volume';
 
-      $page.variables.lineDialogError       = '';
-      $page.variables.lineSlabError         = '';
-      $page.variables.lineStartDateMessages = [];
-      $page.variables.lineEndDateMessages   = [];
+      $page.variables.lineDialogError          = '';
+      $page.variables.lineSlabError            = '';
+      $page.variables.lineStartDateMessages    = [];
+      $page.variables.lineEndDateMessages      = [];
+      $page.variables.milestoneSuggestedRevenue = 0;
 
       // Required-field validation via the line dialog's oj-validation-group — empty
       // required fields show their message inline. The detailed business rules below
@@ -254,7 +255,10 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           }, 0);
           var newTotal = otherSum + (Number(cl.fixedAmount) || 0);
           if (newTotal > estRev + 0.001) {
-            fail('Milestone total (' + newTotal.toLocaleString() + ') would exceed Estimated Revenue (' + estRev.toLocaleString() + ').');
+            // Offer to reconcile: bump Estimated Revenue to the new total (which also
+            // satisfies the submit-time "milestones must sum to Estimated Revenue" rule).
+            $page.variables.milestoneSuggestedRevenue = newTotal;
+            fail('Milestone total (' + newTotal.toLocaleString() + ') would exceed Estimated Revenue (' + estRev.toLocaleString() + '). Update Estimated Revenue to ' + newTotal.toLocaleString() + ' to add this milestone.');
             return;
           }
           cl.percentOfTotal = parseFloat(((Number(cl.fixedAmount) / estRev) * 100).toFixed(4));

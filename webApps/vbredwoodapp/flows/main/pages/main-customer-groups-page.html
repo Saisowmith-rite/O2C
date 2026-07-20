@@ -131,18 +131,9 @@
   <div slot="footer">
     <oj-button label="Cancel" chroming="outlined" on-oj-action="[[ function(){ $page.variables.deleteGroupError = ''; document.getElementById('confirmDeleteGroupDialog').close(); } ]]"></oj-button>
     <oj-button label="Delete" chroming="outlined"
-               on-oj-action="[[ async function(){
-                 var gid = $page.variables.pendingDeleteGroupId;
-                 try {
-                   await $page.functions.deleteGroup(gid, $page);
-                   $page.variables.deleteGroupError = '';
-                   document.getElementById('confirmDeleteGroupDialog').close();
-                   await $page.functions.refreshGroups($page);
-                   $page.functions.notify($page, 'confirmation', 'Success', 'Customer group deleted.');
-                 } catch(e) {
-                   $page.variables.deleteGroupError = e.message;
-                   $page.functions.notify($page, 'error', 'Error', e.message);
-                 }
+               on-oj-action="[[ function(){
+                 document.getElementById('confirmDeleteGroupDialog').close();
+                 $page.variables.deleteGroupTrigger = ($page.variables.deleteGroupTrigger || 0) + 1;
                } ]]">
     </oj-button>
   </div>

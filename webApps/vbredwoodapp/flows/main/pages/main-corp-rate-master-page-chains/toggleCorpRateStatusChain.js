@@ -12,6 +12,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
       var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var rateRow = ($page.variables.allCorpRates || []).find(function(r){ return r.rate_id === rateId; });
+      var rateLabel = rateRow ? rateRow.role_name + ' (' + (rateRow.country_name || '') + ')' : String(rateId);
 
       try {
         var resp = await Actions.callRest(context, {
@@ -21,6 +23,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (resp.ok) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Rate',
+                entityId:    rateId,
+                entityName:  rateLabel,
+                action:      'Status Changed',
+                oldValue:    currentStatus,
+                newValue:    newStatus,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log rate status toggle:', e); }
+
           await Actions.callChain(context, { chain: 'fetchCorpRatesChain' });
         } else {
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);

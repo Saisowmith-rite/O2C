@@ -40,6 +40,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var actor = (context.$application && context.$application.variables &&
                    context.$application.variables.currentEmail) || 'VBCS_USER';
+      var oldRow = editId ? allOpps.find(function(o){ return o.opportunity_id === editId; }) : null;
 
       try {
         if (editId) {
@@ -86,6 +87,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             : 'Opportunity "' + oppName + '" created successfully.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Opportunity',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.opportunityId || createResp.body.opportunity_id)) || 0,
+              entityName:  oppName,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Name: ' + oldRow.opportunity_name + ' | Status: ' + oldRow.status + ' | Start: ' + oldRow.opportunity_start_date + ' | End: ' + oldRow.opportunity_end_date : null,
+              newValue:    'Name: ' + oppName + ' | Status: ' + status + ' | Start: ' + startDate + ' | End: ' + endDate,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log opportunity save:', e); }
 
         await Actions.callChain(context, { chain: 'fetchOpportunitiesChain' });
 

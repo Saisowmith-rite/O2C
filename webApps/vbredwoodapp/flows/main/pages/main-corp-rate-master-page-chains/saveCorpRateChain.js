@@ -51,6 +51,16 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         effectiveEndDate:     (rec.effective_end_date || '').trim() || null
       };
 
+      // On a 4xx the server returns a JSON error body (e.g. 409:
+      // {"error":"A corp rate already exists …","existingRateId":94}). callRest may
+      // hand that back as a parsed object OR a raw JSON string, so read it defensively
+      // and surface the server's own message to the user instead of a bare "HTTP 409".
+      var serverError = function(resp) {
+        var b = resp && resp.body;
+        if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { return { error: b }; } }
+        return (b && typeof b === 'object') ? b : {};
+      };
+
       try {
         if (editId) {
           payload.updatedBy = actor;
@@ -60,7 +70,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: payload
           });
           if (!updateResp.ok) {
-            throw new Error((updateResp.body && (updateResp.body.error || updateResp.body.message)) || 'HTTP ' + updateResp.status);
+            var ue = serverError(updateResp);
+            throw new Error(ue.error || ue.message || 'HTTP ' + updateResp.status);
           }
         } else {
           payload.createdBy = actor;
@@ -69,7 +80,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             body: payload
           });
           if (!createResp.ok) {
-            throw new Error((createResp.body && (createResp.body.error || createResp.body.message)) || 'HTTP ' + createResp.status);
+            var ce = serverError(createResp);
+            throw new Error(ce.error || ce.message || 'HTTP ' + createResp.status);
           }
         }
 
@@ -88,6 +100,26 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           message: editId ? 'Corporate rate updated successfully.' : 'Corporate rate created successfully.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          var allCorpRates = $page.variables.allCorpRates || [];
+          var oldRow = editId ? allCorpRates.find(function(r){ return r.rate_id === editId; }) : null;
+          var rateLabel = editId
+            ? (oldRow ? oldRow.role_name + ' (' + (oldRow.country_name || '') + ')' : String(editId))
+            : (((payload.currencyCode || '') + ' ' + (payload.costPerMonth || '')).trim() || 'New rate');
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Rate',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.rateId || createResp.body.rate_id)) || 0,
+              entityName:  rateLabel,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Cost/Month: ' + oldRow.cost_per_month + ' | Margin: ' + oldRow.margin_pct + '% | Start: ' + oldRow.effective_start_date + ' | End: ' + (oldRow.effective_end_date || '') : null,
+              newValue:    'Cost/Month: ' + payload.costPerMonth + ' | Margin: ' + payload.marginPct + '% | Start: ' + payload.effectiveStartDate + ' | End: ' + (payload.effectiveEndDate || ''),
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log rate save:', e); }
 
         await Actions.callChain(context, { chain: 'fetchCorpRatesChain' });
 

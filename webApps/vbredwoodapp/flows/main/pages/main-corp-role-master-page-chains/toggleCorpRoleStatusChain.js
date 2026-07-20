@@ -12,6 +12,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
 
       var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
       var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var roleRow = ($page.variables.allCorpRoles || []).find(function(r) { return r.role_id === roleId; });
+      var roleLabel = roleRow ? roleRow.role_name : String(roleId);
 
       try {
         var resp = await Actions.callRest(context, {
@@ -21,6 +23,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
         });
 
         if (resp.ok) {
+          try {
+            await Actions.callRest(context, {
+              endpoint: 'oc_masters/createCustomerAudit',
+              body: {
+                entityType:  'Role',
+                entityId:    roleId,
+                entityName:  roleLabel,
+                action:      'Status Changed',
+                oldValue:    currentStatus,
+                newValue:    newStatus,
+                performedBy: actor
+              }
+            });
+          } catch (e) { console.warn('[audit] Failed to log role status toggle:', e); }
+
           await Actions.callChain(context, { chain: 'fetchCorpRolesChain' });
         } else {
           throw new Error((resp.body && resp.body.error) || 'HTTP ' + resp.status);

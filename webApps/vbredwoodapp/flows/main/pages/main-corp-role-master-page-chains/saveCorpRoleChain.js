@@ -12,6 +12,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       var roleCode = (rec.role_code || '').trim().toUpperCase();
       var roleName = (rec.role_name || '').trim();
       var grade    = (rec.grade    || '').trim();
+      var skills   = (rec.skills   || '').trim();
       var editId   = $page.variables.editingRoleId;
 
       // Required fields — inline via the dialog's oj-validation-group.
@@ -50,6 +51,7 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
       }
 
       var actor = (context.$application && context.$application.variables && context.$application.variables.currentEmail) || 'VBCS_USER';
+      var oldRow = editId ? allRoles.find(function(r) { return r.role_id === editId; }) : null;
 
       try {
         if (editId) {
@@ -95,6 +97,21 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
             : 'Corporate role "' + roleName + '" (' + roleCode + ') created.',
           type: 'confirmation', displayMode: 'transient'
         });
+
+        try {
+          await Actions.callRest(context, {
+            endpoint: 'oc_masters/createCustomerAudit',
+            body: {
+              entityType:  'Role',
+              entityId:    editId || (createResp && createResp.body && (createResp.body.roleId || createResp.body.role_id)) || 0,
+              entityName:  roleName,
+              action:      editId ? 'Updated' : 'Created',
+              oldValue:    oldRow ? 'Name: ' + oldRow.role_name + ' | Grade: ' + oldRow.grade + ' | Skills: ' + oldRow.skills : null,
+              newValue:    'Name: ' + roleName + ' | Grade: ' + grade + ' | Skills: ' + skills,
+              performedBy: actor
+            }
+          });
+        } catch (e) { console.warn('[audit] Failed to log role save:', e); }
 
         await Actions.callChain(context, { chain: 'fetchCorpRolesChain' });
 
