@@ -10,10 +10,15 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
     async run(context) {
       const { $page } = context;
 
+      // Busy flag — the export now pulls per-estimation detail, so it can take a
+      // moment; the button reflects this via disabled + "Exporting…" label.
+      $page.variables.isExporting = true;
+
       try {
         // Prefer the filtered view bound to the table; fall back to the full set.
         const dpv = ($page.variables.estimationsDPV && $page.variables.estimationsDPV.instance) || null;
-        const result = await $page.functions.getEstimationsExportData(dpv, $page.variables.allEstimations);
+        const result = await $page.functions.getEstimationsExportData(
+          dpv, $page.variables.allEstimations, $page.variables.rateCardsRaw);
 
         if (!result || !result.data || !result.data.length) {
           await Actions.fireNotificationEvent(context, {
@@ -41,6 +46,8 @@ define(['vb/action/actionChain', 'vb/action/actions'], (ActionChain, Actions) =>
           type: 'error',
           displayMode: 'transient'
         });
+      } finally {
+        $page.variables.isExporting = false;
       }
     }
   }

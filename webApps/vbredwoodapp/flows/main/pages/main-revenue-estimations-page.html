@@ -61,7 +61,9 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
-      <oj-button label="Export" chroming="outlined" title="Export the estimations table to CSV"
+      <oj-button label="[[ $variables.isExporting ? 'Exporting…' : 'Export' ]]" chroming="outlined"
+                 title="Export the estimations table to CSV"
+                 disabled="[[ $variables.isExporting ]]"
                  on-oj-action="[[ $listeners.exportEstimations ]]">
         <span class="oj-ux-ico-download" slot="startIcon"></span>
       </oj-button>

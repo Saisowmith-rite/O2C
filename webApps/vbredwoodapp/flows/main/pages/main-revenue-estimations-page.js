@@ -190,24 +190,36 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext', 'require'], (DateTimeConver
    * plain CSV export (and page load) independent of the 881 KB xlsx library.
    * ======================================================================= */
 
-  // Columns exported, in the same order they appear in the on-screen table.
-  var EXPORT_COLUMNS = [
-    { header: 'Estimation #',  field: 'estimation_number' },
-    { header: 'Client',        field: 'client_name' },
-    { header: 'Opportunity',   field: 'opportunity_name' },
-    { header: 'Revenue Model', field: 'revenue_model' },
-    { header: 'Contract #',    field: 'contract_number' },
-    { header: 'Project #',     field: 'project_number' },
-    { header: 'Currency',      field: 'currency_code' },
-    { header: 'Status',        field: 'status' },
-    { header: 'Version',       field: 'version_no' }
-  ];
+  // ORDS backend base (same as the detail page chains) — used to pull the
+  // per-estimation header fields that the list endpoint does not return.
+  var ORDS_BASE = 'https://ords-sit.rite.digital/ords/o2c_dev';
 
   // Status codes are stored compact; show the same friendly label as the chips.
   var STATUS_LABELS = {
     Draft: 'Draft', PendingL1: 'Pending L1', PendingL2: 'Pending L2',
     Approved: 'Approved', Rejected: 'Rejected', Cancelled: 'Cancelled'
   };
+
+  // Format an ISO-ish date string (yyyy-mm-dd...) as dd/mm/yyyy, matching the app.
+  function formatDateDMY(value) {
+    if (!value) { return ''; }
+    var parts = String(value).substring(0, 10).split('-');
+    if (parts.length !== 3) { return String(value); }
+    return parts[2] + '/' + parts[1] + '/' + parts[0];
+  }
+
+  // Inclusive month count between two ISO dates — matches the detail page /
+  // New Estimation dialog (01-Jan → 31-Dec = 12 months).
+  function inclusiveMonths(startDate, endDate) {
+    if (!startDate || !endDate) { return ''; }
+    var sp = String(startDate).substring(0, 10).split('-');
+    var ep = String(endDate).substring(0, 10).split('-');
+    var sy = parseInt(sp[0], 10), sm = parseInt(sp[1], 10);
+    var ey = parseInt(ep[0], 10), em = parseInt(ep[1], 10);
+    if (isNaN(sy) || isNaN(sm) || isNaN(ey) || isNaN(em)) { return ''; }
+    var m = (ey - sy) * 12 + (em - sm) + 1;
+    return m < 0 ? 0 : m;
+  }
 
   // Load the xlsx library on demand (path registered in app-flow.json requirejs).
   function loadXlsx() {
@@ -238,21 +250,94 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext', 'require'], (DateTimeConver
     return rows;
   }
 
+  // Read-only fetch of a single estimation's header (dates, rate card, etc.) —
+  // the list endpoint omits these, so the detail endpoint is queried per row.
+  // Returns {} on any failure so one bad row never fails the whole export.
+  async function fetchEstimationDetail(estimationId) {
+    if (!estimationId) { return {}; }
+    try {
+      var resp = await fetch(ORDS_BASE + '/oc/estimations/' + estimationId, {
+        credentials: 'include', headers: { 'Accept': 'application/json' }
+      });
+      if (!resp.ok && resp.status !== 304) { return {}; }
+      // ORDS HTP.P handlers may return the JSON as a text/html string body.
+      var body;
+      try { body = JSON.parse(await resp.text()); } catch (e) { return {}; }
+      return (body && Array.isArray(body.items) && body.items.length > 0) ? body.items[0] : (body || {});
+    } catch (e) {
+      return {};
+    }
+  }
+
+  // Apply an async task to every item with bounded concurrency; results preserve
+  // input order. Keeps the per-row detail fetches from firing all at once.
+  async function mapWithConcurrency(items, limit, task) {
+    var results = new Array(items.length);
+    var cursor = 0;
+    async function worker() {
+      while (cursor < items.length) {
+        var i = cursor++;
+        results[i] = await task(items[i], i);
+      }
+    }
+    var pool = [];
+    var n = Math.min(limit, items.length);
+    for (var w = 0; w < n; w++) { pool.push(worker()); }
+    await Promise.all(pool);
+    return results;
+  }
+
   // Fetch the rows currently shown in the table (filtered view, falling back to
-  // the full set) and reshape them into the { header: value } objects the CSV /
-  // Excel exporters consume. Returns { data, fileName }.
-  MainRevenueEstimationsPage.prototype.getEstimationsExportData = async function (dataProvider, allEstimations) {
+  // the full set), enrich each with the detail-only fields (Rate Card, project
+  // dates, transition date, duration), and reshape into the { header: value }
+  // objects the CSV / Excel exporters consume. Returns { data, fileName }.
+  MainRevenueEstimationsPage.prototype.getEstimationsExportData = async function (dataProvider, allEstimations, rateCardsRaw) {
     var rows = await drainDataProvider(dataProvider);
     if (!rows.length) { rows = (allEstimations || []).slice(); }
-    var data = rows.map(function (row) {
-      var obj = {};
-      EXPORT_COLUMNS.forEach(function (c) {
-        var val = row[c.field];
-        if (c.field === 'status') { val = STATUS_LABELS[val] || val; }
-        obj[c.header] = (val === null || val === undefined) ? '' : val;
-      });
-      return obj;
+    if (!rows.length) { return { data: [], fileName: 'Project_Estimations_' + exportTimestamp() }; }
+
+    // rate_card_id -> rate_card_number, from the rate cards already loaded by the
+    // list page (so the Rate Card column shows RC-… even if the detail row only
+    // carries the FK id).
+    var rcNumById = {};
+    (rateCardsRaw || []).forEach(function (rc) {
+      if (rc && rc.rate_card_id != null) {
+        rcNumById[rc.rate_card_id] = rc.rate_card_number || String(rc.rate_card_id);
+      }
     });
+
+    // Pull each estimation's header detail (bounded concurrency, read-only).
+    var details = await mapWithConcurrency(rows, 8, function (row) {
+      return fetchEstimationDetail(row.estimation_id);
+    });
+
+    var data = rows.map(function (row, i) {
+      var d     = details[i] || {};
+      var start = d.startDate || d.start_date || '';
+      var end   = d.endDate   || d.end_date   || '';
+      var trans = d.transitionEndDate || d.transition_end_date || d.transition_end || '';
+      var rcId  = d.rateCardId || d.rate_card_id || null;
+      var rcNum = d.rateCardNumber || d.rate_card_number || (rcId != null ? rcNumById[rcId] : '') || '';
+      var dur   = d.durationMonths || d.duration_months || inclusiveMonths(start, end);
+
+      return {
+        'Estimation #':        row.estimation_number || '',
+        'Client':              row.client_name || '',
+        'Opportunity':         row.opportunity_name || '',
+        'Revenue Model':       row.revenue_model || '',
+        'Rate Card':           rcNum,
+        'Contract #':          row.contract_number || '',
+        'Project #':           row.project_number || '',
+        'Currency':            row.currency_code || '',
+        'Status':              STATUS_LABELS[row.status] || row.status || '',
+        'Version':             row.version_no || '',
+        'Project Start Date':  formatDateDMY(start),
+        'Project End Date':    formatDateDMY(end),
+        'Transition End Date': formatDateDMY(trans),
+        'Duration (Months)':   (dur === '' || dur == null) ? '' : dur
+      };
+    });
+
     return { data: data, fileName: 'Project_Estimations_' + exportTimestamp() };
   };
 

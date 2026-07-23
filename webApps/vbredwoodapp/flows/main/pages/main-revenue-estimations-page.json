@@ -2,6 +2,7 @@
   "description": "Revenue Estimations list page",
   "variables": {
     "isFetching": { "type": "boolean", "defaultValue": false },
+    "isExporting": { "type": "boolean", "defaultValue": false, "input": "none" },
     "allEstimations": {
       "type": "any",
       "defaultValue": [],
