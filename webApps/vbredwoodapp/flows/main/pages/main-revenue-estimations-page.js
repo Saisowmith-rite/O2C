@@ -1,6 +1,6 @@
 /* Copyright (c) 2026, Oracle and/or its affiliates */
 
-define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Context) => {
+define(['ojs/ojconverter-datetime', 'ojs/ojcontext', 'require'], (DateTimeConverter, Context, require) => {
   'use strict';
 
   class MainRevenueEstimationsPage {}
@@ -179,6 +179,151 @@ define(['ojs/ojconverter-datetime', 'ojs/ojcontext'], (DateTimeConverter, Contex
       };
     }
     return this._searchMapFilterCriterion;
+  };
+
+  /* =========================================================================
+   * CSV / Excel export toolkit (from ExportExcel_VBS).
+   *
+   * Kept here in the page module ("JavaScript tab") so the action chains carry
+   * no inline logic and simply call these functions. xlsx is only needed by the
+   * Excel helpers, so it is loaded on demand via requirejs there — this keeps
+   * plain CSV export (and page load) independent of the 881 KB xlsx library.
+   * ======================================================================= */
+
+  // Columns exported, in the same order they appear in the on-screen table.
+  var EXPORT_COLUMNS = [
+    { header: 'Estimation #',  field: 'estimation_number' },
+    { header: 'Client',        field: 'client_name' },
+    { header: 'Opportunity',   field: 'opportunity_name' },
+    { header: 'Revenue Model', field: 'revenue_model' },
+    { header: 'Contract #',    field: 'contract_number' },
+    { header: 'Project #',     field: 'project_number' },
+    { header: 'Currency',      field: 'currency_code' },
+    { header: 'Status',        field: 'status' },
+    { header: 'Version',       field: 'version_no' }
+  ];
+
+  // Status codes are stored compact; show the same friendly label as the chips.
+  var STATUS_LABELS = {
+    Draft: 'Draft', PendingL1: 'Pending L1', PendingL2: 'Pending L2',
+    Approved: 'Approved', Rejected: 'Rejected', Cancelled: 'Cancelled'
+  };
+
+  // Load the xlsx library on demand (path registered in app-flow.json requirejs).
+  function loadXlsx() {
+    return new Promise(function (resolve, reject) {
+      require(['xlsx'], resolve, reject);
+    });
+  }
+
+  function exportTimestamp() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+           '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+
+  // Drain a JET data provider (the filtered estimationsDPV) into a plain array.
+  async function drainDataProvider(dataProvider) {
+    var rows = [];
+    if (!dataProvider || typeof dataProvider.fetchFirst !== 'function') { return rows; }
+    var iterator = dataProvider.fetchFirst({ size: 200 })[Symbol.asyncIterator]();
+    var result = await iterator.next();
+    while (result && result.value) {
+      var data = result.value.data || [];
+      for (var i = 0; i < data.length; i++) { rows.push(data[i]); }
+      if (result.done) { break; }
+      result = await iterator.next();
+    }
+    return rows;
+  }
+
+  // Fetch the rows currently shown in the table (filtered view, falling back to
+  // the full set) and reshape them into the { header: value } objects the CSV /
+  // Excel exporters consume. Returns { data, fileName }.
+  MainRevenueEstimationsPage.prototype.getEstimationsExportData = async function (dataProvider, allEstimations) {
+    var rows = await drainDataProvider(dataProvider);
+    if (!rows.length) { rows = (allEstimations || []).slice(); }
+    var data = rows.map(function (row) {
+      var obj = {};
+      EXPORT_COLUMNS.forEach(function (c) {
+        var val = row[c.field];
+        if (c.field === 'status') { val = STATUS_LABELS[val] || val; }
+        obj[c.header] = (val === null || val === undefined) ? '' : val;
+      });
+      return obj;
+    });
+    return { data: data, fileName: 'Project_Estimations_' + exportTimestamp() };
+  };
+
+  // Parse an uploaded CSV file into an array of row objects keyed by header.
+  MainRevenueEstimationsPage.prototype.readCSVFile = function (file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { resolve([]); return; }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var lines = e.target.result.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+        if (lines.length === 0) { resolve([]); return; }
+        var headers = lines[0].split(',').map(function (h) { return h.trim(); });
+        var out = [];
+        for (var i = 1; i < lines.length; i++) {
+          var values = lines[i].split(',');
+          var obj = {};
+          headers.forEach(function (header, idx) {
+            obj[header] = values[idx] ? values[idx].trim() : '';
+          });
+          out.push(obj);
+        }
+        resolve(out);
+      };
+      reader.onerror = reject;
+      reader.readAsText(file);
+    });
+  };
+
+  // Export an array of row objects to a downloaded CSV. Headers are the keys of
+  // the first row. Cells are quoted per RFC 4180 (embedded quotes doubled) and a
+  // UTF-8 BOM is prefixed so Excel opens the file with the correct encoding.
+  MainRevenueEstimationsPage.prototype.exportToCSV = function (data, fileName) {
+    if (!data || data.length === 0) { return; }
+    var headers = Object.keys(data[0]);
+    function cell(v) {
+      var s = (v === null || v === undefined) ? '' : String(v);
+      if (/[",\r\n]/.test(s)) { s = '"' + s.replace(/"/g, '""') + '"'; }
+      return s;
+    }
+    var csvRows = [headers.map(cell).join(',')];
+    data.forEach(function (row) {
+      csvRows.push(headers.map(function (h) { return cell(row[h]); }).join(','));
+    });
+    var csv = String.fromCharCode(0xFEFF) + csvRows.join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = (fileName || 'export') + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  };
+
+  // Import the first sheet of an .xlsx file as an array of row objects.
+  MainRevenueEstimationsPage.prototype.importxlsx = async function (file) {
+    if (!file) { return []; }
+    var XLSX = await loadXlsx();
+    var workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    var worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(worksheet);
+  };
+
+  // Export an array of row objects to a downloaded .xlsx file.
+  MainRevenueEstimationsPage.prototype.exportToExcel = async function (data, fileName, sheetName) {
+    if (!data || data.length === 0) { return; }
+    var XLSX = await loadXlsx();
+    var worksheet = XLSX.utils.json_to_sheet(data);
+    var workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName || 'Sheet1');
+    XLSX.writeFile(workbook, (fileName || 'export') + '.xlsx');
   };
 
   return MainRevenueEstimationsPage;
