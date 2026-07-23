@@ -19,7 +19,8 @@
       "oj-oacp": "https://static.oracle.com/cdn/oars/packs/oj-oacp/2601.0.1/min",
       "oj-oars": "https://static.oracle.com/cdn/oars/packs/oj-oars/2601.0.1/min",
       "oj-sp": "https://static.oracle.com/cdn/spectra-ui/oj-sp/2604.0.4/",
-      "oj-dynamic": "https://static.oracle.com/cdn/jet/packs/oj-dynamic/18.1.4/min/"
+      "oj-dynamic": "https://static.oracle.com/cdn/jet/packs/oj-dynamic/18.1.4/min/",
+      "xlsx": "resources/js/xlsx.full.min"
 
     },
     "bundles": {

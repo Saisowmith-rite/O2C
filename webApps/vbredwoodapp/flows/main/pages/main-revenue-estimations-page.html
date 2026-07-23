@@ -61,6 +61,10 @@
 
     <div class="rw-page-toolbar" style="padding-top:32px;">
       <div style="flex:1;"></div>
+      <oj-button label="Export" chroming="outlined" title="Export the estimations table to CSV"
+                 on-oj-action="[[ $listeners.exportEstimations ]]">
+        <span class="oj-ux-ico-download" slot="startIcon"></span>
+      </oj-button>
 <oj-bind-if test="[[ $application.variables.currentRole === 'PM' || $application.variables.currentRole === 'PMO' || $application.variables.currentRole === 'Admin' ]]">
         <oj-button label="New Estimation" chroming="outlined"
                    on-oj-action="[[ function(){

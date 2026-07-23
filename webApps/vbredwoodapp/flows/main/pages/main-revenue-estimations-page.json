@@ -475,6 +475,9 @@
     },
     "confirmReject": {
       "chains": [{ "chain": "rejectEstimationChain" }]
+    },
+    "exportEstimations": {
+      "chains": [{ "chain": "exportEstimationsChain" }]
     }
   },
   "imports": {
